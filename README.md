@@ -8047,3 +8047,503 @@ O(n)
 O(log n)
 
 O(n²)
+
+## **Answers: Bubble Sort and Selection Sort**
+
+1. Optimized Bubble Sort on an already sorted array: O(n).
+
+- It makes one pass.
+- No swaps occur.
+- It stops early.
+
+2. Selection Sort on an already sorted array: O(n²).
+
+- It still searches the remaining unsorted portion for the minimum.
+- It does not detect that the array is already sorted.
+
+3. Auxiliary space for both: O(1).
+
+- Both modify the original array.
+- Neither creates another array.
+
+Now let's continue.
+
+# **5. Insertion Sort**
+
+Insertion Sort builds a sorted portion of the array one element at a time.
+
+Think of arranging playing cards in your hand.
+
+- Pick one card.
+- Compare it with the cards already arranged.
+- Move larger cards to the right.
+- Insert the selected card into its correct position.
+
+## **Step-by-step example**
+
+Initial array:
+
+```
+[5, 3, 8, 2, 1]
+```
+
+We treat the first element as already sorted.
+
+**Initial array**
+
+**5**
+
+**3**
+
+**8**
+
+**2**
+
+**1**
+
+**Pass 1: Insert 3**
+
+- Compare 3 with 5.
+- 5 is greater than 3, so move 5 right.
+- Insert 3 at the beginning.
+
+**3**
+
+**5**
+
+**8**
+
+**2**
+
+**1**
+
+**Pass 2: Insert 8**
+
+- Compare 8 with 5.
+- 5 is smaller, so 8 stays in its position.
+
+**3**
+
+**5**
+
+**8**
+
+**2**
+
+**1**
+
+**Pass 3: Insert 2**
+
+- Compare 2 with 8, 5 and 3.
+- Move all three elements right.
+- Insert 2 at the beginning.
+
+**2**
+
+**3**
+
+**5**
+
+**8**
+
+**1**
+
+**Pass 4: Insert 1**
+
+- Move 8, 5, 3 and 2 right.
+- Insert 1 at the beginning.
+
+**1**
+
+**2**
+
+**3**
+
+**5**
+
+**8**
+
+Sorted array
+
+## **JavaScript implementation**
+
+```
+function insertionSort(arr) {
+    for (let i = 1; i < arr.length; i++) {
+        let key = arr[i];
+        let j = i - 1;
+
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+
+        arr[j + 1] = key;
+    }
+
+    return arr;
+}
+
+console.log(insertionSort([5, 3, 8, 2, 1]));
+```
+
+Output:
+
+```
+[1, 2, 3, 5, 8]
+```
+
+### **Understand the code**
+
+`i = 1`
+
+```
+for (let i = 1; i < arr.length; i++)
+```
+
+We start from index 1 because we treat the first element as the initial sorted portion.
+
+`key = arr[i]`
+
+```
+let key = arr[i];
+```
+
+Stores the element we want to insert into the correct position.
+
+`j = i - 1`
+
+```
+let j = i - 1;
+```
+
+Starts comparing from the element immediately before the key.
+
+The while loop:
+
+```
+while (j >= 0 && arr[j] > key) {
+    arr[j + 1] = arr[j];
+    j--;
+}
+```
+
+- Check whether the previous element is greater than the key.
+- If yes, move that element one position right.
+- Continue moving left.
+
+Finally:
+
+```
+arr[j + 1] = key;
+```
+
+Insert the key into the empty position.
+
+## **Time complexity**
+
+Best case: Θ(n).
+
+This happens when the array is already sorted.
+
+Example:
+
+```
+[1, 2, 3, 4, 5]
+```
+
+The while loop does not shift any elements. The outer loop still visits the remaining `n - 1` elements.
+
+Worst case: Θ(n²).
+
+Example:
+
+```
+[5, 4, 3, 2, 1]
+```
+
+Each new element must move past all previously sorted elements.
+
+Number of comparisons and shifts grows approximately as:
+
+1+2+3+...+(n-1)
+
+(n * (n-1)) /2 =Theta(n^2)
+
+Average case: Θ(n²).
+
+Space complexity: O(1).
+
+It sorts the original array using a fixed number of extra variables.
+
+# **Merge Sort**
+
+Merge Sort uses a technique called Divide and Conquer.
+
+It works in two major stages:
+
+1. Divide the array into smaller halves until each part contains one element.
+2. Merge those smaller parts in sorted order.
+
+A single-element array is already sorted.
+
+## **Step-by-step example**
+
+Initial array:
+
+```
+[8, 3, 5, 4, 7, 6, 1, 2]
+```
+
+### **Stage 1: Divide**
+
+```
+             [8, 3, 5, 4, 7, 6, 1, 2]
+                    /       \
+             [8, 3, 5, 4]  [7, 6, 1, 2]
+               /    \        /    \
+           [8, 3] [5, 4]  [7, 6] [1, 2]
+            / \    / \     / \    / \
+          [8][3] [5][4]  [7][6] [1][2]
+```
+
+Continue dividing until each subarray contains one element.
+
+### **Stage 2: Merge**
+
+Now merge the elements in sorted order.
+
+```
+[8] + [3]  → [3, 8]
+[5] + [4]  → [4, 5]
+[7] + [6]  → [6, 7]
+[1] + [2]  → [1, 2]
+```
+
+Merge again:
+
+```
+[3, 8] + [4, 5] → [3, 4, 5, 8]
+
+[6, 7] + [1, 2] → [1, 2, 6, 7]
+```
+
+Final merge:
+
+```
+[3, 4, 5, 8] + [1, 2, 6, 7]
+
+→ [1, 2, 3, 4, 5, 6, 7, 8]
+```
+
+Sorted
+
+## **JavaScript implementation**
+
+```
+function mergeSort(arr) {
+    if (arr.length <= 1) {
+        return arr;
+    }
+
+    let mid = Math.floor(arr.length / 2);
+
+    let left = mergeSort(arr.slice(0, mid));
+    let right = mergeSort(arr.slice(mid));
+
+    return merge(left, right);
+}
+
+function merge(left, right) {
+    let result = [];
+    let i = 0;
+    let j = 0;
+
+    while (i < left.length && j < right.length) {
+        if (left[i] < right[j]) {
+            result.push(left[i]);
+            i++;
+        } else {
+            result.push(right[j]);
+            j++;
+        }
+    }
+
+    while (i < left.length) {
+        result.push(left[i]);
+        i++;
+    }
+
+    while (j < right.length) {
+        result.push(right[j]);
+        j++;
+    }
+
+    return result;
+}
+
+console.log(mergeSort([8, 3, 5, 4, 7, 6, 1, 2]));
+```
+
+Output:
+
+```
+[1, 2, 3, 4, 5, 6, 7, 8]
+```
+
+### **Understand the code**
+
+First, the base condition:
+
+```
+if (arr.length <= 1) {
+    return arr;
+}
+```
+
+Stops recursion when the array contains zero or one element.
+
+Next, divide:
+
+```
+let mid = Math.floor(arr.length / 2);
+
+let left = mergeSort(arr.slice(0, mid));
+let right = mergeSort(arr.slice(mid));
+```
+
+- `slice(0, mid)` creates the left half.
+- `slice(mid)` creates the right half.
+- Both halves are recursively sorted.
+
+Finally:
+
+```
+return merge(left, right);
+```
+
+Combines the two sorted arrays.
+
+### **How the merge function works**
+
+Suppose:
+
+```
+left = [3, 8];
+right = [4, 5];
+```
+
+Initially:
+
+```
+i = 0
+j = 0
+result = []
+```
+
+| Comparison           | Action | Result       |
+| -------------------- | ------ | ------------ |
+| 3 vs 4               | Take 3 | [3]          |
+| 8 vs 4               | Take 4 | [3, 4]       |
+| 8 vs 5               | Take 5 | [3, 4, 5]    |
+| Left has 8 remaining | Take 8 | [3, 4, 5, 8] |
+
+The merge function takes the smaller available element each time.
+
+## **Time complexity**
+
+Merge Sort has three important characteristics:
+
+- Each division splits the array approximately in half.
+- The number of division levels is O(log n).
+- Each level processes all `n` elements during merging.
+
+Therefore:
+
+T(n)=2T(n/2)+O(n)
+
+Solving this recurrence gives:
+
+Theta(n log n)
+
+| Case    | Time complexity |
+| ------- | --------------- |
+| Best    | Θ(n log n)      |
+| Average | Θ(n log n)      |
+| Worst   | Θ(n log n)      |
+
+Unlike Bubble Sort and Insertion Sort, Merge Sort maintains O(n log n) time even when the input is already sorted.
+
+### **Space complexity**
+
+O(n) auxiliary space for this implementation.
+
+Why?
+
+- `slice()` creates new arrays.
+- The merge function creates a new result array.
+- The temporary arrays together require memory proportional to `n`.
+
+The recursion stack itself uses O(log n) space, but the array allocations dominate.
+
+# **7. Sorting algorithms comparison**
+
+This table is important for interviews.
+
+| Algorithm              | Best time  | Average time | Worst time | Auxiliary space |
+| ---------------------- | ---------- | ------------ | ---------- | --------------- |
+| Bubble Sort, optimized | O(n)       | O(n²)        | O(n²)      | O(1)            |
+| Selection Sort         | O(n²)      | O(n²)        | O(n²)      | O(1)            |
+| Insertion Sort         | O(n)       | O(n²)        | O(n²)      | O(1)            |
+| Merge Sort             | O(n log n) | O(n log n)   | O(n log n) | O(n)            |
+
+Remember these key points:
+
+- Bubble Sort swaps adjacent elements.
+- Selection Sort finds the minimum element.
+- Insertion Sort inserts an element into the sorted portion.
+- Merge Sort divides and merges.
+- Merge Sort uses additional memory.
+- Insertion Sort performs well on small or nearly sorted arrays.
+
+# **Practice questions**
+
+**Question 1. An array contains 1,000 elements in descending order. Which algorithm has Θ(n log n) worst-case time?**
+
+Bubble Sort
+
+Selection Sort
+
+Insertion Sort
+
+Merge Sort
+
+**Question 2. What is the best-case time complexity of Insertion Sort on an already sorted array?**
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n²)
+
+**Question 3. Why does Merge Sort require O(n) auxiliary space in this implementation?**
+
+It uses two nested loops
+
+It creates temporary arrays while dividing and merging
+
+It uses an O(n) recursion stack
+
+It modifies every element twice
+
+**Question 4. Which algorithm performs the same number of comparisons regardless of whether the array is sorted or reversed?**
+
+Optimized Bubble Sort
+
+Insertion Sort
+
+Selection Sort
+
+Linear Search
