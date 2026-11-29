@@ -7622,3 +7622,433 @@ O(log n)
 O(n)
 
 O(n²)
+
+## **Answers: Linear search and binary search**
+
+1. 1,024 elements: **10 divisions**
+
+   Because 2^10=1024.
+2. Linear search, target absent: **O(n)**
+
+   It checks every element before returning `-1`.
+3. Iterative binary search auxiliary space: **O(1)**
+
+   It uses a fixed number of variables: `left`, `right`, and `mid`.
+
+Now let's continue.
+
+# **3. Bubble Sort**
+
+Bubble Sort compares adjacent elements and swaps them when they are in the wrong order.
+
+It repeatedly moves the largest unsorted element towards the end of the array.
+
+Example:
+
+```
+const arr = [5, 3, 8, 2, 1];
+```
+
+Our goal is ascending order:
+
+```
+[1, 2, 3, 5, 8]
+```
+
+## **Step-by-step execution**
+
+**Initial array**
+
+## **5**
+
+## **3**
+
+## **8**
+
+## **2**
+
+## **1**
+
+**Pass 1**
+
+- Compare 5 and 3. Swap.
+- Compare 5 and 8. No swap.
+- Compare 8 and 2. Swap.
+- Compare 8 and 1. Swap.
+
+## **3**
+
+## **5**
+
+## **2**
+
+## **1**
+
+## **8**
+
+8 reaches its correct position.
+
+**Pass 2**
+
+- Compare 3 and 5. No swap.
+- Compare 5 and 2. Swap.
+- Compare 5 and 1. Swap.
+
+## **3**
+
+## **2**
+
+## **1**
+
+## **5**
+
+## **8**
+
+5 and 8 are in their correct positions.
+
+**Pass 3**
+
+- Compare 3 and 2. Swap.
+- Compare 3 and 1. Swap.
+
+## **2**
+
+## **1**
+
+## **3**
+
+## **5**
+
+## **8**
+
+**Pass 4**
+
+- Compare 2 and 1. Swap.
+
+## **1**
+
+## **2**
+
+## **3**
+
+## **5**
+
+## **8**
+
+Sorted
+
+## **JavaScript implementation**
+
+```
+function bubbleSort(arr) {
+    let n = arr.length;
+
+    for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < n - i - 1; j++) {
+
+            if (arr[j] > arr[j + 1]) {
+                let temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+
+    return arr;
+}
+
+console.log(bubbleSort([5, 3, 8, 2, 1]));
+```
+
+Output:
+
+```
+[1, 2, 3, 5, 8]
+```
+
+### **Understand the two loops**
+
+Outer loop:
+
+```
+for (let i = 0; i < n - 1; i++)
+```
+
+Controls the number of passes.
+
+Inner loop:
+
+```
+for (let j = 0; j < n - i - 1; j++)
+```
+
+Compares adjacent elements in the unsorted portion.
+
+Why subtract `i`?
+
+After each pass, one more largest element reaches its correct position at the end. There is no need to compare it again.
+
+Why subtract `1`?
+
+Because we compare `arr[j]` with `arr[j + 1]`. The last valid comparison must not go beyond the array boundary.
+
+## **Time complexity**
+
+Let's calculate the comparisons.
+
+For an array of size 5:
+
+| Pass  | Comparisons |
+| ----- | ----------- |
+| 1     | 4           |
+| 2     | 3           |
+| 3     | 2           |
+| 4     | 1           |
+| Total | 10          |
+
+For `n` elements:
+
+(n-1)+(n-2)+...+1
+
+Using the sum formula:
+
+(n(n-1))/2
+
+Expanding:
+
+(n^2-n)
+
+Ignoring constants and lower-order terms:
+
+Theta(n^2)
+
+Worst-case time: Θ(n²).
+
+Best-case time in this implementation: Θ(n²).
+
+Why? Even if the array is already sorted, the implementation still performs all comparisons because it has no early-stop condition.
+
+### **Optimized Bubble Sort**
+
+We can improve the best case by checking whether any swaps happened during a pass.
+
+```
+function bubbleSort(arr) {
+    let n = arr.length;
+
+    for (let i = 0; i < n - 1; i++) {
+        let swapped = false;
+
+        for (let j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                let temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+
+                swapped = true;
+            }
+        }
+
+        if (!swapped) {
+            break;
+        }
+    }
+
+    return arr;
+}
+```
+
+Now consider an already sorted array:
+
+```
+[1, 2, 3, 4, 5]
+```
+
+- First pass compares adjacent elements.
+- No swaps happen.
+- `swapped` remains `false`.
+- The algorithm stops.
+
+Optimized Bubble Sort complexity:
+
+| Case    | Time complexity |
+| ------- | --------------- |
+| Best    | Θ(n)            |
+| Average | Θ(n²)           |
+| Worst   | Θ(n²)           |
+
+Space complexity: O(1).
+
+Reason: It sorts the original array using a fixed number of variables. It does not create another array.
+
+# **4. Selection Sort**
+
+Selection Sort repeatedly finds the smallest element from the unsorted portion and places it at the beginning.
+
+Example:
+
+```
+[5, 3, 8, 2, 1]
+```
+
+## **Step-by-step execution**
+
+**Initial array**
+
+**5**
+
+**3**
+
+**8**
+
+**2**
+
+**1**
+
+**Pass 1:** Smallest element is 1. Swap it with 5.
+
+**1**
+
+**3**
+
+**8**
+
+**2**
+
+**5**
+
+**Pass 2:** Smallest in the remaining portion is 2. Swap it with 3.
+
+**1**
+
+**2**
+
+**8**
+
+**3**
+
+**5**
+
+**Pass 3:** Smallest in the remaining portion is 3. Swap it with 8.
+
+**1**
+
+**2**
+
+**3**
+
+**8**
+
+**5**
+
+**Pass 4:** Smallest in the remaining portion is 5. Swap it with 8.
+
+**1**
+
+**2**
+
+**3**
+
+**5**
+
+**8**
+
+Sorted
+
+## **JavaScript implementation**
+
+```
+function selectionSort(arr) {
+    let n = arr.length;
+
+    for (let i = 0; i < n - 1; i++) {
+        let minIndex = i;
+
+        for (let j = i + 1; j < n; j++) {
+            if (arr[j] < arr[minIndex]) {
+                minIndex = j;
+            }
+        }
+
+        let temp = arr[i];
+        arr[i] = arr[minIndex];
+        arr[minIndex] = temp;
+    }
+
+    return arr;
+}
+
+console.log(selectionSort([5, 3, 8, 2, 1]));
+```
+
+Output:
+
+```
+[1, 2, 3, 5, 8]
+```
+
+### **Time complexity**
+
+The algorithm searches the entire unsorted portion to find the minimum element.
+
+Number of comparisons:
+
+(n-1)+(n-2)+...+1
+
+Theta(n^2)
+
+| Case    | Time complexity |
+| ------- | --------------- |
+| Best    | Θ(n²)           |
+| Average | Θ(n²)           |
+| Worst   | Θ(n²)           |
+
+Even if the array is already sorted, Selection Sort still searches the remaining elements for the minimum.
+
+Space complexity: O(1).
+
+It sorts the original array and uses only a few variables.
+
+## **5. Bubble Sort vs Selection Sort**
+
+| Feature         | Bubble Sort    | Selection Sort |
+| --------------- | -------------- | -------------- |
+| Main operation  | Adjacent swaps | Find minimum   |
+| Best time       | O(n) optimized | O(n²)          |
+| Average time    | O(n²)          | O(n²)          |
+| Worst time      | O(n²)          | O(n²)          |
+| Auxiliary space | O(1)           | O(1)           |
+
+Both are simple sorting algorithms, but neither is efficient for large datasets.
+
+## **Check your understanding**
+
+**1. An already sorted array has 100 elements. What is the best-case time complexity of optimized Bubble Sort?**
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n²)
+
+**2. Why does Selection Sort take O(n²) time even when the array is already sorted?**
+
+It creates another array
+
+It still searches the entire unsorted portion for the minimum
+
+It uses recursion
+
+It swaps every element
+
+**3. What is the auxiliary space complexity of both sorting algorithms?**
+
+O(1)
+
+O(n)
+
+O(log n)
+
+O(n²)
