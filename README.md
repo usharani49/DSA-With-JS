@@ -1219,9 +1219,7 @@ For now, remember:
 5. Write a function to check whether a number is a palindrome. Example: 121 returns true, 123 returns false.
 6. Write a function to calculate the factorial of a number. Example: 5 returns 120.
 
-Here are the solutions to all six Day 1 coding assignments. I'll explain the logic behind each one, including how to approach similar problems in interviews.
-
-# **Coding assignment solutions**
+# **Practical assessment answers**
 
 ## **1. Find the smallest of three numbers**
 
