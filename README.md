@@ -4779,8 +4779,6 @@ O(n³)
 
 Θ(n²)
 
-Here are the answers to all the questions from the previous practice set, with explanations.
-
 ## **Answers to the 7-question assessment**
 
 ## 1. $f(n) = 9n^4 + 3n^2 + 100$. What is its tight bound?
