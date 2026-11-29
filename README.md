@@ -8547,3 +8547,323 @@ Insertion Sort
 Selection Sort
 
 Linear Search
+
+## **Answers: Sorting algorithms**
+
+1. Merge Sort
+
+   Its worst-case time complexity is Θ(n log n). It maintains this complexity regardless of the input order.
+2. Insertion Sort: O(n)
+
+   For an already sorted array, the outer loop runs `n - 1` times. The inner `while` loop stops immediately because no shifting is needed.
+3. Merge Sort uses O(n) auxiliary space.
+
+   It creates temporary arrays through `slice()` and `merge()`. Its recursion stack uses O(log n), but the temporary arrays dominate.
+4. Selection Sort
+
+   It performs the same number of comparisons regardless of the initial array order. Its best, average and worst-case time complexities are all Θ(n²).
+
+Next, let's study JavaScript's built-in `sort()` method.
+
+# **JavaScript built-in sort()**
+
+JavaScript provides a built-in sorting method:
+
+```
+arr.sort();
+```
+
+However, there is an important detail.
+
+By default, JavaScript sorts array elements as strings, not as numbers.
+
+## **Example 1: Default sorting**
+
+```
+const numbers = [5, 20, 100, 3, 40];
+
+numbers.sort();
+
+console.log(numbers);
+```
+
+Output:
+
+```
+[100, 20, 3, 40, 5]
+```
+
+Why?
+
+JavaScript converts the values to strings and compares them lexicographically.
+
+For example:
+
+```
+"100"
+"20"
+"3"
+"40"
+"5"
+```
+
+Their string order produces the unexpected result.
+
+## **Example 2: Correct numerical ascending order**
+
+Use a comparator function.
+
+```
+const numbers = [5, 20, 100, 3, 40];
+
+numbers.sort((a, b) => a - b);
+
+console.log(numbers);
+```
+
+Output:
+
+```
+[3, 5, 20, 40, 100]
+```
+
+Understand the comparator:
+
+```
+(a, b) => a - b
+```
+
+The sorting algorithm uses the returned value to decide the order.
+
+| Result   | Meaning                          |
+| -------- | -------------------------------- |
+| Negative | Place `a` before `b`             |
+| Positive | Place `b` before `a`             |
+| Zero     | Treat them as equal for ordering |
+
+For example:
+
+```
+a = 5;
+b = 20;
+
+a - b = -15;
+```
+
+The result is negative, so 5 comes before 20.
+
+## **Example 3: Descending order**
+
+```
+const numbers = [5, 20, 100, 3, 40];
+
+numbers.sort((a, b) => b - a);
+
+console.log(numbers);
+```
+
+Output:
+
+```
+[100, 40, 20, 5, 3]
+```
+
+We reverse the subtraction:
+
+- Ascending: `a - b`
+- Descending: `b - a`
+
+## **Example 4: Sorting strings**
+
+```
+const names = ["Ravi", "Anu", "Kiran", "Bala"];
+
+names.sort();
+
+console.log(names);
+```
+
+Output:
+
+```
+["Anu", "Bala", "Kiran", "Ravi"]
+```
+
+For more control over language-sensitive string ordering, JavaScript also provides `localeCompare()`.
+
+```
+names.sort((a, b) => a.localeCompare(b));
+```
+
+## **Example 5: Sorting objects**
+
+This is especially useful in real workplace applications.
+
+Suppose you have employee records.
+
+```
+const employees = [
+    { name: "Ravi", salary: 40000 },
+    { name: "Anu", salary: 60000 },
+    { name: "Kiran", salary: 30000 }
+];
+```
+
+Sort employees by salary in ascending order:
+
+```
+employees.sort((a, b) => a.salary - b.salary);
+
+console.log(employees);
+```
+
+Result:
+
+```
+[
+    { name: "Kiran", salary: 30000 },
+    { name: "Ravi", salary: 40000 },
+    { name: "Anu", salary: 60000 }
+]
+```
+
+You will use this type of sorting in employee management tables, product lists, dashboards and other frontend applications.
+
+# **Important properties of JavaScript sort()**
+
+### **Does sort() modify the original array?**
+
+Yes.
+
+```
+const arr = [5, 2, 4, 1];
+
+arr.sort((a, b) => a - b);
+
+console.log(arr);
+```
+
+Output:
+
+```
+[1, 2, 4, 5]
+```
+
+The original array changes.
+
+If you want to preserve the original array:
+
+```
+const arr = [5, 2, 4, 1];
+
+const sorted = [...arr].sort((a, b) => a - b);
+
+console.log(arr);     // [5, 2, 4, 1]
+console.log(sorted);  // [1, 2, 4, 5]
+```
+
+Here, the spread operator creates a shallow copy.
+
+Space complexity includes O(n) for the copied array.
+
+### **What is the time complexity of sort()?**
+
+Modern JavaScript engines use implementation-dependent sorting algorithms.
+
+For example, V8 uses a stable adaptive sorting algorithm called Timsort.
+
+For V8's implementation:
+
+| Case    | Time complexity |
+| ------- | --------------- |
+| Best    | O(n)            |
+| Average | O(n log n)      |
+| Worst   | O(n log n)      |
+
+Do not assume every JavaScript engine uses the same algorithm.
+
+For interviews, a common general answer is O(n log n) time, while acknowledging implementation dependence.
+
+### **What is stable sorting?**
+
+A sorting algorithm is stable when elements with equal sorting keys preserve their original relative order.
+
+Example:
+
+```
+const employees = [
+    { name: "Ravi", department: "IT" },
+    { name: "Anu", department: "HR" },
+    { name: "Kiran", department: "IT" }
+];
+
+employees.sort((a, b) =>
+    a.department.localeCompare(b.department)
+);
+```
+
+Result:
+
+```
+[
+    { name: "Anu", department: "HR" },
+    { name: "Ravi", department: "IT" },
+    { name: "Kiran", department: "IT" }
+]
+```
+
+Ravi and Kiran both belong to IT.
+
+Ravi appeared before Kiran originally. He remains before Kiran after sorting.
+
+That is stability.
+
+JavaScript's `Array.prototype.sort()` is stable in modern ECMAScript implementations.
+
+# **10. Summary: What you should remember**
+
+| Concept                      | Key point                                  |
+| ---------------------------- | ------------------------------------------ |
+| `sort()`                     | Modifies the original array                |
+| Default sorting              | Lexicographical, not numerical             |
+| Ascending numbers            | `(a, b) => a - b`                          |
+| Descending numbers           | `(a, b) => b - a`                          |
+| Object sorting               | Compare object properties                  |
+| Stable sorting               | Preserves relative order of equal elements |
+| Typical interview complexity | O(n log n)                                 |
+| Copy before sorting          | `[...arr].sort(...)`                       |
+
+## **Practice questions**
+
+**Question 1. What is the output?**\
+`{q.code}`
+
+[3, 5, 20]
+
+[20, 3, 5]
+
+[3, 20, 5]
+
+**Question 2. Which comparator sorts numbers in descending order?**\
+
+(a, b) => a - b
+
+(a, b) => b - a
+
+(a, b) => a + b
+
+**Question 3. Does arr.sort() modify the original array?**\
+
+Yes
+
+No
+
+Only for numbers
+
+**Question 4. What does stable sorting preserve?**\
+
+The array's original length
+
+The relative order of elements with equal sorting keys
+
+The original array without modification
