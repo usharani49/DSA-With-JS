@@ -4783,41 +4783,40 @@ Here are the answers to all the questions from the previous practice set, with e
 
 ## **Answers to the 7-question assessment**
 
-1. An array contains `n` elements. A loop visits every element once.
+## 1. $f(n) = 9n^4 + 3n^2 + 100$. What is its tight bound?
 
-   Answer: O(n)
+* Answer: $\Theta(n^4)$
+* Reason: To find the tight bound ($\Theta$), keep only the highest-order term ($9n^4$) and drop its constant coefficient ($9$), as $n^4$ dominates the growth rate for large values of $n$.
 
-   Reason: The number of operations grows linearly with the input size.
-2. A function uses three variables and no additional data structure.
+## 2. A function always executes a loop exactly $n$ times. What is its tight time complexity?
 
-   Answer: O(1) auxiliary space.
+* Answer: $\Theta(n)$
+* Reason: Because the loop always runs $n$ times regardless of the input, its upper bound ($O(n)$) and lower bound ($\Omega(n)$) are identical, giving a tight bound of $\Theta(n)$.
 
-   Reason: The function uses a fixed amount of extra memory, regardless of input size.
-3. A function creates a new array containing `n` elements.
+## 3. A search algorithm checks the first element and returns immediately if it matches. What is its best-case tight bound?
 
-   Answer: O(n) auxiliary space.
+* Answer: $\Theta(1)$
+* Reason: In the best-case scenario, the target is at the very first position. The algorithm performs a constant number of operations independent of the input size $n$.
 
-   Reason: The additional array grows with the input size.
-4. Two nested loops each run `n` times.
+## 4. Which is a valid upper bound for $f(n) = 3n^2 + 2n$?
 
-   Answer: Θ(n²), assuming both loops always complete all iterations.
+* Answer: $O(n^2)$
+* Reason: Big-O ($O$) represents an asymptotic upper bound. Since the dominant term of $f(n)$ is $n^2$, $f(n)$ grows no faster than $n^2$ for sufficiently large $n$.
 
-   Reason: The total iterations are \\(n \times n = n^2\\).
-5. What does Ω represent?
+## 5. Which notation expresses matching upper and lower bounds?
 
-   Answer: Asymptotic lower bound.
+* Answer: $\Theta$
+* Reason: Big-Theta ($\Theta$) defines a tight bound, meaning a function is bounded both from above ($O$) and from below ($\Omega$) by the same growth rate.
 
-   Reason: It describes a function's growth from below for sufficiently large input sizes.
-6. A loop runs exactly `n` times.
+## 6. A loop runs from $1$ to $n$, and its body always executes. What is the lower bound of its running time?
 
-   Answer: Θ(n).
+* Answer: $\Omega(n)$
+* Reason: Because the loop is guaranteed to complete all $n$ iterations, it takes at least linear time to finish, establishing an asymptotic lower bound of $\Omega(n)$.
 
-   Reason: Its growth has both an upper and a lower bound proportional to `n`.
-7. One array has `n` elements and another has `k` elements. Both are stored.
+## 7. For $f(n) = 4n^3 + n$, which statement is false?
 
-   Answer: O(n + k) space.
-
-   Reason: The memory required by both arrays adds up.
+* Answer: $\Theta(n^2)$
+* Reason: The highest-order term is $4n^3$, so the function's true tight bound is $\Theta(n^3)$ (which also makes $O(n^3)$ and $\Omega(n^3)$ true). Saying it is $\Theta(n^2)$ is false because $n^3$ grows strictly faster than $n^2$.
 
 ## **Big O, Omega and Theta questions**
 
