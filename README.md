@@ -7364,3 +7364,261 @@ Average-case time depends on the distribution and placement of duplicates. Under
 3. Early return: Check how much work happens before returning.
 4. Data structures: Count how many elements they store.
 5. Recursion: Count both recursive stack depth and any additional data structures.
+
+# **Sorting and searching complexity**
+
+Let's start with searching algorithms.
+
+## **1. Linear search**
+
+Linear search checks elements one by one until it finds the target.
+
+Example:
+
+```
+const arr = [10, 25, 30, 45, 50];
+const target = 45;
+
+function linearSearch(arr, target) {
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] === target) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+console.log(linearSearch(arr, target));
+```
+
+Output:
+
+```
+3
+```
+
+Why 3? JavaScript arrays use zero-based indexing.
+
+**How linear search works**
+
+## **10**
+
+Index 0
+
+## **25**
+
+Index 1
+
+## **30**
+
+Index 2
+
+## **45**
+
+Index 3
+
+## **50**
+
+Index 4
+
+Found
+
+45 at index 3, after checking four elements.
+
+### **Time complexity**
+
+Best case: Θ(1)
+
+The target is the first element.
+
+Worst case: Θ(n)
+
+The target is the last element or is absent.
+
+Average case: Θ(n)
+
+Assuming the target is equally likely to appear at any position, the algorithm checks approximately `(n + 1) / 2` elements when the target exists.
+
+We ignore constants in asymptotic analysis.
+
+### **Space complexity**
+
+O(1).
+
+The algorithm uses only the loop variable and other fixed-size variables. It does not create another array.
+
+## **2. Binary search**
+
+Binary search repeatedly divides the search area in half.
+
+Important condition: The array must be sorted.
+
+Example:
+
+```
+const arr = [10, 20, 30, 40, 50, 60, 70];
+const target = 50;
+
+function binarySearch(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left <= right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] === target) {
+            return mid;
+        }
+
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}
+
+console.log(binarySearch(arr, target));
+```
+
+Output:
+
+```
+4
+```
+
+### **Step-by-step execution**
+
+Our array:
+
+`[10, 20, 30, 40, 50, 60, 70]`
+
+Target: `50`
+
+**Step 1**
+
+### **10**
+
+### **20**
+
+### **30**
+
+### **40**
+
+### **50**
+
+### **60**
+
+### **70**
+
+Middle index = 3, value = 40.
+
+40 is smaller than 50. Ignore the left half, including 40.
+
+**Step 2**
+
+### **50**
+
+### **60**
+
+### **70**
+
+Middle index = 5, value = 60.
+
+60 is greater than 50. Ignore the right half, including 60.
+
+**Step 3**
+
+### **50**
+
+Found
+
+Target found at original index 4.
+
+### **Time complexity**
+
+Best case: Θ(1)
+
+The target is the middle element in the first check.
+
+Worst case: Θ(log n)
+
+Every iteration reduces the remaining search area approximately by half.
+
+Let's understand why.
+
+Suppose the array contains 16 elements.
+
+| Iteration | Remaining elements |
+| --------- | ------------------ |
+| Start     | 16                 |
+| 1         | 8                  |
+| 2         | 4                  |
+| 3         | 2                  |
+| 4         | 1                  |
+
+It takes approximately 4 divisions to reach one element.
+
+16 => 8 => 4 => 2 => 1
+
+Since 2^4=16, the number of divisions is log_2 16=4.
+
+Therefore, binary search has O(log n) worst-case time.
+
+Average case: Θ(log n), assuming the target is equally likely to occupy any position in a large sorted array.
+
+### **Space complexity**
+
+O(1).
+
+This implementation uses an iterative loop. It does not create another array or use recursion.
+
+Note: Recursive binary search uses O(log n) stack space.
+
+## **3. Compare linear search and binary search**
+
+| Feature                | Linear search | Binary search |
+| ---------------------- | ------------- | ------------- |
+| Sorted array required? | No            | Yes           |
+| Best time              | O(1)          | O(1)          |
+| Worst time             | O(n)          | O(log n)      |
+| Auxiliary space        | O(1)          | O(1)          |
+
+Binary search is faster for large sorted arrays.
+
+But remember: If an array is unsorted, you must account for the cost of sorting it before binary search. Sorting once costs time, so binary search is not automatically the better choice for every search.
+
+## **Check your understanding**
+
+**Question 1. An array contains 1,024 elements. What is the maximum number of divisions binary search needs to reduce the search area to one element?**
+
+10
+
+32
+
+512
+
+1,024
+
+**Question 2. What is the worst-case time complexity of linear search when the target is absent?**
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n²)
+
+**Question 3. What is the auxiliary space complexity of the iterative binary search implementation above?**
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n²)
