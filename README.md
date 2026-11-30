@@ -8835,7 +8835,7 @@ JavaScript's `Array.prototype.sort()` is stable in modern ECMAScript implementat
 
 ## **Practice questions**
 
-**Question 1. What is the output?**\
+**Question 1. What is the output?**
 `{q.code}`
 
 [3, 5, 20]
@@ -8844,7 +8844,7 @@ JavaScript's `Array.prototype.sort()` is stable in modern ECMAScript implementat
 
 [3, 20, 5]
 
-**Question 2. Which comparator sorts numbers in descending order?**\
+**Question 2. Which comparator sorts numbers in descending order?**
 
 (a, b) => a - b
 
@@ -8852,7 +8852,7 @@ JavaScript's `Array.prototype.sort()` is stable in modern ECMAScript implementat
 
 (a, b) => a + b
 
-**Question 3. Does arr.sort() modify the original array?**\
+**Question 3. Does arr.sort() modify the original array?**
 
 Yes
 
@@ -8860,7 +8860,7 @@ No
 
 Only for numbers
 
-**Question 4. What does stable sorting preserve?**\
+**Question 4. What does stable sorting preserve?**
 
 The array's original length
 
