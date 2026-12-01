@@ -13991,3 +13991,108 @@ A new function with a bound this value
 An array of arguments
 
 The prototype of the function
+
+## **JavaScript concepts test. Answers**
+
+### **Question 1**
+
+```
+const user = {
+    name: 'Ravi',
+    show() {
+        console.log(this.name);
+    }
+};
+
+user.show();
+```
+
+Answer: B. Ravi
+
+Explanation:
+
+You call `show()` through the `user` object. Therefore, `this` refers to `user`.
+
+### **Question 2**
+
+```
+const user = { name: 'Ravi' };
+
+function show() {
+    console.log(this.name);
+}
+
+show.call(user);
+```
+
+Answer: B. Ravi
+
+Explanation:
+
+`call()` explicitly sets `this` to the supplied object.
+
+### **Question 3**
+
+```
+const parent = { x: 10 };
+const child = Object.create(parent);
+
+console.log(child.x);
+```
+
+Answer: C. 10
+
+Explanation:
+
+- `child` does not have its own `x` property.
+- JavaScript checks its prototype.
+- It finds `x` in `parent`.
+- It returns `10`.
+
+### **Question 4**
+
+```
+class A {
+    show() {
+        return 'A';
+    }
+}
+
+class B extends A {
+    show() {
+        return 'B';
+    }
+}
+
+console.log(new B().show());
+```
+
+Answer: B. B
+
+Explanation:
+
+Class B overrides the `show()` method inherited from class A.
+
+JavaScript executes the child's implementation.
+
+### **Question 5**
+
+What does `bind()` return?
+
+Answer: B. A new function with a bound this value
+
+Explanation:
+
+```
+function greet() {
+    console.log(this.name);
+}
+
+const user = { name: "Ravi" };
+
+const newFunction = greet.bind(user);
+
+newFunction(); // Ravi
+```
+
+`bind()` returns a new function. It does not execute the original function immediately.
