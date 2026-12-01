@@ -21728,3 +21728,552 @@ We access the last element directly using `stack[stack.length - 1]`.
 Answer: `undefined`
 
 JavaScript's built-in `Array.prototype.pop()` returns `undefined` when the array is empty.
+
+## **Implementing a stack using a linked list**
+
+### **Why use a linked list?**
+
+An array-based stack uses:
+
+```
+this.items = [];
+```
+
+A linked-list stack uses nodes connected through references.
+
+Each node contains:
+
+- `data`: the stored value.
+- `next`: reference to the next node.
+
+We will insert and remove nodes at the beginning of the linked list.
+
+Why the beginning?
+
+Because insertion and deletion at the head both take O(1) time.
+
+### **Visual representation**
+
+Suppose we insert 10, 20 and 30.
+
+TOP
+
+**30**
+
+Top node
+
+**20**
+
+Node
+
+**10**
+
+Node
+
+null
+
+The last inserted element, 30, is at the top.
+
+### **Complete implementation**
+
+```
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+class Stack {
+    constructor() {
+        this.top = null;
+        this.count = 0;
+    }
+
+    push(data) {
+        let newNode = new Node(data);
+
+        newNode.next = this.top;
+        this.top = newNode;
+
+        this.count++;
+    }
+
+    pop() {
+        if (this.isEmpty()) {
+            return "Stack is empty";
+        }
+
+        let removedValue = this.top.data;
+
+        this.top = this.top.next;
+
+        this.count--;
+
+        return removedValue;
+    }
+
+    peek() {
+        if (this.isEmpty()) {
+            return "Stack is empty";
+        }
+
+        return this.top.data;
+    }
+
+    isEmpty() {
+        return this.top === null;
+    }
+
+    size() {
+        return this.count;
+    }
+
+    display() {
+        let current = this.top;
+
+        while (current !== null) {
+            console.log(current.data);
+            current = current.next;
+        }
+    }
+}
+```
+
+Let's understand the important methods.
+
+### **Understanding push()**
+
+```
+push(data) {
+    let newNode = new Node(data);
+
+    newNode.next = this.top;
+    this.top = newNode;
+
+    this.count++;
+}
+```
+
+Suppose the current stack is:
+
+```
+TOP → 20 → 10 → null
+```
+
+Now execute:
+
+```
+stack.push(30);
+```
+
+Step 1. Create a new node.
+
+```
+let newNode = new Node(30);
+```
+
+Step 2. Connect the new node to the current top.
+
+```
+newNode.next = this.top;
+```
+
+Now:
+
+```
+30 → 20 → 10 → null
+```
+
+Step 3. Update the top pointer.
+
+```
+this.top = newNode;
+```
+
+Now 30 becomes the top element.
+
+Step 4. Increase the count.
+
+```
+this.count++;
+```
+
+Time complexity: O(1).
+
+### **Understanding pop()**
+
+```
+pop() {
+    if (this.isEmpty()) {
+        return "Stack is empty";
+    }
+
+    let removedValue = this.top.data;
+
+    this.top = this.top.next;
+
+    this.count--;
+
+    return removedValue;
+}
+```
+
+Suppose:
+
+```
+TOP → 30 → 20 → 10 → null
+```
+
+Execute:
+
+```
+stack.pop();
+```
+
+Step 1. Store the top value.
+
+```
+let removedValue = this.top.data;
+```
+
+`removedValue` is 30.
+
+Step 2. Move the top pointer to the next node.
+
+```
+this.top = this.top.next;
+```
+
+Now:
+
+```
+TOP → 20 → 10 → null
+```
+
+The node containing 30 is no longer part of the stack.
+
+Step 3. Decrease the count.
+
+```
+this.count--;
+```
+
+Step 4. Return the removed value.
+
+```
+return removedValue;
+```
+
+Time complexity: O(1).
+
+### **Test the implementation**
+
+```
+let stack = new Stack();
+
+stack.push(10);
+stack.push(20);
+stack.push(30);
+
+console.log("Stack elements:");
+stack.display();
+
+console.log("Top:", stack.peek());
+
+console.log("Removed:", stack.pop());
+
+console.log("New top:", stack.peek());
+
+console.log("Size:", stack.size());
+```
+
+Output:
+
+```
+Stack elements:
+30
+20
+10
+Top: 30
+Removed: 30
+New top: 20
+Size: 2
+```
+
+### **Array vs linked-list implementation**
+
+| Feature               | Array stack         | Linked-list stack           |
+| --------------------- | ------------------- | --------------------------- |
+| Push                  | O(1) amortized      | O(1)                        |
+| Pop                   | O(1)                | O(1)                        |
+| Peek                  | O(1)                | O(1)                        |
+| Search                | O(n)                | O(n)                        |
+| Memory                | Dynamic array       | Separate node objects       |
+| Extra pointer storage | No per-element link | One next reference per node |
+
+Both implementations support the main stack operations efficiently.
+
+## **Interview problem: Valid parentheses**
+
+Frequently asked
+
+This is one of the most important stack problems.
+
+### **Problem**
+
+Given a string containing these brackets:
+
+- `()`
+- `{}`
+- `[]`
+
+Determine whether the brackets are balanced.
+
+Examples:
+
+| Input      | Output  |
+| ---------- | ------- |
+| `"()"`     | `true`  |
+| `"()[]{}"` | `true`  |
+| `"(]"`     | `false` |
+| `"([)]"`   | `false` |
+| `"{[]}"`   | `true`  |
+| `"((("`    | `false` |
+
+### **Why do we need a stack?**
+
+Consider:
+
+```
+{ [ ( ) ] }
+```
+
+The last opening bracket is the first one that must close.
+
+That is exactly LIFO.
+
+### **Approach**
+
+1. Create an empty stack.
+2. Read the string character by character.
+3. If you find an opening bracket, push it.
+4. If you find a closing bracket:
+   - Check whether the stack is empty.
+   - Pop the top opening bracket.
+   - Check whether the pair matches.
+5. At the end, the stack must be empty.
+
+### **JavaScript solution**
+
+```
+function isValid(s) {
+    let stack = [];
+
+    let pairs = {
+        ")": "(",
+        "}": "{",
+        "]": "["
+    };
+
+    for (let char of s) {
+
+        if (char === "(" || char === "{" || char === "[") {
+            stack.push(char);
+        }
+
+        else {
+            if (stack.length === 0) {
+                return false;
+            }
+
+            let top = stack.pop();
+
+            if (top !== pairs[char]) {
+                return false;
+            }
+        }
+    }
+
+    return stack.length === 0;
+}
+```
+
+### **Detailed dry run**
+
+Input:
+
+```
+isValid("{[]}")
+```
+
+Initial:
+
+```
+stack = []
+```
+
+| Character | Operation      | Stack |
+| --------- | -------------- | ----- |
+| `{`       | Push `{`       | `{`   |
+| `[`       | Push `[`       | `{ [` |
+| `]`       | Pop `[`, match | `{`   |
+| `}`       | Pop `{`, match | Empty |
+
+At the end:
+
+```
+return stack.length === 0;
+```
+
+Output:
+
+```
+true
+```
+
+### **Another dry run**
+
+Input:
+
+```
+isValid("([)]")
+```
+
+| Character | Operation             | Stack    |
+| --------- | --------------------- | -------- |
+| `(`       | Push                  | `(`      |
+| `[`       | Push                  | `( [`    |
+| `)`       | Pop `[`, expected `(` | Mismatch |
+
+The function returns `false`.
+
+Why?
+
+Because `[` must close before `(`. The closing order is incorrect.
+
+### **Edge cases**
+
+| Input      | Output | Reason                  |
+| ---------- | ------ | ----------------------- |
+| `""`       | true   | Empty stack at the end  |
+| `"("`      | false  | Opening bracket remains |
+| `")"`      | false  | No opening bracket      |
+| `"[]"`     | true   | Correct pair            |
+| `"([{}])"` | true   | Correct nesting         |
+| `"[(])"`   | false  | Incorrect nesting       |
+
+### **Complexity analysis**
+
+Let n be the length of the string.
+
+- Time: O(n), because we process each character once.
+- Auxiliary space: O(n), because in the worst case every character is an opening bracket and gets pushed onto the stack.
+
+## **More stack interview questions**
+
+**Q1. Why does valid parentheses require a stack?**
+
+Because the most recently opened bracket must close first.
+
+**Q2. What happens if a closing bracket appears when the stack is empty?**
+
+The input is invalid. There is no matching opening bracket.
+
+**Q3. Why do we check whether the stack is empty at the end?**
+
+To ensure no unmatched opening brackets remain.
+
+**Q4. What is stack overflow?**
+
+It occurs when a stack exceeds its available capacity or, in JavaScript, when recursive calls exceed the available call-stack capacity.
+
+**Q5. What is stack underflow?**
+
+It occurs when you try to remove an element from an empty stack.
+
+**Q6. Which implementation is better, array or linked list?**
+
+Both provide efficient push and pop. An array is usually simpler and has lower per-element memory overhead. A linked list avoids array resizing but allocates separate node objects.
+
+## **Practice problems**
+
+**1. What is the output of this sequence? push(10), push(20), pop(), push(30), peek()**
+
+10
+
+20
+
+30
+
+undefined
+
+**2. What is the time complexity of push() in a linked-list stack?**
+
+O(n)
+
+O(log n)
+
+O(1)
+
+O(n²)
+
+**3. What should isValid('([{}])') return?**
+
+true
+
+false
+
+undefined
+
+null
+
+## **Practice problems answers**
+
+1\. What is the output of this sequence?
+
+```
+push(10);
+push(20);
+pop();
+push(30);
+peek();
+```
+
+Answer: 30
+
+Dry run:
+
+| Operation | Stack    |
+| --------- | -------- |
+| push(10)  | [10]     |
+| push(20)  | [10, 20] |
+| pop()     | [10]     |
+| push(30)  | [10, 30] |
+| peek()    | [10, 30] |
+
+`peek()` returns 30 without removing it.
+
+2\. What is the time complexity of `push()` in a linked-list stack?
+
+Answer: O(1)
+
+A new node connects directly to the current top. No traversal is required.
+
+3\. What should `isValid("([{}])")` return?
+
+Answer: true
+
+
+Dry run:
+
+| Character | Operation      |
+| --------- | -------------- |
+| `(`       | Push           |
+| `[`       | Push           |
+| `{`       | Push           |
+| `}`       | Pop `{`, match |
+| `]`       | Pop `[`, match |
+| `)`       | Pop `(`, match |
+
+All brackets match in the correct order. The stack is empty at the end, so the result is `true`.
