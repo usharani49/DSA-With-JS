@@ -13412,3 +13412,144 @@ They cannot use return
 
 They run only after setTimeout
 
+## **JavaScript interview practice. Answers**
+
+### **Question 1**
+
+```
+const a = [1, 2];
+const b = a;
+
+b.push(3);
+
+console.log(a);
+```
+
+Answer: B. [1, 2, 3]
+
+Explanation:
+
+- `a` references an array.
+- `b = a` copies the reference, not the array.
+- Both variables point to the same array.
+- `b.push(3)` changes that shared array.
+
+### **Question 2**
+
+```
+const a = { x: 10 };
+const b = { ...a };
+
+b.x = 20;
+
+console.log(a.x);
+```
+
+Answer: A. 10
+
+Explanation:
+
+The spread operator creates a shallow copy.
+
+Here, `x` is a primitive number. The new object gets its own `x` property.
+
+Changing `b.x` does not affect `a.x`.
+
+### **Question 3**
+
+```
+function outer() {
+    let x = 5;
+    return () => x;
+}
+
+const fn = outer();
+
+console.log(fn());
+```
+
+Answer: B. 5
+
+Explanation:
+
+- `outer()` creates `x = 5`.
+- It returns an inner function.
+- The inner function remembers the outer variable `x`.
+- This is a closure.
+
+Even after `outer()` finishes, the returned function retains access to `x`.
+
+### **Question 4**
+
+```
+console.log(1);
+
+Promise.resolve().then(() => console.log(2));
+
+setTimeout(() => console.log(3), 0);
+
+console.log(4);
+```
+
+Answer: B. 1, 4, 2, 3
+
+Explanation:
+
+JavaScript follows this execution order:
+
+1. Synchronous code executes first. Prints `1`.
+2. Promise callback enters the microtask queue.
+3. Timer callback enters the task queue.
+4. Synchronous code continues. Prints `4`.
+5. Promise microtask executes. Prints `2`.
+6. Timer callback executes. Prints `3`.
+
+Remember:
+
+Microtasks, such as Promise callbacks, execute before the next timer task.
+
+### **Question 5**
+
+Which statement about async functions is correct?
+
+Answer: A. They always return a Promise.
+
+Explanation:
+
+```
+async function getNumber() {
+    return 10;
+}
+
+console.log(getNumber());
+```
+
+The function returns a Promise fulfilled with the value `10`.
+
+You can retrieve the value using:
+
+```
+getNumber().then(value => {
+    console.log(value); // 10
+});
+```
+
+Or:
+
+```
+async function display() {
+    const value = await getNumber();
+    console.log(value); // 10
+}
+```
+
+## **Score summary**
+
+| Question | Correct answer |
+| -------- | -------------- |
+| 1        | B              |
+| 2        | A              |
+| 3        | B              |
+| 4        | B              |
+| 5        | A              |
+
