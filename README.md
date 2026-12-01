@@ -31386,3 +31386,641 @@ Array sorting failure
 | 3. Does DFS guarantee the shortest path? | No                             | BFS guarantees shortest paths in unweighted graphs. |
 | 4. DFS complexity with adjacency list?   | O(V + E)                       | Visits vertices and examines edges.                 |
 | 5. Why might recursive DFS fail?         | Call stack overflow            | Too many nested function calls.                     |
+
+## **Queue Part 11: Cycle Detection in Graphs**
+
+Cycle detection is a common graph interview topic.
+
+A cycle exists when you can start at a vertex, follow edges, and return to the same vertex.
+
+### **What is a cycle?**
+
+Consider this undirected graph:
+
+```
+A ─── B
+|     |
+D ─── C
+```
+
+A possible cycle is:
+
+```
+A → B → C → D → A
+```
+
+Now consider:
+
+```
+A ─── B ─── C
+```
+
+There is no cycle. This graph is a straight path.
+
+### **Detect a cycle in an undirected graph using DFS**
+
+We use two things:
+
+- `visited`: tracks vertices already explored.
+- `parent`: tracks the vertex from which we reached the current vertex.
+
+Why do we need the parent?
+
+Consider:
+
+```
+A ─── B
+```
+
+Starting from A:
+
+1. Visit A.
+2. Move to B.
+3. From B, we see A again.
+
+Does this mean there is a cycle?
+
+No. A is simply the parent of B.
+
+So the rule is:
+
+A visited neighbor indicates a cycle only when that neighbor is not the current vertex's parent.
+
+### **JavaScript implementation**
+
+```
+
+function hasCycle(graph) {
+    const visited = new Set();
+
+    function dfs(current, parent) {
+        visited.add(current);
+
+        for (const neighbor of graph[current]) {
+            if (!visited.has(neighbor)) {
+                if (dfs(neighbor, current)) {
+                    return true;
+                }
+            } else if (neighbor !== parent) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    for (const vertex of Object.keys(graph)) {
+        if (!visited.has(vertex)) {
+            if (dfs(vertex, null)) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+```
+
+Test 1, graph with a cycle:
+
+```
+const graph1 = {
+    A: ["B", "D"],
+    B: ["A", "C"],
+    C: ["B", "D"],
+    D: ["A", "C"]
+};
+
+console.log(hasCycle(graph1)); // true
+```
+
+Test 2, graph without a cycle:
+
+```
+const graph2 = {
+    A: ["B"],
+    B: ["A", "C"],
+    C: ["B"]
+};
+
+console.log(hasCycle(graph2)); // false
+```
+
+### **Dry run**
+
+For graph 1:
+
+```
+A ─── B
+|     |
+D ─── C
+```
+
+Start at A.
+
+- Visit A. Parent is null.
+- Move to B. Parent is A.
+- Move to C. Parent is B.
+- Move to D. Parent is C.
+- D sees A. A is already visited.
+- A is not D's parent, which is C.
+
+Therefore, a cycle exists.
+
+Return `true`.
+
+### **Complexity**
+
+| Measure               | Complexity      |
+| --------------------- | --------------- |
+| Time                  | O(V + E)        |
+| Visited set           | O(V)            |
+| Recursion stack       | O(V) worst case |
+| Total auxiliary space | O(V)            |
+
+This implementation assumes a simple undirected graph without parallel edges or self-loops.
+
+### **Cycle detection in a directed graph**
+
+Directed graphs need a different approach.
+
+Consider:
+
+```
+A ──→ B
+↑     |
+|     ↓
+D ←── C
+```
+
+There is a directed cycle:
+
+```
+A → B → C → D → A
+```
+
+For directed graphs, we use three states:
+
+| State | Meaning                  |
+| ----- | ------------------------ |
+| 0     | Not visited              |
+| 1     | Currently being explored |
+| 2     | Completely explored      |
+
+A cycle exists when DFS encounters a vertex in state 1.
+
+This is called a back edge.
+
+**JavaScript implementation**
+
+```
+
+function hasDirectedCycle(graph) {
+    const state = {};
+
+    function dfs(vertex) {
+        state[vertex] = 1;
+
+        for (const neighbor of graph[vertex]) {
+            if (state[neighbor] === 1) {
+                return true;
+            }
+
+            if (state[neighbor] !== 2) {
+                if (dfs(neighbor)) {
+                    return true;
+                }
+            }
+        }
+
+        state[vertex] = 2;
+        return false;
+    }
+
+    for (const vertex of Object.keys(graph)) {
+        if (!state[vertex]) {
+            if (dfs(vertex)) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+const graph = {
+    A: ["B"],
+    B: ["C"],
+    C: ["D"],
+    D: ["A"]
+};
+
+console.log(hasDirectedCycle(graph)); // true
+
+```
+
+Why do we need three states?
+
+Suppose A points to B and C, and both point to D.
+
+```
+    A
+   / \
+  B   C
+   \ /
+    D
+```
+
+This graph has no cycle.
+
+D might already be completely explored when DFS reaches it through another path. Encountering a completely explored vertex does not indicate a cycle.
+
+Only encountering a vertex currently being explored indicates a cycle.
+
+Time complexity: O(V + E).
+
+Auxiliary space: O(V).
+
+## **Queue Part 12: Topological Sorting**
+
+### **What is topological sorting?**
+
+Topological sorting arranges vertices of a directed graph in a linear order.
+
+For every directed edge:
+
+```
+A → B
+```
+
+A must appear before B in the ordering.
+
+Topological sorting is possible only for a Directed Acyclic Graph (DAG).
+
+DAG means:
+
+- Directed: edges have directions.
+- Acyclic: no directed cycles.
+
+### **Real-world example**
+
+Suppose you are completing a software project.
+
+Some tasks depend on other tasks.
+
+```
+Learn HTML → Learn CSS → Build a webpage
+```
+
+You must learn HTML before CSS, and CSS before building the webpage.
+
+A valid topological ordering is:
+
+```
+HTML → CSS → Build webpage
+```
+
+Another example is course scheduling.
+
+You must complete prerequisite courses before advanced courses.
+
+### **Topological sorting using DFS**
+
+We use a stack.
+
+Steps:
+
+1. Start DFS from an unvisited vertex.
+2. Visit all its unvisited neighbors.
+3. After exploring all neighbors, push the current vertex onto the stack.
+4. Repeat for all unvisited vertices.
+5. Reverse the finishing order by popping the stack.
+
+Why push after visiting neighbors?
+
+Because a vertex must appear before the vertices that depend on it in the final ordering.
+
+**JavaScript implementation**
+
+```
+
+function topologicalSort(graph) {
+    const visited = new Set();
+    const stack = [];
+
+    function dfs(vertex) {
+        visited.add(vertex);
+
+        for (const neighbor of graph[vertex]) {
+            if (!visited.has(neighbor)) {
+                dfs(neighbor);
+            }
+        }
+
+        stack.push(vertex);
+    }
+
+    for (const vertex of Object.keys(graph)) {
+        if (!visited.has(vertex)) {
+            dfs(vertex);
+        }
+    }
+
+    return stack.reverse();
+}
+
+const graph = {
+    A: ["C"],
+    B: ["C", "D"],
+    C: ["E"],
+    D: ["F"],
+    E: ["F"],
+    F: []
+};
+
+console.log(topologicalSort(graph));
+
+```
+
+One valid output:
+
+```
+["B", "D", "A", "C", "E", "F"]
+```
+
+There can be multiple valid topological orderings.
+
+Important: This basic DFS implementation assumes the graph is a DAG. It does not detect cycles. A production or interview solution should detect cycles before returning an ordering.
+
+### **Topological sorting using Kahn's algorithm**
+
+There is another popular method. It uses a queue.
+
+This connects directly to the queue topic.
+
+First, understand indegree.
+
+Indegree means the number of incoming edges to a vertex.
+
+Example:
+
+```
+A ──→ C
+B ──→ C
+C ──→ D
+```
+
+| Vertex | Indegree |
+| ------ | -------- |
+| A      | 0        |
+| B      | 0        |
+| C      | 2        |
+| D      | 1        |
+
+Algorithm:
+
+1. Calculate the indegree of every vertex.
+2. Add all vertices with indegree 0 to a queue.
+3. Remove one vertex and add it to the result.
+4. Reduce the indegree of each neighbor by 1.
+5. If a neighbor's indegree becomes 0, enqueue it.
+6. Repeat until the queue is empty.
+7. If the result contains fewer than V vertices, the graph has a cycle.
+
+**JavaScript implementation**
+
+```
+
+function topologicalSortKahn(graph) {
+    const indegree = {};
+
+    for (const vertex of Object.keys(graph)) {
+        indegree[vertex] = 0;
+    }
+
+    for (const vertex of Object.keys(graph)) {
+        for (const neighbor of graph[vertex]) {
+            indegree[neighbor]++;
+        }
+    }
+
+    const queue = [];
+    let front = 0;
+
+    for (const vertex of Object.keys(graph)) {
+        if (indegree[vertex] === 0) {
+            queue.push(vertex);
+        }
+    }
+
+    const result = [];
+
+    while (front < queue.length) {
+        const current = queue[front++];
+        result.push(current);
+
+        for (const neighbor of graph[current]) {
+            indegree[neighbor]--;
+
+            if (indegree[neighbor] === 0) {
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    if (result.length !== Object.keys(graph).length) {
+        return null; // Cycle exists
+    }
+
+    return result;
+}
+
+const graph = {
+    A: ["C"],
+    B: ["C", "D"],
+    C: ["E"],
+    D: ["F"],
+    E: ["F"],
+    F: []
+};
+
+console.log(topologicalSortKahn(graph));
+
+```
+
+One possible output:
+
+```
+["A", "B", "C", "D", "E", "F"]
+```
+
+### **DFS vs Kahn's algorithm**
+
+| Feature         | DFS method                    | Kahn's method     |
+| --------------- | ----------------------------- | ----------------- |
+| Main structure  | Stack                         | Queue             |
+| Main concept    | Finishing order               | Indegree          |
+| Cycle detection | Requires extra state tracking | Result size check |
+| Time            | O(V + E)                      | O(V + E)          |
+| Auxiliary space | O(V)                          | O(V)              |
+
+Both methods produce a valid topological ordering when the graph is a DAG.
+
+## **Interview questions**
+
+**1. What is a cycle in a graph?**
+
+A cycle is a path that starts and ends at the same vertex by following graph edges.
+
+Example:
+
+```
+A → B → C → A
+```
+
+**2. Why does undirected cycle detection need a parent variable?**
+
+In an undirected graph, every edge works in both directions.
+
+When DFS moves from A to B, B can see A as an already visited neighbor.
+
+This is not a cycle. A is B's parent.
+
+We ignore the parent edge. If B finds another visited neighbor that is not its parent, a cycle exists.
+
+**3. How is cycle detection different for directed and undirected graphs?**
+
+- Undirected graph: Track visited vertices and their parents.
+- Directed graph: Track three states, unvisited, currently exploring, and completely explored.
+
+In a directed graph, finding a vertex currently being explored indicates a cycle.
+
+**4. What do the three DFS states mean in directed cycle detection?**
+
+| State | Meaning                  |
+| ----- | ------------------------ |
+| 0     | Not visited              |
+| 1     | Currently being explored |
+| 2     | Completely explored      |
+
+An edge to a state 1 vertex indicates a directed cycle.
+
+**5. What is a DAG?**
+
+DAG stands for Directed Acyclic Graph.
+
+It is a directed graph without any directed cycles.
+
+**6. What is topological sorting?**
+
+Topological sorting arranges vertices in a linear order.
+
+For every directed edge A → B, A must appear before B.
+
+It is possible only for DAGs.
+
+**7. Can an undirected graph have a topological ordering?**
+
+Standard topological sorting applies to directed acyclic graphs, not undirected graphs.
+
+An undirected edge does not specify which vertex must come first.
+
+**8. What is indegree?**
+
+Indegree is the number of incoming edges to a vertex.
+
+Example:
+
+```
+A → C
+B → C
+```
+
+C has indegree 2 because two edges enter C.
+
+**9. What is Kahn's algorithm?**
+
+Kahn's algorithm is a BFS-based method for topological sorting.
+
+Steps:
+
+1. Calculate the indegree of every vertex.
+2. Add all zero-indegree vertices to a queue.
+3. Remove a vertex and add it to the result.
+4. Decrease the indegree of its neighbors.
+5. Enqueue neighbors whose indegree becomes zero.
+6. Repeat until the queue is empty.
+
+**10. How does Kahn's algorithm detect a cycle?**
+
+Compare the number of vertices in the result with the total number of vertices.
+
+- If both are equal, no cycle exists.
+- If fewer vertices are processed, a cycle exists.
+
+## **Practice quiz**
+
+**1. A graph contains A → B → C → A. What does it contain?**
+
+A tree
+
+A directed cycle
+
+A disconnected component
+
+
+**2. Why do we use a parent variable in undirected cycle detection?**
+
+To count vertices
+
+To ignore the edge back to the previous vertex
+
+To calculate indegree
+
+
+**3. What is a DAG?**
+
+Directed Acyclic Graph
+
+Double Array Graph
+
+Directed Adjacent Grid
+
+
+**4. Which data structure does Kahn's algorithm use?**
+
+Stack
+
+Queue
+
+Heap
+
+
+**5. In Kahn's algorithm, what does an indegree of zero mean?**
+
+The vertex has no outgoing edges
+
+The vertex has no incoming edges
+
+The vertex is part of a cycle
+
+
+**6. What does it mean if Kahn's algorithm processes fewer than V vertices?**
+
+The graph is sorted
+
+The graph contains a cycle
+
+The graph has no edges
+
+## **Practice quiz answers**
+
+| No. | Correct answer                              | Explanation                                                                 |
+| --- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| 1   | A directed cycle                            | A → B → C → A returns to A.                                                 |
+| 2   | Ignore the edge back to the previous vertex | The parent edge is not a cycle.                                             |
+| 3   | Directed Acyclic Graph                      | A DAG has no directed cycles.                                               |
+| 4   | Queue                                       | Kahn's algorithm processes zero-indegree vertices using FIFO.               |
+| 5   | The vertex has no incoming edges            | Its indegree is zero.                                                       |
+| 6   | The graph contains a cycle                  | Some vertices cannot be processed because their indegrees never reach zero. |
