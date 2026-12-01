@@ -12133,3 +12133,319 @@ Each character enters the window once and leaves it at most once. Therefore, the
 | Maximum subarray sum     | Sliding window       | O(n)          | O(1)            |
 | Two Sum                  | Map                  | O(n) expected | O(n)            |
 | Longest unique substring | Sliding window + Set | O(n) expected | O(d)            |
+
+# **Level 3 coding problems**
+
+## **1. Recursion: Reverse a string**
+
+Input: `"hello"`
+
+Expected output: `"olleh"`
+
+### **Solution**
+
+```
+function reverseString(str) {
+  if (str.length <= 1) {
+    return str;
+  }
+
+  return reverseString(str.slice(1)) + str[0];
+}
+
+console.log(reverseString("hello"));
+```
+
+### **How it works**
+
+```
+reverseString("hello")
+  reverseString("ello") + "h"
+    reverseString("llo") + "e"
+      reverseString("lo") + "l"
+        reverseString("o") + "l"
+```
+
+The recursive calls reach `"o"`, then return the characters in reverse order.
+
+Complexity:
+
+- Time: O(n²) in this implementation because `slice()` and string concatenation copy data across recursive calls.
+- Auxiliary space: O(n) recursion depth, with additional string allocation.
+
+An iterative two-pointer solution is more space-efficient.
+
+## **2. Recursion: Check palindrome**
+
+Input: `"madam"`
+
+Expected output: `true`
+
+```
+function isPalindrome(str, left = 0, right = str.length - 1) {
+  if (left >= right) {
+    return true;
+  }
+
+  if (str[left] !== str[right]) {
+    return false;
+  }
+
+  return isPalindrome(str, left + 1, right - 1);
+}
+
+console.log(isPalindrome("madam"));
+console.log(isPalindrome("hello"));
+```
+
+Output:
+
+```
+true
+false
+```
+
+Complexity:
+
+- Best time: O(1), if the first comparison fails.
+- Worst time: O(n).
+- Auxiliary space: O(n) worst case due to recursion.
+
+## **3. Binary search**
+
+Binary search works on a sorted array.
+
+Input:
+
+```
+const arr = [10, 20, 30, 40, 50, 60, 70];
+const target = 50;
+```
+
+Expected output: `4`.
+
+### **Solution**
+
+```
+function binarySearch(arr, target) {
+  let left = 0;
+  let right = arr.length - 1;
+
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+
+    if (arr[mid] === target) {
+      return mid;
+    }
+
+    if (arr[mid] < target) {
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+  }
+
+  return -1;
+}
+
+console.log(binarySearch([10, 20, 30, 40, 50, 60, 70], 50));
+```
+
+Output: `4`
+
+### **Dry run**
+
+| Step | Left | Right | Mid | Value |
+| ---- | ---- | ----- | --- | ----- |
+| 1    | 0    | 6     | 3   | 40    |
+| 2    | 4    | 6     | 5   | 60    |
+| 3    | 4    | 4     | 4   | 50    |
+
+Found at index 4.
+
+Complexity:
+
+- Best time: O(1).
+- Worst time: O(log n).
+- Auxiliary space: O(1).
+
+## **4. Find the first occurrence using binary search**
+
+Input:
+
+```
+[1, 2, 2, 2, 3, 4]
+```
+
+Target: `2`
+
+Expected output: `1`.
+
+Ordinary binary search might return any matching index. Here, we need the first occurrence.
+
+```
+function firstOccurrence(arr, target) {
+  let left = 0;
+  let right = arr.length - 1;
+  let answer = -1;
+
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+
+    if (arr[mid] === target) {
+      answer = mid;
+      right = mid - 1;
+    } else if (arr[mid] < target) {
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+  }
+
+  return answer;
+}
+
+console.log(firstOccurrence([1, 2, 2, 2, 3, 4], 2));
+```
+
+Output: `1`.
+
+Time: O(log n).
+
+Auxiliary space: O(1).
+
+The key idea is to keep searching the left half after finding a match.
+
+## **5. Merge two sorted arrays**
+
+Input:
+
+```
+arr1 = [1, 3, 5]
+arr2 = [2, 4, 6]
+```
+
+Expected output:
+
+```
+[1, 2, 3, 4, 5, 6]
+```
+
+### **Solution**
+
+```
+function mergeSortedArrays(arr1, arr2) {
+  let i = 0;
+  let j = 0;
+  const result = [];
+
+  while (i < arr1.length && j < arr2.length) {
+    if (arr1[i] < arr2[j]) {
+      result.push(arr1[i]);
+      i++;
+    } else {
+      result.push(arr2[j]);
+      j++;
+    }
+  }
+
+  while (i < arr1.length) {
+    result.push(arr1[i]);
+    i++;
+  }
+
+  while (j < arr2.length) {
+    result.push(arr2[j]);
+    j++;
+  }
+
+  return result;
+}
+
+console.log(mergeSortedArrays([1, 3, 5], [2, 4, 6]));
+```
+
+Output:
+
+```
+[1, 2, 3, 4, 5, 6]
+```
+
+Complexity:
+
+- Time: O(n + m).
+- Auxiliary space: O(n + m) for the output array.
+
+This is the merging technique used in Merge Sort.
+
+## **6. Sorting variation: Sort an array of 0s, 1s and 2s**
+
+Input:
+
+```
+[2, 0, 2, 1, 1, 0]
+```
+
+Expected output:
+
+```
+[0, 0, 1, 1, 2, 2]
+```
+
+This is commonly known as the Dutch National Flag problem.
+
+Use three pointers:
+
+- `low`: boundary for zeros.
+- `mid`: current element.
+- `high`: boundary for twos.
+
+```
+function sortColors(arr) {
+  let low = 0;
+  let mid = 0;
+  let high = arr.length - 1;
+
+  while (mid <= high) {
+    if (arr[mid] === 0) {
+      [arr[low], arr[mid]] = [arr[mid], arr[low]];
+      low++;
+      mid++;
+    } else if (arr[mid] === 1) {
+      mid++;
+    } else {
+      [arr[mid], arr[high]] = [arr[high], arr[mid]];
+      high--;
+    }
+  }
+
+  return arr;
+}
+
+console.log(sortColors([2, 0, 2, 1, 1, 0]));
+```
+
+Output:
+
+```
+[0, 0, 1, 1, 2, 2]
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Important: When you swap a 2 with the high element, do not increment `mid` immediately. The incoming element has not yet been checked.
+
+## **Interview revision**
+
+| Problem                    | Technique                | Time complexity |
+| -------------------------- | ------------------------ | --------------- |
+| Reverse string recursively | Recursion                | O(n²)           |
+| Recursive palindrome       | Two pointers + recursion | O(n)            |
+| Binary search              | Divide and conquer       | O(log n)        |
+| First occurrence           | Modified binary search   | O(log n)        |
+| Merge sorted arrays        | Two pointers             | O(n + m)        |
+| Sort 0s, 1s and 2s         | Three pointers           | O(n)            |
+
