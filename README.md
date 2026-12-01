@@ -33490,3 +33490,897 @@ Recognize the pattern:
 - Need the shortest path in an unweighted graph? Use BFS.
 - Need to detect a cycle? Track visited nodes and parents, or use graph states depending on the graph.
 - Need the shortest sequence of transformations? Model each valid state as a graph node and use BFS.
+
+## **Queue Part 18: Open the Lock**
+
+This is an important BFS problem because it teaches you how to search through different states, not only arrays, grids or graphs.
+
+### **Understand the problem**
+
+You have a lock with four wheels.
+
+Each wheel contains digits from `0` to `9`.
+
+The initial lock combination is:
+
+```
+0000
+```
+
+You need to reach a target combination.
+
+In one move, you can rotate exactly one wheel:
+
+- Forward: `0 → 1`, `1 → 2`, ..., `9 → 0`.
+- Backward: `0 → 9`, `9 → 8`, ..., `1 → 0`.
+
+Some combinations are deadends. You cannot enter them.
+
+Return the minimum number of moves needed to reach the target. Return `-1` if it is impossible.
+
+Example:
+
+```
+deadends = ["0201", "0101", "0102", "1212", "2002"];
+target = "0202";
+```
+
+Output:
+
+```
+6
+```
+
+### **Why BFS?**
+
+Treat each four-digit combination as a node.
+
+From each combination, you can generate eight neighboring combinations:
+
+- Four forward rotations.
+- Four backward rotations.
+
+Every rotation costs exactly one move.
+
+BFS explores combinations in increasing order of moves. Therefore, the first time it reaches the target, it has found the minimum number of moves.
+
+### **JavaScript solution**
+
+```
+
+function openLock(deadends, target) {
+    const deadSet = new Set(deadends);
+
+    const start = "0000";
+
+    if (deadSet.has(start)) {
+        return -1;
+    }
+
+    if (target === start) {
+        return 0;
+    }
+
+    const queue = [[start, 0]];
+    let front = 0;
+
+    const visited = new Set([start]);
+
+    while (front < queue.length) {
+        const [combination, moves] = queue[front++];
+
+        for (let i = 0; i < 4; i++) {
+            const digit = Number(combination[i]);
+
+            // Rotate forward and backward
+            const nextDigits = [
+                (digit + 1) % 10,
+                (digit + 9) % 10
+            ];
+
+            for (const nextDigit of nextDigits) {
+                const nextCombination =
+                    combination.slice(0, i) +
+                    nextDigit +
+                    combination.slice(i + 1);
+
+                if (
+                    deadSet.has(nextCombination) ||
+                    visited.has(nextCombination)
+                ) {
+                    continue;
+                }
+
+                if (nextCombination === target) {
+                    return moves + 1;
+                }
+
+                visited.add(nextCombination);
+                queue.push([nextCombination, moves + 1]);
+            }
+        }
+    }
+
+    return -1;
+}
+
+console.log(
+    openLock(
+        ["0201", "0101", "0102", "1212", "2002"],
+        "0202"
+    )
+); // 6
+
+```
+
+### **Understand the rotation formulas**
+
+Suppose the current digit is `0`.
+
+Forward:
+
+```
+(0 + 1) % 10
+// 1
+```
+
+Backward:
+
+```
+(0 + 9) % 10
+// 9
+```
+
+Suppose the current digit is `9`.
+
+Forward:
+
+```
+(9 + 1) % 10
+// 0
+```
+
+Backward:
+
+```
+(9 + 9) % 10
+// 8
+```
+
+The modulo operation handles the circular rotation.
+
+### **Dry run with a smaller example**
+
+Assume:
+
+```
+deadends = ["0001"];
+target = "0002";
+```
+
+Starting combination:
+
+```
+0000
+```
+
+Possible first moves include:
+
+```
+1000
+9000
+0100
+0900
+0010
+0090
+0001  ← deadend, skip
+0009
+```
+
+Next, BFS explores the valid combinations at distance 1.
+
+From `0000`, rotating the last wheel forward gives `0001`, but it is blocked.
+
+Rotating the last wheel backward gives `0009`.
+
+From `0009`, rotate the last wheel forward:
+
+```
+0009 → 0000
+```
+
+Or backward:
+
+```
+0009 → 0008
+```
+
+BFS eventually reaches `0002` through:
+
+```
+0000 → 0009 → 0008 → ... 
+```
+
+The actual shortest route is:
+
+```
+0000 → 0009 → 0008 → 0007 → 0006 → 0005
+...
+```
+
+But this route is not shortest. Since `0001` is blocked, the shortest route to `0002` is:
+
+```
+0000 → 0009 → 0008 → 0007 → 0006 → 0005
+```
+
+This does not reach `0002` efficiently. A better route is to rotate the last wheel forward twice, but the first step is blocked. So the lock must reach `0002` by changing another wheel and returning, or by going around the digit cycle.
+
+For the actual algorithm, BFS examines all valid states and returns the first shortest route it finds.
+
+### **Complexity analysis**
+
+There are:
+
+10^4 = 10,000
+
+Possible lock combinations.
+
+Each combination has at most 8 neighboring combinations.
+
+- Time: `O(10⁴ × 8)`, effectively `O(10⁴)`.
+- Auxiliary space: `O(10⁴)` for the queue and visited set.
+
+The number of states is fixed because the lock always has four wheels.
+
+### **Interview questions with answers**
+
+**Q1. Why do we use BFS instead of DFS?**
+
+Answer: Every rotation costs one move. BFS explores states in increasing move count, so it finds the minimum number of moves. DFS does not guarantee the shortest route.
+
+**Q2. Why do we need both a deadend Set and a visited Set?**
+
+Answer:
+
+- `deadSet` stores forbidden combinations.
+- `visited` stores combinations already explored.
+
+They solve two different problems.
+
+**Q3. Why are there eight possible moves from each state?**
+
+Answer: There are four wheels. Each wheel has two possible rotations, forward and backward. Therefore, `4 × 2 = 8` moves.
+
+**Q4. Why do we mark a state visited when adding it to the queue?**
+
+Answer: It prevents the same state from entering the queue through different paths.
+
+**Q5. What if the target is&#x20;**`0000`**?**
+
+Answer: Return `0`, provided the starting combination is not a deadend. We are already at the target.
+
+**Q6. What if&#x20;**`0000`**&#x20;is a deadend?**
+
+Answer: Return `-1`. The lock cannot make its first move.
+
+## **Queue Part 19: Bidirectional BFS**
+
+This is an optimization of ordinary BFS. It is especially useful for shortest-path problems where you know both the starting state and the destination.
+
+### **Understand the idea**
+
+Ordinary BFS starts from one side:
+
+```
+Start → → → → → Target
+```
+
+Bidirectional BFS searches from both sides:
+
+```
+Start → → ← ← Target
+```
+
+- Search forward from the starting state.
+- Search backward from the target.
+- Stop when the two searches meet.
+
+This often reduces the number of explored states significantly.
+
+### **Why is it faster?**
+
+Assume:
+
+- Each state has approximately `b` neighbors.
+- The shortest path has length `d`.
+
+Ordinary BFS might explore roughly:
+
+O(b^d)
+
+Bidirectional BFS explores roughly:
+
+O(b^(d/2))
+
+This is a simplified estimate. Actual performance depends on the graph and how the two searches expand.
+
+### **JavaScript example**
+
+Find the shortest path in an undirected graph using bidirectional BFS.
+
+```
+
+function bidirectionalBFS(graph, start, target) {
+    if (start === target) {
+        return 0;
+    }
+
+    let front = new Set([start]);
+    let back = new Set([target]);
+
+    const visited = new Set([start, target]);
+
+    let distance = 0;
+
+    while (front.size > 0 && back.size > 0) {
+        // Expand the smaller side
+        if (front.size > back.size) {
+            [front, back] = [back, front];
+        }
+
+        const nextLevel = new Set();
+
+        for (const node of front) {
+            for (const neighbor of graph[node] || []) {
+                if (back.has(neighbor)) {
+                    return distance + 1;
+                }
+
+                if (!visited.has(neighbor)) {
+                    visited.add(neighbor);
+                    nextLevel.add(neighbor);
+                }
+            }
+        }
+
+        front = nextLevel;
+        distance++;
+    }
+
+    return -1;
+}
+
+const graph = {
+    A: ["B", "C"],
+    B: ["A", "D"],
+    C: ["A", "E"],
+    D: ["B", "F"],
+    E: ["C", "F"],
+    F: ["D", "E"]
+};
+
+console.log(bidirectionalBFS(graph, "A", "F"));
+
+```
+
+Output:
+
+```
+3
+```
+
+One shortest path is:
+
+```
+A → B → D → F
+```
+
+It contains three edges.
+
+### **Important implementation detail**
+
+Why do we expand the smaller set?
+
+Suppose one search frontier contains 100 nodes and the other contains 5 nodes.
+
+Expanding the smaller frontier usually requires less work.
+
+This does not change the shortest-path result. It improves efficiency.
+
+### **Complexity**
+
+For a general graph, bidirectional BFS can still require `O(V + E)` time and `O(V)` space in the worst case.
+
+For graphs with approximately uniform branching, its search effort is often much lower than ordinary BFS.
+
+### **Interview questions with answers**
+
+**Q1. When should you consider bidirectional BFS?**
+
+Answer: When the graph is undirected or its reverse edges are available, and both the starting state and target state are known.
+
+**Q2. Why does bidirectional BFS reduce exploration?**
+
+Answer: Instead of exploring the entire path depth from one side, it explores approximately half the path depth from both sides.
+
+**Q3. Why expand the smaller frontier?**
+
+Answer: It reduces the number of nodes processed at each step and often improves practical performance.
+
+**Q4. Can you use bidirectional BFS for every graph?**
+
+Answer: No. You need a way to search backward from the target. For directed graphs, reverse edges must be available or constructed.
+
+**Q5. Is bidirectional BFS always faster?**
+
+Answer: No. For small graphs or short paths, managing two searches adds overhead. It is most useful when the search space is large and the two directions meet efficiently.
+
+### **What you have learned**
+
+You now have these BFS patterns:
+
+| Pattern           | Example                  |
+| ----------------- | ------------------------ |
+| Basic BFS         | Graph traversal          |
+| Level-order BFS   | Binary tree traversal    |
+| Multi-source BFS  | Rotten Oranges           |
+| Grid BFS          | Number of Islands        |
+| Shortest-path BFS | Binary Matrix            |
+| State-space BFS   | Open the Lock            |
+| Bidirectional BFS | Word Ladder optimization |
+
+## **Queue Part 20: 0-1 BFS**
+
+0-1 BFS is a shortest-path algorithm used when every edge has a weight of either `0` or `1`.
+
+It is an important interview topic because ordinary BFS and Dijkstra's algorithm solve related problems, but 0-1 BFS offers a more efficient solution for this specific case.
+
+### **Understand the problem**
+
+Consider this directed graph:
+
+```
+       0
+   A ------> B
+   |         |
+  1|         |1
+   ↓         ↓
+   C ------> D
+       0
+```
+
+Edges:
+
+- A → B has weight 0.
+- A → C has weight 1.
+- B → D has weight 1.
+- C → D has weight 0.
+
+Find the shortest distance from A to every other vertex.
+
+Possible paths to D:
+
+```
+A → B → D
+Cost = 0 + 1 = 1
+
+A → C → D
+Cost = 1 + 0 = 1
+```
+
+Shortest distance to D is `1`.
+
+### **Why ordinary BFS is not enough**
+
+Ordinary BFS assumes every edge has equal cost.
+
+But here:
+
+- Some edges cost 0.
+- Some edges cost 1.
+
+A path with more edges might have a lower total cost than a path with fewer edges.
+
+We need to account for edge weights.
+
+### **What is a deque?**
+
+A deque means Double-Ended Queue.
+
+You can insert and remove elements at both ends.
+
+For 0-1 BFS:
+
+- If an edge has weight `0`, insert the neighboring vertex at the front.
+- If an edge has weight `1`, insert it at the back.
+
+This ensures that lower-cost paths receive priority.
+
+**0-1 BFS rule**
+
+Weight 0
+
+Insert at the front of deque.
+
+Weight 1
+
+Insert at the back of deque.
+
+### **JavaScript implementation**
+
+We will use an array with a front pointer and a rear pointer to implement the deque.
+
+```
+
+function zeroOneBFS(graph, start, vertices) {
+    const dist = Array(vertices).fill(Infinity);
+
+    const deque = new Array(vertices * 2 + 1);
+    let front = vertices;
+    let back = vertices;
+
+    dist[start] = 0;
+    deque[front] = start;
+
+    while (front <= back) {
+        const node = deque[front];
+        front++;
+
+        for (const [neighbor, weight] of graph[node]) {
+            const newDistance = dist[node] + weight;
+
+            if (newDistance < dist[neighbor]) {
+                dist[neighbor] = newDistance;
+
+                if (weight === 0) {
+                    front--;
+                    deque[front] = neighbor;
+                } else {
+                    back++;
+                    deque[back] = neighbor;
+                }
+            }
+        }
+    }
+
+    return dist;
+}
+
+const graph = [
+    [[1, 0], [2, 1]], // A
+    [[3, 1]],         // B
+    [[3, 0]],         // C
+    []                // D
+];
+
+console.log(zeroOneBFS(graph, 0, 4));
+
+```
+
+Output:
+
+```
+[0, 0, 1, 1]
+```
+
+Meaning:
+
+| Vertex | Shortest distance from A |
+| ------ | ------------------------ |
+| A      | 0                        |
+| B      | 0                        |
+| C      | 1                        |
+| D      | 1                        |
+
+### **Understand the code**
+
+`dist` stores the shortest known distance to each vertex.
+
+```
+const dist = Array(vertices).fill(Infinity);
+```
+
+Initially, we don't know the distance to any vertex.
+
+```
+dist[start] = 0;
+```
+
+Distance from the starting vertex to itself is zero.
+
+Next:
+
+```
+const newDistance = dist[node] + weight;
+```
+
+Calculate the cost of reaching the neighbor through the current node.
+
+Then:
+
+```
+if (newDistance < dist[neighbor])
+```
+
+Update only if we found a cheaper path.
+
+Finally:
+
+```
+if (weight === 0) {
+    front--;
+    deque[front] = neighbor;
+} else {
+    back++;
+    deque[back] = neighbor;
+}
+```
+
+- Weight 0 goes to the front.
+- Weight 1 goes to the back.
+
+This is the central idea of 0-1 BFS.
+
+### **Complexity analysis**
+
+For a graph with V vertices and E edges:
+
+- Time complexity: `O(V + E)`.
+- Auxiliary space: `O(V)` for the distance array and deque.
+
+Each edge is examined when its source vertex is processed. With the standard deque ordering and relaxation approach, the algorithm achieves linear complexity.
+
+### **Compare BFS, 0-1 BFS and Dijkstra**
+
+| Algorithm | Edge weights         | Data structure     |
+| --------- | -------------------- | ------------------ |
+| BFS       | All edges equal      | Queue              |
+| 0-1 BFS   | Only 0 or 1          | Deque              |
+| Dijkstra  | Non-negative weights | Min-priority queue |
+
+Remember:
+
+- All edges have equal cost? Use BFS.
+- Edge weights are only 0 or 1? Use 0-1 BFS.
+- Edge weights are arbitrary non-negative values? Use Dijkstra.
+
+### **Interview questions with answers**
+
+**Q1. Why do we insert weight-0 edges at the front?**
+
+Answer: A zero-weight edge does not increase the current path cost. Processing it first helps explore cheaper paths before more expensive ones.
+
+**Q2. Why do we insert weight-1 edges at the back?**
+
+Answer: A weight-1 edge increases the path cost by one. It should be processed after the currently available zero-cost extensions.
+
+**Q3. Can 0-1 BFS handle an edge with weight 2?**
+
+Answer: No. Its ordering rule works specifically for weights 0 and 1. Use Dijkstra's algorithm for arbitrary non-negative weights.
+
+**Q4. Why do we use distance relaxation?**
+
+Answer: A vertex might be reached through multiple paths. We update its distance only when a newly discovered path has a lower cost.
+
+**Q5. Is 0-1 BFS faster than Dijkstra?**
+
+Answer: For graphs whose edge weights are only 0 and 1, 0-1 BFS runs in `O(V + E)`. Dijkstra typically takes `O((V + E) log V)` with a binary heap.
+
+**Q6. What happens when all edges have weight 1?**
+
+Answer: The problem becomes an ordinary unweighted shortest-path problem. Standard BFS is sufficient.
+
+## **Queue Part 21: Minimum Knight Moves**
+
+This problem applies BFS to chessboard movement.
+
+### **Understand the problem**
+
+A knight moves in an L-shape:
+
+- Two squares horizontally and one vertically.
+- Two squares vertically and one horizontally.
+
+From a position `(x, y)`, its eight possible moves are:
+
+```
+(+2,+1)  (+2,-1)
+(-2,+1)  (-2,-1)
+
+(+1,+2)  (+1,-2)
+(-1,+2)  (-1,-2)
+```
+
+Find the minimum number of moves required to reach a target position.
+
+Example:
+
+```
+Start  = (0, 0)
+Target = (5, 5)
+```
+
+Output:
+
+```
+4
+```
+
+### **BFS approach**
+
+Treat every chessboard position as a graph vertex.
+
+Each possible knight move creates an edge.
+
+Every move has equal cost, so BFS finds the minimum number of moves.
+
+### **JavaScript solution**
+
+This version searches an unrestricted chessboard using a bounded search area. It works for the standard problem with integer coordinates and uses symmetry to search only non-negative coordinates.
+
+```
+
+function minKnightMoves(targetX, targetY) {
+    targetX = Math.abs(targetX);
+    targetY = Math.abs(targetY);
+
+    const directions = [
+        [2, 1], [2, -1],
+        [-2, 1], [-2, -1],
+        [1, 2], [1, -2],
+        [-1, 2], [-1, -2]
+    ];
+
+    const queue = [[0, 0, 0]];
+    let front = 0;
+
+    const visited = new Set(["0,0"]);
+
+    while (front < queue.length) {
+        const [x, y, moves] = queue[front++];
+
+        if (x === targetX && y === targetY) {
+            return moves;
+        }
+
+        for (const [dx, dy] of directions) {
+            const nx = x + dx;
+            const ny = y + dy;
+
+            // Limit unnecessary exploration
+            if (nx < -2 || ny < -2) {
+                continue;
+            }
+
+            const key = `${nx},${ny}`;
+
+            if (!visited.has(key)) {
+                visited.add(key);
+                queue.push([nx, ny, moves + 1]);
+            }
+        }
+    }
+
+    return -1;
+}
+
+console.log(minKnightMoves(5, 5)); // 4
+
+```
+
+The `-2` boundary allows the search to use positions just outside the non-negative quadrant when those positions help reach a target near an axis. This implementation relies on the coordinate symmetry of the standard unrestricted-board problem.
+
+### **Dry run**
+
+Start:
+
+```
+(0, 0)
+```
+
+One shortest path to `(5,5)` is:
+
+```
+(0,0)
+   ↓
+(2,1)
+   ↓
+(4,2)
+   ↓
+(3,4)
+   ↓
+(5,5)
+```
+
+Total moves:
+
+```
+4
+```
+
+### **Complexity**
+
+For an unrestricted board, the number of explored positions depends on the target distance. This BFS approach has quadratic-scale exploration in the target coordinates.
+
+- Time: `O(D²)` in a typical bounded region, where `D = max(|targetX|, |targetY|)`.
+- Space: `O(D²)` for the visited set and queue.
+
+For very large coordinates, mathematical or bidirectional approaches are more efficient.
+
+### **Interview questions with answers**
+
+**Q1. Why is BFS suitable for knight movement?**
+
+Answer: Every knight move has equal cost. BFS explores positions in increasing number of moves and finds the minimum.
+
+**Q2. Why are there eight possible moves?**
+
+Answer: A knight can move two squares along one axis and one square along the other. There are eight combinations of signs and axis choices.
+
+**Q3. Why do we use a Set for visited positions?**
+
+Answer: It prevents repeatedly exploring the same coordinate.
+
+**Q4. Can DFS find the minimum knight moves?**
+
+Answer: DFS can explore paths, but it does not guarantee the shortest path without additional exhaustive comparison. BFS is the natural choice.
+
+## **Queue Part 22: Queue Topic Revision**
+
+You have now covered the major queue and graph traversal patterns.
+
+| Topic                  | Main concept                       |
+| ---------------------- | ---------------------------------- |
+| Basic Queue            | FIFO                               |
+| Circular Queue         | Reuse fixed-size array             |
+| Linked-list Queue      | Dynamic queue                      |
+| Deque                  | Insert/remove at both ends         |
+| Priority Queue         | Process by priority                |
+| Binary Tree BFS        | Level-order traversal              |
+| Sliding Window Maximum | Monotonic deque                    |
+| Graph BFS              | Visit connected vertices           |
+| DFS                    | Explore deeply before backtracking |
+| Cycle Detection        | Identify cycles                    |
+| Topological Sort       | Order dependencies                 |
+| Number of Islands      | Connected components in a grid     |
+| Rotten Oranges         | Multi-source BFS                   |
+| Word Ladder            | Shortest transformation sequence   |
+| Open the Lock          | State-space BFS                    |
+| Bidirectional BFS      | Search from both ends              |
+| 0-1 BFS                | Shortest path with weights 0 and 1 |
+| Knight Moves           | Shortest path on a chessboard      |
+
+### **Important interview questions with answers**
+
+**Q1. What is the difference between a queue and a deque?**
+
+Answer: A normal queue inserts at the rear and removes from the front. A deque supports insertion and removal at both ends.
+
+**Q2. What is the difference between BFS and DFS?**
+
+Answer: BFS explores level by level using a queue. DFS explores deeply using recursion or a stack.
+
+**Q3. Which algorithm finds the shortest path in an unweighted graph?**
+
+Answer: BFS.
+
+**Q4. Which algorithm finds shortest paths when edge weights are 0 or 1?**
+
+Answer: 0-1 BFS using a deque.
+
+**Q5. Which algorithm finds shortest paths with arbitrary non-negative edge weights?**
+
+Answer: Dijkstra's algorithm.
+
+**Q6. What is multi-source BFS?**
+
+Answer: It starts BFS from multiple initial vertices simultaneously. Rotten Oranges is a common example.
+
+**Q7. Why do we mark nodes visited when enqueueing them?**
+
+Answer: To prevent duplicate queue entries and repeated processing.
+
+**Q8. What is a monotonic deque?**
+
+Answer: A deque that maintains elements in increasing or decreasing order. Sliding Window Maximum uses a decreasing deque.
