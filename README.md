@@ -39146,3 +39146,854 @@ Both solve array problems, but their decision rules differ.
 | Circular Kadane    | O(n)  | O(1)            |
 
 Kadane's Algorithm is now covered, including the circular variation and returning the actual subarray.
+
+
+## **Part 7: Binary Search Patterns**
+
+You've already learned basic binary search. Now we'll cover the variations frequently asked in coding interviews.
+
+### **Binary Search revision**
+
+Binary Search works on a sorted array.
+
+Instead of checking every element, it repeatedly divides the search range into half.
+
+Example:
+
+```
+const arr = [2, 4, 6, 8, 10, 12, 14];
+const target = 10;
+```
+
+```
+function binarySearch(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left <= right) {
+        const mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] === target) {
+            return mid;
+        }
+
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}
+```
+
+Output: `4`
+
+Complexity:
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+### **First occurrence of an element**
+
+**Question:** Find the first occurrence of a target in a sorted array containing duplicates.
+
+```
+const arr = [1, 2, 2, 2, 2, 3, 4, 5];
+const target = 2;
+```
+
+Expected output: `1`
+
+A normal binary search might return index 3 or another matching index.
+
+We need the first occurrence.
+
+**Approach**
+
+When we find the target:
+
+- Save its index.
+- Continue searching in the left half.
+
+```
+function firstOccurrence(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    let answer = -1;
+
+    while (left <= right) {
+        const mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] === target) {
+            answer = mid;
+            right = mid - 1;
+        } else if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return answer;
+}
+```
+
+Dry run:
+
+| Mid index | Value | Action              |
+| --------- | ----- | ------------------- |
+| 3         | 2     | Save 3, search left |
+| 1         | 2     | Save 1, search left |
+| 0         | 1     | Search right        |
+
+Output: `1`
+
+### **Last occurrence of an element**
+
+**Question:** Find the last occurrence of the target.
+
+Using the same array:
+
+```
+[1, 2, 2, 2, 2, 3, 4, 5]
+```
+
+Expected output: `4`
+
+When we find the target:
+
+- Save its index.
+- Continue searching in the right half.
+
+```
+function lastOccurrence(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    let answer = -1;
+
+    while (left <= right) {
+        const mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] === target) {
+            answer = mid;
+            left = mid + 1;
+        } else if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return answer;
+}
+```
+
+Output: `4`
+
+Both first and last occurrence searches take O(log n) time and O(1) auxiliary space.
+
+### **Count occurrences of an element**
+
+Once you know the first and last occurrence, counting becomes easy.
+
+Formula:
+
+Count = LastIndex - FirstIndex + 1
+
+```
+function countOccurrences(arr, target) {
+    const first = firstOccurrence(arr, target);
+
+    if (first === -1) {
+        return 0;
+    }
+
+    const last = lastOccurrence(arr, target);
+
+    return last - first + 1;
+}
+```
+
+For target `2`:
+
+4 - 1 + 1 = 4
+
+Output: `4`
+
+Complexity: O(log n) time.
+
+### **Lower Bound**
+
+This is an important binary search concept.
+
+**Definition:** Lower Bound is the first index where the array value is greater than or equal to the target.
+
+Example:
+
+```
+const arr = [1, 3, 3, 5, 7, 9];
+const target = 4;
+```
+
+Expected output: `3`
+
+Why?
+
+- Index 0 → 1, less than 4.
+- Index 1 → 3, less than 4.
+- Index 2 → 3, less than 4.
+- Index 3 → 5, greater than or equal to 4.
+
+Therefore, the answer is index 3.
+
+```
+function lowerBound(arr, target) {
+    let left = 0;
+    let right = arr.length;
+
+    while (left < right) {
+        const mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] >= target) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    return left;
+}
+```
+
+Notice two differences from ordinary binary search:
+
+- `right = arr.length`, not `arr.length - 1`.
+- The loop condition is `left < right`.
+
+If every element is smaller than the target, lower bound returns `arr.length`.
+
+For example:
+
+```
+lowerBound([1, 2, 3], 5);
+```
+
+Output: `3`
+
+This means no element is greater than or equal to 5.
+
+### **Upper Bound**
+
+**Definition:** Upper Bound is the first index where the array value is strictly greater than the target.
+
+Example:
+
+```
+const arr = [1, 3, 3, 5, 7, 9];
+const target = 3;
+```
+
+Expected output: `3`
+
+Index 3 contains 5, the first element greater than 3.
+
+```
+function upperBound(arr, target) {
+    let left = 0;
+    let right = arr.length;
+
+    while (left < right) {
+        const mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] > target) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    return left;
+}
+```
+
+**Lower Bound vs Upper Bound**
+
+| Concept     | Condition          | Meaning                                     |
+| ----------- | ------------------ | ------------------------------------------- |
+| Lower Bound | `arr[i] >= target` | First value greater than or equal to target |
+| Upper Bound | `arr[i] > target`  | First value strictly greater than target    |
+
+You can also count occurrences using:
+
+Count = UpperBound - LowerBound
+
+For `[1, 3, 3, 5, 7, 9]` and target 3:
+
+- Lower Bound = 1
+- Upper Bound = 3
+- Count = 3 - 1 = 2
+
+### **Search in a rotated sorted array**
+
+**Question:** A sorted array has been rotated. Find the target's index.
+
+```
+const arr = [4, 5, 6, 7, 0, 1, 2];
+const target = 0;
+```
+
+Expected output: `4`
+
+First understand rotation:
+
+Original:
+
+```
+[0, 1, 2, 4, 5, 6, 7]
+```
+
+After rotation:
+
+```
+[4, 5, 6, 7, 0, 1, 2]
+```
+
+**Key observation**
+
+At every binary search step, at least one half is sorted when all values are distinct.
+
+We identify the sorted half and check whether the target lies inside it.
+
+```
+function searchRotated(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left <= right) {
+        const mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] === target) {
+            return mid;
+        }
+
+        // Left half is sorted
+        if (arr[left] <= arr[mid]) {
+            if (
+                target >= arr[left] &&
+                target < arr[mid]
+            ) {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        }
+
+        // Right half is sorted
+        else {
+            if (
+                target > arr[mid] &&
+                target <= arr[right]
+            ) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+    }
+
+    return -1;
+}
+```
+
+Dry run:
+
+| Left | Mid | Right | Mid value | Action                                    |
+| ---- | --- | ----- | --------- | ----------------------------------------- |
+| 0    | 3   | 6     | 7         | Left half sorted, target is in right half |
+| 4    | 5   | 6     | 1         | Left half sorted, target is in left half  |
+| 4    | 4   | 4     | 0         | Found                                     |
+
+Output: `4`
+
+Complexity:
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+This implementation assumes distinct elements. With duplicates, some cases require shrinking the search boundaries and worst-case time can become O(n).
+
+### **Search in a 2D sorted matrix**
+
+**Question:** Each row is sorted, and the first element of each row is greater than the last element of the previous row. Find a target.
+
+```
+const matrix = [
+    [1, 3, 5, 7],
+    [10, 11, 16, 20],
+    [23, 30, 34, 60]
+];
+
+const target = 16;
+```
+
+Expected output: `true`
+
+**Important observation**
+
+We can treat the matrix as one sorted array without physically converting it.
+
+For a matrix with:
+
+- `rows` rows
+- `cols` columns
+
+Convert a virtual index into row and column:
+
+row =  mid / cols 
+
+col = mid mod cols
+
+```
+function searchMatrix(matrix, target) {
+    const rows = matrix.length;
+
+    if (rows === 0) {
+        return false;
+    }
+
+    const cols = matrix[0].length;
+
+    if (cols === 0) {
+        return false;
+    }
+
+    let left = 0;
+    let right = rows * cols - 1;
+
+    while (left <= right) {
+        const mid = Math.floor((left + right) / 2);
+
+        const row = Math.floor(mid / cols);
+        const col = mid % cols;
+
+        const value = matrix[row][col];
+
+        if (value === target) {
+            return true;
+        }
+
+        if (value < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return false;
+}
+```
+
+Complexity:
+
+- Time: O(log(rows × cols))
+- Auxiliary space: O(1)
+
+This method assumes the matrix follows the specific global ordering described above.
+
+## **Binary Search interview revision**
+
+| Problem              | Complexity                |
+| -------------------- | ------------------------- |
+| Normal binary search | O(log n)                  |
+| First occurrence     | O(log n)                  |
+| Last occurrence      | O(log n)                  |
+| Count occurrences    | O(log n)                  |
+| Lower Bound          | O(log n)                  |
+| Upper Bound          | O(log n)                  |
+| Rotated sorted array | O(log n), distinct values |
+| Sorted 2D matrix     | O(log(rows × cols))       |
+
+### **Common interview questions**
+
+**Q1. Why does binary search require sorted data?**
+
+Because it uses ordering to eliminate half of the remaining search space.
+
+**Q2. Why do we use&#x20;**`left + Math.floor((right - left) / 2)`**&#x20;in some implementations?**
+
+It avoids potential integer overflow in languages with fixed-width integers. JavaScript numbers do not have the same 32-bit integer overflow issue, but this formula is still a good habit.
+
+**Q3. What is the difference between lower bound and upper bound?**
+
+Lower Bound finds the first value greater than or equal to the target. Upper Bound finds the first value strictly greater than the target.
+
+**Q4. Can binary search work on answers rather than array elements?**
+
+Yes. This is called Binary Search on Answer. It works when the answer space is ordered and a feasibility condition changes monotonically from false to true, or true to false.
+
+Examples include:
+
+- Minimum capacity to ship packages within D days.
+- Minimum eating speed to finish bananas within H hours.
+- Minimum time required to complete a task.
+
+
+## **Part 8: Binary Search on Answer**
+
+In normal binary search, you search for a target inside a sorted array.
+
+In Binary Search on Answer, you search for the smallest or largest value that satisfies a condition.
+
+### **Understanding the concept**
+
+Suppose you need to find the minimum capacity required to ship packages within 5 days.
+
+Possible capacities might be:
+
+```
+1  2  3  4  5  6  7  8  9  10 ...
+```
+
+Some capacities fail. Others succeed.
+
+If a capacity works, every larger capacity also works.
+
+This creates a monotonic pattern:
+
+```
+Capacity:  1  2  3  4  5  6  7  8  9  10
+Works?     N  N  N  N  Y  Y  Y  Y  Y  Y
+```
+
+We need the first `Y`.
+
+Instead of testing every capacity, we use binary search.
+
+### **Problem: Minimum eating speed**
+
+This is a popular interview problem.
+
+A person has several piles of bananas. They must finish all piles within `h` hours.
+
+They eat at a fixed speed of `k` bananas per hour.
+
+If a pile has fewer bananas than their speed, they finish that pile in one hour.
+
+**Input:**
+
+```
+const piles = [3, 6, 7, 11];
+const h = 8;
+```
+
+Find the minimum integer eating speed.
+
+**Answer:**
+
+```
+4
+```
+
+Why?
+
+At speed 4:
+
+| Pile  | Hours required |
+| ----- | -------------- |
+| 3     | 1              |
+| 6     | 2              |
+| 7     | 2              |
+| 11    | 3              |
+| Total | 8              |
+
+Speed 4 finishes all piles within 8 hours.
+
+Speed 3 requires:
+
+`1 + 2 + 3 + 4 = 10 hours`
+
+So speed 3 is too slow.
+
+### **Brute-force approach**
+
+Try every possible speed from 1 to the largest pile.
+
+```
+function minEatingSpeedBrute(piles, h) {
+    const maxPile = Math.max(...piles);
+
+    for (let speed = 1; speed <= maxPile; speed++) {
+        let hours = 0;
+
+        for (const pile of piles) {
+            hours += Math.ceil(pile / speed);
+        }
+
+        if (hours <= h) {
+            return speed;
+        }
+    }
+
+    return -1;
+}
+```
+
+Let:
+
+- n = number of piles
+- m = largest pile
+
+Complexity:
+
+- Time: O(n × m)
+- Auxiliary space: O(1)
+
+This is inefficient when the largest pile is huge.
+
+### **Optimized approach: Binary Search**
+
+Search between:
+
+- Minimum speed = 1
+- Maximum speed = largest pile
+
+For each middle speed, calculate the total hours.
+
+If the required hours are within the limit, try a smaller speed.
+
+Otherwise, increase the speed.
+
+```
+function minEatingSpeed(piles, h) {
+    let left = 1;
+    let right = Math.max(...piles);
+
+    let answer = right;
+
+    while (left <= right) {
+        const mid = Math.floor(left + (right - left) / 2);
+
+        let hours = 0;
+
+        for (const pile of piles) {
+            hours += Math.ceil(pile / mid);
+        }
+
+        if (hours <= h) {
+            answer = mid;
+            right = mid - 1;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    return answer;
+}
+```
+
+### **Dry run**
+
+Input:
+
+```
+piles = [3, 6, 7, 11]
+h = 8
+```
+
+Search range: 1 to 11.
+
+| Left | Right | Mid speed | Required hours | Action                   |
+| ---- | ----- | --------- | -------------- | ------------------------ |
+| 1    | 11    | 6         | 6              | Works. Search smaller    |
+| 1    | 5     | 3         | 10             | Too slow. Increase speed |
+| 4    | 5     | 4         | 8              | Works. Save answer       |
+| 4    | 3     | -         | -              | Stop                     |
+
+Final answer: `4`
+
+Complexity:
+
+- Time: O(n log m)
+- Auxiliary space: O(1)
+
+The binary search takes O(log m) iterations. Each iteration checks all n piles.
+
+### **Problem: Minimum capacity to ship packages**
+
+**Question:** You have packages with different weights. Ship them in the given order within D days.
+
+Find the minimum ship capacity required.
+
+```
+const weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const days = 5;
+```
+
+Expected output:
+
+```
+15
+```
+
+Why?
+
+With capacity 15, the shipments can be:
+
+| Day | Packages      | Total weight |
+| --- | ------------- | ------------ |
+| 1   | 1, 2, 3, 4, 5 | 15           |
+| 2   | 6, 7          | 13           |
+| 3   | 8             | 8            |
+| 4   | 9             | 9            |
+| 5   | 10            | 10           |
+
+A capacity below 15 cannot finish all packages within 5 days.
+
+**Step 1: Find the search range**
+
+Minimum capacity:
+
+The heaviest package, because one package must fit on the ship.
+
+```
+Math.max(...weights)
+```
+
+Maximum capacity:
+
+The sum of all weights, because we could ship everything in one day.
+
+```
+weights.reduce((sum, weight) => sum + weight, 0)
+```
+
+**Step 2: Write a feasibility function**
+
+This function checks how many days a given capacity requires.
+
+```
+function daysRequired(weights, capacity) {
+    let days = 1;
+    let currentLoad = 0;
+
+    for (const weight of weights) {
+        if (currentLoad + weight > capacity) {
+            days++;
+            currentLoad = 0;
+        }
+
+        currentLoad += weight;
+    }
+
+    return days;
+}
+```
+
+**Step 3: Apply binary search**
+
+```
+function shipWithinDays(weights, D) {
+    let left = Math.max(...weights);
+
+    let right = weights.reduce(
+        (sum, weight) => sum + weight,
+        0
+    );
+
+    let answer = right;
+
+    while (left <= right) {
+        const capacity = Math.floor(
+            left + (right - left) / 2
+        );
+
+        const requiredDays = daysRequired(
+            weights,
+            capacity
+        );
+
+        if (requiredDays <= D) {
+            answer = capacity;
+            right = capacity - 1;
+        } else {
+            left = capacity + 1;
+        }
+    }
+
+    return answer;
+}
+```
+
+Complexity:
+
+Let:
+
+- n = number of packages
+- S = sum of all package weights
+
+Time: O(n log S)
+
+Auxiliary space: O(1)
+
+### **How to recognize Binary Search on Answer**
+
+Look for phrases such as:
+
+- Minimum possible capacity.
+- Maximum possible minimum distance.
+- Minimum time required.
+- Smallest speed to finish a task.
+- Maximum minimum allocation.
+- Find the smallest value satisfying a condition.
+
+Ask yourself:
+
+1. Is there a range of possible answers?
+2. Can I check whether a particular answer is valid?
+3. If one answer works, do larger or smaller answers also work?
+4. Does this create a monotonic true/false pattern?
+
+If yes, Binary Search on Answer is worth considering.
+
+### **Common interview questions**
+
+**Q1. Why do we use binary search instead of trying every answer?**
+
+Because binary search eliminates half of the possible answers in each iteration.
+
+**Q2. What is a feasibility function?**
+
+A function that checks whether a particular candidate answer satisfies the problem's constraints.
+
+For the banana problem:
+
+```
+hours <= h
+```
+
+For the shipping problem:
+
+```
+requiredDays <= D
+```
+
+**Q3. Why do we save the answer and continue searching?**
+
+Because we want the minimum valid answer. Once we find a valid value, we search the smaller half for a better answer.
+
+**Q4. Does Binary Search on Answer require a sorted array?**
+
+No. It requires an ordered answer space and a monotonic feasibility condition. The input array itself does not need to be sorted.
+
+## **Important distinction**
+
+| Normal Binary Search       | Binary Search on Answer                 |
+| -------------------------- | --------------------------------------- |
+| Searches array elements    | Searches possible answers               |
+| Usually needs sorted input | Needs monotonic feasibility             |
+| Checks `arr[mid]`          | Checks whether `mid` is valid           |
+| Returns target position    | Returns minimum or maximum valid answer |
