@@ -16392,3 +16392,314 @@ Complexity:
 
 - Time: O(n).
 - Auxiliary space: O(1).
+
+
+## **Arrays**
+
+### **1. What is an array?**
+
+An array is a data structure used to store multiple values in a single variable.
+
+Without an array:
+
+```
+let employee1 = "Rahul";
+let employee2 = "Priya";
+let employee3 = "Arun";
+```
+
+With an array:
+
+```
+let employees = ["Rahul", "Priya", "Arun"];
+```
+
+You access each element using its index.
+
+```
+console.log(employees[0]); // Rahul
+console.log(employees[1]); // Priya
+console.log(employees[2]); // Arun
+```
+
+**Important:** JavaScript arrays use zero-based indexing.
+
+The first element is at index `0`, not index `1`.
+
+**Array memory illustration**
+
+## **Rahul**
+
+Index 0
+
+## **Priya**
+
+Index 1
+
+## **Arun**
+
+Index 2
+
+## **Sneha**
+
+Index 3
+
+Conceptual illustration. JavaScript does not guarantee that all array elements occupy consecutive physical memory locations.
+
+### **How do arrays work internally?**
+
+In languages such as C, a traditional array stores elements in a contiguous block of memory. This makes index-based access efficient.
+
+For example, suppose:
+
+- Starting memory address = 1000
+- Each element occupies 4 bytes.
+- You want the element at index 3.
+
+The address calculation is:
+
+1000 + (3 * 4) = 1012
+
+The computer calculates the location directly.
+
+JavaScript arrays are different. They are dynamic objects with array-specific behavior. Engines often optimize arrays for fast indexed access, but they do not guarantee contiguous storage.
+
+### **Important array operations and complexities**
+
+| Operation             | Example       | Typical time   |
+| --------------------- | ------------- | -------------- |
+| Access                | `arr[2]`      | O(1)           |
+| Update                | `arr[2] = 50` | O(1)           |
+| Add at end            | `push()`      | O(1) amortized |
+| Remove from end       | `pop()`       | O(1)           |
+| Add at beginning      | `unshift()`   | O(n)           |
+| Remove from beginning | `shift()`     | O(n)           |
+| Search                | `includes()`  | O(n)           |
+| Traverse              | `for` loop    | O(n)           |
+
+These are typical complexities. JavaScript engine implementation and array structure can affect individual operations.
+
+### **Accessing and updating elements**
+
+```
+let numbers = [10, 20, 30, 40, 50];
+
+// Access
+console.log(numbers[2]); // 30
+
+// Update
+numbers[2] = 100;
+
+console.log(numbers); 
+// [10, 20, 100, 40, 50]
+```
+
+Dry run:
+
+1. `numbers[2]` accesses the third element.
+2. Its value is `30`.
+3. `numbers[2] = 100` replaces `30` with `100`.
+4. The array length remains `5`.
+
+Time complexity: O(1) for each indexed operation.
+
+### **Inserting elements**
+
+**A. Insert at the end**
+
+```
+let arr = [10, 20, 30];
+
+arr.push(40);
+
+console.log(arr);
+// [10, 20, 30, 40]
+```
+
+`push()` adds an element at the end.
+
+Amortized time complexity: O(1).
+
+**B. Insert at the beginning**
+
+```
+let arr = [10, 20, 30];
+
+arr.unshift(5);
+
+console.log(arr);
+// [5, 10, 20, 30]
+```
+
+Why O(n)?
+
+The existing elements need to move to higher indexes.
+
+**C. Insert at a specific index**
+
+```
+let arr = [10, 20, 40, 50];
+
+arr.splice(2, 0, 30);
+
+console.log(arr);
+// [10, 20, 30, 40, 50]
+```
+
+Understand the arguments:
+
+```
+arr.splice(startIndex, deleteCount, newElement);
+```
+
+Here:
+
+- `2`: Start at index 2.
+- `0`: Delete zero elements.
+- `30`: Insert 30.
+
+Time complexity: O(n) in the general case because elements might need to shift.
+
+### **Deleting elements**
+
+**A. Delete from the end**
+
+```
+let arr = [10, 20, 30, 40];
+
+arr.pop();
+
+console.log(arr);
+// [10, 20, 30]
+```
+
+Time: O(1).
+
+**B. Delete from the beginning**
+
+```
+let arr = [10, 20, 30, 40];
+
+arr.shift();
+
+console.log(arr);
+// [20, 30, 40]
+```
+
+Time: O(n).
+
+**C. Delete from a specific index**
+
+```
+let arr = [10, 20, 30, 40];
+
+arr.splice(1, 1);
+
+console.log(arr);
+// [10, 30, 40]
+```
+
+This removes one element starting at index 1.
+
+Time: O(n) in the general case.
+
+## **Interview questions with answers**
+
+**Q1. Why is accessing an array element O(1)?**
+
+Because the index identifies the element directly. The system does not need to search through every preceding element.
+
+**Q2. Why is insertion at the beginning O(n)?**
+
+Existing elements need to shift to make room for the new element.
+
+**Q3. What is the difference between&#x20;**`push()`**&#x20;and&#x20;**`unshift()`**?**
+
+- `push()` adds an element at the end.
+- `unshift()` adds an element at the beginning.
+
+**Q4. What is the difference between&#x20;**`pop()`**&#x20;and&#x20;**`shift()`**?**
+
+- `pop()` removes the last element.
+- `shift()` removes the first element.
+
+**Q5. Does&#x20;**`splice()`**&#x20;modify the original array?**
+
+Yes. `splice()` changes the original array.
+
+**Q6. Does&#x20;**`slice()`**&#x20;modify the original array?**
+
+No. `slice()` returns a shallow copy of the selected portion.
+
+```
+let arr = [10, 20, 30, 40];
+
+let result = arr.slice(1, 3);
+
+console.log(result); // [20, 30]
+console.log(arr);    // [10, 20, 30, 40]
+```
+
+## **Practice questions with answers**
+
+**Q7. What is the output?**
+
+```
+let arr = [5, 10, 15];
+
+arr.push(20);
+arr.unshift(1);
+arr.pop();
+
+console.log(arr);
+```
+
+Answer:
+
+```
+[1, 5, 10, 15]
+```
+
+**Q8. What is the output?**
+
+```
+let arr = [10, 20, 30, 40];
+
+arr.splice(1, 2, 99);
+
+console.log(arr);
+```
+
+Answer:
+
+```
+[10, 99, 40]
+```
+
+Explanation:
+
+- Start at index 1.
+- Delete 2 elements: `20` and `30`.
+- Insert `99`.
+
+**Q9. What is the output?**
+
+```
+let arr = [1, 2, 3, 4];
+
+let result = arr.slice(1, 3);
+
+result.push(100);
+
+console.log(arr);
+console.log(result);
+```
+
+Answer:
+
+```
+[1, 2, 3, 4]
+[2, 3, 100]
+```
+
+The original array remains unchanged.
