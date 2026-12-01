@@ -32720,3 +32720,773 @@ Some fresh oranges never become rotten.
 Answer: O(R × C).
 
 Each cell is examined and enters the queue at most once.
+
+## **Queue Part 14: Flood Fill Algorithm**
+
+Flood Fill is a common graph and grid problem. It uses BFS or DFS to visit all connected cells that share the same starting color.
+
+### **Understand the problem**
+
+You receive:
+
+- A 2D image represented by a grid.
+- A starting cell `(sr, sc)`.
+- A new color.
+
+Change the starting cell and every connected cell with the same original color to the new color.
+
+Only horizontal and vertical neighbors count. Diagonal cells do not count.
+
+Example:
+
+Before:
+
+```
+1 1 1
+1 1 0
+1 0 1
+```
+
+Start at `(1, 1)`. New color = `2`.
+
+After:
+
+```
+2 2 2
+2 2 0
+2 0 1
+```
+
+The bottom-right `1` remains unchanged. It is not connected to the starting cell through matching horizontal or vertical neighbors.
+
+### **BFS approach**
+
+Use a queue to visit connected cells.
+
+Steps:
+
+1. Store the starting cell's original color.
+2. If the original color already equals the new color, return the grid.
+3. Change the starting cell to the new color.
+4. Add its position to the queue.
+5. Remove cells from the queue one by one.
+6. Check their four neighbors.
+7. If a neighbor has the original color, recolor it and add it to the queue.
+8. Stop when the queue is empty.
+
+### **JavaScript solution using BFS**
+
+```
+
+function floodFill(image, sr, sc, newColor) {
+    const rows = image.length;
+    const cols = image[0].length;
+
+    const originalColor = image[sr][sc];
+
+    // No change is needed
+    if (originalColor === newColor) {
+        return image;
+    }
+
+    const queue = [[sr, sc]];
+    let front = 0;
+
+    // Recolor immediately to mark this cell as visited
+    image[sr][sc] = newColor;
+
+    const directions = [
+        [-1, 0], // up
+        [1, 0],  // down
+        [0, -1], // left
+        [0, 1]   // right
+    ];
+
+    while (front < queue.length) {
+        const [row, col] = queue[front];
+        front++;
+
+        for (const [dr, dc] of directions) {
+            const newRow = row + dr;
+            const newCol = col + dc;
+
+            // Check grid boundaries
+            if (
+                newRow >= 0 &&
+                newRow < rows &&
+                newCol >= 0 &&
+                newCol < cols &&
+                image[newRow][newCol] === originalColor
+            ) {
+                image[newRow][newCol] = newColor;
+                queue.push([newRow, newCol]);
+            }
+        }
+    }
+
+    return image;
+}
+
+const image = [
+    [1, 1, 1],
+    [1, 1, 0],
+    [1, 0, 1]
+];
+
+console.log(floodFill(image, 1, 1, 2));
+
+```
+
+Output:
+
+```
+[
+  [2, 2, 2],
+  [2, 2, 0],
+  [2, 0, 1]
+]
+```
+
+We change each cell to the new color as soon as we enqueue it. This prevents the same cell from entering the queue multiple times.
+
+### **Dry run**
+
+Starting cell: `(1, 1)`
+
+Original color: `1`
+
+New color: `2`
+
+| Step | Cell processed | Action      |
+| ---- | -------------- | ----------- |
+| 1    | `(1,1)`        | Change to 2 |
+| 2    | `(0,1)`        | Change to 2 |
+| 3    | `(1,0)`        | Change to 2 |
+| 4    | `(0,0)`        | Change to 2 |
+| 5    | `(0,2)`        | Change to 2 |
+| 6    | `(2,0)`        | Change to 2 |
+
+The queue eventually becomes empty. All connected cells have been recolored.
+
+### **Complexity analysis**
+
+Let `R` be the number of rows and `C` be the number of columns.
+
+- Time complexity: `O(R × C)` in the worst case. Every cell is visited at most once, and each cell checks four directions.
+- Auxiliary space: `O(R × C)` in the worst case for the queue.
+- The input grid is modified directly. We do not create another grid.
+
+### **DFS alternative**
+
+You can solve the same problem using recursion.
+
+```
+
+function floodFillDFS(image, sr, sc, newColor) {
+    const rows = image.length;
+    const cols = image[0].length;
+    const originalColor = image[sr][sc];
+
+    if (originalColor === newColor) {
+        return image;
+    }
+
+    function dfs(row, col) {
+        // Stop if outside the grid
+        if (
+            row < 0 || row >= rows ||
+            col < 0 || col >= cols
+        ) {
+            return;
+        }
+
+        // Stop if the cell has a different color
+        if (image[row][col] !== originalColor) {
+            return;
+        }
+
+        image[row][col] = newColor;
+
+        dfs(row - 1, col); // up
+        dfs(row + 1, col); // down
+        dfs(row, col - 1); // left
+        dfs(row, col + 1); // right
+    }
+
+    dfs(sr, sc);
+
+    return image;
+}
+
+```
+
+DFS also takes `O(R × C)` time. Its recursion stack takes up to `O(R × C)` space in the worst case. For a very large grid, recursive DFS risks a call-stack overflow. BFS avoids that particular recursion limit.
+
+### **Interview questions with answers**
+
+**Q1. Why do we check whether the original color equals the new color?**
+
+Answer: If both colors are equal, recoloring does not change anything. Without this check, the algorithm might keep treating already processed cells as unvisited and repeatedly enqueue them.
+
+**Q2. Why do we recolor a cell when adding it to the queue, rather than when removing it?**
+
+Answer: Recoloring immediately marks it as visited. Otherwise, two neighboring cells might both enqueue the same cell before it gets processed.
+
+**Q3. Why do we check only four directions?**
+
+Answer: The standard Flood Fill problem defines connectivity through up, down, left and right. Diagonal cells are not connected unless the problem explicitly says otherwise.
+
+**Q4. Can we use a separate visited matrix?**
+
+Answer: Yes. A separate matrix records visited cells while leaving the original grid unchanged. It requires another `O(R × C)` space. Recoloring the input grid avoids that extra matrix.
+
+**Q5. When would you choose BFS over DFS?**
+
+Answer: Both work for Flood Fill. BFS avoids recursion-depth problems. DFS often has simpler recursive code. For large grids in JavaScript, iterative BFS or iterative DFS is safer than deep recursion.
+
+## **Queue Part 15: Shortest Path in a Binary Matrix**
+
+This problem uses BFS to find the shortest path from the top-left cell to the bottom-right cell.
+
+### **Understand the problem**
+
+You receive a square grid:
+
+- `0` means the cell is open.
+- `1` means the cell is blocked.
+- You start at the top-left cell.
+- You must reach the bottom-right cell.
+- You can move in eight directions: horizontal, vertical and diagonal.
+
+Return the shortest path length, measured by the number of cells in the path. Return `-1` if no valid path exists.
+
+Example:
+
+```
+0 1
+1 0
+```
+
+Output:
+
+```
+2
+```
+
+You can move diagonally from `(0,0)` to `(1,1)`. Both cells are open, so the path length is 2.
+
+### **Why BFS?**
+
+BFS explores cells level by level.
+
+- Level 1: Starting cell.
+- Level 2: Cells one move away.
+- Level 3: Cells two moves away.
+
+The first time BFS reaches the destination, it has found the shortest path because every move has equal cost.
+
+### **JavaScript solution**
+
+```
+
+function shortestPathBinaryMatrix(grid) {
+    const n = grid.length;
+
+    // Start or destination is blocked
+    if (n === 0 || grid[0][0] === 1 || grid[n - 1][n - 1] === 1) {
+        return -1;
+    }
+
+    if (n === 1) {
+        return 1;
+    }
+
+    const directions = [
+        [-1, -1], [-1, 0], [-1, 1],
+        [0, -1],           [0, 1],
+        [1, -1],  [1, 0],  [1, 1]
+    ];
+
+    const queue = [[0, 0, 1]];
+    let front = 0;
+
+    // Mark starting cell as visited
+    grid[0][0] = 1;
+
+    while (front < queue.length) {
+        const [row, col, distance] = queue[front];
+        front++;
+
+        for (const [dr, dc] of directions) {
+            const newRow = row + dr;
+            const newCol = col + dc;
+
+            if (
+                newRow >= 0 &&
+                newRow < n &&
+                newCol >= 0 &&
+                newCol < n &&
+                grid[newRow][newCol] === 0
+            ) {
+                // Destination reached
+                if (newRow === n - 1 && newCol === n - 1) {
+                    return distance + 1;
+                }
+
+                // Mark visited and add to queue
+                grid[newRow][newCol] = 1;
+                queue.push([newRow, newCol, distance + 1]);
+            }
+        }
+    }
+
+    return -1;
+}
+
+const grid = [
+    [0, 0, 0],
+    [1, 1, 0],
+    [1, 1, 0]
+];
+
+console.log(shortestPathBinaryMatrix(grid)); // 4
+
+```
+
+This implementation modifies the grid to mark visited cells. If you need to preserve the input, use a separate visited matrix.
+
+### **Dry run**
+
+Input:
+
+```
+0 0 0
+1 1 0
+1 1 0
+```
+
+Start at `(0,0)` with distance `1`.
+
+One shortest route is:
+
+```
+(0,0) → (0,1) → (1,2) → (2,2)
+```
+
+Output: 4
+
+The path contains four cells, so the answer is 4.
+
+### **Complexity**
+
+For an `N × N` grid:
+
+- Time: `O(N²)`. Each cell is visited at most once and checks eight directions.
+- Auxiliary space: `O(N²)` for the queue in the worst case.
+
+### **Interview questions with answers**
+
+**Q1. Why is BFS preferred over DFS for shortest path in this problem?**
+
+Answer: BFS explores paths in increasing order of distance. The first time it reaches the destination, it has found the shortest path. DFS does not guarantee this.
+
+**Q2. Why do we mark a cell as visited when adding it to the queue?**
+
+Answer: This prevents other cells from adding the same cell again. It avoids duplicate processing.
+
+**Q3. Why are there eight directions instead of four?**
+
+Answer: This specific problem allows diagonal movement. Always follow the movement rules in the problem statement.
+
+**Q4. What happens if the starting cell is blocked?**
+
+Answer: No valid path exists. Return `-1`.
+
+**Q5. What if the grid contains only one cell?**
+
+Answer: If that cell is open, the shortest path length is `1`, because the starting cell is also the destination.
+
+## **Queue Part 16: Cycle Detection in a 2D Grid**
+
+This problem asks whether a grid contains a cycle formed by adjacent cells with the same character.
+
+### **Understand the problem**
+
+Example:
+
+```
+a a a
+a b a
+a a a
+```
+
+The `a` cells form a cycle around the center `b`.
+
+A cycle must:
+
+- Contain at least four cells.
+- Use horizontal or vertical movement.
+- Visit cells with the same character.
+- Return to an already visited cell without immediately going back to its parent.
+
+### **BFS approach**
+
+For each unvisited cell:
+
+1. Start BFS from that cell.
+2. Store its row, column and parent position.
+3. Visit adjacent cells with the same character.
+4. If you reach an already visited matching cell that is not the current cell's parent, a cycle exists.
+
+Why check the parent?
+
+Suppose you move from cell A to cell B. When processing B, you will see A again. That is normal. It is not a cycle. A cycle exists only when you find a visited matching neighbor other than the parent.
+
+### **JavaScript solution**
+
+```
+
+function containsCycle(grid) {
+    const rows = grid.length;
+    const cols = grid[0].length;
+
+    const visited = Array.from(
+        { length: rows },
+        () => Array(cols).fill(false)
+    );
+
+    const directions = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+    ];
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (visited[r][c]) continue;
+
+            const queue = [[r, c, -1, -1]];
+            let front = 0;
+
+            visited[r][c] = true;
+
+            while (front < queue.length) {
+                const [row, col, parentRow, parentCol] =
+                    queue[front++];
+
+                for (const [dr, dc] of directions) {
+                    const nr = row + dr;
+                    const nc = col + dc;
+
+                    if (
+                        nr < 0 || nr >= rows ||
+                        nc < 0 || nc >= cols ||
+                        grid[nr][nc] !== grid[row][col]
+                    ) {
+                        continue;
+                    }
+
+                    // Ignore the edge back to the parent
+                    if (nr === parentRow && nc === parentCol) {
+                        continue;
+                    }
+
+                    if (visited[nr][nc]) {
+                        return true;
+                    }
+
+                    visited[nr][nc] = true;
+                    queue.push([nr, nc, row, col]);
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+const grid = [
+    ["a", "a", "a"],
+    ["a", "b", "a"],
+    ["a", "a", "a"]
+];
+
+console.log(containsCycle(grid)); // true
+
+```
+
+### **Complexity**
+
+Let `R` be the number of rows and `C` the number of columns.
+
+- Time: `O(R × C)`.
+- Auxiliary space: `O(R × C)` for the visited matrix and queue.
+
+Each cell enters the BFS queue at most once.
+
+### **Interview questions with answers**
+
+**Q1. Why do we need a parent check?**
+
+Answer: In an undirected grid, every connection works in both directions. When moving from A to B, B sees A as a neighbor. Without the parent check, every normal connection would look like a cycle.
+
+**Q2. Why do we need a visited matrix?**
+
+Answer: It prevents processing the same cell repeatedly and helps identify a connection to an already explored cell.
+
+**Q3. Why must all cells in the cycle have the same character?**
+
+Answer: That is part of this problem's definition of a valid cycle. A connection to a different character does not belong to the same cycle.
+
+**Q4. Why do we start BFS from every unvisited cell?**
+
+Answer: The grid might contain multiple disconnected regions. Starting from every unvisited cell ensures we examine all of them.
+
+## **Queue Part 17: Word Ladder**
+
+Word Ladder is a classic BFS interview problem. It applies shortest-path thinking to words instead of grid cells.
+
+### **Understand the problem**
+
+You receive:
+
+- `beginWord`
+- `endWord`
+- A list called `wordList`
+
+You must transform the beginning word into the ending word.
+
+Rules:
+
+- Change exactly one character per step.
+- Every intermediate word must exist in `wordList`.
+- All words have the same length.
+
+Example:
+
+```
+beginWord = "hit"
+endWord   = "cog"
+
+wordList = [
+    "hot", "dot", "dog",
+    "lot", "log", "cog"
+]
+```
+
+One valid transformation is:
+
+```
+hit → hot → dot → dog → cog
+```
+
+Output:
+
+```
+5
+```
+
+The answer counts all words in the sequence, including the beginning and ending words.
+
+### **Why BFS?**
+
+Think of each word as a graph node.
+
+Two words have an edge between them if they differ by exactly one character.
+
+For example:
+
+```
+hit → hot
+hot → dot
+hot → lot
+dot → dog
+lot → log
+dog → cog
+log → cog
+```
+
+BFS explores transformations one step at a time. The first time it reaches `endWord`, it has found the shortest transformation sequence.
+
+### **JavaScript solution using character replacement**
+
+```
+
+function ladderLength(beginWord, endWord, wordList) {
+    const wordSet = new Set(wordList);
+
+    if (!wordSet.has(endWord)) {
+        return 0;
+    }
+
+    const queue = [[beginWord, 1]];
+    let front = 0;
+
+    // Prevent revisiting the starting word
+    wordSet.delete(beginWord);
+
+    while (front < queue.length) {
+        const [word, steps] = queue[front++];
+
+        if (word === endWord) {
+            return steps;
+        }
+
+        for (let i = 0; i < word.length; i++) {
+            for (let code = 97; code <= 122; code++) {
+                const char = String.fromCharCode(code);
+
+                if (char === word[i]) continue;
+
+                const nextWord =
+                    word.slice(0, i) +
+                    char +
+                    word.slice(i + 1);
+
+                if (wordSet.has(nextWord)) {
+                    wordSet.delete(nextWord);
+                    queue.push([nextWord, steps + 1]);
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+
+const result = ladderLength(
+    "hit",
+    "cog",
+    ["hot", "dot", "dog", "lot", "log", "cog"]
+);
+
+console.log(result); // 5
+
+```
+
+### **Dry run**
+
+Initial queue:
+
+```
+[["hit", 1]]
+```
+
+Process `"hit"`:
+
+- `"hot"` is in the dictionary.
+- Add `"hot"` with 2 steps.
+
+Queue:
+
+```
+[["hot", 2]]
+```
+
+Process `"hot"`:
+
+- `"dot"` is valid.
+- `"lot"` is valid.
+
+Queue:
+
+```
+[["dot", 3], ["lot", 3]]
+```
+
+Process `"dot"`:
+
+\- `"dog"` is valid.
+
+Queue:
+
+```
+[["lot", 3], ["dog", 4]]
+```
+
+Process `"lot"`:
+
+\- `"log"` is valid.
+
+Queue:
+
+```
+[["dog", 4], ["log", 4]]
+```
+
+Process `"dog"`:
+
+\- `"cog"` is valid.
+
+Queue:
+
+```
+[["log", 4], ["cog", 5]]
+```
+
+Process `"cog"`:
+
+- Destination reached.
+- Return `5`.
+
+### **Complexity analysis**
+
+Let:
+
+- `N` = number of words in the dictionary.
+- `L` = number of characters in each word.
+- `26` = number of lowercase English letters.
+
+For each word, we try up to `26 × L` character replacements. Each replacement constructs a new string, which takes `O(L)` time.
+
+Therefore:
+
+- Time: `O(N × L² × 26)`, commonly written as `O(26NL²)`.
+- Auxiliary space: `O(N × L)` for the queue and dictionary storage, including stored strings.
+
+The factor 26 is constant for a fixed English alphabet.
+
+### **Interview questions with answers**
+
+**Q1. Why is BFS better than DFS for Word Ladder?**
+
+Answer: We need the shortest transformation sequence. BFS explores all sequences with one transformation before exploring sequences with two transformations. DFS does not guarantee the shortest sequence.
+
+**Q2. Why do we use a Set instead of an array for the dictionary?**
+
+Answer: `Set.has()` and `Set.delete()` have typical average `O(1)` lookup and removal. Searching an array takes `O(N)` time.
+
+**Q3. Why remove a word from the Set when adding it to the queue?**
+
+Answer: This marks the word as visited. It prevents the same word from entering the queue repeatedly through different transformation paths.
+
+**Q4. What happens if the ending word is absent from the dictionary?**
+
+Answer: Return `0`. The problem requires every transformed word, including the ending word, to belong to the dictionary.
+
+**Q5. Does the answer count transformations or words?**
+
+Answer: It counts words in the sequence. For example, `hit → hot → dot → dog → cog` has four transformations but five words. The answer is `5`.
+
+**Q6. Can there be multiple shortest transformation sequences?**
+
+Answer: Yes. BFS still returns their common shortest length. If the problem asks for every shortest sequence, we need to store additional parent information and reconstruct all valid paths.
+
+## **Quick comparison of these four problems**
+
+| Problem                        | Main technique        | Time complexity |
+| ------------------------------ | --------------------- | --------------- |
+| Flood Fill                     | BFS / DFS             | O(R × C)        |
+| Shortest Path in Binary Matrix | BFS                   | O(N²)           |
+| Cycle Detection in Grid        | BFS + parent tracking | O(R × C)        |
+| Word Ladder                    | BFS + Set             | O(26NL²)        |
+
+### **Key interview concept**
+
+Recognize the pattern:
+
+- Need to visit connected cells? Use BFS or DFS.
+- Need the shortest path in an unweighted graph? Use BFS.
+- Need to detect a cycle? Track visited nodes and parents, or use graph states depending on the graph.
+- Need the shortest sequence of transformations? Model each valid state as a graph node and use BFS.
