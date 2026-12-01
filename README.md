@@ -22277,3 +22277,565 @@ Dry run:
 | `)`       | Pop `(`, match |
 
 All brackets match in the correct order. The stack is empty at the end, so the result is `true`.
+
+## **Three important coding problems**
+
+## **1. Reverse a string using a stack**
+
+**Problem:** Given a string, return its characters in reverse order.
+
+Input:
+
+```
+"hello"
+```
+
+Output:
+
+```
+"olleh"
+```
+
+### **Approach**
+
+A stack follows LIFO.
+
+If we push each character, the last character inserted comes out first.
+
+Steps:
+
+1. Create an empty stack.
+2. Push every character into it.
+3. Pop characters one by one.
+4. Build the reversed string.
+
+### **JavaScript code**
+
+```
+function reverseString(str) {
+    let stack = [];
+
+    for (let char of str) {
+        stack.push(char);
+    }
+
+    let reversed = "";
+
+    while (stack.length > 0) {
+        reversed += stack.pop();
+    }
+
+    return reversed;
+}
+
+console.log(reverseString("hello"));
+```
+
+Output:
+
+```
+olleh
+```
+
+### **Dry run**
+
+Input: `"CAT"`
+
+| Operation | Stack   | Reversed |
+| --------- | ------- | -------- |
+| Push C    | C       |          |
+| Push A    | C, A    |          |
+| Push T    | C, A, T |          |
+| Pop       | C, A    | T        |
+| Pop       | C       | TA       |
+| Pop       | Empty   | TAC      |
+
+Final answer: `"TAC"`.
+
+### **Complexity**
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+The stack stores n characters.
+
+## **Next Greater Element**
+
+Frequently asked in DSA interviews
+
+**Problem:** For every element in an array, find the first greater element to its right.
+
+If no greater element exists, return `-1`.
+
+Input:
+
+```
+[4, 5, 2, 10, 8]
+```
+
+Output:
+
+```
+[5, 10, 10, -1, -1]
+```
+
+### **Understand the problem**
+
+For each element:
+
+- 4: The next greater element is 5.
+- 5: The next greater element is 10.
+- 2: The next greater element is 10.
+- 10: No greater element exists to its right.
+- 8: No greater element exists to its right.
+
+### **Approach 1: Brute force**
+
+For each element, check every element to its right until you find a greater value.
+
+```
+function nextGreaterBrute(arr) {
+    let result = [];
+
+    for (let i = 0; i < arr.length; i++) {
+        let answer = -1;
+
+        for (let j = i + 1; j < arr.length; j++) {
+            if (arr[j] > arr[i]) {
+                answer = arr[j];
+                break;
+            }
+        }
+
+        result.push(answer);
+    }
+
+    return result;
+}
+
+console.log(nextGreaterBrute([4, 5, 2, 10, 8]));
+```
+
+Output:
+
+```
+[5, 10, 10, -1, -1]
+```
+
+Complexity:
+
+- Time: O(n²) worst case.
+- Auxiliary space: O(1), excluding the output array.
+- Output space: O(n).
+
+### **Approach 2: Optimized using a stack**
+
+We can solve this in O(n) time using a monotonic stack.
+
+A monotonic stack is a stack whose elements remain in a particular order.
+
+Here, we maintain a decreasing stack of values.
+
+**Algorithm:**
+
+1. Create an empty stack.
+2. Create a result array filled with `-1`.
+3. Traverse the input array from right to left.
+4. Remove stack elements smaller than or equal to the current element.
+5. If the stack is not empty, its top is the next greater element.
+6. Push the current element onto the stack.
+
+### **JavaScript code**
+
+```
+function nextGreaterElement(arr) {
+    let stack = [];
+    let result = new Array(arr.length).fill(-1);
+
+    for (let i = arr.length - 1; i >= 0; i--) {
+
+        while (
+            stack.length > 0 &&
+            stack[stack.length - 1] <= arr[i]
+        ) {
+            stack.pop();
+        }
+
+        if (stack.length > 0) {
+            result[i] = stack[stack.length - 1];
+        }
+
+        stack.push(arr[i]);
+    }
+
+    return result;
+}
+
+console.log(nextGreaterElement([4, 5, 2, 10, 8]));
+```
+
+Output:
+
+```
+[5, 10, 10, -1, -1]
+```
+
+### **Detailed dry run**
+
+Input:
+
+```
+[4, 5, 2, 10, 8]
+```
+
+We traverse from right to left.
+
+| Current | Stack before | Action                  | Result |
+| ------- | ------------ | ----------------------- | ------ |
+| 8       | Empty        | Push 8                  | -1     |
+| 10      | [8]          | Remove 8, push 10       | -1     |
+| 2       | [10]         | 10 is greater           | 10     |
+| 5       | [10, 2]      | Remove 2, 10 is greater | 10     |
+| 4       | [10, 5]      | 5 is greater            | 5      |
+
+Final result:
+
+```
+[5, 10, 10, -1, -1]
+```
+
+### **Why is the optimized solution O(n)?**
+
+At first glance, there is a `for` loop and a `while` loop.
+
+But each element:
+
+- Enters the stack once.
+- Leaves the stack at most once.
+
+Therefore, the total number of stack operations is proportional to n.
+
+Time complexity: O(n).
+
+Auxiliary space: O(n).
+
+This is called amortized analysis.
+
+## **Min Stack**
+
+Popular product-company interview problem
+
+**Problem:** Design a stack that supports these operations:
+
+- `push(value)`: Insert an element.
+- `pop()`: Remove the top element.
+- `top()`: Return the top element.
+- `getMin()`: Return the smallest element.
+
+All operations must run in O(1) time.
+
+### **Understand the challenge**
+
+Consider these operations:
+
+```
+push(5);
+push(3);
+push(7);
+push(2);
+```
+
+The stack is:
+
+```
+TOP → 2
+      7
+      3
+      5
+```
+
+The minimum is 2.
+
+Now execute:
+
+```
+pop();
+```
+
+The stack becomes:
+
+```
+TOP → 7
+      3
+      5
+```
+
+The minimum is now 3.
+
+How do we track the minimum efficiently?
+
+A normal stack does not provide direct access to its smallest element.
+
+Scanning the entire stack for every `getMin()` would take O(n).
+
+We need a better approach.
+
+### **Approach: Use two stacks**
+
+Maintain:
+
+1. `stack`: Stores all values.
+2. `minStack`: Stores the minimum value at each corresponding level.
+
+Example:
+
+| Operation | Main stack   | Min stack    |
+| --------- | ------------ | ------------ |
+| push(5)   | [5]          | [5]          |
+| push(3)   | [5, 3]       | [5, 3]       |
+| push(7)   | [5, 3, 7]    | [5, 3, 3]    |
+| push(2)   | [5, 3, 7, 2] | [5, 3, 3, 2] |
+
+Notice that when we push 7, the minimum remains 3.
+
+### **Complete JavaScript code**
+
+```
+class MinStack {
+    constructor() {
+        this.stack = [];
+        this.minStack = [];
+    }
+
+    push(value) {
+        this.stack.push(value);
+
+        if (this.minStack.length === 0) {
+            this.minStack.push(value);
+        } else {
+            let currentMin = this.minStack[
+                this.minStack.length - 1
+            ];
+
+            this.minStack.push(Math.min(value, currentMin));
+        }
+    }
+
+    pop() {
+        if (this.stack.length === 0) {
+            return null;
+        }
+
+        this.minStack.pop();
+
+        return this.stack.pop();
+    }
+
+    top() {
+        if (this.stack.length === 0) {
+            return null;
+        }
+
+        return this.stack[this.stack.length - 1];
+    }
+
+    getMin() {
+        if (this.minStack.length === 0) {
+            return null;
+        }
+
+        return this.minStack[this.minStack.length - 1];
+    }
+}
+```
+
+### **Test the implementation**
+
+```
+let minStack = new MinStack();
+
+minStack.push(5);
+minStack.push(3);
+minStack.push(7);
+minStack.push(2);
+
+console.log(minStack.getMin());
+
+minStack.pop();
+
+console.log(minStack.top());
+console.log(minStack.getMin());
+```
+
+Output:
+
+```
+2
+7
+3
+```
+
+### **Detailed explanation**
+
+After these operations:
+
+```
+push(5);
+push(3);
+push(7);
+push(2);
+```
+
+Both stacks contain:
+
+```
+Main stack: [5, 3, 7, 2]
+Min stack:  [5, 3, 3, 2]
+```
+
+Now:
+
+```
+pop();
+```
+
+We remove the top from both stacks.
+
+```
+Main stack: [5, 3, 7]
+Min stack:  [5, 3, 3]
+```
+
+Now:
+
+```
+getMin();
+```
+
+Returns 3.
+
+We do not need to scan the main stack.
+
+### **Complexity**
+
+| Operation | Time |
+| --------- | ---- |
+| Push      | O(1) |
+| Pop       | O(1) |
+| Top       | O(1) |
+| GetMin    | O(1) |
+
+Space complexity: O(n) for the two stacks.
+
+## **Important stack interview questions**
+
+**Q1. What is a monotonic stack?**
+
+A stack that maintains its elements in increasing or decreasing order. It helps solve next greater and next smaller element problems efficiently.
+
+**Q2. Why do we traverse from right to left for Next Greater Element?**
+
+Because we need to find the first greater element to the right. When processing an element, the stack already contains candidates from its right side.
+
+**Q3. Why do we remove smaller or equal elements from the stack?**
+
+They cannot be the next greater element for the current value. They also cannot help elements further to the left because the current value is larger.
+
+**Q4. Why does Min Stack use two stacks?**
+
+The second stack tracks the minimum at every level. This allows `getMin()` to run in O(1).
+
+**Q5. What happens if we pop the current minimum?**
+
+We also pop the corresponding entry from `minStack`. The previous minimum becomes available immediately.
+
+## **Practice questions**
+
+**1. What is the reversed string produced by reverseString('DOG')?**
+
+GOD
+
+DOG
+
+ODG
+
+GDO
+
+**2. For [3, 1, 4, 2], what is the Next Greater Element result?**
+
+[4, 4, -1, -1]
+
+[1, 4, 2, -1]
+
+[4, 2, -1, -1]
+
+[-1, 4, -1, 2]
+
+**3. In Min Stack, what is getMin() after push(8), push(2), push(5), pop()?**
+
+8
+
+2
+
+5
+
+null
+
+**4. What is the optimized time complexity of Next Greater Element?**
+
+O(n²)
+
+O(log n)
+
+O(n)
+
+O(1)
+
+## **Practice questions answers**
+
+1\. What is the reversed string produced by `reverseString("DOG")`?
+
+Answer: "GOD"
+
+Dry run:
+
+| Operation | Stack     |
+| --------- | --------- |
+| Push D    | [D]       |
+| Push O    | [D, O]    |
+| Push G    | [D, O, G] |
+| Pop       | G         |
+| Pop       | GO        |
+| Pop       | GOD       |
+
+2\. For `[3, 1, 4, 2]`, what is the Next Greater Element result?
+
+Answer: [4, 4, -1, -1]
+
+Explanation:
+
+- 3 → Next greater is 4.
+- 1 → Next greater is 4.
+- 4 → No greater element to its right.
+- 2 → No greater element to its right.
+
+3\. In Min Stack, what is `getMin()` after `push(8)`, `push(2)`, `push(5)`, `pop()`?
+
+Answer: 2
+
+Dry run:
+
+| Operation | Main stack | Min stack |
+| --------- | ---------- | --------- |
+| push(8)   | [8]        | [8]       |
+| push(2)   | [8, 2]     | [8, 2]    |
+| push(5)   | [8, 2, 5]  | [8, 2, 2] |
+| pop()     | [8, 2]     | [8, 2]    |
+
+The minimum remains 2.
+
+4\. What is the optimized time complexity of Next Greater Element?
+
+Answer: O(n)
+
+Every element enters the stack once and leaves it at most once. Therefore, the total stack operations are O(n).
