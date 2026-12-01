@@ -27030,3 +27030,457 @@ It does not create another array or stack.
 | Largest Rectangle in Histogram | Monotonic increasing stack | O(n) | O(n)            |
 | Trapping Rain Water            | Monotonic stack            | O(n) | O(n)            |
 | Trapping Rain Water            | Two pointers               | O(n) | O(1)            |
+
+## **Final Stack Assessment**
+
+### **Part 1: Easy**
+
+**1. Implement a stack with&#x20;**`push`**,&#x20;**`pop`**,&#x20;**`peek`**, and&#x20;**`isEmpty`**.**
+
+Answer
+
+```
+class Stack {
+    constructor() {
+        this.items = [];
+    }
+
+    push(value) {
+        this.items.push(value);
+    }
+
+    pop() {
+        if (this.isEmpty()) return null;
+        return this.items.pop();
+    }
+
+    peek() {
+        if (this.isEmpty()) return null;
+        return this.items[this.items.length - 1];
+    }
+
+    isEmpty() {
+        return this.items.length === 0;
+    }
+}
+
+const s = new Stack();
+s.push(10);
+s.push(20);
+s.push(30);
+
+console.log(s.pop());  // 30
+console.log(s.peek()); // 20
+```
+
+Time: O(1) amortized for push, O(1) for the other operations.
+
+Space: O(n).
+
+**2. Check whether brackets are valid.**
+
+Input: `"({[]})"`
+
+Output: `true`
+
+Answer
+
+```
+function isValid(s) {
+    const stack = [];
+    const pairs = {
+        ")": "(",
+        "}": "{",
+        "]": "["
+    };
+
+    for (const char of s) {
+        if ("([{".includes(char)) {
+            stack.push(char);
+        } else {
+            if (stack.length === 0) return false;
+
+            if (stack.pop() !== pairs[char]) {
+                return false;
+            }
+        }
+    }
+
+    return stack.length === 0;
+}
+```
+
+Time: O(n).
+
+Space: O(n).
+
+**3. Reverse a string using a stack.**
+
+Input: `"STACK"`
+
+Output: `"KCATS"`
+
+Answer
+
+```
+function reverseString(str) {
+    const stack = [];
+
+    for (const char of str) {
+        stack.push(char);
+    }
+
+    let result = "";
+
+    while (stack.length > 0) {
+        result += stack.pop();
+    }
+
+    return result;
+}
+```
+
+Time: O(n).
+
+Space: O(n).
+
+### **Part 2: Medium**
+
+**4. Find the next greater element.**
+
+Input: `[4, 5, 2, 10, 8]`
+
+Output: `[5, 10, 10, -1, -1]`
+
+Answer
+
+```
+function nextGreater(arr) {
+    const stack = [];
+    const result = new Array(arr.length);
+
+    for (let i = arr.length - 1; i >= 0; i--) {
+        while (
+            stack.length > 0 &&
+            stack[stack.length - 1] <= arr[i]
+        ) {
+            stack.pop();
+        }
+
+        result[i] = stack.length === 0
+            ? -1
+            : stack[stack.length - 1];
+
+        stack.push(arr[i]);
+    }
+
+    return result;
+}
+```
+
+Time: O(n).
+
+Space: O(n).
+
+**5. Design a Min Stack.**
+
+Operations:
+
+```
+push(7)
+push(3)
+push(5)
+getMin()
+pop()
+getMin()
+```
+
+Output:
+
+```
+3
+3
+```
+
+Answer
+
+```
+class MinStack {
+    constructor() {
+        this.stack = [];
+        this.minStack = [];
+    }
+
+    push(value) {
+        this.stack.push(value);
+
+        const min = this.minStack.length === 0
+            ? value
+            : Math.min(
+                value,
+                this.minStack[this.minStack.length - 1]
+            );
+
+        this.minStack.push(min);
+    }
+
+    pop() {
+        if (this.stack.length === 0) return null;
+
+        this.minStack.pop();
+        return this.stack.pop();
+    }
+
+    top() {
+        return this.stack.length === 0
+            ? null
+            : this.stack[this.stack.length - 1];
+    }
+
+    getMin() {
+        return this.minStack.length === 0
+            ? null
+            : this.minStack[this.minStack.length - 1];
+    }
+}
+```
+
+Every operation takes O(1) time, with amortized O(1) for push.
+
+Space: O(n).
+
+**6. Solve Daily Temperatures.**
+
+Input: `[30, 40, 35, 50]`
+
+Output: `[1, 2, 1, 0]`
+
+Answer
+
+```
+function dailyTemperatures(arr) {
+    const result = new Array(arr.length).fill(0);
+    const stack = [];
+
+    for (let i = 0; i < arr.length; i++) {
+        while (
+            stack.length > 0 &&
+            arr[i] > arr[stack[stack.length - 1]]
+        ) {
+            const index = stack.pop();
+            result[index] = i - index;
+        }
+
+        stack.push(i);
+    }
+
+    return result;
+}
+```
+
+Time: O(n).
+
+Space: O(n).
+
+**7. Evaluate a postfix expression.**
+
+Input: `["8", "2", "-", "3", "*"]`
+
+Output: `18`
+
+Answer
+
+```
+function evaluatePostfix(tokens) {
+    const stack = [];
+
+    for (const token of tokens) {
+        if (["+", "-", "*", "/"].includes(token)) {
+            const b = stack.pop();
+            const a = stack.pop();
+
+            let result;
+
+            switch (token) {
+                case "+":
+                    result = a + b;
+                    break;
+                case "-":
+                    result = a - b;
+                    break;
+                case "*":
+                    result = a * b;
+                    break;
+                case "/":
+                    result = Math.trunc(a / b);
+                    break;
+            }
+
+            stack.push(result);
+        } else {
+            stack.push(Number(token));
+        }
+    }
+
+    return stack.pop();
+}
+```
+
+Evaluation:
+
+```
+8 2 - 3 *
+8 - 2 = 6
+6 * 3 = 18
+```
+
+Time: O(n).
+
+Space: O(n).
+
+### **Part 3: Hard**
+
+**8. Find the largest rectangle in a histogram.**
+
+Input: `[2, 1, 5, 6, 2, 3]`
+
+Output: `10`
+
+Answer
+
+```
+function largestRectangleArea(heights) {
+    const stack = [];
+    let maxArea = 0;
+
+    for (let i = 0; i <= heights.length; i++) {
+        const current = i === heights.length ? 0 : heights[i];
+
+        while (
+            stack.length > 0 &&
+            heights[stack[stack.length - 1]] > current
+        ) {
+            const index = stack.pop();
+            const height = heights[index];
+
+            const left = stack.length === 0
+                ? -1
+                : stack[stack.length - 1];
+
+            const width = i - left - 1;
+
+            maxArea = Math.max(
+                maxArea,
+                height * width
+            );
+        }
+
+        stack.push(i);
+    }
+
+    return maxArea;
+}
+```
+
+Time: O(n).
+
+Space: O(n).
+
+**9. Calculate trapped rainwater using two pointers.**
+
+Input: `[3, 0, 2, 0, 4]`
+
+Output: `7`
+
+Answer
+
+```
+function trap(height) {
+    let left = 0;
+    let right = height.length - 1;
+
+    let leftMax = 0;
+    let rightMax = 0;
+    let water = 0;
+
+    while (left < right) {
+        if (height[left] <= height[right]) {
+            if (height[left] >= leftMax) {
+                leftMax = height[left];
+            } else {
+                water += leftMax - height[left];
+            }
+
+            left++;
+        } else {
+            if (height[right] >= rightMax) {
+                rightMax = height[right];
+            } else {
+                water += rightMax - height[right];
+            }
+
+            right--;
+        }
+    }
+
+    return water;
+}
+```
+
+Time: O(n).
+
+Auxiliary space: O(1).
+
+## **Part 4: Important interview theory**
+
+**Q1. What is LIFO?**
+
+Last In, First Out. The last inserted element is removed first.
+
+**Q2. What is stack overflow?**
+
+It occurs when a stack exceeds its available capacity. In recursion, excessive recursive calls can also cause a call stack overflow.
+
+**Q3. What is stack underflow?**
+
+Trying to remove an element from an empty stack.
+
+**Q4. What is the difference between stack and queue?**
+
+| Stack           | Queue               |
+| --------------- | ------------------- |
+| LIFO            | FIFO                |
+| Insert at top   | Insert at rear      |
+| Remove from top | Remove from front   |
+| Push and pop    | Enqueue and dequeue |
+
+**Q5. What is a monotonic stack?**
+
+A stack that maintains elements in increasing or decreasing order. It helps solve next greater, next smaller, stock span, and histogram problems efficiently.
+
+**Q6. Why is binary search not a stack problem?**
+
+Binary search repeatedly eliminates half of a sorted search space. It uses the divide-and-conquer technique, not LIFO ordering.
+
+**Q7. Name five real-world applications of stacks.**
+
+- Function calls and recursion.
+- Browser history.
+- Undo and redo.
+- Expression evaluation.
+- Backtracking and depth-first search.
+
+## **Part 5: Complexity revision**
+
+| Operation or problem              | Time               | Space              |
+| --------------------------------- | ------------------ | ------------------ |
+| Push                              | O(1) amortized     | O(1) per insertion |
+| Pop                               | O(1)               | O(1)               |
+| Peek                              | O(1)               | O(1)               |
+| Valid Parentheses                 | O(n)               | O(n)               |
+| Next Greater Element              | O(n)               | O(n)               |
+| Min Stack                         | O(1) per operation | O(n)               |
+| Daily Temperatures                | O(n)               | O(n)               |
+| Evaluate RPN                      | O(n)               | O(n)               |
+| Largest Rectangle                 | O(n)               | O(n)               |
+| Trapping Rain Water, two pointers | O(n)               | O(1)               |
