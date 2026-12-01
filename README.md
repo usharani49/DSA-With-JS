@@ -30911,3 +30911,478 @@ BFS finds the shortest path in an unweighted graph by exploring level by level.
 
 5\. **Run BFS from each unvisited vertex**\
 A disconnected graph has separate components. One BFS cannot reach all components.
+
+## **Queue Part 10: Depth-First Search (DFS)**
+
+BFS explores a graph level by level.
+
+DFS explores one path as deeply as possible before backtracking.
+
+DFS stands for Depth-First Search.
+
+The main difference is the data structure:
+
+- BFS uses a queue.
+- DFS uses a stack or recursion.
+
+### **Understand DFS with an example**
+
+Consider this graph:
+
+```
+        A
+       / \
+      B   C
+     / \   \
+    D   E   F
+```
+
+Starting from A, one possible DFS traversal is:
+
+```
+A → B → D → E → C → F
+```
+
+How does it work?
+
+1. Start at A.
+2. Visit B.
+3. Visit D.
+4. D has no unvisited neighbors. Backtrack to B.
+5. Visit E.
+6. Backtrack to A.
+7. Visit C.
+8. Visit F.
+
+The traversal order depends on the order of neighbors in the adjacency list.
+
+### **DFS using recursion**
+
+Recursion uses the JavaScript call stack.
+
+```
+
+function dfs(graph, start) {
+    const visited = new Set();
+    const result = [];
+
+    function traverse(vertex) {
+        visited.add(vertex);
+        result.push(vertex);
+
+        for (const neighbor of graph[vertex]) {
+            if (!visited.has(neighbor)) {
+                traverse(neighbor);
+            }
+        }
+    }
+
+    traverse(start);
+
+    return result;
+}
+
+const graph = {
+    A: ["B", "C"],
+    B: ["A", "D", "E"],
+    C: ["A", "F"],
+    D: ["B"],
+    E: ["B"],
+    F: ["C"]
+};
+
+console.log(dfs(graph, "A"));
+
+```
+
+Output:
+
+```
+["A", "B", "D", "E", "C", "F"]
+```
+
+### **Dry run**
+
+Initial state:
+
+```
+Visited: {}
+Result:  []
+```
+
+Call `traverse("A")`:
+
+- Mark A visited.
+- Add A to result.
+- First neighbor is B.
+
+Call `traverse("B")`:
+
+- Mark B visited.
+- Add B to result.
+- First unvisited neighbor is D.
+
+Call `traverse("D")`:
+
+- Mark D visited.
+- Add D to result.
+- D has no unvisited neighbors.
+- Return to B.
+
+Back at B:
+
+- Next neighbor is E.
+- E is unvisited.
+
+Call `traverse("E")`:
+
+- Mark E visited.
+- Add E to result.
+- E has no unvisited neighbors.
+- Return to B, then A.
+
+Back at A:
+
+- Next neighbor is C.
+- C is unvisited.
+
+Call `traverse("C")`:
+
+- Mark C visited.
+- Add C to result.
+- Its unvisited neighbor is F.
+
+Call `traverse("F")`:
+
+- Mark F visited.
+- Add F to result.
+- Return.
+
+Final result:
+
+```
+["A", "B", "D", "E", "C", "F"]
+```
+
+### **How recursion uses the call stack**
+
+This is important for understanding DFS.
+
+During the traversal, function calls build up like this:
+
+```
+traverse(A)
+    traverse(B)
+        traverse(D)
+```
+
+When D finishes, its function call is removed.
+
+Execution returns to B:
+
+```
+traverse(A)
+    traverse(B)
+        traverse(E)
+```
+
+When E finishes, execution returns to A.
+
+This is called backtracking.
+
+The call stack follows LIFO, Last In, First Out.
+
+### **DFS using an explicit stack**
+
+You can implement DFS without recursion by creating your own stack.
+
+```
+
+function dfsIterative(graph, start) {
+    const visited = new Set();
+    const stack = [start];
+    const result = [];
+
+    while (stack.length > 0) {
+        const current = stack.pop();
+
+        if (visited.has(current)) {
+            continue;
+        }
+
+        visited.add(current);
+        result.push(current);
+
+        for (let i = graph[current].length - 1; i >= 0; i--) {
+            const neighbor = graph[current][i];
+
+            if (!visited.has(neighbor)) {
+                stack.push(neighbor);
+            }
+        }
+    }
+
+    return result;
+}
+
+```
+
+We push neighbors in reverse order so the first neighbor in the adjacency list is processed first.
+
+For our example, the result is:
+
+```
+["A", "B", "D", "E", "C", "F"]
+```
+
+Notice an important difference:
+
+- Recursive DFS marks a vertex visited when entering its function.
+- This iterative version marks it visited when popping it from the stack.
+
+For graphs with multiple paths to the same vertex, duplicate entries might temporarily enter the stack. The visited check prevents processing them more than once.
+
+### **BFS vs DFS**
+
+| Feature                  | BFS                   | DFS                    |
+| ------------------------ | --------------------- | ---------------------- |
+| Full form                | Breadth-First Search  | Depth-First Search     |
+| Data structure           | Queue                 | Stack                  |
+| Exploration              | Level by level        | Deep path first        |
+| Shortest unweighted path | Yes                   | No guarantee           |
+| Backtracking             | Not its main approach | Core part of traversal |
+| Implementation           | Usually iterative     | Recursive or iterative |
+| Time, adjacency list     | O(V + E)              | O(V + E)               |
+| Auxiliary space          | O(V)                  | O(V)                   |
+
+### **DFS applications**
+
+DFS is useful for:
+
+1. Detecting cycles in graphs.
+2. Finding connected components.
+3. Maze and path exploration.
+4. Topological sorting in directed acyclic graphs.
+5. Detecting paths between vertices.
+6. Solving backtracking problems.
+7. Exploring files and folders.
+
+### **Important interview problem: Count connected components**
+
+Problem:
+
+Given an undirected graph, count how many disconnected groups exist.
+
+Example:
+
+```
+A ─── B       D ─── E
+
+      G ─── H
+```
+
+There are three connected components:
+
+```
+Component 1: A, B
+Component 2: D, E
+Component 3: G, H
+```
+
+Answer: `3`
+
+Implementation:
+
+```
+
+function countComponents(graph) {
+    const visited = new Set();
+    let count = 0;
+
+    function dfs(vertex) {
+        visited.add(vertex);
+
+        for (const neighbor of graph[vertex]) {
+            if (!visited.has(neighbor)) {
+                dfs(neighbor);
+            }
+        }
+    }
+
+    for (const vertex of Object.keys(graph)) {
+        if (!visited.has(vertex)) {
+            count++;
+            dfs(vertex);
+        }
+    }
+
+    return count;
+}
+
+const graph = {
+    A: ["B"],
+    B: ["A"],
+    D: ["E"],
+    E: ["D"],
+    G: ["H"],
+    H: ["G"]
+};
+
+console.log(countComponents(graph));
+
+```
+
+Output:
+
+```
+3
+```
+
+Why does this work?
+
+- Start at A. DFS visits A and B. Count becomes 1.
+- D is unvisited. DFS visits D and E. Count becomes 2.
+- G is unvisited. DFS visits G and H. Count becomes 3.
+- Every vertex is now visited.
+
+Time complexity: O(V + E).
+
+Auxiliary space: O(V) for the visited set and recursion stack.
+
+### **Important warning about recursive DFS**
+
+JavaScript has a limited call-stack size.
+
+For a very deep graph, recursive DFS might throw:
+
+```
+RangeError: Maximum call stack size exceeded
+```
+
+For large graphs, iterative DFS with an explicit stack is often safer.
+
+### **10. Interview questions**
+
+**1. Why does DFS use a stack?**
+
+DFS follows LIFO (Last In, First Out).
+
+It explores the most recently discovered vertex first, allowing it to go deeper before returning to earlier vertices.
+
+**2. What is backtracking?**
+
+Backtracking means returning to an earlier point after exploring the current path.
+
+Example:
+
+```
+A → B → D
+```
+
+If D has no unvisited neighbors, DFS returns to B and explores another path.
+
+**3. Can DFS find a shortest path in an unweighted graph?**
+
+DFS does not guarantee the shortest path.
+
+BFS guarantees the shortest path in an unweighted graph because it explores vertices level by level.
+
+**4. What happens if you remove the visited set?**
+
+DFS might repeatedly visit the same vertices.
+
+In graphs with cycles, this can cause infinite recursion or repeated processing.
+
+**5. What is the time complexity of DFS using an adjacency list?**
+
+O(V + E).
+
+- V = number of vertices.
+- E = number of edges.
+
+Each vertex and edge is examined a bounded number of times.
+
+**6. What is the difference between recursive and iterative DFS?**
+
+- Recursive DFS uses JavaScript's call stack automatically.
+- Iterative DFS uses an explicitly created stack.
+- Both take O(V + E) time with an adjacency list.
+- Iterative DFS avoids deep JavaScript recursion and its call-stack limit.
+
+**7. How do you count connected components?**
+
+1. Create an empty visited set.
+2. Iterate through every vertex.
+3. If a vertex is unvisited, increase the component count.
+4. Run DFS or BFS from that vertex.
+5. Continue until every vertex is visited.
+
+Each new traversal identifies one connected component.
+
+**8. Why might recursive DFS fail on a very deep graph?**
+
+JavaScript has a limited call-stack size.
+
+Too many nested recursive calls can produce:
+
+```
+RangeError: Maximum call stack size exceeded
+```
+
+Use iterative DFS with an explicit stack for very deep graphs.
+
+## **Practice quiz**
+
+**1. Which data structure does DFS use?**
+
+Queue
+
+Stack
+
+Priority queue
+
+Deque
+
+
+**2. What is backtracking?**
+
+Moving to the next array index
+
+Returning to an earlier vertex after exploring a path
+
+Sorting graph vertices
+
+
+**3. Does DFS guarantee the shortest path in an unweighted graph?**
+
+Yes
+
+No
+
+
+**4. What is DFS time complexity with an adjacency list?**
+
+O(V + E)
+
+O(V²)
+
+O(log V)
+
+
+**5. Why might recursive DFS fail on a very deep graph?**
+
+Queue overflow
+
+Call stack overflow
+
+Array sorting failure
+
+## **DFS practice quiz answers**
+
+| Question                                 | Correct answer                 | Explanation                                         |
+| ---------------------------------------- | ------------------------------ | --------------------------------------------------- |
+| 1. Which data structure does DFS use?    | Stack                          | Follows LIFO ordering.                              |
+| 2. What is backtracking?                 | Returning to an earlier vertex | Happens after exploring a path.                     |
+| 3. Does DFS guarantee the shortest path? | No                             | BFS guarantees shortest paths in unweighted graphs. |
+| 4. DFS complexity with adjacency list?   | O(V + E)                       | Visits vertices and examines edges.                 |
+| 5. Why might recursive DFS fail?         | Call stack overflow            | Too many nested function calls.                     |
