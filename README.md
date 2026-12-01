@@ -11067,3 +11067,655 @@ Answer: `9`, from `1 + 8`.
 Time: O(n).
 
 Auxiliary space: O(1).
+
+## **Objects, Maps and Sets in JavaScript**
+
+These three structures help you store, organize and retrieve data efficiently.
+
+### **Objects**
+
+An object stores data as key-value pairs.
+
+```
+const employee = {
+  name: "Rahul",
+  age: 25,
+  role: "Developer"
+};
+```
+
+Here:
+
+- `name`, `age`, and `role` are keys.
+- `"Rahul"`, `25`, and `"Developer"` are values.
+
+**Access values**
+
+```
+console.log(employee.name);
+console.log(employee["age"]);
+```
+
+Output:
+
+```
+Rahul
+25
+```
+
+**Add a property**
+
+```
+employee.salary = 50000;
+```
+
+**Update a property**
+
+```
+employee.age = 26;
+```
+
+**Delete a property**
+
+```
+delete employee.role;
+```
+
+**Check whether a key exists**
+
+```
+console.log("name" in employee);
+```
+
+Output: `true`
+
+### **Object complexity**
+
+| Operation             | Typical complexity |
+| --------------------- | ------------------ |
+| Access property       | O(1)               |
+| Insert property       | O(1)               |
+| Update property       | O(1)               |
+| Delete property       | O(1)               |
+| Search through values | O(n)               |
+| `Object.keys()`       | O(n)               |
+| `Object.values()`     | O(n)               |
+
+Property access and updates are typically O(1) on average. These are expected complexities, not guarantees for every JavaScript engine or input.
+
+### **Example: Count element frequency**
+
+```
+function countFrequency(arr) {
+  const frequency = {};
+
+  for (const num of arr) {
+    frequency[num] = (frequency[num] || 0) + 1;
+  }
+
+  return frequency;
+}
+
+console.log(countFrequency([1, 2, 2, 3, 1, 2]));
+```
+
+Output:
+
+```
+{
+  1: 2,
+  2: 3,
+  3: 1
+}
+```
+
+Time: O(n) expected.
+
+Space: O(d), where `d` is the number of distinct values.
+
+### **Map**
+
+A Map also stores key-value pairs, but it provides features beyond ordinary objects.
+
+```
+const employeeMap = new Map();
+
+employeeMap.set("name", "Rahul");
+employeeMap.set("age", 25);
+employeeMap.set("role", "Developer");
+```
+
+**Read a value**
+
+```
+console.log(employeeMap.get("name"));
+```
+
+Output: `Rahul`
+
+**Check whether a key exists**
+
+```
+console.log(employeeMap.has("age"));
+```
+
+Output: `true`
+
+**Delete a key**
+
+```
+employeeMap.delete("role");
+```
+
+**Get the number of entries**
+
+```
+console.log(employeeMap.size);
+```
+
+Output: `2`
+
+**Why use Map instead of an object?**
+
+| Feature                          | Object                                               | Map                                        |
+| -------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| Key types                        | Mainly strings and symbols                           | Any value                                  |
+| Number of entries                | No direct size property                              | `.size`                                    |
+| Iteration                        | Requires methods such as `Object.entries()`          | Direct iteration                           |
+| Insertion order                  | Defined for property enumeration with ordering rules | Insertion order                            |
+| Frequent additions and deletions | Works                                                | Designed for frequent key-value operations |
+
+Map operations such as `set()`, `get()` and `has()` have average sublinear access requirements under the JavaScript specification. In typical interview analysis, we treat them as expected O(1).
+
+### **Example: Frequency counting with Map**
+
+```
+function countFrequency(arr) {
+  const frequency = new Map();
+
+  for (const num of arr) {
+    frequency.set(
+      num,
+      (frequency.get(num) || 0) + 1
+    );
+  }
+
+  return frequency;
+}
+
+console.log(countFrequency([1, 2, 2, 3, 1, 2]));
+```
+
+Output:
+
+```
+Map {
+  1 => 2,
+  2 => 3,
+  3 => 1
+}
+```
+
+Time: O(n) expected.
+
+Space: O(d).
+
+### **Set**
+
+A Set stores unique values.
+
+It automatically rejects duplicates.
+
+```
+const numbers = new Set();
+
+numbers.add(10);
+numbers.add(20);
+numbers.add(10);
+numbers.add(30);
+
+console.log(numbers);
+```
+
+Output:
+
+```
+Set {10, 20, 30}
+```
+
+The second `10` is not added.
+
+**Common Set operations**
+
+```
+numbers.add(40);
+
+console.log(numbers.has(20));
+
+numbers.delete(10);
+
+console.log(numbers.size);
+```
+
+You can convert an array into a Set:
+
+```
+const arr = [1, 2, 2, 3, 3, 4];
+
+const unique = [...new Set(arr)];
+
+console.log(unique);
+```
+
+Output:
+
+```
+[1, 2, 3, 4]
+```
+
+### **Example: Find duplicates**
+
+```
+function hasDuplicates(arr) {
+  const seen = new Set();
+
+  for (const num of arr) {
+    if (seen.has(num)) {
+      return true;
+    }
+
+    seen.add(num);
+  }
+
+  return false;
+}
+
+console.log(hasDuplicates([1, 2, 3, 4, 2]));
+console.log(hasDuplicates([1, 2, 3, 4]));
+```
+
+Output:
+
+```
+true
+false
+```
+
+Time:
+
+- Best case: O(1).
+- Worst case: O(n) for this function, because it may inspect every element.
+- Expected case: O(n).
+
+Space: O(n) worst case.
+
+## **Stack**
+
+A Stack follows LIFO.
+
+LIFO means Last In, First Out.
+
+Think of a stack of plates. You place a plate on top and remove the top plate first.
+
+**Stack example**
+
+### **30**
+
+### **20**
+
+### **10**
+
+Bottom
+
+Top
+
+30 is removed first.
+
+Then 20, then 10.
+
+### **Stack operations**
+
+| Operation   | Meaning             | Complexity     |
+| ----------- | ------------------- | -------------- |
+| `push()`    | Add an element      | O(1) amortized |
+| `pop()`     | Remove top element  | O(1)           |
+| `peek()`    | Read top element    | O(1)           |
+| `isEmpty()` | Check whether empty | O(1)           |
+
+### **Implement a stack using an array**
+
+```
+class Stack {
+  constructor() {
+    this.items = [];
+  }
+
+  push(value) {
+    this.items.push(value);
+  }
+
+  pop() {
+    if (this.isEmpty()) return null;
+    return this.items.pop();
+  }
+
+  peek() {
+    if (this.isEmpty()) return null;
+    return this.items[this.items.length - 1];
+  }
+
+  isEmpty() {
+    return this.items.length === 0;
+  }
+}
+
+const stack = new Stack();
+
+stack.push(10);
+stack.push(20);
+stack.push(30);
+
+console.log(stack.peek()); // 30
+console.log(stack.pop());  // 30
+console.log(stack.pop());  // 20
+```
+
+### **Where are stacks used?**
+
+- Undo and redo operations.
+- Browser navigation history.
+- Function calls and recursion.
+- Parentheses matching.
+- Expression evaluation.
+- Depth-first search (DFS).
+
+### **Interview problem: Valid parentheses**
+
+Input:
+
+```
+"{[()]}"
+```
+
+Output: `true`
+
+Each opening bracket must have a matching closing bracket in the correct order.
+
+```
+function isValid(str) {
+  const stack = [];
+  const pairs = {
+    ")": "(",
+    "}": "{",
+    "]": "["
+  };
+
+  for (const char of str) {
+    if (char === "(" || char === "{" || char === "[") {
+      stack.push(char);
+    } else {
+      if (stack.pop() !== pairs[char]) {
+        return false;
+      }
+    }
+  }
+
+  return stack.length === 0;
+}
+
+console.log(isValid("{[()]}")); // true
+console.log(isValid("{[(])}")); // false
+```
+
+Time complexity: O(n).
+
+Space complexity: O(n).
+
+Why do we use a stack? The most recently opened bracket must be closed first.
+
+## **Queue**
+
+A Queue follows FIFO.
+
+FIFO means First In, First Out.
+
+Think of a line at a ticket counter. The first person to join the line gets served first.
+
+**Queue example**
+
+### **10**
+
+First
+
+### **20**
+
+### **30**
+
+Last
+
+Dequeue ←
+
+Enqueue →
+
+10 leaves first. New elements join at the rear.
+
+### **Queue operations**
+
+| Operation | Meaning             | Typical complexity                |
+| --------- | ------------------- | --------------------------------- |
+| Enqueue   | Add at rear         | O(1)                              |
+| Dequeue   | Remove from front   | O(1) with suitable implementation |
+| Peek      | Read front          | O(1)                              |
+| isEmpty   | Check whether empty | O(1)                              |
+
+Important: Using `array.shift()` for dequeue takes O(n), because the remaining elements need to shift. For efficient queues, use a head index.
+
+### **Implement a queue using an array**
+
+```
+class Queue {
+  constructor() {
+    this.items = [];
+    this.head = 0;
+  }
+
+  enqueue(value) {
+    this.items.push(value);
+  }
+
+  dequeue() {
+    if (this.isEmpty()) return null;
+
+    const value = this.items[this.head];
+    this.head++;
+
+    return value;
+  }
+
+  peek() {
+    if (this.isEmpty()) return null;
+    return this.items[this.head];
+  }
+
+  isEmpty() {
+    return this.head >= this.items.length;
+  }
+}
+
+const queue = new Queue();
+
+queue.enqueue(10);
+queue.enqueue(20);
+queue.enqueue(30);
+
+console.log(queue.dequeue()); // 10
+console.log(queue.dequeue()); // 20
+console.log(queue.peek());    // 30
+```
+
+This implementation avoids shifting elements during dequeue. It does retain removed elements in the underlying array, so a production implementation should periodically compact the array or use a circular buffer.
+
+### **Where are queues used?**
+
+- Task scheduling.
+- Printer job management.
+- Customer service systems.
+- Message processing.
+- Breadth-first search (BFS).
+- Request handling.
+
+## **8. Stack vs Queue**
+
+| Feature     | Stack | Queue   |
+| ----------- | ----- | ------- |
+| Principle   | LIFO  | FIFO    |
+| Add         | Push  | Enqueue |
+| Remove      | Pop   | Dequeue |
+| Removal end | Top   | Front   |
+| Common use  | DFS   | BFS     |
+
+## **9. Linked List**
+
+A Linked List stores elements in nodes.
+
+Each node contains:
+
+1. A value.
+2. A reference to the next node.
+
+Unlike an array, elements do not need to occupy consecutive memory locations.
+
+**Singly linked list**
+
+### **10**
+
+Node 1
+
+### **20**
+
+Node 2
+
+### **30**
+
+Node 3
+
+null
+
+### **Implement a linked list**
+
+First, create a Node class.
+
+```
+class Node {
+  constructor(value) {
+    this.value = value;
+    this.next = null;
+  }
+}
+```
+
+Create three nodes:
+
+```
+const first = new Node(10);
+const second = new Node(20);
+const third = new Node(30);
+
+first.next = second;
+second.next = third;
+```
+
+The connections are:
+
+```
+10 → 20 → 30 → null
+```
+
+### **Traverse the linked list**
+
+```
+function printList(head) {
+  let current = head;
+
+  while (current !== null) {
+    console.log(current.value);
+    current = current.next;
+  }
+}
+
+printList(first);
+```
+
+Output:
+
+```
+10
+20
+30
+```
+
+### **Array vs Linked List**
+
+| Operation                 | Array                 | Singly linked list |
+| ------------------------- | --------------------- | ------------------ |
+| Access by index           | O(1)                  | O(n)               |
+| Search                    | O(n)                  | O(n)               |
+| Insert at beginning       | O(n)                  | O(1)               |
+| Delete at beginning       | O(n)                  | O(1)               |
+| Insert after known node   | O(n) to find position | O(1)               |
+| Extra storage per element | No next pointer       | Next pointer       |
+
+The linked list's O(1) insertion assumes you already have the reference to the relevant node.
+
+### **Where are linked lists used?**
+
+- Implementing stacks and queues.
+- Managing sequences with frequent insertions and deletions.
+- LRU cache implementations.
+- Some memory-management structures.
+
+## **Quick revision**
+
+| Data structure | Main purpose                          |
+| -------------- | ------------------------------------- |
+| Array          | Ordered collection, fast index access |
+| Object         | Key-value storage                     |
+| Map            | Flexible key-value storage            |
+| Set            | Unique values                         |
+| Stack          | Last In, First Out                    |
+| Queue          | First In, First Out                   |
+| Linked List    | Nodes connected through references    |
+
+## **Practice assessment**
+
+**Question 1.** Which data structure removes the most recently inserted element first?
+
+Answer: Stack. It follows LIFO.
+
+**Question 2.** Which data structure helps remove duplicate values from an array?
+
+Answer: Set.
+
+**Question 3.** Why is `arr.shift()` generally O(n)?
+
+Answer: Remaining elements need to shift towards the beginning.
+
+**Question 4.** Which data structure is commonly used in BFS?
+
+Answer: Queue.
+
+**Question 5.** Why is linked-list index access O(n)?
+
+Answer: You must traverse nodes from the head until you reach the required position.
+
+**Question 6.** What is the expected time complexity of `map.get(key)`?
+
+Answer: O(1) expected for typical implementations.
+
+**Question 7.** Which data structure is useful for checking balanced parentheses?
+
+Answer: Stack.
+
+**Question 8.** Which data structure stores only unique values?
+
+Answer: Set.
