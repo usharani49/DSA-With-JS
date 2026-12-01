@@ -9678,33 +9678,33 @@ function f(n) {\
 
 ## **Answers to the 5 practice questions**
 
-### **1.&#x20;**\\(T(n)=4T(n/2)+n\\)
+### **1.&#x20;**T(n)=4T(n/2)+n
 
 Answer: Θ(n²)
 
 Using Master Theorem:
 
-- \\(a=4\\)
-- \\(b=2\\)
-- \\(f(n)=n\\)
+- a=4
+- b=2
+- f(n)=n
 
 Calculate:
 
-\\[ n^{\log_b a}=n^{\log_2 4}=n^2 \\]
+n^(log_b a)=n^(log_2 4)=n^2
 
-Compare \\(f(n)=n\\) with \\(n^2\\).
+Compare (f(n)=n) with (n^2).
 
-Since \\(n\\) grows slower than \\(n^2\\), Case 1 applies.
+Since n grows slower than (n^2), Case 1 applies.
 
-\\[ T(n)=\Theta(n^2) \\]
+T(n)=Theta(n^2)
 
-### **2.&#x20;**\\(T(n)=2T(n/2)+n^2\\)
+### **2.&#x20;**(T(n)=2T(n/2)+n^2
 
 Answer: Θ(n²)
 
-- \\(a=2\\)
-- \\(b=2\\)
-- \\(f(n)=n^2\\)
+- a=2
+- b=2
+- f(n)=n^2
 
 Calculate:
 
