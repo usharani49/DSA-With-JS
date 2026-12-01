@@ -23455,3 +23455,579 @@ Therefore:
 
 - Time complexity: O(n).
 - Auxiliary space: O(n).
+
+## **Expression evaluation and conversion**
+
+Stacks are widely used to evaluate mathematical expressions.
+
+First, understand three expression formats.
+
+## **Types of expressions**
+
+Consider this mathematical expression:
+
+A+B
+
+It contains:
+
+- A and B: operands.
+- `+`: operator.
+
+There are three ways to write it.
+
+**Infix expression**
+
+The operator appears between operands.
+
+```
+A + B
+```
+
+This is the normal format we use in mathematics.
+
+**Prefix expression**
+
+The operator appears before operands.
+
+```
++ A B
+```
+
+**Postfix expression**
+
+The operator appears after operands.
+
+```
+A B +
+```
+
+**Comparison**
+
+| Format  | Expression |
+| ------- | ---------- |
+| Infix   | `A + B`    |
+| Prefix  | `+ A B`    |
+| Postfix | `A B +`    |
+
+All three represent the same addition operation.
+
+### **Why do we need prefix and postfix?**
+
+Consider:
+
+```
+A + B * C
+```
+
+Which operation happens first?
+
+Multiplication has higher precedence than addition.
+
+So the expression means:
+
+```
+A + (B * C)
+```
+
+Postfix representation:
+
+```
+A B C * +
+```
+
+The operator order makes the evaluation sequence clear. Parentheses are not required.
+
+## **Evaluate a Postfix Expression**
+
+### **Problem**
+
+Evaluate this postfix expression:
+
+```
+5 3 + 2 *
+```
+
+Expected output:
+
+```
+16
+```
+
+### **Approach using a stack**
+
+Rules:
+
+1. Read the expression from left to right.
+2. If the token is a number, push it onto the stack.
+3. If the token is an operator:
+   - Pop the second operand.
+   - Pop the first operand.
+   - Perform the operation.
+   - Push the result.
+4. The final stack value is the answer.
+
+Important: Operand order matters for subtraction and division.
+
+### **Dry run**
+
+Expression:
+
+```
+5 3 + 2 *
+```
+
+| Token | Operation  | Stack  |
+| ----- | ---------- | ------ |
+| 5     | Push 5     | [5]    |
+| 3     | Push 3     | [5, 3] |
+| +     | 5 + 3 = 8  | [8]    |
+| 2     | Push 2     | [8, 2] |
+| \*    | 8 × 2 = 16 | [16]   |
+
+Final answer = 16.
+
+### **JavaScript implementation**
+
+```
+function evaluatePostfix(expression) {
+    let stack = [];
+
+    let tokens = expression.split(" ");
+
+    for (let token of tokens) {
+
+        if (!isNaN(Number(token))) {
+            stack.push(Number(token));
+        } else {
+            let b = stack.pop();
+            let a = stack.pop();
+
+            let result;
+
+            switch (token) {
+                case "+":
+                    result = a + b;
+                    break;
+
+                case "-":
+                    result = a - b;
+                    break;
+
+                case "*":
+                    result = a * b;
+                    break;
+
+                case "/":
+                    result = Math.trunc(a / b);
+                    break;
+            }
+
+            stack.push(result);
+        }
+    }
+
+    return stack.pop();
+}
+
+console.log(evaluatePostfix("5 3 + 2 *"));
+```
+
+Output:
+
+```
+16
+```
+
+`Math.trunc()` removes the decimal portion and rounds toward zero. This is useful for integer-based Reverse Polish Notation problems.
+
+For a production-quality evaluator, also validate malformed expressions, unsupported operators, and division by zero.
+
+### **Another example: Subtraction**
+
+Expression:
+
+```
+8 3 -
+```
+
+Correct calculation:
+
+```
+8 - 3 = 5
+```
+
+Code:
+
+```
+let b = stack.pop();
+let a = stack.pop();
+
+let result = a - b;
+```
+
+Why pop `b` first?
+
+The stack follows LIFO. The second operand was pushed last, so it comes out first.
+
+If you calculate `b - a`, you get the wrong answer.
+
+Complexity:
+
+- Time: O(n), where n is the number of tokens.
+- Auxiliary space: O(n), for the stack.
+
+## **Evaluate Reverse Polish Notation**
+
+It is the same postfix evaluation concept, but the input comes as an array of tokens.
+
+### **Problem**
+
+Input:
+
+```
+["2", "1", "+", "3", "*"]
+```
+
+Output:
+
+```
+9
+```
+
+Explanation:
+
+```
+2 + 1 = 3
+3 * 3 = 9
+```
+
+### **JavaScript solution**
+
+```
+function evalRPN(tokens) {
+    let stack = [];
+
+    for (let token of tokens) {
+
+        if (
+            token === "+" ||
+            token === "-" ||
+            token === "*" ||
+            token === "/"
+        ) {
+            let b = stack.pop();
+            let a = stack.pop();
+
+            let result;
+
+            if (token === "+") {
+                result = a + b;
+            } else if (token === "-") {
+                result = a - b;
+            } else if (token === "*") {
+                result = a * b;
+            } else {
+                result = Math.trunc(a / b);
+            }
+
+            stack.push(result);
+
+        } else {
+            stack.push(Number(token));
+        }
+    }
+
+    return stack.pop();
+}
+
+console.log(
+    evalRPN(["2", "1", "+", "3", "*"])
+);
+```
+
+Output:
+
+```
+9
+```
+
+### **Interview edge cases**
+
+| Input                                                       | Output |
+| ----------------------------------------------------------- | ------ |
+| `["4","13","5","/","+"]`                                    | 6      |
+| `["10","6","9","3","+","-11","*","/","*","17","+","5","+"]` | 22     |
+| `["18"]`                                                    | 18     |
+| `["7","2","-"]`                                             | 5      |
+
+The division operation truncates toward zero.
+
+## **Infix to Postfix Conversion**
+
+Now let's solve a slightly more advanced problem.
+
+### **Problem**
+
+Convert:
+
+```
+A + B * C
+```
+
+Into:
+
+```
+A B C * +
+```
+
+We use a stack to store operators.
+
+### **Operator precedence**
+
+| Operator | Precedence |
+| -------- | ---------- |
+| `^`      | 3          |
+| `*`, `/` | 2          |
+| `+`, `-` | 1          |
+| `(`      | Special    |
+
+Higher precedence operators must be evaluated first.
+
+### **Conversion rules**
+
+Read the infix expression from left to right.
+
+1. If the token is an operand, add it to the output.
+2. If it is `(`, push it onto the stack.
+3. If it is `)`, pop operators into the output until `(` is found. Discard both parentheses.
+4. If it is an operator, pop higher-precedence operators from the stack into the output, then push the current operator.
+5. At the end, pop all remaining operators into the output.
+
+For left-associative operators such as `+`, `-`, `*`, and `/`, also pop operators with equal precedence.
+
+For `^`, which is normally right-associative, do not pop an operator of equal precedence.
+
+### **Dry run**
+
+Expression:
+
+```
+A + B * C
+```
+
+| Token | Output     | Stack   |
+| ----- | ---------- | ------- |
+| A     | A          | []      |
+| +     | A          | [+]     |
+| B     | A B        | [+]     |
+| \*    | A B        | [+, \*] |
+| C     | A B C      | [+, \*] |
+| End   | A B C \* + | []      |
+
+Final postfix:
+
+```
+A B C * +
+```
+
+### **JavaScript implementation**
+
+This version handles single-character operands, parentheses, and the operators `+`, `-`, `*`, `/`, and `^`.
+
+```
+function infixToPostfix(expression) {
+    let stack = [];
+    let output = [];
+
+    let precedence = {
+        "^": 3,
+        "*": 2,
+        "/": 2,
+        "+": 1,
+        "-": 1
+    };
+
+    for (let token of expression.replace(/\s/g, "")) {
+
+        if (/[a-zA-Z0-9]/.test(token)) {
+            output.push(token);
+
+        } else if (token === "(") {
+            stack.push(token);
+
+        } else if (token === ")") {
+
+            while (
+                stack.length > 0 &&
+                stack[stack.length - 1] !== "("
+            ) {
+                output.push(stack.pop());
+            }
+
+            stack.pop();
+
+        } else {
+
+            while (stack.length > 0) {
+                let top = stack[stack.length - 1];
+
+                let shouldPop =
+                    precedence[top] > precedence[token] ||
+                    (
+                        precedence[top] === precedence[token] &&
+                        token !== "^"
+                    );
+
+                if (!shouldPop) {
+                    break;
+                }
+
+                output.push(stack.pop());
+            }
+
+            stack.push(token);
+        }
+    }
+
+    while (stack.length > 0) {
+        output.push(stack.pop());
+    }
+
+    return output.join(" ");
+}
+
+console.log(infixToPostfix("A+B*C"));
+console.log(infixToPostfix("(A+B)*C"));
+console.log(infixToPostfix("A+B-C"));
+```
+
+Output:
+
+```
+A B C * +
+A B + C *
+A B + C -
+```
+
+This is a learning implementation. A complete parser should also validate mismatched parentheses, invalid tokens, unary minus, and multi-digit operands.
+
+### **More examples**
+
+| Infix       | Postfix         |
+| ----------- | --------------- |
+| `A+B`       | `A B +`         |
+| `A*B`       | `A B *`         |
+| `(A+B)*C`   | `A B + C *`     |
+| `A+B-C`     | `A B + C -`     |
+| `A+B*C-D`   | `A B C * + D -` |
+| `A*(B+C)/D` | `A B C + * D /` |
+
+## **Complexity comparison**
+
+| Problem          | Time | Auxiliary space |
+| ---------------- | ---- | --------------- |
+| Evaluate Postfix | O(n) | O(n)            |
+| Evaluate RPN     | O(n) | O(n)            |
+| Infix to Postfix | O(n) | O(n)            |
+
+## **Interview knowledge check**
+
+1. Why do we use a stack to evaluate postfix expressions?
+2. Why must we pop `b` before `a` during subtraction?
+3. What is the difference between infix and postfix?
+4. In infix-to-postfix conversion, what happens when we encounter `)`?
+5. Why does multiplication take precedence over addition?
+6. What is Reverse Polish Notation?
+7. What is the time complexity of evaluating a postfix expression?
+
+## **Interview knowledge check answers**
+
+1\. **Why do we use a stack to evaluate postfix expressions?**
+
+A stack follows LIFO (Last In, First Out). It stores operands until an operator appears. The operator takes the required operands, calculates the result, and pushes it back.
+
+2\. **Why must we pop&#x20;**`b`**&#x20;before&#x20;**`a`**&#x20;during subtraction?**
+
+Because the second operand is pushed last.
+
+Example: `8 3 -`
+
+- First pop gives `b = 3`.
+- Second pop gives `a = 8`.
+- Calculate `a - b = 8 - 3 = 5`.
+
+Reversing the order gives an incorrect result.
+
+3\. **What is the difference between infix and postfix?**
+
+- Infix: Operator appears between operands. Example: `A + B`.
+- Postfix: Operator appears after operands. Example: `A B +`.
+
+4\. **What happens when we encounter&#x20;**`)`**&#x20;during infix-to-postfix conversion?**
+
+Pop operators from the stack and add them to the output until `(` appears. Remove `(` without adding it to the output.
+
+5\. **Why does multiplication take precedence over addition?**
+
+Mathematical operator precedence rules require multiplication and division before addition and subtraction.
+
+Example:
+
+`2 + 3 * 4 = 14`
+
+Not 20.
+
+6\. **What is Reverse Polish Notation?**
+
+It is another name for postfix notation, where operators appear after their operands.
+
+Example:
+
+`5 3 +` means `5 + 3`, which equals 8.
+
+7\. **What is the time complexity of evaluating a postfix expression?**
+
+O(n), where n is the number of tokens.
+
+Each token is processed once. Stack operations take O(1) time.
+
+## **Coding problems**
+
+**1. Evaluate&#x20;**`6 2 / 3 +`
+
+Answer: 6
+
+Dry run:
+
+| Token | Operation | Stack  |
+| ----- | --------- | ------ |
+| 6     | Push      | [6]    |
+| 2     | Push      | [6, 2] |
+| /     | 6 / 2 = 3 | [3]    |
+| 3     | Push      | [3, 3] |
+| +     | 3 + 3 = 6 | [6]    |
+
+**2. Convert&#x20;**`A+B*C-D`**&#x20;into postfix.**
+
+Answer
+
+```
+A B C * + D -
+```
+
+Explanation:
+
+- First calculate `B * C`.
+- Then add `A`.
+- Finally subtract `D`.
+
+**3. Evaluate&#x20;**`["8","2","-","3","*"]`
+
+Answer: 18
+
+Dry run:
+
+```
+8 - 2 = 6
+6 * 3 = 18
+```
