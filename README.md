@@ -35637,3 +35637,1431 @@ means:
 - Get the existing count.
 - If no truthy count exists, use zero.
 - Add one.
+
+## **Hashing Part 3: JavaScript Set**
+
+### **What is a Set?**
+
+A `Set` is a JavaScript data structure that stores unique values.
+
+It does not allow duplicate values.
+
+Example:
+
+```
+const numbers = new Set();
+
+numbers.add(10);
+numbers.add(20);
+numbers.add(30);
+numbers.add(10);
+
+console.log(numbers);
+```
+
+Output:
+
+```
+Set(3) {10, 20, 30}
+```
+
+We added `10` twice, but Set stored it only once.
+
+### **Important Set methods**
+
+**A. add()**
+
+Adds a value to the Set.
+
+```
+const set = new Set();
+
+set.add(10);
+set.add(20);
+set.add(30);
+```
+
+**B. has()**
+
+Checks whether a value exists.
+
+```
+console.log(set.has(20)); // true
+console.log(set.has(50)); // false
+```
+
+**C. delete()**
+
+Removes a particular value.
+
+```
+set.delete(20);
+
+console.log(set.has(20)); // false
+```
+
+**D. size**
+
+Returns the number of unique values.
+
+```
+console.log(set.size); // 2
+```
+
+**E. clear()**
+
+Removes all values.
+
+```
+set.clear();
+
+console.log(set.size); // 0
+```
+
+### **Creating a Set from an array**
+
+This is one of the most common interview techniques.
+
+```
+const numbers = [10, 20, 10, 30, 20, 40];
+
+const uniqueNumbers = new Set(numbers);
+
+console.log(uniqueNumbers);
+```
+
+Output:
+
+```
+Set(4) {10, 20, 30, 40}
+```
+
+Convert the Set back into an array:
+
+```
+const result = [...uniqueNumbers];
+
+console.log(result);
+```
+
+Output:
+
+```
+[10, 20, 30, 40]
+```
+
+You can also write:
+
+```
+const result = Array.from(new Set(numbers));
+```
+
+Both approaches remove duplicates while preserving the first occurrence order.
+
+### **Iterating through a Set**
+
+**Using for...of**
+
+```
+const fruits = new Set(["Apple", "Banana", "Mango"]);
+
+for (const fruit of fruits) {
+    console.log(fruit);
+}
+```
+
+**Using forEach()**
+
+```
+fruits.forEach((fruit) => {
+    console.log(fruit);
+});
+```
+
+Set preserves insertion order during iteration.
+
+### **How does Set identify duplicates?**
+
+Set uses SameValueZero equality.
+
+For common primitive values:
+
+```
+const set = new Set();
+
+set.add(10);
+set.add(10);
+
+set.add("hello");
+set.add("hello");
+
+console.log(set.size); // 2
+```
+
+Important cases:
+
+```
+const values = new Set();
+
+values.add(NaN);
+values.add(NaN);
+
+console.log(values.size); // 1
+```
+
+`NaN` is treated as equal to itself for Set membership.
+
+For objects, Set compares references:
+
+```
+const set = new Set();
+
+set.add({ id: 1 });
+set.add({ id: 1 });
+
+console.log(set.size); // 2
+```
+
+These are two different object references, so both are stored.
+
+### **Set complexity**
+
+| Operation | Average time |
+| --------- | ------------ |
+| add()     | O(1)         |
+| has()     | O(1)         |
+| delete()  | O(1)         |
+| Iteration | O(n)         |
+| clear()   | O(n)         |
+
+These are typical average performance expectations. JavaScript specifies sublinear average access time for Set, not a strict O(1) guarantee.
+
+### **Map vs Set**
+
+| Feature               | Map             | Set               |
+| --------------------- | --------------- | ----------------- |
+| Stores                | Key-value pairs | Unique values     |
+| Duplicate keys/values | Keys are unique | Values are unique |
+| Add data              | `set()`         | `add()`           |
+| Retrieve data         | `get()`         | No get method     |
+| Check existence       | `has()`         | `has()`           |
+| Delete                | `delete()`      | `delete()`        |
+| Count                 | `size`          | `size`            |
+
+Remember:
+
+- Use Map when you need to associate a value with a key.
+- Use Set when you need to track unique values.
+
+## **Interview coding problems**
+
+### **Problem 1: Remove duplicates from an array**
+
+Input:
+
+```
+[1, 2, 2, 3, 4, 4, 5]
+```
+
+Expected output:
+
+```
+[1, 2, 3, 4, 5]
+```
+
+Brute-force approach:
+
+Check every element against the elements already collected.
+
+This takes O(n²) time in a straightforward implementation.
+
+Optimized approach using Set:
+
+```
+function removeDuplicates(arr) {
+    return [...new Set(arr)];
+}
+
+console.log(removeDuplicates([1, 2, 2, 3, 4, 4, 5]));
+```
+
+Output:
+
+```
+[1, 2, 3, 4, 5]
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n), including the Set. Output also requires O(n).
+
+### **Problem 2: Find whether an array contains duplicates**
+
+Input:
+
+```
+[10, 20, 30, 20, 40]
+```
+
+Output:
+
+```
+true
+```
+
+Approach:
+
+- Create an empty Set.
+- Visit each element.
+- If the Set already contains the element, return `true`.
+- Otherwise, add the element.
+- If the loop finishes, return `false`.
+
+```
+function containsDuplicate(arr) {
+    const seen = new Set();
+
+    for (const num of arr) {
+        if (seen.has(num)) {
+            return true;
+        }
+
+        seen.add(num);
+    }
+
+    return false;
+}
+
+console.log(containsDuplicate([10, 20, 30, 20, 40]));
+console.log(containsDuplicate([10, 20, 30, 40]));
+```
+
+Output:
+
+```
+true
+false
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n).
+
+### **Problem 3: Find the intersection of two arrays**
+
+Intersection means values present in both arrays.
+
+Input:
+
+```
+const arr1 = [1, 2, 2, 3, 4];
+const arr2 = [2, 3, 5, 6];
+```
+
+Expected output:
+
+```
+[2, 3]
+```
+
+Solution:
+
+```
+function intersection(arr1, arr2) {
+    const set1 = new Set(arr1);
+    const result = new Set();
+
+    for (const num of arr2) {
+        if (set1.has(num)) {
+            result.add(num);
+        }
+    }
+
+    return [...result];
+}
+
+console.log(intersection(
+    [1, 2, 2, 3, 4],
+    [2, 3, 5, 6]
+));
+```
+
+Output:
+
+```
+[2, 3]
+```
+
+Why use a second Set?
+
+Because the result should contain each common value only once.
+
+Complexity:
+
+- Time: O(n + m) expected.
+- Auxiliary space: O(n + m), including the result Set.
+
+### **Problem 4: Check whether two arrays contain the same unique values**
+
+Input:
+
+```
+const arr1 = [1, 2, 3, 3];
+const arr2 = [3, 2, 1];
+```
+
+Output:
+
+```
+true
+```
+
+Solution:
+
+```
+function sameUniqueValues(arr1, arr2) {
+    const set1 = new Set(arr1);
+    const set2 = new Set(arr2);
+
+    if (set1.size !== set2.size) {
+        return false;
+    }
+
+    for (const value of set1) {
+        if (!set2.has(value)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+console.log(sameUniqueValues(
+    [1, 2, 3, 3],
+    [3, 2, 1]
+));
+```
+
+Output:
+
+```
+true
+```
+
+Complexity:
+
+- Time: O(n + m) expected.
+- Auxiliary space: O(n + m).
+
+Note: This checks unique-value membership, not frequency. For example, `[1, 1, 2]` and `[1, 2, 2]` would also return `true`.
+
+## **Interview questions with answers**
+
+**Q1. What is a Set?**
+
+Answer: A Set is a collection of unique values. It does not store duplicate values.
+
+**Q2. How do you remove duplicates from an array?**
+
+Answer: Convert the array into a Set and spread it back into an array.
+
+```
+const unique = [...new Set(arr)];
+```
+
+**Q3. Does Set preserve insertion order?**
+
+Answer: Yes. It preserves the order in which unique values were first added.
+
+**Q4. Can Set store different data types?**
+
+Answer: Yes. It supports numbers, strings, booleans, objects, arrays, functions and other values.
+
+**Q5. What is the difference between&#x20;**`delete()`**&#x20;and&#x20;**`clear()`**?**
+
+Answer: `delete()` removes one value. `clear()` removes every value.
+
+**Q6. Can a Set contain two objects with identical properties?**
+
+Answer: Yes, if they are different object references.
+
+**Q7. When should you use Set instead of Map?**
+
+Answer: Use Set when you need to track unique values or quickly check whether a value has already appeared.
+
+**Q8. What is the average lookup complexity of Set?**
+
+Answer: Typically O(1). The JavaScript specification requires sublinear average access time.
+
+## **Map or Set? Choose the right one**
+
+| Problem                                | Best choice |
+| -------------------------------------- | ----------- |
+| Count character frequencies            | Map         |
+| Count department employees             | Map         |
+| Find duplicate numbers                 | Set         |
+| Remove duplicate values                | Set         |
+| Find two numbers with a target sum     | Map         |
+| Check whether a value exists           | Set         |
+| Store employee ID and employee details | Map         |
+
+## **Hashing Part 4: Important Interview Patterns**
+
+Now we'll use Map and Set to solve common coding interview problems.
+
+These patterns are important because they help replace repeated searching with efficient lookups.
+
+### **Frequency counting using Map**
+
+Frequency counting means calculating how many times each element appears.
+
+Example:
+
+```
+const arr = [1, 2, 2, 3, 1, 2, 4];
+```
+
+Expected result:
+
+```
+1 → 2 times
+2 → 3 times
+3 → 1 time
+4 → 1 time
+```
+
+**Solution**
+
+```
+
+function countFrequency(arr) {
+    const frequency = new Map();
+
+    for (const num of arr) {
+        frequency.set(
+            num,
+            (frequency.get(num) || 0) + 1
+        );
+    }
+
+    return frequency;
+}
+
+const result = countFrequency([1, 2, 2, 3, 1, 2, 4]);
+
+console.log(result);
+
+```
+
+**Dry run**
+
+| Current number | Map after processing       |
+| -------------- | -------------------------- |
+| 1              | 1 → 1                      |
+| 2              | 1 → 1, 2 → 1               |
+| 2              | 1 → 1, 2 → 2               |
+| 3              | 1 → 1, 2 → 2, 3 → 1        |
+| 1              | 1 → 2, 2 → 2, 3 → 1        |
+| 2              | 1 → 2, 2 → 3, 3 → 1        |
+| 4              | 1 → 2, 2 → 3, 3 → 1, 4 → 1 |
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(d), where d is the number of distinct elements.
+
+### **Two Sum using Map**
+
+Important interview problem
+
+Problem:
+
+Given an array of numbers and a target, return the indices of two numbers whose sum equals the target.
+
+Input:
+
+```
+nums = [2, 7, 11, 15];
+target = 9;
+```
+
+Output:
+
+```
+[0, 1]
+```
+
+Because:
+
+```
+nums[0] + nums[1]
+2 + 7 = 9
+```
+
+**Approach 1: Brute force**
+
+Check every possible pair.
+
+```
+
+function twoSumBrute(nums, target) {
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[i] + nums[j] === target) {
+                return [i, j];
+            }
+        }
+    }
+
+    return [];
+}
+
+```
+
+Complexity:
+
+- Time: O(n²).
+- Auxiliary space: O(1).
+
+**Approach 2: Optimized using Map**
+
+Instead of searching for the second number repeatedly, calculate the number you need.
+
+Formula:
+
+needed = target - currentNumber
+
+For each number:
+
+1. Calculate `needed`.
+2. Check whether `needed` exists in Map.
+3. If it exists, return both indices.
+4. Otherwise, store the current number and its index.
+
+```
+
+function twoSum(nums, target) {
+    const map = new Map();
+
+    for (let i = 0; i < nums.length; i++) {
+        const needed = target - nums[i];
+
+        if (map.has(needed)) {
+            return [map.get(needed), i];
+        }
+
+        map.set(nums[i], i);
+    }
+
+    return [];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));
+
+```
+
+Output:
+
+```
+[0, 1]
+```
+
+**Dry run**
+
+| Index | Number | Needed | Map before checking | Action                 |
+| ----- | ------ | ------ | ------------------- | ---------------------- |
+| 0     | 2      | 7      | Empty               | Store 2 → 0            |
+| 1     | 7      | 2      | 2 → 0               | Found 2, return [0, 1] |
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n).
+
+Important: We check the Map before inserting the current number. This prevents using the same element twice.
+
+### **First non-repeating character**
+
+Problem:
+
+Find the first character that appears exactly once.
+
+Input:
+
+```
+"swiss"
+```
+
+Output:
+
+```
+w
+```
+
+Frequency:
+
+```
+s → 3
+w → 1
+i → 1
+```
+
+Both `w` and `i` appear once, but `w` occurs first.
+
+**Solution**
+
+```
+
+function firstUniqueCharacter(str) {
+    const frequency = new Map();
+
+    // First pass: count characters
+    for (const char of str) {
+        frequency.set(
+            char,
+            (frequency.get(char) || 0) + 1
+        );
+    }
+
+    // Second pass: find first character with count 1
+    for (const char of str) {
+        if (frequency.get(char) === 1) {
+            return char;
+        }
+    }
+
+    return null;
+}
+
+console.log(firstUniqueCharacter("swiss"));
+
+```
+
+Output:
+
+```
+w
+```
+
+Why two loops?
+
+- First loop counts every character.
+- Second loop preserves the original order and finds the first character with frequency 1.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(d), where d is the number of distinct characters.
+
+### **Group Anagrams**
+
+Common interview problem
+
+Problem:
+
+Group words that contain the same characters in different orders.
+
+Input:
+
+```
+["eat", "tea", "tan", "ate", "nat", "bat"]
+```
+
+Expected output:
+
+```
+[
+    ["eat", "tea", "ate"],
+    ["tan", "nat"],
+    ["bat"]
+]
+```
+
+Why are `eat`, `tea` and `ate` anagrams?
+
+They contain the same characters with the same frequencies.
+
+**Approach**
+
+Sort the characters in each word.
+
+```
+eat → aet
+tea → aet
+ate → aet
+
+tan → ant
+nat → ant
+
+bat → abt
+```
+
+Words with the same sorted form belong in the same group.
+
+**Solution**
+
+```
+
+function groupAnagrams(words) {
+    const map = new Map();
+
+    for (const word of words) {
+        const key = word
+            .split("")
+            .sort()
+            .join("");
+
+        if (!map.has(key)) {
+            map.set(key, []);
+        }
+
+        map.get(key).push(word);
+    }
+
+    return [...map.values()];
+}
+
+console.log(
+    groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"])
+);
+
+```
+
+**Dry run**
+
+| Word | Sorted key | Group         |
+| ---- | ---------- | ------------- |
+| eat  | aet        | eat           |
+| tea  | aet        | eat, tea      |
+| tan  | ant        | tan           |
+| ate  | aet        | eat, tea, ate |
+| nat  | ant        | tan, nat      |
+| bat  | abt        | bat           |
+
+Complexity:
+
+Let:
+
+- n = number of words.
+- k = maximum word length.
+
+Sorting each word takes O(k log k).
+
+Total time: O(n × k log k).
+
+Space: O(n × k) for the stored groups and keys.
+
+### **Longest Consecutive Sequence**
+
+Important Google-style DSA problem
+
+Problem:
+
+Find the length of the longest sequence of consecutive integers.
+
+Input:
+
+```
+[100, 4, 200, 1, 3, 2]
+```
+
+Output:
+
+```
+4
+```
+
+Because the longest consecutive sequence is:
+
+```
+1, 2, 3, 4
+```
+
+Notice that these numbers do not need to appear next to each other in the original array.
+
+**Brute-force approach**
+
+For every number, keep checking whether the next consecutive number exists in the array.
+
+Using `includes()` repeatedly takes O(n²) time in the worst case.
+
+**Optimized approach using Set**
+
+1. Store all numbers in a Set.
+2. For each number, check whether its previous number exists.
+3. If the previous number exists, skip it. This number is not the start of a sequence.
+4. If the previous number does not exist, start counting consecutive numbers.
+5. Update the maximum length.
+
+**Solution**
+
+```
+
+function longestConsecutive(nums) {
+    const set = new Set(nums);
+    let longest = 0;
+
+    for (const num of set) {
+        // Only start counting at the beginning
+        // of a consecutive sequence.
+        if (!set.has(num - 1)) {
+            let current = num;
+            let count = 1;
+
+            while (set.has(current + 1)) {
+                current++;
+                count++;
+            }
+
+            longest = Math.max(longest, count);
+        }
+    }
+
+    return longest;
+}
+
+console.log(
+    longestConsecutive([100, 4, 200, 1, 3, 2])
+);
+
+```
+
+Output:
+
+```
+4
+```
+
+**Dry run**
+
+Set contains:
+
+```
+{100, 4, 200, 1, 3, 2}
+```
+
+| Number | Previous number exists? | Action              |
+| ------ | ----------------------- | ------------------- |
+| 100    | No                      | Sequence length = 1 |
+| 4      | Yes, 3 exists           | Skip                |
+| 200    | No                      | Sequence length = 1 |
+| 1      | No                      | Count 1, 2, 3, 4    |
+| 3      | Yes, 2 exists           | Skip                |
+| 2      | Yes, 1 exists           | Skip                |
+
+Longest sequence:
+
+```
+1 → 2 → 3 → 4
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n).
+
+Each consecutive sequence is counted only from its starting number. This avoids repeatedly counting the same sequence.
+
+## **More interview questions with answers**
+
+**Q1. Why is Two Sum efficient with Map?**
+
+Answer: Map stores previously visited numbers and their indices. We check the required complement in expected O(1) time instead of scanning the array again.
+
+**Q2. Why does First Non-Repeating Character need two passes?**
+
+Answer: The first pass calculates all character frequencies. The second pass finds the first character with frequency one while preserving original order.
+
+**Q3. Why do we sort words in Group Anagrams?**
+
+Answer: Sorting produces the same key for words containing the same characters. We use that key to group anagrams.
+
+**Q4. Why do we use Set for Longest Consecutive Sequence?**
+
+Answer: Set provides efficient membership checks. It avoids sorting and repeated linear searches.
+
+**Q5. Why do we skip numbers whose previous number exists?**
+
+Answer: Such numbers are not the beginning of a consecutive sequence. Starting only at sequence beginnings prevents unnecessary repeated counting.
+
+**Q6. What is the difference between frequency counting and duplicate detection?**
+
+Answer:
+
+- Frequency counting records how many times each value appears.
+- Duplicate detection only checks whether a value appears more than once.
+
+## **Quick complexity comparison**
+
+| Problem                      | Technique     | Expected time |
+| ---------------------------- | ------------- | ------------- |
+| Frequency counting           | Map           | O(n)          |
+| Two Sum                      | Map           | O(n)          |
+| First unique character       | Map           | O(n)          |
+| Group Anagrams               | Map + sorting | O(nk log k)   |
+| Longest Consecutive Sequence | Set           | O(n)          |
+| Duplicate detection          | Set           | O(n)          |
+| Array intersection           | Set           | O(n + m)      |
+
+
+## **Day 1: Problem-Solving Patterns**
+
+Before learning more coding problems, you need to understand how to approach an interview problem.
+
+A good developer does not immediately start writing code. First, they understand the problem, identify a straightforward solution, analyze its complexity, and then improve it.
+
+## **Part 1: Brute Force vs Optimized Approach**
+
+### ** What is brute force?**
+
+Brute force means solving a problem using the most straightforward method, even if it is not efficient.
+
+Example: Find whether an array contains two numbers whose sum equals a target.
+
+Input:
+
+```
+nums = [2, 7, 11, 15];
+target = 9;
+```
+
+Brute-force solution:
+
+```
+
+function twoSumBrute(nums, target) {
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[i] + nums[j] === target) {
+                return [i, j];
+            }
+        }
+    }
+
+    return [];
+}
+
+```
+
+How does it work?
+
+- Select the first number.
+- Compare it with every number after it.
+- Repeat for the remaining numbers.
+- Return the pair when their sum matches the target.
+
+Complexity:
+
+- Time: O(n²).
+- Auxiliary space: O(1).
+
+### **2. What is an optimized approach?**
+
+An optimized approach improves time or space complexity by avoiding unnecessary operations.
+
+For the same Two Sum problem, use a Map.
+
+```
+
+function twoSum(nums, target) {
+    const map = new Map();
+
+    for (let i = 0; i < nums.length; i++) {
+        const needed = target - nums[i];
+
+        if (map.has(needed)) {
+            return [map.get(needed), i];
+        }
+
+        map.set(nums[i], i);
+    }
+
+    return [];
+}
+
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n).
+
+### **3. Compare both approaches**
+
+| Factor                | Brute force  | Optimized     |
+| --------------------- | ------------ | ------------- |
+| Time                  | O(n²)        | O(n) expected |
+| Extra space           | O(1)         | O(n)          |
+| Technique             | Nested loops | Hash Map      |
+| Speed for large input | Slower       | Faster        |
+
+For 10,000 elements:
+
+- Brute force might examine roughly 50 million pairs.
+- Optimized approach visits around 10,000 elements.
+
+The optimized solution uses more memory but saves time.
+
+Remember: An optimized solution does not always mean minimum time and minimum space simultaneously. You often trade one for the other.
+
+## **Part 2: Two Pointers Pattern**
+
+### **What are two pointers?**
+
+Two pointers means using two variables to track positions in a data structure.
+
+Usually, we use two indexes in an array or string.
+
+Common arrangements:
+
+**Opposite direction**
+
+Left pointer
+
+Right pointer
+
+**10**
+
+L
+
+**20**
+
+
+
+**30**
+
+
+
+**40**
+
+
+
+**50**
+
+R
+
+Start from opposite ends and move towards the center.
+
+**Same direction**
+
+Slow pointer
+
+Fast pointer
+
+**10**
+
+
+
+**20**
+
+S
+
+**30**
+
+
+
+**40**
+
+F
+
+**50**
+
+
+
+Both pointers move forward, often at different speeds.
+
+### **Problem: Reverse an array**
+
+Input:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+Output:
+
+```
+[50, 40, 30, 20, 10]
+```
+
+Brute-force approach:
+
+Create a new array and copy elements from the end to the beginning.
+
+Time: O(n).
+
+Extra space: O(n).
+
+Optimized approach: Two pointers.
+
+- `left` starts at index 0.
+- `right` starts at the last index.
+- Swap their values.
+- Move left forward and right backward.
+- Stop when left is no longer smaller than right.
+
+```
+
+function reverseArray(arr) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left < right) {
+        let temp = arr[left];
+        arr[left] = arr[right];
+        arr[right] = temp;
+
+        left++;
+        right--;
+    }
+
+    return arr;
+}
+
+console.log(reverseArray([10, 20, 30, 40, 50]));
+
+```
+
+Dry run:
+
+| Step    | Left | Right | Array            |
+| ------- | ---- | ----- | ---------------- |
+| Initial | 0    | 4     | [10,20,30,40,50] |
+| Swap    | 0    | 4     | [50,20,30,40,10] |
+| Swap    | 1    | 3     | [50,40,30,20,10] |
+| Stop    | 2    | 2     | [50,40,30,20,10] |
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+This is an in-place solution because it modifies the original array.
+
+### **Problem: Check whether a string is a palindrome**
+
+A palindrome reads the same forward and backward.
+
+Examples:
+
+- `madam` → palindrome.
+- `level` → palindrome.
+- `hello` → not a palindrome.
+
+Solution:
+
+```
+
+function isPalindrome(str) {
+    let left = 0;
+    let right = str.length - 1;
+
+    while (left < right) {
+        if (str[left] !== str[right]) {
+            return false;
+        }
+
+        left++;
+        right--;
+    }
+
+    return true;
+}
+
+console.log(isPalindrome("madam"));
+console.log(isPalindrome("hello"));
+
+```
+
+Output:
+
+```
+true
+false
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+This version is case-sensitive and considers spaces and punctuation. We can normalize the string if the problem requires ignoring them.
+
+### **Problem: Two Sum in a sorted array**
+
+Input:
+
+```
+nums = [1, 2, 4, 6, 8, 9];
+target = 10;
+```
+
+Output:
+
+```
+[1, 4]
+```
+
+Because:
+
+```
+nums[1] + nums[4] = 2 + 8 = 10
+```
+
+Solution using two pointers:
+
+```
+
+function twoSumSorted(nums, target) {
+    let left = 0;
+    let right = nums.length - 1;
+
+    while (left < right) {
+        const sum = nums[left] + nums[right];
+
+        if (sum === target) {
+            return [left, right];
+        }
+
+        if (sum < target) {
+            left++;
+        } else {
+            right--;
+        }
+    }
+
+    return [];
+}
+
+console.log(twoSumSorted([1, 2, 4, 6, 8, 9], 10));
+
+```
+
+Dry run:
+
+| Left value | Right value | Sum | Action                  |
+| ---------- | ----------- | --- | ----------------------- |
+| 1          | 9           | 10  | Found? Wait, 1 + 9 = 10 |
+
+Output:
+
+```
+[0, 5]
+```
+
+The first comparison already finds the target. The earlier example `[1, 4]` was another valid pair, but this implementation returns the first pair it encounters from the ends.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Why does this work?
+
+The array is sorted.
+
+- If the sum is too small, move left forward to get a larger value.
+- If the sum is too large, move right backward to get a smaller value.
+
+This strategy depends on sorted input.
+
+### **Problem: Remove duplicates from a sorted array**
+
+Input:
+
+```
+[1, 1, 2, 2, 3, 4, 4]
+```
+
+Expected unique values:
+
+```
+[1, 2, 3, 4]
+```
+
+Use two pointers:
+
+- `i` tracks the position of the last unique element.
+- `j` scans the array.
+- When `arr[j]` differs from `arr[i]`, advance `i` and copy the new value.
+
+```
+
+function removeDuplicates(arr) {
+    if (arr.length === 0) {
+        return 0;
+    }
+
+    let i = 0;
+
+    for (let j = 1; j < arr.length; j++) {
+        if (arr[j] !== arr[i]) {
+            i++;
+            arr[i] = arr[j];
+        }
+    }
+
+    return i + 1;
+}
+
+const nums = [1, 1, 2, 2, 3, 4, 4];
+const length = removeDuplicates(nums);
+
+console.log(length);
+console.log(nums.slice(0, length));
+
+```
+
+Output:
+
+```
+4
+[1, 2, 3, 4]
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Important: This changes the original array. The valid unique values occupy the first `length` positions. The remaining positions are irrelevant.
+
+## **When should you use two pointers?**
+
+Look for these problem characteristics:
+
+- The array is sorted.
+- You need to compare elements from opposite ends.
+- You need to find pairs or triplets.
+- You need to reverse an array or string.
+- You need to remove duplicates in-place.
+- You need to find a middle position using slow and fast pointers.
+
+Two pointers do not apply to every array problem. Identify why moving one pointer is safe before using the technique.
+
+## **Interview questions with answers**
+
+**Q1. What is the two pointers technique?**
+
+Answer: It uses two indexes to process an array or string efficiently, often avoiding nested loops.
+
+**Q2. Why is two pointers useful for sorted arrays?**
+
+Answer: Sorting gives us information about the direction in which values increase or decrease. We use that information to move one pointer without checking every pair.
+
+**Q3. What is an in-place algorithm?**
+
+Answer: An algorithm that modifies the input directly and uses only a small amount of extra memory, rather than creating another data structure proportional to the input size.
+
+**Q4. What is the difference between opposite-direction and same-direction pointers?**
+
+Answer:
+
+- Opposite-direction pointers start at different ends and move towards each other.
+- Same-direction pointers move forward, often at different speeds or for different purposes.
+
+**Q5. Can two pointers work on an unsorted array?**
+
+Answer: Yes, for problems such as reversing an array. But the sorted Two Sum technique relies on sorted input.
