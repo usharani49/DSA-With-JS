@@ -15265,4 +15265,1130 @@ An advanced candidate should also discuss:
 - Whether the input is sorted.
 - Whether the interviewer requires constant extra space.
 
-This is how we'll train you to move from writing working code to explaining efficient solutions.
+This is how I've to train to move from writing working code to explaining efficient solutions.
+
+## **Part 8. JavaScript tricky interview questions**
+
+### **Q56. What is the output?**
+
+```
+console.log(typeof NaN);
+console.log(NaN === NaN);
+console.log(Number.isNaN(NaN));
+```
+
+Answer:
+
+```
+number
+false
+true
+```
+
+Explanation:
+
+- `NaN` is a special numeric value.
+- NaN is not equal to itself.
+- `Number.isNaN()` checks whether a value is NaN.
+
+### **Q57. What is the output?**
+
+```
+console.log(1 + "2" + 3);
+console.log(1 + 2 + "3");
+console.log("5" - 2);
+console.log("5" + 2);
+```
+
+Answer:
+
+```
+123
+33
+3
+52
+```
+
+Explanation:
+
+- `+` performs string concatenation when a string is involved.
+- `-` converts numeric strings into numbers.
+
+### **Q58. What is the output?**
+
+```
+console.log(Boolean([]));
+console.log(Boolean({}));
+console.log(Boolean(""));
+console.log(Boolean("false"));
+```
+
+Answer:
+
+```
+true
+true
+false
+true
+```
+
+Explanation: Empty arrays and objects are truthy. A non-empty string is truthy, even if its contents say `"false"`.
+
+### **Q59. What is the output?**
+
+```
+let a = 10;
+
+function test() {
+    let a = 20;
+    console.log(a);
+}
+
+test();
+console.log(a);
+```
+
+Answer:
+
+```
+20
+10
+```
+
+Explanation: The inner `a` shadows the outer variable. It does not modify it.
+
+### **Q60. What is the output?**
+
+```
+function test() {
+    console.log(a);
+    var a = 10;
+}
+
+test();
+```
+
+Answer:
+
+```
+undefined
+```
+
+Explanation: The local `var a` declaration is hoisted within the function and initialized to `undefined`.
+
+### **Q61. What is the output?**
+
+```
+const user = {
+    name: "Ravi"
+};
+
+user.name = "Kiran";
+
+console.log(user.name);
+```
+
+Answer:
+
+```
+Kiran
+```
+
+Explanation: `const` prevents reassignment of the variable. It does not prevent mutation of the referenced object.
+
+### **Q62. What is the output?**
+
+```
+const a = {
+    value: 10
+};
+
+const b = a;
+
+a = { value: 20 };
+```
+
+Answer:
+
+A `TypeError` occurs at the reassignment.
+
+Explanation: `a` was declared using `const`. You cannot assign a different object to it.
+
+### **Q63. What is the output?**
+
+```
+function createCounter() {
+    let count = 0;
+
+    return {
+        increment() {
+            count++;
+        },
+        getCount() {
+            return count;
+        }
+    };
+}
+
+const counter = createCounter();
+
+counter.increment();
+counter.increment();
+
+console.log(counter.getCount());
+```
+
+Answer:
+
+```
+2
+```
+
+Explanation: Both methods share the same closed-over `count` variable. This is an example of private state using closures.
+
+### **Q64. What is the output?**
+
+```
+const numbers = [1, 2, 3];
+
+const result = numbers.map(n => {
+    n * 2;
+});
+
+console.log(result);
+```
+
+Answer:
+
+```
+[undefined, undefined, undefined]
+```
+
+Explanation:
+
+The arrow function uses curly braces but has no `return` statement.
+
+Correct version:
+
+```
+const result = numbers.map(n => {
+    return n * 2;
+});
+```
+
+### **Q65. What is the output?**
+
+```
+const numbers = [1, 2, 3, 4];
+
+const result = numbers.filter(n => n % 2);
+
+console.log(result);
+```
+
+Answer:
+
+```
+[1, 3]
+```
+
+Explanation: Odd numbers produce a remainder of 1, which is truthy. Even numbers produce 0, which is falsy.
+
+### **Q66. What is the output?**
+
+```
+console.log([5, 20, 3].sort());
+```
+
+Answer:
+
+```
+[20, 3, 5]
+```
+
+Explanation: Default array sorting converts elements to strings and sorts them lexicographically.
+
+Correct numeric sorting:
+
+```
+[5, 20, 3].sort((a, b) => a - b);
+```
+
+Result:
+
+```
+[3, 5, 20]
+```
+
+### **Q67. What is the output?**
+
+```
+console.log("10" - "5");
+console.log("10" + "5");
+console.log(10 * "5");
+```
+
+Answer:
+
+```
+5
+105
+50
+```
+
+Explanation: Subtraction and multiplication perform numeric conversion. Addition concatenates strings.
+
+### **Q68. What is the output?**
+
+```
+console.log([] == false);
+console.log([] === false);
+console.log(null == undefined);
+console.log(null === undefined);
+```
+
+Answer:
+
+```
+true
+false
+true
+false
+```
+
+Explanation:
+
+- Loose equality performs type conversion.
+- Strict equality does not.
+- `null == undefined` is a special loose-equality rule.
+
+## **Part 9. Advanced asynchronous JavaScript**
+
+### **Q69. What is the output?**
+
+```
+console.log("Start");
+
+async function test() {
+    console.log("Inside");
+    return "Done";
+}
+
+test().then(console.log);
+
+console.log("End");
+```
+
+Answer:
+
+```
+Start
+Inside
+End
+Done
+```
+
+Explanation:
+
+The async function starts executing immediately. Its Promise callback runs as a microtask after synchronous execution finishes.
+
+### **Q70. What is the output?**
+
+```
+Promise.resolve()
+    .then(() => console.log("A"))
+    .then(() => console.log("B"));
+
+Promise.resolve()
+    .then(() => console.log("C"));
+
+console.log("D");
+```
+
+Answer:
+
+```
+D
+A
+C
+B
+```
+
+Explanation:
+
+1. `D` executes synchronously.
+2. The first Promise schedules A.
+3. The second Promise schedules C.
+4. A executes and schedules B.
+5. C executes.
+6. B executes.
+
+### **Q71. What is the difference between&#x20;**`Promise.all()`**&#x20;and&#x20;**`Promise.race()`**?**
+
+Answer:
+
+`Promise.all()`:
+
+- Waits for all supplied Promises to fulfill.
+- Rejects as soon as one input Promise rejects.
+- Returns results in input order.
+
+`Promise.race()`:
+
+- Settles using the first input Promise to settle.
+- The first settlement can be either fulfillment or rejection.
+
+### **Q72. What is the difference between&#x20;**`Promise.all()`**&#x20;and&#x20;**`Promise.allSettled()`**?**
+
+Answer:
+
+- `Promise.all()` rejects when any input Promise rejects.
+- `Promise.allSettled()` waits for all inputs to settle and reports each result's status.
+
+Example:
+
+```
+const results = await Promise.allSettled([
+    Promise.resolve(10),
+    Promise.reject("Failed")
+]);
+
+console.log(results);
+```
+
+The result contains one fulfilled entry and one rejected entry.
+
+### **Q73. How do you handle errors in async/await?**
+
+Answer:
+
+Use `try...catch`.
+
+```
+async function getData() {
+    try {
+        const response = await fetch("/api/users");
+        const data = await response.json();
+
+        return data;
+    } catch (error) {
+        console.error("Request failed:", error);
+    }
+}
+```
+
+This handles rejected Promises and errors thrown inside the `try` block.
+
+### **Q74. Does&#x20;**`await`**&#x20;block JavaScript execution?**
+
+Answer:
+
+No.
+
+It pauses the current async function until the awaited Promise settles. Other JavaScript work continues.
+
+## **Part 10. Advanced complexity analysis**
+
+These questions are especially important for technical interviews.
+
+### **Q75. Find the time complexity.**
+
+```
+for (let i = 0; i < n; i++) {
+    console.log(i);
+}
+
+for (let j = 0; j < n * n; j++) {
+    console.log(j);
+}
+```
+
+Answer:
+
+Theta(n^2)
+
+Explanation:
+
+n+n^2=Theta(n^2)
+
+Sequential loops add their costs. The dominant term determines the tight bound.
+
+### **Q76. Find the complexity.**
+
+```
+for (let i = 0; i < n; i++) {
+    for (let j = 0; j < i; j++) {
+        console.log(i, j);
+    }
+}
+```
+
+Answer:
+
+Theta(n^2)
+
+Explanation:
+
+The inner loop executes:
+
+0+1+2+...+(n-1)
+
+=(n*(n-1))/2
+
+### **Q77. Find the complexity.**
+
+```
+for (let i = 1; i < n; i *= 2) {
+    for (let j = 1; j < n; j *= 2) {
+        console.log(i, j);
+    }
+}
+```
+
+Answer:
+
+Theta((log n)^2)
+
+Both loops execute logarithmically.
+
+### **Q78. Find the complexity.**
+
+```
+for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j += 2) {
+        console.log(i, j);
+    }
+}
+```
+
+Answer:
+
+Theta(n^2)
+
+The inner loop executes approximately n/2 times.
+
+n * (n/2)=Theta(n^2)
+
+### **Q79. Find the complexity.**
+
+```
+function example(n) {
+    if (n <= 1) return;
+
+    example(n - 1);
+    example(n - 1);
+}
+```
+
+Answer:
+
+Theta(2^n)
+
+Explanation:
+
+The recurrence is:
+
+T(n)=2T(n-1)+Theta(1)
+
+Each level creates twice as many calls, and the recursion depth is proportional to n.
+
+The total number of calls grows exponentially.
+
+Auxiliary stack space: Θ(n), because only one recursive branch is active at a time.
+
+### **Q80. Find the complexity.**
+
+```
+function example(n) {
+    if (n <= 1) return;
+
+    example(n / 2);
+    example(n / 2);
+    example(n / 2);
+}
+```
+
+Answer:
+
+Theta(n^(log_2 3))
+
+Explanation:
+
+The recurrence is:
+
+T(n)=3T(n/2)+\Theta(1)
+
+Using the Master Theorem:
+
+a=3, b=2
+
+T(n)=Theta(n^(log_2 3))
+
+Auxiliary stack space: Θ(log n).
+
+### **Q81. Find the complexity.**
+
+```
+function example(n) {
+    if (n <= 1) return;
+
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    example(n / 2);
+}
+```
+
+Answer:
+
+- Time: Θ(n).
+- Auxiliary space: Θ(log n).
+
+Explanation:
+
+The work is:
+
+n+ n/2 + n/4+...
+
+This geometric series is Θ(n).
+
+### **Q82. What is the difference between total space and auxiliary space?**
+
+Answer:
+
+- Total space includes input storage, auxiliary storage and output storage.
+- Auxiliary space refers to the additional working memory used by the algorithm, usually excluding the input and sometimes reported separately from output.
+
+Always clarify which convention you are using in an interview.
+
+### **Q83. What is the complexity of finding duplicates using nested loops?**
+
+Answer:
+
+```
+function hasDuplicate(arr) {
+    for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+            if (arr[i] === arr[j]) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+```
+
+- Worst-case time: Θ(n²).
+- Best-case time: Θ(1), when the first comparison finds a duplicate.
+- Auxiliary space: Θ(1).
+
+An optimized Set-based approach takes expected O(n) time and O(n) auxiliary space.
+
+### **Q84. What are the best, average and worst cases of linear search?**
+
+Answer:
+
+| Case    | Complexity |
+| ------- | ---------- |
+| Best    | Θ(1)       |
+| Average | Θ(n)       |
+| Worst   | Θ(n)       |
+
+The average assumes the target is equally likely to appear at any position, with a successful search.
+
+### **Q85. Can an algorithm have O(n²) time and O(1) space?**
+
+Answer:
+
+Yes.
+
+Example: Selection Sort.
+
+It repeatedly searches for the minimum element and swaps it into position.
+
+- Time: Θ(n²).
+- Auxiliary space: Θ(1).
+
+Time and space complexity describe different resource requirements.
+
+## **Part 11. Advanced coding interview questions**
+
+These are common patterns in product-company coding rounds.
+
+### **Q86. Find the first non-repeating character**
+
+Input:
+
+```
+"swiss"
+```
+
+Output:
+
+```
+w
+```
+
+Answer:
+
+```
+function firstUnique(str) {
+    const frequency = new Map();
+
+    for (const char of str) {
+        frequency.set(
+            char,
+            (frequency.get(char) || 0) + 1
+        );
+    }
+
+    for (const char of str) {
+        if (frequency.get(char) === 1) {
+            return char;
+        }
+    }
+
+    return null;
+}
+
+console.log(firstUnique("swiss"));
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(d), where d is the number of distinct characters.
+
+### **Q87. Find the intersection of two arrays**
+
+Input:
+
+```
+[1, 2, 2, 3]
+[2, 2, 4]
+```
+
+Assume you want unique common values.
+
+Output:
+
+```
+[2]
+```
+
+Answer:
+
+```
+function intersection(a, b) {
+    const set = new Set(a);
+    const result = new Set();
+
+    for (const n of b) {
+        if (set.has(n)) {
+            result.add(n);
+        }
+    }
+
+    return [...result];
+}
+
+console.log(intersection(
+    [1, 2, 2, 3],
+    [2, 2, 4]
+));
+```
+
+Complexity:
+
+- Expected time: O(n + m).
+- Auxiliary space: O(n + m), including the result.
+
+### **Q88. Find the maximum subarray sum**
+
+Input:
+
+```
+[-2, 1, -3, 4, -1, 2, 1, -5, 4]
+```
+
+Output:
+
+```
+6
+```
+
+The maximum-sum subarray is `[4, -1, 2, 1]`.
+
+Answer, Kadane's algorithm:
+
+```
+function maxSubarraySum(arr) {
+    let current = arr[0];
+    let maximum = arr[0];
+
+    for (let i = 1; i < arr.length; i++) {
+        current = Math.max(
+            arr[i],
+            current + arr[i]
+        );
+
+        maximum = Math.max(maximum, current);
+    }
+
+    return maximum;
+}
+
+console.log(maxSubarraySum(
+    [-2, 1, -3, 4, -1, 2, 1, -5, 4]
+));
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Important: This implementation assumes the array is non-empty.
+
+### **Q89. Find the missing number**
+
+Input:
+
+```
+[3, 0, 1]
+```
+
+Numbers should range from 0 to n.
+
+Output:
+
+```
+2
+```
+
+Answer:
+
+```
+function missingNumber(arr) {
+    const n = arr.length;
+    const expected = n * (n + 1) / 2;
+
+    let actual = 0;
+
+    for (const num of arr) {
+        actual += num;
+    }
+
+    return expected - actual;
+}
+
+console.log(missingNumber([3, 0, 1]));
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+This sum-based solution assumes valid distinct values from 0 through n, with exactly one missing.
+
+### **Q90. Find the longest substring without repeating characters**
+
+Input:
+
+```
+"abcabcbb"
+```
+
+Output:
+
+```
+3
+```
+
+The longest substring is `"abc"`.
+
+Answer:
+
+```
+function longestUniqueSubstring(str) {
+    const seen = new Set();
+
+    let left = 0;
+    let maximum = 0;
+
+    for (let right = 0; right < str.length; right++) {
+        while (seen.has(str[right])) {
+            seen.delete(str[left]);
+            left++;
+        }
+
+        seen.add(str[right]);
+
+        maximum = Math.max(
+            maximum,
+            right - left + 1
+        );
+    }
+
+    return maximum;
+}
+
+console.log(longestUniqueSubstring("abcabcbb"));
+```
+
+Complexity:
+
+- Expected time: O(n).
+- Auxiliary space: O(d).
+
+This is a sliding-window problem.
+
+### **Q91. Search for an element using binary search**
+
+Input:
+
+```
+arr = [2, 5, 8, 12, 16, 23]
+target = 12
+```
+
+Output:
+
+```
+3
+```
+
+Answer:
+
+```
+function binarySearch(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left <= right) {
+        const mid = Math.floor(
+            left + (right - left) / 2
+        );
+
+        if (arr[mid] === target) {
+            return mid;
+        }
+
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}
+```
+
+Complexity:
+
+- Time: O(log n).
+- Auxiliary space: O(1).
+
+### **Q92. Find the first occurrence of a number in a sorted array**
+
+Input:
+
+```
+[1, 2, 2, 2, 3, 4]
+```
+
+Target:
+
+```
+2
+```
+
+Output:
+
+```
+1
+```
+
+Answer:
+
+```
+function firstOccurrence(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+    let answer = -1;
+
+    while (left <= right) {
+        const mid = Math.floor(
+            left + (right - left) / 2
+        );
+
+        if (arr[mid] === target) {
+            answer = mid;
+            right = mid - 1;
+        } else if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return answer;
+}
+```
+
+Complexity:
+
+- Time: O(log n).
+- Auxiliary space: O(1).
+
+### **Q93. Merge two sorted arrays**
+
+Input:
+
+```
+[1, 3, 5]
+[2, 4, 6]
+```
+
+Output:
+
+```
+[1, 2, 3, 4, 5, 6]
+```
+
+Answer:
+
+```
+function mergeSorted(a, b) {
+    let i = 0;
+    let j = 0;
+
+    const result = [];
+
+    while (i < a.length && j < b.length) {
+        if (a[i] < b[j]) {
+            result.push(a[i++]);
+        } else {
+            result.push(b[j++]);
+        }
+    }
+
+    while (i < a.length) {
+        result.push(a[i++]);
+    }
+
+    while (j < b.length) {
+        result.push(b[j++]);
+    }
+
+    return result;
+}
+```
+
+Complexity:
+
+- Time: O(n + m).
+- Output space: O(n + m).
+
+### **Q94. Sort an array containing only 0, 1 and 2**
+
+Input:
+
+```
+[2, 0, 2, 1, 1, 0]
+```
+
+Output:
+
+```
+[0, 0, 1, 1, 2, 2]
+```
+
+Answer:
+
+```
+function sortColors(arr) {
+    let low = 0;
+    let mid = 0;
+    let high = arr.length - 1;
+
+    while (mid <= high) {
+        if (arr[mid] === 0) {
+            [arr[low], arr[mid]] =
+                [arr[mid], arr[low]];
+
+            low++;
+            mid++;
+        } else if (arr[mid] === 1) {
+            mid++;
+        } else {
+            [arr[mid], arr[high]] =
+                [arr[high], arr[mid]];
+
+            high--;
+        }
+    }
+
+    return arr;
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+This is the Dutch National Flag algorithm.
+
+### **Q95. Find the maximum sum of a subarray of size k**
+
+Input:
+
+```
+arr = [2, 1, 5, 1, 3, 2]
+k = 3
+```
+
+Output:
+
+```
+9
+```
+
+The subarray is `[5, 1, 3]`.
+
+Answer:
+
+```
+function maxSum(arr, k) {
+    if (k <= 0 || k > arr.length) {
+        return null;
+    }
+
+    let sum = 0;
+
+    for (let i = 0; i < k; i++) {
+        sum += arr[i];
+    }
+
+    let maximum = sum;
+
+    for (let i = k; i < arr.length; i++) {
+        sum += arr[i];
+        sum -= arr[i - k];
+
+        maximum = Math.max(maximum, sum);
+    }
+
+    return maximum;
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
