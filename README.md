@@ -31261,7 +31261,7 @@ RangeError: Maximum call stack size exceeded
 
 For large graphs, iterative DFS with an explicit stack is often safer.
 
-### **10. Interview questions**
+### **Interview questions**
 
 **1. Why does DFS use a stack?**
 
@@ -32024,3 +32024,699 @@ The graph has no edges
 | 4   | Queue                                       | Kahn's algorithm processes zero-indegree vertices using FIFO.               |
 | 5   | The vertex has no incoming edges            | Its indegree is zero.                                                       |
 | 6   | The graph contains a cycle                  | Some vertices cannot be processed because their indegrees never reach zero. |
+
+## **Queue Part 13: Graph Coding Problems**
+
+## **Problem 1: Number of Islands**
+
+### **Problem statement**
+
+You are given a 2D grid containing:
+
+- `"1"` means land.
+- `"0"` means water.
+
+An island is a group of connected land cells.
+
+Cells connect horizontally or vertically. Diagonal connections do not count.
+
+Return the total number of islands.
+
+Example:
+
+```
+const grid = [
+    ["1", "1", "0", "0", "0"],
+    ["1", "1", "0", "0", "0"],
+    ["0", "0", "1", "0", "0"],
+    ["0", "0", "0", "1", "1"]
+];
+```
+
+Grid visualization:
+
+```
+1  1  0  0  0
+1  1  0  0  0
+0  0  1  0  0
+0  0  0  1  1
+```
+
+There are three separate islands.
+
+**Expected output: 3**
+
+### **How do we approach this?**
+
+Think of every land cell as a graph vertex.
+
+Connected land cells are connected graph vertices.
+
+We need to count connected components.
+
+The algorithm:
+
+1. Traverse every cell in the grid.
+2. If the cell is water, skip it.
+3. If it is unvisited land, increase the island count.
+4. Run BFS from that cell.
+5. Mark all connected land cells as visited.
+6. Continue scanning the grid.
+
+Why run BFS?
+
+Because BFS explores all land cells belonging to the same island.
+
+### **Four directions**
+
+For each cell, check its four neighbors:
+
+```
+        UP
+         |
+LEFT — CURRENT — RIGHT
+         |
+       DOWN
+```
+
+Direction offsets:
+
+```
+const directions = [
+    [-1, 0], // Up
+    [1, 0],  // Down
+    [0, -1], // Left
+    [0, 1]   // Right
+];
+```
+
+If the current position is `(row, col)`, the neighbor position is:
+
+```
+newRow = row + direction[0];
+newCol = col + direction[1];
+```
+
+Check whether the neighbor:
+
+- Is inside the grid.
+- Contains land.
+- Has not already been visited.
+
+### **BFS implementation**
+
+We will use a separate visited matrix so the original grid stays unchanged.
+
+```
+
+function numIslands(grid) {
+    const rows = grid.length;
+
+    if (rows === 0) return 0;
+
+    const cols = grid[0].length;
+
+    const visited = Array.from(
+        { length: rows },
+        () => Array(cols).fill(false)
+    );
+
+    const directions = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+    ];
+
+    let count = 0;
+
+    function bfs(startRow, startCol) {
+        const queue = [[startRow, startCol]];
+        let front = 0;
+
+        visited[startRow][startCol] = true;
+
+        while (front < queue.length) {
+            const [row, col] = queue[front];
+            front++;
+
+            for (const [dr, dc] of directions) {
+                const newRow = row + dr;
+                const newCol = col + dc;
+
+                if (
+                    newRow >= 0 &&
+                    newRow < rows &&
+                    newCol >= 0 &&
+                    newCol < cols &&
+                    grid[newRow][newCol] === "1" &&
+                    !visited[newRow][newCol]
+                ) {
+                    visited[newRow][newCol] = true;
+
+                    queue.push([newRow, newCol]);
+                }
+            }
+        }
+    }
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (
+                grid[r][c] === "1" &&
+                !visited[r][c]
+            ) {
+                count++;
+                bfs(r, c);
+            }
+        }
+    }
+
+    return count;
+}
+
+const grid = [
+    ["1", "1", "0", "0", "0"],
+    ["1", "1", "0", "0", "0"],
+    ["0", "0", "1", "0", "0"],
+    ["0", "0", "0", "1", "1"]
+];
+
+console.log(numIslands(grid)); // 3
+
+```
+
+### **Dry run**
+
+Initially:
+
+```
+Count = 0
+```
+
+The outer loops scan the grid from left to right, top to bottom.
+
+**First island**
+
+At position `(0,0)`, we find land.
+
+- Increase count to 1.
+- Start BFS.
+- BFS visits `(0,0)`, `(0,1)`, `(1,0)`, `(1,1)`.
+- All connected land cells are now visited.
+
+**Second island**
+
+Continue scanning.
+
+At position `(2,2)`, we find unvisited land.
+
+- Increase count to 2.
+- Start BFS.
+- BFS visits only `(2,2)`.
+
+**Third island**
+
+At position `(3,3)`, we find unvisited land.
+
+- Increase count to 3.
+- Start BFS.
+- BFS visits `(3,3)` and `(3,4)`.
+
+Final result:
+
+```
+3
+```
+
+### **Complexity analysis**
+
+Let:
+
+- R = number of rows.
+- C = number of columns.
+
+| Measure               | Complexity          |
+| --------------------- | ------------------- |
+| Time                  | O(R × C)            |
+| Visited matrix        | O(R × C)            |
+| Queue                 | O(R × C) worst case |
+| Total auxiliary space | O(R × C)            |
+
+Why is time O(R × C)?
+
+Every cell is examined during the grid traversal. Each land cell is marked visited and enqueued at most once.
+
+### **Can we solve it using DFS?**
+
+Yes. Instead of a queue, use recursion to explore connected land cells.
+
+```
+
+function numIslandsDFS(grid) {
+    const rows = grid.length;
+
+    if (rows === 0) return 0;
+
+    const cols = grid[0].length;
+    let count = 0;
+
+    function dfs(r, c) {
+        if (
+            r < 0 || r >= rows ||
+            c < 0 || c >= cols ||
+            grid[r][c] !== "1"
+        ) {
+            return;
+        }
+
+        // Mark visited by changing land to water.
+        grid[r][c] = "0";
+
+        dfs(r - 1, c);
+        dfs(r + 1, c);
+        dfs(r, c - 1);
+        dfs(r, c + 1);
+    }
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (grid[r][c] === "1") {
+                count++;
+                dfs(r, c);
+            }
+        }
+    }
+
+    return count;
+}
+
+```
+
+This version modifies the original grid.
+
+The BFS version used a separate visited matrix and preserved the input.
+
+Both have O(R × C) time complexity. Recursive DFS has up to O(R × C) call-stack space in the worst case.
+
+## **Problem 2: Rotten Oranges**
+
+### **Problem statement**
+
+You are given a grid containing:
+
+- `0` = Empty cell.
+- `1` = Fresh orange.
+- `2` = Rotten orange.
+
+Every minute, a rotten orange makes its adjacent fresh oranges rotten.
+
+Only four directions count:
+
+- Up.
+- Down.
+- Left.
+- Right.
+
+Return the minimum number of minutes required to rot all oranges.
+
+If some fresh oranges can never become rotten, return `-1`.
+
+### **Example**
+
+```
+const grid = [
+    [2, 1, 1],
+    [1, 1, 0],
+    [0, 1, 1]
+];
+```
+
+Initial grid:
+
+```
+2  1  1
+1  1  0
+0  1  1
+```
+
+Minute 0:
+
+```
+2  1  1
+1  1  0
+0  1  1
+```
+
+Minute 1:
+
+```
+2  2  1
+2  1  0
+0  1  1
+```
+
+Minute 2:
+
+```
+2  2  2
+2  2  0
+0  1  1
+```
+
+Minute 3:
+
+```
+2  2  2
+2  2  0
+0  2  1
+```
+
+Minute 4:
+
+```
+2  2  2
+2  2  0
+0  2  2
+```
+
+**Expected output: 4 minutes**
+
+### **What makes this problem different?**
+
+In Number of Islands, we start BFS from one unvisited land cell at a time.
+
+In Rotten Oranges, we start BFS from every rotten orange simultaneously.
+
+This technique is called multi-source BFS.
+
+Why?
+
+All rotten oranges spread rot during the same minute. We must process them together, not one entire infection at a time.
+
+### **Multi-source BFS implementation**
+
+```
+
+function orangesRotting(grid) {
+    const rows = grid.length;
+
+    if (rows === 0) return 0;
+
+    const cols = grid[0].length;
+    const queue = [];
+
+    let front = 0;
+    let fresh = 0;
+    let minutes = 0;
+
+    const directions = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+    ];
+
+    // Find all rotten and fresh oranges.
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (grid[r][c] === 2) {
+                queue.push([r, c]);
+            } else if (grid[r][c] === 1) {
+                fresh++;
+            }
+        }
+    }
+
+    // No fresh oranges to rot.
+    if (fresh === 0) return 0;
+
+    // Process one minute at a time.
+    while (front < queue.length) {
+        const levelSize = queue.length - front;
+        let rottedThisMinute = false;
+
+        for (let i = 0; i < levelSize; i++) {
+            const [row, col] = queue[front++];
+
+            for (const [dr, dc] of directions) {
+                const newRow = row + dr;
+                const newCol = col + dc;
+
+                if (
+                    newRow >= 0 &&
+                    newRow < rows &&
+                    newCol >= 0 &&
+                    newCol < cols &&
+                    grid[newRow][newCol] === 1
+                ) {
+                    grid[newRow][newCol] = 2;
+
+                    fresh--;
+                    rottedThisMinute = true;
+
+                    queue.push([newRow, newCol]);
+                }
+            }
+        }
+
+        if (rottedThisMinute) {
+            minutes++;
+        }
+    }
+
+    return fresh === 0 ? minutes : -1;
+}
+
+const grid = [
+    [2, 1, 1],
+    [1, 1, 0],
+    [0, 1, 1]
+];
+
+console.log(orangesRotting(grid)); // 4
+
+```
+
+### **Understand the important logic**
+
+**A. Why do we initially add every rotten orange to the queue?**
+
+Because all rotten oranges spread infection simultaneously.
+
+**B. Why do we count fresh oranges?**
+
+We need to know whether any fresh oranges remain after BFS finishes.
+
+**C. Why do we use&#x20;**`levelSize`**?**
+
+```
+const levelSize = queue.length - front;
+```
+
+This records how many oranges are scheduled for processing in the current minute.
+
+We process exactly those oranges before moving to the next minute.
+
+**D. Why do we mark a fresh orange as rotten immediately?**
+
+```
+grid[newRow][newCol] = 2;
+```
+
+This prevents another rotten orange from adding the same cell to the queue.
+
+### **Complexity analysis**
+
+Let R be the number of rows and C the number of columns.
+
+| Measure               | Complexity |
+| --------------------- | ---------- |
+| Time                  | O(R × C)   |
+| Queue space           | O(R × C)   |
+| Total auxiliary space | O(R × C)   |
+
+Each cell enters the queue at most once.
+
+### **Important edge cases**
+
+| Input situation                        | Expected output            |
+| -------------------------------------- | -------------------------- |
+| No oranges                             | 0                          |
+| Only rotten oranges                    | 0                          |
+| Only fresh oranges                     | -1                         |
+| All oranges already rotten             | 0                          |
+| Fresh orange surrounded by empty cells | -1                         |
+| All fresh oranges eventually rot       | Number of minutes required |
+
+## **Number of Islands vs Rotten Oranges**
+
+| Feature          | Number of Islands              | Rotten Oranges     |
+| ---------------- | ------------------------------ | ------------------ |
+| Algorithm        | BFS or DFS                     | Multi-source BFS   |
+| Starting points  | Each unvisited land cell       | All rotten oranges |
+| Main goal        | Count connected groups         | Find minimum time  |
+| Visited tracking | Separate matrix or modify grid | Modify grid        |
+| Level processing | Not required                   | Required           |
+| Complexity       | O(R × C)                       | O(R × C)           |
+
+## **Interview questions**
+
+**Q1. What is multi-source BFS?**
+
+Multi-source BFS starts traversal from multiple starting vertices or cells simultaneously.
+
+In Rotten Oranges, all initially rotten oranges enter the queue before BFS begins.
+
+**Q2. Why do we add all rotten oranges to the queue initially?**
+
+Because all rotten oranges spread infection during the same minute. Processing them together gives the correct minimum time.
+
+**Q3. Why do we use&#x20;**`levelSize`**&#x20;in Rotten Oranges?**
+
+```
+const levelSize = queue.length - front;
+```
+
+It records how many cells belong to the current BFS level.
+
+We process those cells before processing newly infected cells. Each level represents one minute of spreading.
+
+**Q4. Why do we mark a cell visited immediately when adding it to the queue?**
+
+To prevent duplicate queue entries.
+
+In Rotten Oranges, we change the fresh orange to rotten immediately:
+
+```
+grid[newRow][newCol] = 2;
+```
+
+**Q5. What happens if some fresh oranges remain after BFS?**
+
+Return `-1`.
+
+It means some fresh oranges are unreachable from every initially rotten orange.
+
+**Q6. Can Number of Islands be solved using DFS?**
+
+Yes.
+
+DFS explores all connected land cells recursively. Each time we find an unvisited land cell, we increase the island count and start DFS.
+
+Both BFS and DFS take O(R × C) time.
+
+**Q7. Why do we check only four directions in these problems?**
+
+Because the problem defines connectivity through horizontal and vertical neighbors.
+
+Diagonal connections do not count.
+
+**Q8. What is the time complexity of Number of Islands?**
+
+O(R × C).
+
+- R = number of rows.
+- C = number of columns.
+
+Every cell is examined, and every land cell is visited at most once.
+
+**Q9. What is the difference between BFS and multi-source BFS?**
+
+- Standard BFS starts from one source vertex.
+- Multi-source BFS starts from multiple source vertices simultaneously.
+
+Both use a queue and process vertices level by level.
+
+**Q10. Why is BFS suitable for finding the minimum minutes in Rotten Oranges?**
+
+Each BFS level represents one minute.
+
+BFS processes cells in increasing order of their distance from the initial rotten oranges. Therefore, it calculates the minimum time required to reach each fresh orange.
+
+## **Practice quiz**
+
+**1. How many islands exist in the example grid?**
+
+1
+
+2
+
+3
+
+4
+
+
+**2. Which technique solves Rotten Oranges efficiently?**
+
+Binary Search
+
+Multi-source BFS
+
+Merge Sort
+
+Selection Sort
+
+
+**3. Why do we use levelSize?**
+
+To sort the queue
+
+To process one minute's spread at a time
+
+To count columns
+
+
+**4. What should Rotten Oranges return if fresh oranges remain unreachable?**
+
+0
+
+1
+
+-1
+
+2
+
+
+**5. What is the time complexity for a grid with R rows and C columns?**
+
+O(R + C)
+
+O(R × C)
+
+O(R² × C²)
+
+O(log R)
+
+
+## **Practice quiz answers**
+
+**Q1. How many islands exist in the example grid?**
+
+Answer: 3.
+
+There are three separate connected groups of land cells.
+
+**Q2. Which technique solves Rotten Oranges efficiently?**
+
+Answer: Multi-source BFS.
+
+All initially rotten oranges start spreading simultaneously.
+
+**Q3. Why do we use&#x20;**`levelSize`**?**
+
+Answer: To process one minute's spread at a time.
+
+It separates the current level from newly infected cells.
+
+**Q4. What should Rotten Oranges return if fresh oranges remain unreachable?**
+
+Answer: `-1`.
+
+Some fresh oranges never become rotten.
+
+**Q5. What is the time complexity for a grid with R rows and C columns?**
+
+Answer: O(R × C).
+
+Each cell is examined and enters the queue at most once.
