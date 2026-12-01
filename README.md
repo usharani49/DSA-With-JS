@@ -11719,3 +11719,417 @@ Answer: Stack.
 **Question 8.** Which data structure stores only unique values?
 
 Answer: Set.
+
+## **Coding interview practice**
+
+# **Level 1: Easy problems**
+
+## **Problem 1. Find the second-largest distinct element**
+
+Input:
+
+```
+[12, 35, 1, 10, 34, 35]
+```
+
+Expected output:
+
+```
+34
+```
+
+### **Approach**
+
+Maintain two variables:
+
+- `largest`: Largest element found so far.
+- `secondLargest`: Second-largest distinct element.
+
+Whenever you find a new largest value, move the previous largest into second place.
+
+### **Solution**
+
+```
+function secondLargest(arr) {
+  let largest = -Infinity;
+  let secondLargest = -Infinity;
+
+  for (const num of arr) {
+    if (num > largest) {
+      secondLargest = largest;
+      largest = num;
+    } else if (num > secondLargest && num !== largest) {
+      secondLargest = num;
+    }
+  }
+
+  return secondLargest === -Infinity ? null : secondLargest;
+}
+
+console.log(secondLargest([12, 35, 1, 10, 34, 35]));
+```
+
+Output: `34`
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Problem 2. Move all zeros to the end**
+
+Input:
+
+```
+[0, 1, 0, 3, 12]
+```
+
+Expected output:
+
+```
+[1, 3, 12, 0, 0]
+```
+
+### **Approach: Two pointers**
+
+Use one pointer to track the position where the next non-zero element belongs.
+
+```
+function moveZeros(arr) {
+  let position = 0;
+
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] !== 0) {
+      arr[position] = arr[i];
+      position++;
+    }
+  }
+
+  while (position < arr.length) {
+    arr[position] = 0;
+    position++;
+  }
+
+  return arr;
+}
+
+console.log(moveZeros([0, 1, 0, 3, 12]));
+```
+
+Output:
+
+```
+[1, 3, 12, 0, 0]
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+The relative order of non-zero elements stays unchanged.
+
+## **Problem 3. Find the missing number**
+
+An array contains distinct numbers from 0 to n, with one number missing.
+
+Input:
+
+```
+[3, 0, 1]
+```
+
+Expected output: `2`
+
+### **Approach: Sum formula**
+
+The expected sum of numbers from 0 to n is:
+
+(n * (n+1))/2
+
+Subtract the actual array sum.
+
+```
+function missingNumber(arr) {
+  const n = arr.length;
+  const expectedSum = n * (n + 1) / 2;
+
+  let actualSum = 0;
+
+  for (const num of arr) {
+    actualSum += num;
+  }
+
+  return expectedSum - actualSum;
+}
+
+console.log(missingNumber([3, 0, 1]));
+```
+
+Output: `2`
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Assumption: The input contains distinct integers from 0 through n, with exactly one missing.
+
+## **Problem 4. Check whether two strings are anagrams**
+
+Input:
+
+```
+"listen"
+"silent"
+```
+
+Expected output: `true`
+
+### **Approach: Character frequency**
+
+Count characters in the first string. Decrease those counts using the second string.
+
+```
+function isAnagram(s1, s2) {
+  if (s1.length !== s2.length) {
+    return false;
+  }
+
+  const frequency = {};
+
+  for (const char of s1) {
+    frequency[char] = (frequency[char] || 0) + 1;
+  }
+
+  for (const char of s2) {
+    if (!frequency[char]) {
+      return false;
+    }
+
+    frequency[char]--;
+  }
+
+  return true;
+}
+
+console.log(isAnagram("listen", "silent"));
+```
+
+Output: `true`
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(d), where d is the number of distinct characters.
+
+This version is case-sensitive.
+
+## **Problem 5. Find the maximum sum of a subarray of size k**
+
+Input:
+
+```
+arr = [2, 1, 5, 1, 3, 2]
+k = 3
+```
+
+Expected output: `9`
+
+### **Approach: Sliding window**
+
+Calculate the first window's sum. Then subtract the outgoing element and add the incoming element.
+
+```
+function maxSubarraySum(arr, k) {
+  if (k <= 0 || k > arr.length) {
+    return null;
+  }
+
+  let sum = 0;
+
+  for (let i = 0; i < k; i++) {
+    sum += arr[i];
+  }
+
+  let maximum = sum;
+
+  for (let i = k; i < arr.length; i++) {
+    sum = sum - arr[i - k] + arr[i];
+    maximum = Math.max(maximum, sum);
+  }
+
+  return maximum;
+}
+
+console.log(maxSubarraySum([2, 1, 5, 1, 3, 2], 3));
+```
+
+Output: `9`
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+# **Level 2: Medium problems**
+
+## **Problem 6. Two Sum**
+
+Important interview problem
+
+Given an array and a target, return the indices of two elements whose sum equals the target.
+
+Input:
+
+```
+arr = [2, 7, 11, 15]
+target = 9
+```
+
+Expected output:
+
+```
+[0, 1]
+```
+
+Because:
+
+2+7=9
+
+### **Approach 1: Brute force**
+
+```
+function twoSum(arr, target) {
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i + 1; j < arr.length; j++) {
+      if (arr[i] + arr[j] === target) {
+        return [i, j];
+      }
+    }
+  }
+
+  return [];
+}
+```
+
+Time: O(n²).
+
+Auxiliary space: O(1), excluding the returned pair.
+
+### **Approach 2: Using Map**
+
+Instead of checking every pair, store previously visited values and their indices.
+
+```
+function twoSum(arr, target) {
+  const seen = new Map();
+
+  for (let i = 0; i < arr.length; i++) {
+    const complement = target - arr[i];
+
+    if (seen.has(complement)) {
+      return [seen.get(complement), i];
+    }
+
+    seen.set(arr[i], i);
+  }
+
+  return [];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));
+```
+
+Output:
+
+```
+[0, 1]
+```
+
+Why does this work?
+
+For the first element:
+
+- Current value = 2.
+- Target = 9.
+- Required complement = 7.
+- 7 is not in the Map.
+- Store `2 → 0`.
+
+For the second element:
+
+- Current value = 7.
+- Required complement = 2.
+- The Map already contains 2 at index 0.
+- Return `[0, 1]`.
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n).
+
+## **Problem 7. Longest substring without repeating characters**
+
+Input:
+
+```
+"abcabcbb"
+```
+
+Expected output:
+
+```
+3
+```
+
+The longest substring without repeated characters is `"abc"`.
+
+### **Approach: Sliding window + Set**
+
+```
+function longestUniqueSubstring(str) {
+  const seen = new Set();
+
+  let left = 0;
+  let maximum = 0;
+
+  for (let right = 0; right < str.length; right++) {
+    while (seen.has(str[right])) {
+      seen.delete(str[left]);
+      left++;
+    }
+
+    seen.add(str[right]);
+
+    maximum = Math.max(maximum, right - left + 1);
+  }
+
+  return maximum;
+}
+
+console.log(longestUniqueSubstring("abcabcbb"));
+```
+
+Output: `3`
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(d), where d is the number of distinct characters in the current window.
+
+Why O(n), even though there is a `while` loop inside a `for` loop?
+
+Each character enters the window once and leaves it at most once. Therefore, the total pointer movements are linear.
+
+## **Complexity revision**
+
+| Problem                  | Technique            | Time          | Auxiliary space |
+| ------------------------ | -------------------- | ------------- | --------------- |
+| Second largest           | Single traversal     | O(n)          | O(1)            |
+| Move zeros               | Two pointers         | O(n)          | O(1)            |
+| Missing number           | Sum formula          | O(n)          | O(1)            |
+| Anagram                  | Frequency counting   | O(n)          | O(d)            |
+| Maximum subarray sum     | Sliding window       | O(n)          | O(1)            |
+| Two Sum                  | Map                  | O(n) expected | O(n)            |
+| Longest unique substring | Sliding window + Set | O(n) expected | O(d)            |
