@@ -12914,3 +12914,501 @@ For Question 5:
 - Maximum recursion depth: Θ(log n).
 - Time complexity: Θ(n).
 - Auxiliary stack space: Θ(log n).
+
+## **JavaScript interview traps**
+
+### **Primitive values vs reference values**
+
+JavaScript values fall into two broad groups.
+
+Primitive values include:
+
+- Number
+- String
+- Boolean
+- Undefined
+- Null
+- BigInt
+- Symbol
+
+Objects include:
+
+- Objects
+- Arrays
+- Functions
+
+Primitive values are copied by value.
+
+```
+let a = 10;
+let b = a;
+
+b = 20;
+
+console.log(a); // 10
+console.log(b); // 20
+```
+
+Changing `b` does not affect `a`.
+
+Objects and arrays are assigned through references.
+
+```
+let first = [10, 20];
+let second = first;
+
+second.push(30);
+
+console.log(first);  // [10, 20, 30]
+console.log(second); // [10, 20, 30]
+```
+
+Both variables refer to the same array.
+
+**How references work**
+
+**first**     =>       **One array**
+                        [10, 20, 30]
+
+            **second**   =>  Same array 
+
+### **Comparing arrays and objects**
+
+```
+console.log([1, 2] === [1, 2]);
+```
+
+Output:
+
+```
+false
+```
+
+Why?
+
+Each array literal creates a new array object. JavaScript compares object references, not their contents.
+
+```
+const a = [1, 2];
+const b = a;
+const c = [1, 2];
+
+console.log(a === b); // true
+console.log(a === c); // false
+```
+
+### **Shallow copy vs deep copy**
+
+A shallow copy creates a new outer object, but nested objects remain shared.
+
+```
+const original = {
+    name: "Ravi",
+    address: {
+        city: "Hyderabad"
+    }
+};
+
+const copy = { ...original };
+
+copy.name = "Kiran";
+copy.address.city = "Chennai";
+
+console.log(original.name);          // Ravi
+console.log(original.address.city);  // Chennai
+```
+
+Why did the city change?
+
+The spread operator copied the outer object, but both objects still reference the same nested `address` object.
+
+**Shallow copy structure**
+
+**original**
+
+`name: Ravi`
+
+`address`
+
+Shared address object
+
+**copy**
+
+`name: Kiran`
+
+`address`
+
+Shared address object
+
+For supported data, `structuredClone()` creates a deep copy:
+
+```
+const deepCopy = structuredClone(original);
+
+deepCopy.address.city = "Delhi";
+
+console.log(original.address.city); // Chennai
+console.log(deepCopy.address.city); // Delhi
+```
+
+Note: `structuredClone()` supports many built-in data types, but not every JavaScript value. For example, it does not clone functions.
+
+### **Closures**
+
+A closure happens when an inner function remembers variables from its outer function, even after the outer function has finished executing.
+
+```
+function counter() {
+    let count = 0;
+
+    return function () {
+        count++;
+        console.log(count);
+    };
+}
+
+const increment = counter();
+
+increment(); // 1
+increment(); // 2
+increment(); // 3
+```
+
+What happens?
+
+1. `counter()` creates `count = 0`.
+2. It returns the inner function.
+3. The outer function finishes.
+4. The returned function still accesses `count`.
+5. Each call updates the same variable.
+
+This is a closure.
+
+Closures are useful for:
+
+- Maintaining private state.
+- Creating counters.
+- Event handlers.
+- Function factories.
+- Debouncing and throttling.
+
+### **The famous&#x20;**`var`**&#x20;and&#x20;**`let`**&#x20;closure problem**
+
+```
+for (var i = 1; i <= 3; i++) {
+    setTimeout(() => {
+        console.log(i);
+    }, 1000);
+}
+```
+
+Output after approximately one second:
+
+```
+4
+4
+4
+```
+
+Why?
+
+- `var` creates one function-scoped variable.
+- All three callbacks refer to the same `i`.
+- The loop finishes and `i` becomes 4.
+- The callbacks execute afterward and read 4.
+
+Now use `let`:
+
+```
+for (let i = 1; i <= 3; i++) {
+    setTimeout(() => {
+        console.log(i);
+    }, 1000);
+}
+```
+
+Output:
+
+```
+1
+2
+3
+```
+
+Why?
+
+`let` creates a separate loop binding for each iteration. Each callback remembers its iteration's value.
+
+### **Callbacks and higher-order functions**
+
+A callback is a function passed to another function as an argument.
+
+```
+function greet(name, callback) {
+    console.log("Hello " + name);
+    callback();
+}
+
+function finish() {
+    console.log("Welcome!");
+}
+
+greet("Ravi", finish);
+```
+
+Output:
+
+```
+Hello Ravi
+Welcome!
+```
+
+A higher-order function either:
+
+- Accepts another function as an argument, or
+- Returns a function.
+
+Examples include `map()`, `filter()`, `reduce()` and `setTimeout()`.
+
+### **&#x20;**`map`**,&#x20;**`filter`**, and&#x20;**`reduce`
+
+Consider:
+
+```
+const numbers = [1, 2, 3, 4, 5];
+```
+
+`map()` transforms every element.
+
+```
+const doubled = numbers.map(n => n * 2);
+
+console.log(doubled);
+// [2, 4, 6, 8, 10]
+```
+
+`filter()` selects elements that satisfy a condition.
+
+```
+const even = numbers.filter(n => n % 2 === 0);
+
+console.log(even);
+// [2, 4]
+```
+
+`reduce()` combines elements into one accumulated result.
+
+```
+const total = numbers.reduce(
+    (sum, n) => sum + n,
+    0
+);
+
+console.log(total);
+// 15
+```
+
+Complexity for these examples:
+
+| Method | Time | Result space                 |
+| ------ | ---- | ---------------------------- |
+| map    | O(n) | O(n)                         |
+| filter | O(n) | O(n) maximum                 |
+| reduce | O(n) | O(1) for numeric accumulator |
+
+These methods do not normally mutate the original array.
+
+### **Asynchronous JavaScript and the event loop**
+
+JavaScript executes synchronous code on the call stack.
+
+Asynchronous callbacks are scheduled to run later.
+
+Consider:
+
+```
+console.log("A");
+
+setTimeout(() => {
+    console.log("B");
+}, 0);
+
+console.log("C");
+```
+
+Output:
+
+```
+A
+C
+B
+```
+
+Why?
+
+1. Print A.
+2. Schedule the timer callback.
+3. Print C.
+4. Once the call stack is clear, the timer callback runs.
+
+A zero-millisecond timer does not mean immediate execution.
+
+Now consider Promises:
+
+```
+console.log("A");
+
+setTimeout(() => {
+    console.log("B");
+}, 0);
+
+Promise.resolve().then(() => {
+    console.log("C");
+});
+
+console.log("D");
+```
+
+Output:
+
+```
+A
+D
+C
+B
+```
+
+Why?
+
+- Synchronous code runs first.
+- Promise callbacks run as microtasks.
+- Timer callbacks run as tasks (often called macrotasks).
+- Microtasks are processed before the next timer task.
+
+**Simplified execution order**
+
+1. Execute synchronous code: A, D
+2. Process Promise microtasks: C
+3. Process timer task: B
+
+### **&#x20;**`async`**&#x20;and&#x20;**`await`
+
+An `async` function always returns a Promise.
+
+```
+async function getData() {
+    return "Hello";
+}
+
+getData().then(result => {
+    console.log(result);
+});
+```
+
+Output:
+
+```
+Hello
+```
+
+`await` pauses the execution of that async function until the Promise settles. It does not block the entire JavaScript thread.
+
+```
+async function example() {
+    console.log("A");
+
+    await Promise.resolve();
+
+    console.log("B");
+}
+
+console.log("Start");
+
+example();
+
+console.log("End");
+```
+
+Output:
+
+```
+Start
+A
+End
+B
+```
+
+## **Interview practice**
+
+**1. What is the output?**
+
+const a = [1, 2];\
+const b = a;\
+b.push(3);\
+console.log(a);
+
+[1, 2]
+
+[1, 2, 3]
+
+[3]
+
+Error
+
+**2. What is the output?**
+
+const a = { x: 10 };\
+const b = { ...a };\
+b.x = 20;\
+console.log(a.x);
+
+10
+
+20
+
+undefined
+
+Error
+
+**3. What does this print?**
+
+function outer() {\
+&#x20; let x = 5;\
+&#x20; return () => x;\
+}\
+const fn = outer();\
+console.log(fn());
+
+undefined
+
+5
+
+0
+
+Error
+
+**4. What is the output order?**
+
+console.log(1);\
+Promise.resolve().then(() => console.log(2));\
+setTimeout(() => console.log(3), 0);\
+console.log(4);
+
+1, 2, 4, 3
+
+1, 4, 2, 3
+
+1, 4, 3, 2
+
+1, 3, 2, 4
+
+**5. Which statement about async functions is correct?**
+
+They always return a Promise
+
+They always block the main thread
+
+They cannot use return
+
+They run only after setTimeout
+
