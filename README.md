@@ -28293,3 +28293,439 @@ When `size === capacity`, the queue rejects another insertion.
 4\. **Time complexity: O(1).**
 
 Dequeue reads one element, advances the front pointer and decreases the size. It does not shift elements.
+
+## **Queue Part 4: Queue Using a Linked List**
+
+So far, we implemented queues using arrays.
+
+Now let's implement one using a linked list.
+
+### **Why use a linked list?**
+
+A normal array-based queue using `shift()` has an O(n) dequeue operation.
+
+A front-pointer array queue has O(1) dequeue, but it retains removed elements.
+
+A circular queue solves the space-reuse problem, but it has a fixed capacity.
+
+A linked-list queue offers:
+
+- O(1) enqueue.
+- O(1) dequeue.
+- Dynamic size.
+- No shifting of elements.
+- No fixed capacity.
+
+### **Understand the structure**
+
+Each node contains two things:
+
+1. `data`: the stored value.
+2. `next`: reference to the next node.
+
+A queue maintains two pointers:
+
+- `front`: points to the first node.
+- `rear`: points to the last node.
+
+Example:
+
+Front
+
+Rear
+
+Front points to 10, rear points to 30. The last node points to null.
+
+The first element is removed from the front. New elements are inserted at the rear.
+
+### **Complete JavaScript implementation**
+
+First, create the Node class.
+
+```
+
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+```
+
+Now create the Queue class.
+
+```
+
+class Queue {
+    constructor() {
+        this.front = null;
+        this.rear = null;
+        this.size = 0;
+    }
+
+    // Insert an element at the rear
+    enqueue(value) {
+        const newNode = new Node(value);
+
+        if (this.isEmpty()) {
+            this.front = newNode;
+            this.rear = newNode;
+        } else {
+            this.rear.next = newNode;
+            this.rear = newNode;
+        }
+
+        this.size++;
+    }
+
+    // Remove an element from the front
+    dequeue() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        const removedValue = this.front.data;
+
+        this.front = this.front.next;
+
+        if (this.front === null) {
+            this.rear = null;
+        }
+
+        this.size--;
+
+        return removedValue;
+    }
+
+    // Read the first element
+    peek() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        return this.front.data;
+    }
+
+    isEmpty() {
+        return this.front === null;
+    }
+
+    getSize() {
+        return this.size;
+    }
+
+    display() {
+        let current = this.front;
+        const result = [];
+
+        while (current !== null) {
+            result.push(current.data);
+            current = current.next;
+        }
+
+        return result;
+    }
+}
+
+```
+
+### **Understand enqueue() step by step**
+
+Suppose the queue contains:
+
+```
+10 → 20 → 30 → null
+```
+
+We want to insert `40`.
+
+```
+const newNode = new Node(40);
+```
+
+This creates:
+
+```
+40 → null
+```
+
+Next:
+
+```
+this.rear.next = newNode;
+```
+
+The current rear is node `30`.
+
+We connect its `next` to the new node.
+
+```
+10 → 20 → 30 → 40 → null
+```
+
+Finally:
+
+```
+this.rear = newNode;
+```
+
+The rear pointer now points to node `40`.
+
+The entire insertion takes O(1) time.
+
+### **Understand dequeue() step by step**
+
+Suppose:
+
+```
+10 → 20 → 30 → null
+```
+
+We want to remove `10`.
+
+First:
+
+```
+const removedValue = this.front.data;
+```
+
+We save `10`.
+
+Next:
+
+```
+this.front = this.front.next;
+```
+
+The front pointer moves to node `20`.
+
+Now:
+
+```
+20 → 30 → null
+```
+
+We return the removed value, `10`.
+
+The operation takes O(1) time.
+
+### **Important edge case: Removing the last element**
+
+Suppose the queue contains only one node:
+
+```
+front
+  |
+  v
+  10 → null
+  ^
+  |
+rear
+```
+
+We execute:
+
+```
+this.front = this.front.next;
+```
+
+Now `front` becomes `null`.
+
+But `rear` still points to the old node unless we update it.
+
+Therefore, we must execute:
+
+```
+if (this.front === null) {
+    this.rear = null;
+}
+```
+
+After this:
+
+```
+front = null
+rear  = null
+```
+
+The queue is completely empty.
+
+This is one of the most common linked-list queue interview mistakes.
+
+### **Complete dry run**
+
+```
+const queue = new Queue();
+
+queue.enqueue(10);
+queue.enqueue(20);
+queue.enqueue(30);
+
+console.log(queue.display());
+
+queue.dequeue();
+
+console.log(queue.display());
+
+queue.enqueue(40);
+
+console.log(queue.display());
+
+console.log(queue.peek());
+console.log(queue.getSize());
+```
+
+| Operation   | Queue        | Front | Rear |
+| ----------- | ------------ | ----- | ---- |
+| Initial     | Empty        | null  | null |
+| enqueue(10) | 10           | 10    | 10   |
+| enqueue(20) | 10 → 20      | 10    | 20   |
+| enqueue(30) | 10 → 20 → 30 | 10    | 30   |
+| dequeue()   | 20 → 30      | 20    | 30   |
+| enqueue(40) | 20 → 30 → 40 | 20    | 40   |
+
+Output:
+
+```
+[10, 20, 30]
+[20, 30]
+[20, 30, 40]
+20
+3
+```
+
+### **Time and space complexity**
+
+| Operation | Time |
+| --------- | ---- |
+| enqueue   | O(1) |
+| dequeue   | O(1) |
+| peek      | O(1) |
+| isEmpty   | O(1) |
+| getSize   | O(1) |
+| display   | O(n) |
+
+Space complexity: O(n), because each element requires one node.
+
+### **Array queue vs linked-list queue**
+
+| Feature               | Circular array queue   | Linked-list queue                                    |
+| --------------------- | ---------------------- | ---------------------------------------------------- |
+| Enqueue               | O(1)                   | O(1)                                                 |
+| Dequeue               | O(1)                   | O(1)                                                 |
+| Capacity              | Fixed                  | Dynamic                                              |
+| Memory allocation     | Preallocated array     | New node per element                                 |
+| Extra pointer storage | No                     | Yes                                                  |
+| Memory reuse          | Reuses array positions | Removed nodes become eligible for garbage collection |
+
+### **Interview questions**
+
+## **Queue Using a Linked List: All Answers**
+
+1\. **Why do we maintain both&#x20;**`front`**&#x20;and&#x20;**`rear`**?**
+
+- `front` identifies the first node, which we remove during dequeue.
+- `rear` identifies the last node, where we insert during enqueue.
+- Both pointers allow O(1) insertion and deletion.
+
+2\. **Why is enqueue O(1)?**
+
+We directly connect the new node using `rear.next` and update `rear`. We do not traverse the list.
+
+3\. **Why is dequeue O(1)?**
+
+We move `front` to `front.next`. No traversal or shifting is required.
+
+4\. **What happens to rear when the last element is removed?**
+
+We set `rear = null` because the queue becomes empty. `front` also becomes `null`.
+
+5\. **What happens when we insert into an empty queue?**
+
+Both `front` and `rear` point to the newly created node.
+
+6\. **What is the purpose of size?**
+
+It tracks the number of elements. We increment it during enqueue and decrement it during dequeue.
+
+7\. **Why is display O(n)?**
+
+We visit every node from `front` until we reach `null`.
+
+8\. **What is the main disadvantage compared with a circular array queue?**
+
+- Each element requires a separate node.
+- Each node stores an additional `next` reference.
+- Dynamic memory allocation adds overhead.
+- A circular array often has better memory locality.
+
+
+### **Knowledge-check**
+
+**1. Which pointer moves during dequeue?**
+
+rear
+
+front
+
+Both
+
+
+**2. What must happen when the only node is removed?**
+
+rear becomes null
+
+rear moves to index 0
+
+size increases
+
+
+**3. What is the time complexity of enqueue?**
+
+O(n)
+
+O(log n)
+
+O(1)
+
+
+**4. Why is display O(n)?**
+
+It creates a new node
+
+It visits every node
+
+It moves the rear pointer
+
+### **Knowledge-check answers**
+
+1\. **Which pointer moves during dequeue?**
+
+`front` moves to the next node.
+
+2\. **What must happen when the only node is removed?**
+
+`rear` becomes `null`. Both pointers must be `null`.
+
+3\. **What is the time complexity of enqueue?**
+
+O(1).
+
+4\. **Why is display O(n)?**
+
+Because it visits every node.
+
+All 12 questions answered
+
+### **Important code concept to remember**
+
+```
+this.front = this.front.next;
+
+if (this.front === null) {
+    this.rear = null;
+}
+```
+
+This handles the single-element deletion case. Remember this pointer update during linked-list queue interviews.
