@@ -8836,7 +8836,7 @@ JavaScript's `Array.prototype.sort()` is stable in modern ECMAScript implementat
 ## **Practice questions**
 
 **Question 1. What is the output?**
-`{q.code}`
+`[5, 20, 3].sort()`
 
 [3, 5, 20]
 
@@ -8996,7 +8996,7 @@ Therefore:
 
 n=2^k
 
-k=\log_2 n
+k=log_2 n
 
 Θ(log n)
 
@@ -9027,36 +9027,11 @@ Let's understand the recursion tree.
 
 **Recursion tree for n = 8**
 
-**8**
-
-4
-
-4
-
-2
-
-2
-
-2
-
-2
-
-**1**
-
-**1**
-
-**1**
-
-**1**
-
-**1**
-
-**1**
-
-**1**
-
-**1**
-
+                                           8
+                            4                            4
+                       2          2                  2        2
+                    1     1    1      1           1     1   1     1
+                    
 **Number of calls at each level**
 
 | Level | Calls |
