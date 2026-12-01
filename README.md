@@ -14096,3 +14096,1173 @@ newFunction(); // Ravi
 ```
 
 `bind()` returns a new function. It does not execute the original function immediately.
+
+# **JavaScript and DSA checkpoint test**
+
+# **Part 1. Basic JavaScript questions**
+
+These are common screening and entry-level interview questions.
+
+### **Q1. What is JavaScript?**
+
+Answer:
+
+JavaScript is a high-level, dynamically typed programming language used to build interactive web applications.
+
+It runs in browsers and also outside browsers using environments such as Node.js.
+
+### **Q2. What is the difference between&#x20;**`var`**,&#x20;**`let`**&#x20;and&#x20;**`const`**?**
+
+| Feature                     | var      | let      | const    |
+| --------------------------- | -------- | -------- | -------- |
+| Scope                       | Function | Block    | Block    |
+| Reassignment                | Yes      | Yes      | No       |
+| Redeclaration in same scope | Yes      | No       | No       |
+| Hoisting                    | Yes      | Yes, TDZ | Yes, TDZ |
+
+Example:
+
+```
+var a = 10;
+let b = 20;
+const c = 30;
+
+a = 15;
+b = 25;
+
+// c = 35; TypeError
+```
+
+### **Q3. What are primitive data types in JavaScript?**
+
+Answer:
+
+There are seven primitive types:
+
+1. String
+2. Number
+3. Boolean
+4. Undefined
+5. Null
+6. BigInt
+7. Symbol
+
+Objects, arrays and functions are non-primitive values.
+
+### **Q4. What is the difference between&#x20;**`==`**&#x20;and&#x20;**`===`**?**
+
+Answer:
+
+- `==` compares after type coercion where applicable.
+- `===` compares without type coercion.
+
+```
+console.log(5 == "5");  // true
+console.log(5 === "5"); // false
+```
+
+Prefer `===` in most application code.
+
+### **Q5. What is the difference between&#x20;**`null`**&#x20;and&#x20;**`undefined`**?**
+
+Answer:
+
+- `undefined` usually means a value has not been assigned.
+- `null` represents an intentional absence of a value.
+
+```
+let a;
+let b = null;
+
+console.log(a); // undefined
+console.log(b); // null
+```
+
+### **Q6. What is hoisting?**
+
+Answer:
+
+Hoisting describes how JavaScript processes declarations before executing code in their scope.
+
+```
+console.log(a);
+var a = 10;
+```
+
+Output:
+
+```
+undefined
+```
+
+The declaration is processed before execution, but the assignment happens at its original position.
+
+With `let` and `const`, accessing the variable before its declaration is evaluated causes a ReferenceError due to the Temporal Dead Zone.
+
+### **Q7. What is scope?**
+
+Answer:
+
+Scope determines where a variable is accessible.
+
+Three important types:
+
+- Global scope: accessible throughout its applicable global environment.
+- Function scope: accessible within the function.
+- Block scope: accessible within the block `{}`.
+
+### **Q8. What is a function?**
+
+Answer:
+
+A function is a reusable block of code that performs a particular task.
+
+```
+function add(a, b) {
+    return a + b;
+}
+
+console.log(add(10, 20)); // 30
+```
+
+### **Q9. What is the difference between&#x20;**`return`**&#x20;and&#x20;**`console.log()`**?**
+
+Answer:
+
+- `return` sends a value back to the function caller.
+- `console.log()` prints a value to the console.
+
+```
+function add(a, b) {
+    return a + b;
+}
+
+let result = add(10, 20);
+console.log(result); // 30
+```
+
+### **Q10. What are truthy and falsy values?**
+
+Answer:
+
+Falsy values include:
+
+```
+false
+0
+-0
+0n
+""
+null
+undefined
+NaN
+```
+
+Almost all other values are truthy, including empty arrays and empty objects.
+
+```
+if ([]) {
+    console.log("Hello");
+}
+```
+
+Output:
+
+```
+Hello
+```
+
+### **Q11. What is the difference between&#x20;**`break`**&#x20;and&#x20;**`continue`**?**
+
+Answer:
+
+- `break` terminates the loop.
+- `continue` skips the current iteration and proceeds to the next one.
+
+### **Q12. What is an arrow function?**
+
+Answer:
+
+An arrow function provides shorter function syntax.
+
+```
+const add = (a, b) => a + b;
+
+console.log(add(5, 10)); // 15
+```
+
+Arrow functions do not have their own `this`, `arguments` or constructor behavior.
+
+### **Q13. What is the difference between an array and an object?**
+
+Answer:
+
+An array stores ordered elements accessed using numeric indexes.
+
+An object stores properties accessed using keys.
+
+```
+const numbers = [10, 20, 30];
+
+const employee = {
+    name: "Ravi",
+    salary: 50000
+};
+```
+
+### **Q14. What does&#x20;**`typeof`**&#x20;do?**
+
+Answer:
+
+It returns a string describing the type of a value.
+
+```
+typeof 10;         // "number"
+typeof "Hello";    // "string"
+typeof true;       // "boolean"
+typeof undefined;  // "undefined"
+typeof {};         // "object"
+typeof null;       // "object"
+```
+
+The `typeof null` result is a historical JavaScript quirk.
+
+### **Q15. What is the difference between&#x20;**`map()`**,&#x20;**`filter()`**&#x20;and&#x20;**`reduce()`**?**
+
+Answer:
+
+- `map()` transforms every element.
+- `filter()` selects elements based on a condition.
+- `reduce()` combines elements into one accumulated result.
+
+```
+const nums = [1, 2, 3, 4];
+
+nums.map(n => n * 2);
+// [2, 4, 6, 8]
+
+nums.filter(n => n % 2 === 0);
+// [2, 4]
+
+nums.reduce((sum, n) => sum + n, 0);
+// 10
+```
+
+# **Part 2. Intermediate JavaScript questions**
+
+### **Q16. What is the difference between function declaration and function expression?**
+
+Answer:
+
+Function declaration:
+
+```
+function greet() {
+    console.log("Hello");
+}
+```
+
+Function expression:
+
+```
+const greet = function () {
+    console.log("Hello");
+};
+```
+
+Function declarations are available before their position in the scope because they are hoisted with their function definition.
+
+Function expressions depend on the variable declaration and assignment rules.
+
+### **Q17. What is a closure?**
+
+Answer:
+
+A closure is created when a function retains access to variables from its surrounding lexical scope.
+
+```
+function counter() {
+    let count = 0;
+
+    return function () {
+        count++;
+        return count;
+    };
+}
+
+const increment = counter();
+
+console.log(increment()); // 1
+console.log(increment()); // 2
+```
+
+Common uses include private state, callbacks and function factories.
+
+### **Q18. What is the call stack?**
+
+Answer:
+
+The call stack tracks function execution.
+
+It follows LIFO, Last In, First Out.
+
+```
+function first() {
+    second();
+}
+
+function second() {
+    third();
+}
+
+function third() {
+    console.log("Hello");
+}
+
+first();
+```
+
+Execution order:
+
+1. `first()` enters the stack.
+2. `second()` enters.
+3. `third()` enters.
+4. `third()` finishes.
+5. `second()` finishes.
+6. `first()` finishes.
+
+### **Q19. What is recursion?**
+
+Answer:
+
+Recursion occurs when a function calls itself.
+
+It needs:
+
+- A base case to stop recursion.
+- A recursive case to reduce the problem.
+
+```
+function factorial(n) {
+    if (n <= 1) return 1;
+
+    return n * factorial(n - 1);
+}
+
+console.log(factorial(5)); // 120
+```
+
+Time complexity: O(n).
+
+Auxiliary stack space: O(n).
+
+### **Q20. What is the difference between primitive and reference values?**
+
+Answer:
+
+Primitive values are copied as values.
+
+Objects and arrays are assigned through references to the same underlying object.
+
+```
+let a = 10;
+let b = a;
+
+b = 20;
+
+console.log(a); // 10
+```
+
+Compare:
+
+```
+let x = [1, 2];
+let y = x;
+
+y.push(3);
+
+console.log(x); // [1, 2, 3]
+```
+
+### **Q21. What is shallow copy vs deep copy?**
+
+Answer:
+
+A shallow copy creates a new outer object but keeps references to nested objects.
+
+```
+const original = {
+    name: "Ravi",
+    address: { city: "Hyderabad" }
+};
+
+const copy = { ...original };
+
+copy.address.city = "Chennai";
+
+console.log(original.address.city);
+// Chennai
+```
+
+A deep copy also creates copies of nested structures.
+
+```
+const deepCopy = structuredClone(original);
+```
+
+### **Q22. What is the difference between&#x20;**`call()`**,&#x20;**`apply()`**&#x20;and&#x20;**`bind()`**?**
+
+Answer:
+
+| Method | Behaviour                                   |
+| ------ | ------------------------------------------- |
+| call   | Executes immediately, individual arguments  |
+| apply  | Executes immediately, arguments in an array |
+| bind   | Returns a new function                      |
+
+```
+function greet(city) {
+    console.log(this.name, city);
+}
+
+const user = { name: "Ravi" };
+
+greet.call(user, "Hyderabad");
+greet.apply(user, ["Hyderabad"]);
+
+const fn = greet.bind(user);
+fn("Hyderabad");
+```
+
+### **Q23. What is the event loop?**
+
+Answer:
+
+The event loop coordinates synchronous JavaScript execution and asynchronous callbacks.
+
+Important parts:
+
+- Call stack
+- Microtask queue
+- Task queue
+
+Promise callbacks run as microtasks. Timer callbacks such as `setTimeout()` run as tasks.
+
+### **Q24. What is a Promise?**
+
+Answer:
+
+A Promise represents the eventual success or failure of an asynchronous operation.
+
+Three states:
+
+- Pending
+- Fulfilled
+- Rejected
+
+```
+const promise = new Promise((resolve, reject) => {
+    resolve("Success");
+});
+
+promise.then(result => console.log(result));
+```
+
+Output:
+
+```
+Success
+```
+
+### **Q25. What is the difference between&#x20;**`async`**&#x20;and&#x20;**`await`**?**
+
+Answer:
+
+- `async` declares an asynchronous function.
+- `await` pauses that async function until the awaited Promise settles.
+
+```
+async function getData() {
+    const result = await Promise.resolve(100);
+    console.log(result);
+}
+
+getData();
+```
+
+An async function always returns a Promise.
+
+### **Q26. What is&#x20;**`this`**&#x20;in JavaScript?**
+
+Answer:
+
+`this` depends on the function invocation.
+
+```
+const user = {
+    name: "Ravi",
+    show() {
+        console.log(this.name);
+    }
+};
+
+user.show(); // Ravi
+```
+
+Here, `this` refers to the `user` object.
+
+Arrow functions inherit `this` from their surrounding lexical scope.
+
+### **Q27. What is a prototype?**
+
+Answer:
+
+A prototype is an object linked to another object through its internal prototype relationship.
+
+JavaScript uses prototype chains to look up properties and methods.
+
+```
+const parent = {
+    greet() {
+        console.log("Hello");
+    }
+};
+
+const child = Object.create(parent);
+
+child.greet(); // Hello
+```
+
+### **Q28. What is inheritance?**
+
+Answer:
+
+Inheritance allows one class to reuse and extend another class's functionality.
+
+```
+class Employee {
+    work() {
+        console.log("Working");
+    }
+}
+
+class Developer extends Employee {
+    code() {
+        console.log("Coding");
+    }
+}
+
+const dev = new Developer();
+
+dev.work();
+dev.code();
+```
+
+### **Q29. What is a higher-order function?**
+
+Answer:
+
+A higher-order function accepts another function as an argument or returns a function.
+
+Examples:
+
+```
+[1, 2, 3].map(n => n * 2);
+```
+
+Here, `map()` accepts a callback function.
+
+### **Q30. What is the difference between synchronous and asynchronous execution?**
+
+Answer:
+
+Synchronous execution runs statements in order and waits for each operation to finish.
+
+Asynchronous execution allows certain operations to complete later without blocking the current JavaScript execution.
+
+Examples include timers, network requests and Promise-based operations.
+
+# **Part 3. Advanced JavaScript output questions**
+
+These are common in technical screening rounds and product-company interviews.
+
+### **Q31. Predict the output.**
+
+```
+console.log(a);
+
+var a = 10;
+
+console.log(a);
+```
+
+Answer:
+
+```
+undefined
+10
+```
+
+Reason: `var` is hoisted and initialized with `undefined`. The assignment happens afterward.
+
+### **Q32. Predict the output.**
+
+```
+console.log(a);
+
+let a = 10;
+```
+
+Answer:
+
+```
+ReferenceError
+```
+
+Reason: `a` is in the Temporal Dead Zone before its declaration is evaluated.
+
+### **Q33. Predict the output.**
+
+```
+for (var i = 0; i < 3; i++) {
+    setTimeout(() => console.log(i), 100);
+}
+```
+
+Answer:
+
+```
+3
+3
+3
+```
+
+Reason: All callbacks refer to the same function-scoped `i`. The loop finishes before they execute.
+
+### **Q34. Predict the output.**
+
+```
+for (let i = 0; i < 3; i++) {
+    setTimeout(() => console.log(i), 100);
+}
+```
+
+Answer:
+
+```
+0
+1
+2
+```
+
+Reason: Each loop iteration has its own `let` binding.
+
+### **Q35. Predict the output.**
+
+```
+console.log("A");
+
+setTimeout(() => console.log("B"), 0);
+
+Promise.resolve().then(() => console.log("C"));
+
+console.log("D");
+```
+
+Answer:
+
+```
+A
+D
+C
+B
+```
+
+Reason:
+
+1. Synchronous code: A, D.
+2. Promise microtask: C.
+3. Timer task: B.
+
+### **Q36. Predict the output.**
+
+```
+const a = [1, 2];
+const b = [...a];
+
+b.push(3);
+
+console.log(a);
+console.log(b);
+```
+
+Answer:
+
+```
+[1, 2]
+[1, 2, 3]
+```
+
+Reason: Spread creates a new array. Both arrays have separate outer structures.
+
+### **Q37. Predict the output.**
+
+```
+console.log([1, 2] === [1, 2]);
+```
+
+Answer:
+
+```
+false
+```
+
+Reason: These are two separate array objects.
+
+### **Q38. Predict the output.**
+
+```
+const user = {
+    name: "Ravi",
+
+    show: () => {
+        console.log(this.name);
+    }
+};
+
+user.show();
+```
+
+Answer:
+
+The output depends on the surrounding scope. In a browser's classic script, it is commonly `undefined` when the global `this` has no `name` property.
+
+Reason: The arrow function does not receive `this` from the `user` object.
+
+### **Q39. Predict the output.**
+
+```
+function test() {
+    console.log(this.name);
+}
+
+const user = { name: "Ravi" };
+
+const fn = test.bind(user);
+
+fn();
+```
+
+Answer:
+
+```
+Ravi
+```
+
+Reason: `bind()` creates a function whose `this` is bound to `user`.
+
+### **Q40. Predict the output.**
+
+```
+const numbers = [10, 20, 30];
+
+const result = numbers.reduce((sum, n) => {
+    return sum + n;
+}, 5);
+
+console.log(result);
+```
+
+Answer:
+
+```
+65
+```
+
+Reason:
+
+The initial accumulator is 5.
+
+5+10+20+30=65
+
+# **Part 4. Time and space complexity questions**
+
+### **Q41. What is Big O notation?**
+
+Answer:
+
+Big O describes an asymptotic upper bound on how an algorithm's resource usage grows with input size.
+
+For example:
+
+```
+for (let i = 0; i < n; i++) {
+    console.log(i);
+}
+```
+
+Time complexity: O(n).
+
+### **Q42. Explain O(1), O(log n), O(n), O(n log n) and O(n²).**
+
+| Complexity | Example                           |
+| ---------- | --------------------------------- |
+| O(1)       | Array index access                |
+| O(log n)   | Binary search                     |
+| O(n)       | Linear search                     |
+| O(n log n) | Merge Sort                        |
+| O(n²)      | Basic nested-loop pair comparison |
+
+### **Q43. What is the difference between O, Ω and Θ?**
+
+Answer:
+
+- O: upper bound.
+- Ω: lower bound.
+- Θ: tight bound.
+
+For:
+
+f(n)=5n^2+3n+10
+
+The tight bound is:
+
+Theta(n^2)
+
+It is also true that this function belongs to O(n³) and Ω(n).
+
+### **Q44. What is the difference between time and space complexity?**
+
+Answer:
+
+Time complexity measures how execution work grows.
+
+Space complexity measures how memory usage grows.
+
+Example:
+
+```
+function sum(arr) {
+    let total = 0;
+
+    for (let n of arr) {
+        total += n;
+    }
+
+    return total;
+}
+```
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+### **Q45. What is amortized complexity?**
+
+Answer:
+
+Amortized analysis calculates the average cost per operation over a sequence of operations, even if individual operations have different costs.
+
+Example:
+
+`Array.push()` is amortized O(1).
+
+Occasionally, the array needs resizing, which costs O(n). But across many insertions, the average cost per insertion remains O(1).
+
+### **Q46. What is the time complexity of the following code?**
+
+```
+for (let i = 1; i < n; i *= 2) {
+    console.log(i);
+}
+```
+
+Answer:
+
+O(\log n)
+
+Reason: The variable doubles every iteration.
+
+### **Q47. What is the time complexity?**
+
+```
+for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+        console.log(i, j);
+    }
+}
+```
+
+Answer:
+
+O(n^2)
+
+Reason: Both loops execute n times.
+
+### **Q48. What is the time complexity?**
+
+```
+for (let i = 0; i < n; i++) {
+    for (let j = 1; j < n; j *= 2) {
+        console.log(i, j);
+    }
+}
+```
+
+Answer:
+
+O(n log n)
+
+Reason: The outer loop executes n times. The inner loop executes logarithmically.
+
+### **Q49. What is the complexity of this recursive function?**
+
+```
+function factorial(n) {
+    if (n <= 1) return 1;
+
+    return n * factorial(n - 1);
+}
+```
+
+Answer:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+Reason: It makes n recursive calls along one active call chain.
+
+### **Q50. What is the complexity of Merge Sort?**
+
+Answer:
+
+- Best time: Θ(n log n).
+- Average time: Θ(n log n).
+- Worst time: Θ(n log n).
+- Auxiliary space: O(n) in the standard array-based implementation.
+
+It repeatedly divides the array and merges sorted halves.
+
+# **Part 5. Practical coding interview questions**
+
+These are more important than memorising definitions. You should learn to write the solutions yourself.
+
+### **Q51. Reverse a string**
+
+Problem: Reverse `"hello"`.
+
+Answer:
+
+```
+function reverseString(str) {
+    let result = "";
+
+    for (let i = str.length - 1; i >= 0; i--) {
+        result += str[i];
+    }
+
+    return result;
+}
+
+console.log(reverseString("hello"));
+// olleh
+```
+
+Complexity:
+
+- Time: O(n) under the usual interview character-operation model.
+- Auxiliary space: O(n) for the output string.
+
+### **Q52. Check whether a string is a palindrome**
+
+Problem: `"madam"` is a palindrome.
+
+Answer:
+
+```
+function isPalindrome(str) {
+    let left = 0;
+    let right = str.length - 1;
+
+    while (left < right) {
+        if (str[left] !== str[right]) {
+            return false;
+        }
+
+        left++;
+        right--;
+    }
+
+    return true;
+}
+
+console.log(isPalindrome("madam")); // true
+console.log(isPalindrome("hello")); // false
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+### **Q53. Find the second-largest distinct number**
+
+Problem:
+
+```
+[10, 5, 20, 8, 20]
+```
+
+Answer:
+
+```
+function secondLargest(arr) {
+    let largest = -Infinity;
+    let second = -Infinity;
+
+    for (let n of arr) {
+        if (n > largest) {
+            second = largest;
+            largest = n;
+        } else if (n < largest && n > second) {
+            second = n;
+        }
+    }
+
+    return second === -Infinity ? null : second;
+}
+
+console.log(secondLargest([10, 5, 20, 8, 20]));
+// 10
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+### **Q54. Move all zeros to the end**
+
+Problem:
+
+```
+[0, 1, 0, 3, 12]
+```
+
+Expected:
+
+```
+[1, 3, 12, 0, 0]
+```
+
+Answer:
+
+```
+function moveZeros(arr) {
+    let position = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] !== 0) {
+            [arr[position], arr[i]] =
+                [arr[i], arr[position]];
+
+            position++;
+        }
+    }
+
+    return arr;
+}
+
+console.log(moveZeros([0, 1, 0, 3, 12]));
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+### **Q55. Find two numbers that add up to a target**
+
+Problem:
+
+```
+arr = [2, 7, 11, 15]
+target = 9
+```
+
+Expected indices:
+
+```
+[0, 1]
+```
+
+Answer:
+
+```
+function twoSum(arr, target) {
+    const map = new Map();
+
+    for (let i = 0; i < arr.length; i++) {
+        const needed = target - arr[i];
+
+        if (map.has(needed)) {
+            return [map.get(needed), i];
+        }
+
+        map.set(arr[i], i);
+    }
+
+    return [];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));
+// [0, 1]
+```
+
+Complexity:
+
+- Expected time: O(n).
+- Auxiliary space: O(n).
+
+# **Part 6. Advanced interview follow-up questions**
+
+These questions test whether you understand the reasoning behind your solutions.
+
+| Question                                                 | Answer                                                                         |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Why is binary search O(log n)?                           | It halves the remaining search space at each step.                             |
+| Why must the array be sorted for ordinary binary search? | The ordering tells us which half to discard.                                   |
+| Why is `shift()` O(n)?                                   | Remaining array elements need to be reindexed in the usual array model.        |
+| Why is `push()` amortized O(1)?                          | Resizing is occasional, so its cost spreads across many insertions.            |
+| Why is a Set useful for duplicate detection?             | It tracks previously seen values with expected O(1) membership checks.         |
+| Why is recursion sometimes memory-intensive?             | Each active call consumes call-stack space.                                    |
+| Why is Merge Sort O(n log n)?                            | There are logarithmic levels, each doing linear merge work.                    |
+| Why is an iterative binary search O(1) space?            | It uses a fixed number of variables.                                           |
+| Why does a recursive binary search use O(log n) space?   | Its maximum active call depth is logarithmic.                                  |
+| Why is a nested loop not always O(n²)?                   | The inner loop might execute fewer times or a fixed number of times.           |
+| Why does `filter()` create a new array?                  | It returns a new array containing matching elements.                           |
+| Why does `const` allow array mutation?                   | It prevents reassignment of the variable, not changes to the referenced array. |
+
+# **Part 7. What interviewers expect beyond the answer**
+
+Let's take the Two Sum problem as an example.
+
+A beginner might write a solution that works.
+
+An intermediate candidate should explain:
+
+- Why the solution works.
+- Why a Map is useful.
+- Why the solution takes O(n) expected time.
+- Why it uses O(n) extra space.
+
+An advanced candidate should also discuss:
+
+- Duplicate values.
+- Negative numbers.
+- Empty arrays.
+- No valid pair.
+- Whether the question asks for values or indices.
+- Whether the input is sorted.
+- Whether the interviewer requires constant extra space.
+
+This is how we'll train you to move from writing working code to explaining efficient solutions.
