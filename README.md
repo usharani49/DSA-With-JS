@@ -10039,3 +10039,193 @@ Study these carefully. We will solve them step by step.
 3. A function creates two arrays, one of size `n` and another of size `k`. What is the total space complexity?
 4. A recursive function makes two recursive calls, each with input size `n/2`, and performs O(1) work outside those calls. Find its time complexity.
 5. A function uses `arr.includes()` inside a loop that runs `n` times. The array contains `n` elements. Find the worst-case time complexity.
+
+## **Answers to the 5 interview questions**
+
+### **1. Outer loop runs n times. Inner loop runs n/2 times.**
+
+Total operations:
+
+n * (n/2) = (n^2)/2
+
+Ignore the constant factor.
+
+Answer: Θ(n²)
+
+### **2. Loop repeatedly divides i by 3.**
+
+```
+for (let i = n; i > 1; i = Math.floor(i / 3)) {
+  console.log(i);
+}
+```
+
+Values of `i`:
+
+```
+81 → 27 → 9 → 3 → 1
+```
+
+Each iteration divides the value by 3.
+
+log_3 n
+
+Answer: Θ(log n)
+
+The logarithm's base does not affect Big O or Θ.
+
+### **3. Two arrays of sizes n and k**
+
+```
+const arr1 = new Array(n);
+const arr2 = new Array(k);
+```
+
+Space required:
+
+n+k
+
+Answer: Θ(n+k)
+
+Do not write Θ(n) unless you know `k` is bounded by a constant multiple of `n`.
+
+### **4. Two recursive calls, each with input n/2**
+
+```
+function example(n) {
+  if (n <= 1) return;
+
+  example(n / 2);
+  example(n / 2);
+}
+```
+
+Recurrence:
+
+T(n)=2T(n/2)+O(1)
+
+Using Master Theorem:
+
+- a=2
+- b=2
+- f(n)=O(1)
+
+n^(log_2 2)=n
+
+The outside work is smaller than `n`.
+
+Therefore:
+
+Answer: Θ(n)
+
+The recursion tree has approximately `n` leaf calls, and the total number of calls is Θ(n).
+
+Auxiliary stack space: Θ(log n), because each branch has logarithmic depth.
+
+### **5.&#x20;**`includes()`**&#x20;inside a loop**
+
+```
+function example(arr, target) {
+  for (let i = 0; i < arr.length; i++) {
+    if (arr.includes(target)) {
+      console.log(i);
+    }
+  }
+}
+```
+
+Assume the array has `n` elements.
+
+- Outer loop: `n` iterations.
+- `includes()`: worst-case O(n) per iteration.
+
+n * n=n^2
+
+Answer: Θ(n²)
+
+Auxiliary space: Θ(1).
+
+## **Data structures and their complexity**
+
+Before moving to DSA problem-solving, you need to understand how JavaScript stores and accesses data.
+
+We'll cover these structures:
+
+1. Arrays
+2. Strings
+3. Objects
+4. Sets
+5. Maps
+6. Stacks
+7. Queues
+8. Linked lists
+
+For each one, we'll cover:
+
+- What it is and how it works.
+- How to implement it in JavaScript.
+- Common operations.
+- Time and space complexity.
+- When to use it in coding interviews.
+
+Let's start with arrays.
+
+## **Arrays**
+
+An array stores multiple values in an ordered collection.
+
+```
+const numbers = [10, 20, 30, 40, 50];
+```
+
+Each element has an index starting from zero.
+
+| Index | Value |
+| ----- | ----- |
+| 0     | 10    |
+| 1     | 20    |
+| 2     | 30    |
+| 3     | 40    |
+| 4     | 50    |
+
+### **Common array operations**
+
+| Operation             | JavaScript     | Typical time   |
+| --------------------- | -------------- | -------------- |
+| Access                | `arr[2]`       | O(1)           |
+| Update                | `arr[2] = 100` | O(1)           |
+| Add at end            | `push()`       | O(1) amortized |
+| Remove from end       | `pop()`        | O(1)           |
+| Add at beginning      | `unshift()`    | O(n)           |
+| Remove from beginning | `shift()`      | O(n)           |
+| Search                | `includes()`   | O(n)           |
+| Find index            | `indexOf()`    | O(n)           |
+
+Why does `unshift()` take O(n)?
+
+Consider:
+
+```
+const arr = [10, 20, 30];
+arr.unshift(5);
+```
+
+JavaScript needs to make room at the beginning by shifting existing elements.
+
+```
+Before: [10, 20, 30]
+After:  [ 5, 10, 20, 30]
+```
+
+It shifts multiple elements, so the operation takes O(n) time.
+
+### **Important interview question**
+
+Why does accessing `arr[3]` take O(1), but searching with `arr.includes(40)` takes O(n)?
+
+Answer:
+
+- Index access directly retrieves the element at a known position.
+- Searching checks elements until it finds the target or reaches the end.
+
+This difference is fundamental to array-based interview problems.
