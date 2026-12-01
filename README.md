@@ -37065,3 +37065,2084 @@ Answer:
 **Q5. Can two pointers work on an unsorted array?**
 
 Answer: Yes, for problems such as reversing an array. But the sorted Two Sum technique relies on sorted input.
+
+## **Part 2: Sliding Window Technique**
+
+Sliding Window is one of the most important DSA patterns for array and string problems.
+
+It helps you avoid repeatedly calculating results for overlapping portions of an array.
+
+### **What is a sliding window?**
+
+A sliding window is a continuous section of an array or string.
+
+You move this section across the input to process different groups of elements.
+
+Example:
+
+```
+const arr = [2, 4, 1, 7, 3, 6];
+```
+
+Suppose you need the sum of every three consecutive elements.
+
+The windows are:
+
+**Window 1**
+
+**2**
+
+**4**
+
+**1**
+
+**7**
+
+**3**
+
+**6**
+
+2 + 4 + 1 = 7
+
+**Window 2**
+
+**2**
+
+**4**
+
+**1**
+
+**7**
+
+**3**
+
+**6**
+
+4 + 1 + 7 = 12
+
+**Window 3**
+
+**2**
+
+**4**
+
+**1**
+
+**7**
+
+**3**
+
+**6**
+
+1 + 7 + 3 = 11
+
+**Window 4**
+
+**2**
+
+**4**
+
+**1**
+
+**7**
+
+**3**
+
+**6**
+
+7 + 3 + 6 = 16
+
+Instead of calculating every window from scratch, we reuse the previous window's result.
+
+That is the main idea behind Sliding Window.
+
+There are two major types:
+
+1. Fixed-size sliding window.
+2. Variable-size sliding window.
+
+## **Fixed-size Sliding Window**
+
+The window size remains constant.
+
+For example:
+
+- Sum of every 3 consecutive elements.
+- Maximum sum of K consecutive elements.
+- Average of every K consecutive elements.
+- Maximum or minimum in each window.
+
+### **Problem 1: Maximum sum of K consecutive elements**
+
+Input:
+
+```
+nums = [2, 1, 5, 1, 3, 2];
+k = 3;
+```
+
+Expected output:
+
+```
+9
+```
+
+Explanation:
+
+```
+Window 1: 2 + 1 + 5 = 8
+Window 2: 1 + 5 + 1 = 7
+Window 3: 5 + 1 + 3 = 9
+Window 4: 1 + 3 + 2 = 6
+```
+
+Maximum sum = 9.
+
+### **Approach 1: Brute force**
+
+Calculate the sum of every window separately.
+
+```
+
+function maxSumBrute(nums, k) {
+    let maxSum = -Infinity;
+
+    for (let i = 0; i <= nums.length - k; i++) {
+        let sum = 0;
+
+        for (let j = i; j < i + k; j++) {
+            sum += nums[j];
+        }
+
+        maxSum = Math.max(maxSum, sum);
+    }
+
+    return maxSum;
+}
+
+```
+
+Complexity:
+
+- Time: O(n × k).
+- Auxiliary space: O(1).
+
+Why O(n × k)?
+
+- There are approximately n windows.
+- Each window takes k operations to calculate.
+
+### **Approach 2: Optimized Sliding Window**
+
+Instead of recalculating the entire sum:
+
+1. Calculate the first window sum.
+2. Remove the element leaving the window.
+3. Add the new element entering the window.
+4. Update the maximum sum.
+
+Formula:
+
+\\[ NewSum = OldSum - Outgoing + Incoming \\]
+
+```
+
+function maxSum(nums, k) {
+    if (k <= 0 || k > nums.length) {
+        return null;
+    }
+
+    let windowSum = 0;
+
+    // Calculate the first window
+    for (let i = 0; i < k; i++) {
+        windowSum += nums[i];
+    }
+
+    let maxSum = windowSum;
+
+    // Slide the window
+    for (let i = k; i < nums.length; i++) {
+        windowSum += nums[i] - nums[i - k];
+
+        maxSum = Math.max(maxSum, windowSum);
+    }
+
+    return maxSum;
+}
+
+console.log(maxSum([2, 1, 5, 1, 3, 2], 3));
+
+```
+
+Output:
+
+```
+9
+```
+
+### **Dry run**
+
+Initial window:
+
+```
+2 + 1 + 5 = 8
+```
+
+| Incoming | Outgoing | New sum | Maximum |
+| -------- | -------- | ------- | ------- |
+| Initial  |          | 8       | 8       |
+| 1        | 2        | 7       | 8       |
+| 3        | 1        | 9       | 9       |
+| 2        | 5        | 6       | 9       |
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+This is better than brute force because each new window takes constant time to update.
+
+## **Variable-size Sliding Window**
+
+Here, the window size changes based on a condition.
+
+You generally use two pointers:
+
+- `left`: beginning of the window.
+- `right`: end of the window.
+
+The right pointer expands the window. The left pointer shrinks it when the condition requires it.
+
+### **Problem 2: Longest subarray with sum at most K**
+
+Input:
+
+```
+nums = [1, 2, 1, 1, 1, 3];
+k = 4;
+```
+
+Expected output:
+
+```
+3
+```
+
+Explanation:
+
+Some valid subarrays are:
+
+```
+[1, 2, 1]       Sum = 4, length = 3
+[2, 1, 1]       Sum = 4, length = 3
+[1, 1, 1]       Sum = 3, length = 3
+```
+
+The maximum valid length is 3.
+
+This example uses positive numbers.
+
+### **Approach**
+
+1. Start with `left = 0`.
+2. Move `right` forward and add each number to the window sum.
+3. If the sum exceeds K, move `left` forward and subtract outgoing elements.
+4. Update the maximum window length.
+
+```
+
+function longestSubarray(nums, k) {
+    let left = 0;
+    let sum = 0;
+    let maxLength = 0;
+
+    for (let right = 0; right < nums.length; right++) {
+        sum += nums[right];
+
+        while (sum > k && left <= right) {
+            sum -= nums[left];
+            left++;
+        }
+
+        maxLength = Math.max(
+            maxLength,
+            right - left + 1
+        );
+    }
+
+    return maxLength;
+}
+
+console.log(longestSubarray([1, 2, 1, 1, 1, 3], 4));
+
+```
+
+Output:
+
+```
+3
+```
+
+### **Dry run**
+
+| Right value | Window after adjustment | Sum | Length |
+| ----------- | ----------------------- | --- | ------ |
+| 1           | [1]                     | 1   | 1      |
+| 2           | [1,2]                   | 3   | 2      |
+| 1           | [1,2,1]                 | 4   | 3      |
+| 1           | [2,1,1]                 | 4   | 3      |
+| 1           | [1,1,1]                 | 3   | 3      |
+| 3           | [3]                     | 3   | 1      |
+
+Final answer = 3.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Why is the time complexity O(n), even though there is a nested `while` loop?
+
+Because each element enters the window once and leaves it at most once. Across the entire algorithm, both pointers move at most n times each.
+
+Important limitation: This approach relies on non-negative numbers. With negative numbers, removing elements from the left does not reliably restore the condition. We need a different technique for such inputs.
+
+## **Problem: Longest substring without repeating characters**
+
+Frequently asked interview problem
+
+Input:
+
+```
+"abcabcbb"
+```
+
+Output:
+
+```
+3
+```
+
+Explanation:
+
+The longest substring without repeated characters is:
+
+```
+"abc"
+```
+
+Its length is 3.
+
+### **Approach using Set and Sliding Window**
+
+1. Create an empty Set.
+2. Expand the window using `right`.
+3. If the new character already exists, remove characters from the left until the duplicate disappears.
+4. Add the new character.
+5. Update the maximum length.
+
+```
+
+function longestUniqueSubstring(str) {
+    const set = new Set();
+
+    let left = 0;
+    let maxLength = 0;
+
+    for (let right = 0; right < str.length; right++) {
+        while (set.has(str[right])) {
+            set.delete(str[left]);
+            left++;
+        }
+
+        set.add(str[right]);
+
+        maxLength = Math.max(
+            maxLength,
+            right - left + 1
+        );
+    }
+
+    return maxLength;
+}
+
+console.log(longestUniqueSubstring("abcabcbb"));
+
+```
+
+Output:
+
+```
+3
+```
+
+### **Dry run**
+
+| Character added | Current valid window | Maximum |
+| --------------- | -------------------- | ------- |
+| a               | a                    | 1       |
+| b               | ab                   | 2       |
+| c               | abc                  | 3       |
+| a               | bca                  | 3       |
+| b               | cab                  | 3       |
+| c               | abc                  | 3       |
+| b               | cb                   | 3       |
+| b               | b                    | 3       |
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(d), where d is the number of distinct characters in the window's possible character set.
+
+## **Fixed vs Variable Sliding Window**
+
+| Feature         | Fixed-size                | Variable-size            |
+| --------------- | ------------------------- | ------------------------ |
+| Window size     | Constant                  | Changes                  |
+| Expansion       | Moves forward             | Moves right              |
+| Shrinking       | Usually automatic         | Based on a condition     |
+| Typical problem | Maximum sum of K elements | Longest valid substring  |
+| Example         | K consecutive elements    | Longest unique substring |
+
+## **How to identify Sliding Window problems**
+
+Look for phrases such as:
+
+- Consecutive elements.
+- Contiguous subarray.
+- Substring.
+- Maximum sum of K elements.
+- Minimum length satisfying a condition.
+- Longest substring without repeating characters.
+- Every window of size K.
+
+Remember: Sliding Window usually applies to contiguous sections. It does not automatically apply to problems involving arbitrary, non-contiguous subsequences.
+
+## **Interview questions with answers**
+
+**Q1. What is Sliding Window?**
+
+Answer: It is a technique that processes a continuous section of an array or string by moving its boundaries, often reusing previous calculations.
+
+**Q2. What are the two main types?**
+
+Answer:
+
+- Fixed-size Sliding Window.
+- Variable-size Sliding Window.
+
+**Q3. Why is Sliding Window faster than brute force?**
+
+Answer: It avoids recalculating overlapping sections. It updates the current window using only the elements entering and leaving it.
+
+**Q4. Why is a nested while loop still O(n) in these examples?**
+
+Answer: Each pointer moves forward at most n times. Every element enters and leaves the window at most once.
+
+**Q5. Does variable-size Sliding Window work with negative numbers?**
+
+Answer: Not automatically. Many sum-based window techniques rely on non-negative numbers. Negative values break the assumption that expanding always increases the sum and shrinking always decreases it.
+
+**Q6. What is the difference between a substring and a subsequence?**
+
+Answer:
+
+- Substring: Characters must be contiguous.
+- Subsequence: Characters retain their original order, but they do not need to be contiguous.
+
+Example for `"ABCDE"`:
+
+- `"BCD"` is a substring.
+- `"ACE"` is a subsequence.
+
+
+## **Part 3: Prefix Sum Technique**
+
+Prefix Sum is an important technique for solving array problems efficiently.
+
+It is especially useful when you need to calculate the sum of multiple continuous ranges or find subarrays with a particular sum.
+
+### **What is Prefix Sum?**
+
+Prefix Sum is the cumulative sum of array elements from the beginning up to a particular index.
+
+Example:
+
+```
+const arr = [2, 4, 1, 5, 3];
+```
+
+Calculate the running sum:
+
+| Index | Element | Prefix Sum |
+| ----- | ------- | ---------- |
+| 0     | 2       | 2          |
+| 1     | 4       | 6          |
+| 2     | 1       | 7          |
+| 3     | 5       | 12         |
+| 4     | 3       | 15         |
+
+The Prefix Sum array becomes:
+
+```
+[2, 6, 7, 12, 15]
+```
+
+How do we calculate it?
+
+prefix[i] = prefix[i-1] + arr[i]
+
+For the first element:
+
+prefix[0] = arr[0]
+
+### **Creating a Prefix Sum array**
+
+Let's implement it.
+
+```
+
+function buildPrefixSum(arr) {
+    const prefix = [];
+
+    prefix[0] = arr[0];
+
+    for (let i = 1; i < arr.length; i++) {
+        prefix[i] = prefix[i - 1] + arr[i];
+    }
+
+    return prefix;
+}
+
+console.log(buildPrefixSum([2, 4, 1, 5, 3]));
+
+```
+
+Output:
+
+```
+[2, 6, 7, 12, 15]
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+For an empty input, production code should return an empty prefix array before assigning index 0.
+
+### **Range Sum Query**
+
+Problem:
+
+Given an array, calculate the sum between two indexes `L` and `R`, inclusive.
+
+Input:
+
+```
+arr = [2, 4, 1, 5, 3];
+
+L = 1;
+R = 3;
+```
+
+Expected output:
+
+```
+10
+```
+
+Because:
+
+4 + 1 + 5 = 10
+
+**Approach 1: Brute force**
+
+Loop from L to R and calculate the sum.
+
+```
+
+function rangeSumBrute(arr, L, R) {
+    let sum = 0;
+
+    for (let i = L; i <= R; i++) {
+        sum += arr[i];
+    }
+
+    return sum;
+}
+
+```
+
+Complexity:
+
+- Time per query: O(n) worst case.
+- Auxiliary space: O(1).
+
+**Approach 2: Prefix Sum**
+
+We already have:
+
+```
+Array:       [2, 4, 1, 5, 3]
+Prefix Sum:  [2, 6, 7, 12, 15]
+```
+
+Formula:
+
+RangeSum(L,R)=prefix[R]-prefix[L-1]
+
+Why?
+
+`prefix[R]` includes everything from index 0 to R.
+
+We subtract the sum before L.
+
+For L = 1 and R = 3:
+
+12-2=10
+
+Special case: When L = 0, there is nothing before the range, so the answer is simply `prefix[R]`.
+
+A cleaner implementation uses an extra zero at the beginning.
+
+```
+
+function buildPrefixSum(arr) {
+    const prefix = new Array(arr.length + 1).fill(0);
+
+    for (let i = 0; i < arr.length; i++) {
+        prefix[i + 1] = prefix[i] + arr[i];
+    }
+
+    return prefix;
+}
+
+function rangeSum(prefix, L, R) {
+    return prefix[R + 1] - prefix[L];
+}
+
+const arr = [2, 4, 1, 5, 3];
+
+const prefix = buildPrefixSum(arr);
+
+console.log(rangeSum(prefix, 1, 3));
+console.log(rangeSum(prefix, 0, 2));
+
+```
+
+Output:
+
+```
+10
+7
+```
+
+Why use an extra zero?
+
+Our Prefix Sum array becomes:
+
+```
+Index:       0  1  2  3   4   5
+Prefix:      0  2  6  7  12  15
+```
+
+Now the formula works for every valid range:
+
+RangeSum(L,R)=prefix[R+1]-prefix[L]
+
+Complexity:
+
+| Operation          | Time           |
+| ------------------ | -------------- |
+| Build prefix array | O(n)           |
+| Each range query   | O(1)           |
+| q range queries    | O(n + q) total |
+
+This is especially useful when you need to answer many range-sum queries on the same array.
+
+## **Problem: Find a subarray with sum K**
+
+Problem:
+
+Given an array of positive integers and a target K, determine whether a contiguous subarray has sum K.
+
+Input:
+
+```
+nums = [1, 2, 3, 7, 5];
+k = 12;
+```
+
+Output:
+
+```
+true
+```
+
+Because:
+
+```
+[2, 3, 7] = 12
+```
+
+### **Approach 1: Brute force**
+
+Try every possible starting position and calculate subarray sums.
+
+```
+
+function subarraySumBrute(nums, k) {
+    for (let i = 0; i < nums.length; i++) {
+        let sum = 0;
+
+        for (let j = i; j < nums.length; j++) {
+            sum += nums[j];
+
+            if (sum === k) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+```
+
+Complexity:
+
+- Time: O(n²).
+- Auxiliary space: O(1).
+
+### **Approach 2: Prefix Sum + Hash Set**
+
+We can solve a more general version using Prefix Sum and Set.
+
+Let:
+
+currentPrefix = sum(0 to  i)
+
+If a previous prefix sum equals:
+
+currentPrefix-k
+
+then the elements between those two prefix positions have sum K.
+
+Implementation:
+
+```
+
+function subarraySumExists(nums, k) {
+    const seen = new Set([0]);
+
+    let prefixSum = 0;
+
+    for (const num of nums) {
+        prefixSum += num;
+
+        if (seen.has(prefixSum - k)) {
+            return true;
+        }
+
+        seen.add(prefixSum);
+    }
+
+    return false;
+}
+
+console.log(subarraySumExists([1, 2, 3, 7, 5], 12));
+
+```
+
+Output:
+
+```
+true
+```
+
+### **Dry run**
+
+Input:
+
+```
+[1, 2, 3, 7, 5]
+K = 12
+```
+
+Initially:
+
+```
+prefixSum = 0
+Set = {0}
+```
+
+| Number | Prefix sum | Prefix sum - K | Found in Set? |
+| ------ | ---------- | -------------- | ------------- |
+| 1      | 1          | -11            | No            |
+| 2      | 3          | -9             | No            |
+| 3      | 6          | -6             | No            |
+| 7      | 13         | 1              | Yes           |
+
+We found the required subarray.
+
+The earlier prefix sum was 1. The current prefix sum is 13.
+
+13-1=12
+
+Therefore, the subarray between those prefix positions has sum 12.
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n).
+
+Important: This Prefix Sum + Set solution works with positive, zero and negative numbers.
+
+## **Problem: Count subarrays with sum K**
+
+This is a more advanced and frequently asked interview problem.
+
+Problem:
+
+Count how many contiguous subarrays have a sum equal to K.
+
+Input:
+
+```
+nums = [1, 1, 1];
+k = 2;
+```
+
+Output:
+
+```
+2
+```
+
+Explanation:
+
+```
+Subarray 1: [1, 1]
+Subarray 2: [1, 1]
+```
+
+There are two valid subarrays.
+
+### **Approach: Prefix Sum + Map**
+
+Previously, we used a Set to check whether a required prefix sum existed.
+
+Now we need a Map because we need to know how many times each prefix sum occurred.
+
+Formula:
+
+\\[ needed = currentPrefix-k \\]
+
+If that prefix sum occurred before, each occurrence represents one valid subarray ending at the current index.
+
+```
+
+function subarraySum(nums, k) {
+    const map = new Map();
+
+    map.set(0, 1);
+
+    let prefixSum = 0;
+    let count = 0;
+
+    for (const num of nums) {
+        prefixSum += num;
+
+        const needed = prefixSum - k;
+
+        if (map.has(needed)) {
+            count += map.get(needed);
+        }
+
+        map.set(
+            prefixSum,
+            (map.get(prefixSum) || 0) + 1
+        );
+    }
+
+    return count;
+}
+
+console.log(subarraySum([1, 1, 1], 2));
+
+```
+
+Output:
+
+```
+2
+```
+
+### **Understand the code**
+
+Why do we start with:
+
+```
+map.set(0, 1);
+```
+
+This represents an empty prefix with sum zero.
+
+It allows us to count subarrays starting at index 0.
+
+Why do we write:
+
+```
+count += map.get(needed);
+```
+
+Because the same prefix sum might have occurred multiple times. Every occurrence creates another valid subarray.
+
+### **Dry run**
+
+Input:
+
+```
+nums = [1, 1, 1]
+k = 2
+```
+
+Initially:
+
+```
+Map = {0 → 1}
+prefixSum = 0
+count = 0
+```
+
+| Number | Prefix | Needed | Previous frequency | Count |
+| ------ | ------ | ------ | ------------------ | ----- |
+| 1      | 1      | -1     | 0                  | 0     |
+| 1      | 2      | 0      | 1                  | 1     |
+| 1      | 3      | 1      | 1                  | 2     |
+
+Final answer:
+
+```
+2
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n).
+
+## **Prefix Sum vs Sliding Window**
+
+These techniques sometimes solve similar problems, but their assumptions differ.
+
+| Feature          | Prefix Sum                         | Sliding Window                               |
+| ---------------- | ---------------------------------- | -------------------------------------------- |
+| Main idea        | Store cumulative sums              | Move window boundaries                       |
+| Range sum        | O(1) per query after preprocessing | Depends on the window                        |
+| Negative numbers | Supported                          | Many sum-based variants do not work directly |
+| Extra space      | Usually O(n)                       | Often O(1)                                   |
+| Common use       | Range queries, subarray sums       | Contiguous window problems                   |
+
+For example:
+
+- Maximum sum of K consecutive elements: Sliding Window.
+- Sum between indexes L and R across many queries: Prefix Sum.
+- Count subarrays with sum K, including negative numbers: Prefix Sum + Map.
+
+## **Interview questions with answers**
+
+**Q1. What is Prefix Sum?**
+
+Answer: Prefix Sum stores cumulative sums of array elements. Each position represents the sum from the beginning up to that position.
+
+**Q2. Why do we use Prefix Sum?**
+
+Answer: It allows us to calculate range sums in O(1) time after O(n) preprocessing.
+
+**Q3. What is the range-sum formula?**
+
+Answer:
+
+RangeSum(L,R)=prefix[R+1]-prefix[L]
+
+This formula assumes the prefix array begins with an extra zero.
+
+**Q4. Why initialize the frequency Map with&#x20;**`{0 → 1}`**?**
+
+Answer: It accounts for subarrays starting at index zero.
+
+**Q5. Why use Map instead of Set when counting subarrays with sum K?**
+
+Answer: Map stores the frequency of each prefix sum. Multiple occurrences represent multiple valid subarrays.
+
+**Q6. Does Prefix Sum work with negative numbers?**
+
+Answer: Yes. Prefix Sum + Map works with positive, zero and negative numbers.
+
+**Q7. What is the time complexity of counting subarrays with sum K?**
+
+Answer: O(n) expected time and O(n) auxiliary space.
+
+**Q8. What is the difference between finding and counting subarrays?**
+
+Answer:
+
+- Finding requires identifying a valid subarray or checking whether one exists.
+- Counting requires calculating the total number of valid subarrays. Repeated prefix sums matter, so we use frequency counts.
+
+## **Important formulas to remember**
+
+| Concept                  | Formula                              |
+| ------------------------ | ------------------------------------ |
+| Prefix sum               | `prefix[i+1] = prefix[i] + arr[i]`   |
+| Range sum                | `prefix[R+1] - prefix[L]`            |
+| Required previous prefix | `currentPrefix - K`                  |
+| Count valid subarrays    | Add frequency of `currentPrefix - K` |
+
+
+## **Part 4: Mixed interview problems**
+
+Now we'll combine the techniques you've learned:
+
+1. Two Pointers
+2. Sliding Window
+3. Prefix Sum
+4. Map and Set
+
+These problems help you identify which approach fits a question.
+
+### **Problem 1: Find a pair with a target sum**
+
+**Question:** Given an unsorted array and a target, return the indices of two numbers whose sum equals the target.
+
+```
+const arr = [2, 7, 11, 15];
+const target = 9;
+```
+
+Expected output:
+
+```
+[0, 1]
+```
+
+**Approach 1: Brute Force**
+
+Check every possible pair.
+
+```
+function twoSumBrute(arr, target) {
+    for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+            if (arr[i] + arr[j] === target) {
+                return [i, j];
+            }
+        }
+    }
+
+    return [];
+}
+```
+
+Complexity:
+
+- Time: O(n²)
+- Auxiliary space: O(1)
+
+**Approach 2: Using Map**
+
+Store each number and its index.
+
+For every number, calculate the complement:
+
+`complement = target - currentNumber`
+
+Check whether the complement already exists in the Map.
+
+```
+function twoSum(arr, target) {
+    const map = new Map();
+
+    for (let i = 0; i < arr.length; i++) {
+        const complement = target - arr[i];
+
+        if (map.has(complement)) {
+            return [map.get(complement), i];
+        }
+
+        map.set(arr[i], i);
+    }
+
+    return [];
+}
+```
+
+Dry run:
+
+| Index | Number | Complement | Map before checking | Action      |
+| ----- | ------ | ---------- | ------------------- | ----------- |
+| 0     | 2      | 7          | Empty               | Store 2 → 0 |
+| 1     | 7      | 2          | 2 → 0               | Found pair  |
+
+Output: `[0, 1]`
+
+Complexity:
+
+- Time: O(n) expected
+- Auxiliary space: O(n)
+
+**Interview point:** Why check the complement before storing the current number?
+
+Because otherwise, when the target is twice the current number, the algorithm might incorrectly use the same array element twice.
+
+### **Problem 2: Count subarrays whose sum equals K**
+
+**Question:** Count how many contiguous subarrays have a sum equal to K.
+
+```
+const arr = [1, 2, 3];
+const k = 3;
+```
+
+Expected output:
+
+```
+2
+```
+
+The matching subarrays are:
+
+- `[1, 2]` → sum 3
+- `[3]` → sum 3
+
+**Approach 1: Brute Force**
+
+```
+function countSubarraysBrute(arr, k) {
+    let count = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        let sum = 0;
+
+        for (let j = i; j < arr.length; j++) {
+            sum += arr[j];
+
+            if (sum === k) {
+                count++;
+            }
+        }
+    }
+
+    return count;
+}
+```
+
+Complexity:
+
+- Time: O(n²)
+- Auxiliary space: O(1)
+
+**Approach 2: Prefix Sum + Map**
+
+Remember:
+
+If the current prefix sum is `currentSum`, we need an earlier prefix sum equal to:
+
+`currentSum - k`
+
+Why?
+
+subarray sum = current prefix - previous prefix
+
+Therefore:
+
+previous prefix = current prefix - k
+
+```
+function countSubarrays(arr, k) {
+    const map = new Map();
+
+    map.set(0, 1);
+
+    let prefixSum = 0;
+    let count = 0;
+
+    for (const num of arr) {
+        prefixSum += num;
+
+        const needed = prefixSum - k;
+
+        if (map.has(needed)) {
+            count += map.get(needed);
+        }
+
+        map.set(
+            prefixSum,
+            (map.get(prefixSum) || 0) + 1
+        );
+    }
+
+    return count;
+}
+```
+
+Dry run:
+
+| Number | Prefix sum | Needed prefix | Count |
+| ------ | ---------- | ------------- | ----- |
+| Start  | 0          |               | 0     |
+| 1      | 1          | -2            | 0     |
+| 2      | 3          | 0             | 1     |
+| 3      | 6          | 3             | 2     |
+
+Output: `2`
+
+Why initialize `map.set(0, 1)`?
+
+It represents one prefix sum of zero before the array starts. This allows us to count subarrays starting at index zero.
+
+Complexity:
+
+- Time: O(n) expected
+- Auxiliary space: O(n)
+
+**Interview point:** This approach also works with negative numbers. A normal sliding window does not reliably solve this problem when negative numbers are present.
+
+### **Problem 3: Longest subarray with sum K**
+
+**Question:** Find the length of the longest contiguous subarray whose sum equals K.
+
+```
+const arr = [10, 5, 2, 7, 1, 9];
+const k = 15;
+```
+
+Expected output:
+
+```
+4
+```
+
+The longest matching subarray is:
+
+`[5, 2, 7, 1]`
+
+Its sum is 15 and its length is 4.
+
+**Optimized approach: Prefix Sum + Map**
+
+We store the first index where each prefix sum appears.
+
+If:
+
+`prefixSum - k` exists,
+
+we have found a subarray whose sum equals K.
+
+```
+function longestSubarraySumK(arr, k) {
+    const map = new Map();
+
+    let prefixSum = 0;
+    let maxLength = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        prefixSum += arr[i];
+
+        if (prefixSum === k) {
+            maxLength = i + 1;
+        }
+
+        const needed = prefixSum - k;
+
+        if (map.has(needed)) {
+            const length = i - map.get(needed);
+            maxLength = Math.max(maxLength, length);
+        }
+
+        if (!map.has(prefixSum)) {
+            map.set(prefixSum, i);
+        }
+    }
+
+    return maxLength;
+}
+```
+
+Why store only the first occurrence of a prefix sum?
+
+Suppose a prefix sum first appears at index 1 and appears again at index 4.
+
+For a future matching subarray, using index 1 gives a longer subarray than using index 4.
+
+Complexity:
+
+- Time: O(n) expected
+- Auxiliary space: O(n)
+
+### **Problem 4: Product of array except self**
+
+**Question:** Return an array where each position contains the product of every other element.
+
+Do not use division.
+
+```
+const arr = [1, 2, 3, 4];
+```
+
+Expected output:
+
+```
+[24, 12, 8, 6]
+```
+
+Explanation:
+
+- Index 0: 2 × 3 × 4 = 24
+- Index 1: 1 × 3 × 4 = 12
+- Index 2: 1 × 2 × 4 = 8
+- Index 3: 1 × 2 × 3 = 6
+
+**Optimized approach: Prefix and suffix products**
+
+Instead of calculating every product separately, calculate products from the left and right.
+
+```
+function productExceptSelf(arr) {
+    const result = new Array(arr.length).fill(1);
+
+    let prefix = 1;
+
+    // Products to the left
+    for (let i = 0; i < arr.length; i++) {
+        result[i] = prefix;
+        prefix *= arr[i];
+    }
+
+    let suffix = 1;
+
+    // Multiply by products to the right
+    for (let i = arr.length - 1; i >= 0; i--) {
+        result[i] *= suffix;
+        suffix *= arr[i];
+    }
+
+    return result;
+}
+```
+
+Dry run:
+
+After the left pass:
+
+```
+[1, 1, 2, 6]
+```
+
+After the right pass:
+
+```
+[24, 12, 8, 6]
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1), excluding the output array.
+
+This also handles zeros without special cases, assuming the products stay within JavaScript's numeric range.
+
+## **How to identify the correct pattern**
+
+| Problem clue                      | Pattern                                           |
+| --------------------------------- | ------------------------------------------------- |
+| Find a pair in a sorted array     | Two Pointers                                      |
+| Find a pair in an unsorted array  | Map                                               |
+| Contiguous subarray of fixed size | Fixed Sliding Window                              |
+| Longest or shortest valid window  | Variable Sliding Window, when its conditions hold |
+| Many range-sum queries            | Prefix Sum                                        |
+| Count subarrays with sum K        | Prefix Sum + Map                                  |
+| Find duplicates                   | Set                                               |
+| Product except self               | Prefix and suffix products                        |
+
+## **Important interview lesson**
+
+Before writing code, ask yourself:
+
+1. Does the question involve a contiguous subarray?
+2. Is the input sorted?
+3. Do I need to find something, or count occurrences?
+4. Does the problem allow negative numbers?
+5. Do I need to preserve the original array?
+6. What time and space complexity does the solution require?
+
+These questions help you select the right pattern instead of immediately writing nested loops.
+
+## **Part 5: Intervals and Difference Arrays**
+
+These are common techniques in coding interviews. They help solve scheduling, overlapping ranges, and repeated range updates.
+
+### **Merge overlapping intervals**
+
+**Question:** Given a list of intervals, merge all overlapping intervals.
+
+```
+const intervals = [
+    [1, 3],
+    [2, 6],
+    [8, 10],
+    [9, 12]
+];
+```
+
+Expected output:
+
+```
+[
+    [1, 6],
+    [8, 12]
+]
+```
+
+**Understanding the problem**
+
+- `[1, 3]` and `[2, 6]` overlap.
+- Merge them into `[1, 6]`.
+- `[8, 10]` and `[9, 12]` overlap.
+- Merge them into `[8, 12]`.
+
+**Approach**
+
+1. Sort intervals by their starting values.
+2. Create a result array.
+3. Compare each interval with the last interval in the result.
+4. If they overlap, update the ending value.
+5. Otherwise, add a new interval.
+
+```
+function mergeIntervals(intervals) {
+    if (intervals.length === 0) {
+        return [];
+    }
+
+    intervals.sort((a, b) => a[0] - b[0]);
+
+    const result = [intervals[0]];
+
+    for (let i = 1; i < intervals.length; i++) {
+        const current = intervals[i];
+
+        const last = result[result.length - 1];
+
+        if (current[0] <= last[1]) {
+            last[1] = Math.max(last[1], current[1]);
+        } else {
+            result.push(current);
+        }
+    }
+
+    return result;
+}
+```
+
+Dry run:
+
+| Current interval | Last merged interval | Action               |
+| ---------------- | -------------------- | -------------------- |
+| `[1, 3]`         | None                 | Add                  |
+| `[2, 6]`         | `[1, 3]`             | Merge into `[1, 6]`  |
+| `[8, 10]`        | `[1, 6]`             | Add                  |
+| `[9, 12]`        | `[8, 10]`            | Merge into `[8, 12]` |
+
+Complexity:
+
+- Sorting: O(n log n)
+- Merging: O(n)
+- Overall time: O(n log n)
+- Auxiliary space: O(n) for the result, excluding sorting implementation details.
+
+Interview question: Why do we sort first?
+
+Because sorting places intervals in increasing start order. This means we only need to compare the current interval with the last merged interval.
+
+### **Insert an interval**
+
+**Question:** Insert a new interval into an already sorted, non-overlapping list. Merge overlaps if necessary.
+
+```
+const intervals = [
+    [1, 3],
+    [6, 9]
+];
+
+const newInterval = [2, 5];
+```
+
+Expected output:
+
+```
+[
+    [1, 5],
+    [6, 9]
+]
+```
+
+**Approach**
+
+There are three situations:
+
+1. Existing interval ends before the new interval starts. Add it.
+2. Existing interval overlaps the new interval. Merge them.
+3. Existing interval starts after the new interval ends. Add the new interval, then add the remaining intervals.
+
+```
+function insertInterval(intervals, newInterval) {
+    const result = [];
+
+    let i = 0;
+
+    // Add intervals before the new interval
+    while (
+        i < intervals.length &&
+        intervals[i][1] < newInterval[0]
+    ) {
+        result.push(intervals[i]);
+        i++;
+    }
+
+    // Merge overlapping intervals
+    while (
+        i < intervals.length &&
+        intervals[i][0] <= newInterval[1]
+    ) {
+        newInterval[0] = Math.min(
+            newInterval[0],
+            intervals[i][0]
+        );
+
+        newInterval[1] = Math.max(
+            newInterval[1],
+            intervals[i][1]
+        );
+
+        i++;
+    }
+
+    result.push(newInterval);
+
+    // Add remaining intervals
+    while (i < intervals.length) {
+        result.push(intervals[i]);
+        i++;
+    }
+
+    return result;
+}
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(n) for the result.
+
+This approach assumes the input intervals are already sorted and non-overlapping.
+
+### **Difference Array**
+
+A difference array helps when you need to perform multiple range updates efficiently.
+
+**Example problem**
+
+You have an array of five zeros:
+
+```
+[0, 0, 0, 0, 0]
+```
+
+You receive these updates:
+
+- Add 2 to indices 1 through 3.
+- Add 3 to indices 2 through 4.
+- Add 1 to indices 0 through 2.
+
+Expected final array:
+
+```
+[1, 3, 5, 5, 3]
+```
+
+A direct approach updates every element in every range.
+
+For many updates, this becomes expensive.
+
+**Difference Array approach**
+
+For an update:
+
+`Add value to indices L through R`
+
+Perform two operations:
+
+```
+diff[L] += value;
+diff[R + 1] -= value;
+```
+
+Then calculate prefix sums to reconstruct the final array.
+
+Why does this work?
+
+- `diff[L] += value` starts the increase at index L.
+- `diff[R + 1] -= value` cancels the increase after index R.
+- Taking prefix sums applies the increase across the required range.
+
+**JavaScript implementation**
+
+```
+function rangeUpdates(n, updates) {
+    const diff = new Array(n + 1).fill(0);
+
+    for (const [L, R, value] of updates) {
+        diff[L] += value;
+        diff[R + 1] -= value;
+    }
+
+    const result = new Array(n);
+
+    let sum = 0;
+
+    for (let i = 0; i < n; i++) {
+        sum += diff[i];
+        result[i] = sum;
+    }
+
+    return result;
+}
+
+const updates = [
+    [1, 3, 2],
+    [2, 4, 3],
+    [0, 2, 1]
+];
+
+console.log(rangeUpdates(5, updates));
+```
+
+Output:
+
+```
+[1, 3, 5, 5, 3]
+```
+
+**Dry run**
+
+After processing all updates:
+
+```
+diff = [1, 2, 2, 0, -2, -3]
+```
+
+Now calculate prefix sums:
+
+| Index | Difference value | Running sum | Final value |
+| ----- | ---------------- | ----------- | ----------- |
+| 0     | 1                | 1           | 1           |
+| 1     | 2                | 3           | 3           |
+| 2     | 2                | 5           | 5           |
+| 3     | 0                | 5           | 5           |
+| 4     | -2               | 3           | 3           |
+
+Complexity:
+
+Let:
+
+- n = array length
+- q = number of updates
+
+Direct approach: O(n × q) in the worst case.
+
+Difference Array:
+
+- Process updates: O(q)
+- Reconstruct array: O(n)
+- Total time: O(n + q)
+- Auxiliary space: O(n)
+
+**Important:** This technique is useful when you have many range updates but only need the final array after all updates.
+
+### **Difference Array vs Prefix Sum**
+
+They are related, but they solve different problems.
+
+| Technique        | Main purpose                     |
+| ---------------- | -------------------------------- |
+| Prefix Sum       | Answer range-sum queries quickly |
+| Difference Array | Apply range updates quickly      |
+
+Example:
+
+- Prefix Sum: What is the sum from index 2 to index 6?
+- Difference Array: Add 10 to every element from index 2 to index 6.
+
+### **Interview questions with answers**
+
+**Q1. Why do we sort intervals before merging?**
+
+Sorting lets us process intervals in start order. We only need to compare each interval with the last merged interval.
+
+**Q2. What happens if two intervals touch at an endpoint, such as&#x20;**`[1, 3]`**&#x20;and&#x20;**`[3, 5]`**?**
+
+With the condition `current[0] <= last[1]`, they merge into `[1, 5]`. If the problem defines touching intervals as separate, use a strict comparison instead.
+
+**Q3. Why do we use an extra element in the difference array?**
+
+It allows us to safely apply the cancellation at `R + 1`, including when R is the last valid index.
+
+**Q4. What is the main limitation of a difference array?**
+
+It is most useful when updates happen first and you need the final array afterward. If you need to query the array after every update, another data structure, such as a Fenwick Tree or Segment Tree, is more suitable.
+
+
+## **Part 6: Kadane's Algorithm**
+
+Kadane's Algorithm is one of the most important array techniques in coding interviews.
+
+It solves the Maximum Subarray Sum problem efficiently.
+
+### **Maximum Subarray Sum**
+
+**Question:** Find the largest possible sum of a contiguous, non-empty subarray.
+
+```
+const arr = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
+```
+
+Expected output:
+
+```
+6
+```
+
+The maximum-sum subarray is:
+
+```
+[4, -1, 2, 1]
+```
+
+Its sum is:
+
+4 + (-1) + 2 + 1 = 6
+
+### **Brute-force approach**
+
+Generate every possible subarray and calculate its sum.
+
+```
+function maxSubarrayBrute(arr) {
+    let maxSum = -Infinity;
+
+    for (let i = 0; i < arr.length; i++) {
+        let sum = 0;
+
+        for (let j = i; j < arr.length; j++) {
+            sum += arr[j];
+
+            maxSum = Math.max(maxSum, sum);
+        }
+    }
+
+    return maxSum;
+}
+```
+
+Complexity:
+
+- Time: O(n²)
+- Auxiliary space: O(1)
+
+Why O(n²)?
+
+The outer loop selects the starting index. The inner loop extends the subarray from that index.
+
+### **Optimized approach: Kadane's Algorithm**
+
+The key idea:
+
+At every position, decide whether to:
+
+1. Extend the previous subarray.
+2. Start a new subarray from the current element.
+
+The formula is:
+
+currentSum = max(arr[i], currentSum + arr[i])
+
+Track the largest `currentSum` seen so far.
+
+```
+function maxSubarraySum(arr) {
+    let currentSum = arr[0];
+    let maxSum = arr[0];
+
+    for (let i = 1; i < arr.length; i++) {
+        currentSum = Math.max(
+            arr[i],
+            currentSum + arr[i]
+        );
+
+        maxSum = Math.max(maxSum, currentSum);
+    }
+
+    return maxSum;
+}
+```
+
+### **Dry run**
+
+Input:
+
+```
+[-2, 1, -3, 4, -1, 2, 1, -5, 4]
+```
+
+Initially:
+
+```
+currentSum = -2
+maxSum = -2
+```
+
+| Index | Value | Extend previous or start new? | Current sum | Maximum sum |
+| ----- | ----- | ----------------------------- | ----------- | ----------- |
+| 0     | -2    | Initial value                 | -2          | -2          |
+| 1     | 1     | Start new                     | 1           | 1           |
+| 2     | -3    | Extend                        | -2          | 1           |
+| 3     | 4     | Start new                     | 4           | 4           |
+| 4     | -1    | Extend                        | 3           | 4           |
+| 5     | 2     | Extend                        | 5           | 5           |
+| 6     | 1     | Extend                        | 6           | 6           |
+| 7     | -5    | Extend                        | 1           | 6           |
+| 8     | 4     | Extend                        | 5           | 6           |
+
+Final answer: `6`
+
+### **Why do we start a new subarray?**
+
+Consider:
+
+```
+[-3, 4, 2]
+```
+
+At the second element:
+
+- Extend previous: `-3 + 4 = 1`
+- Start new: `4`
+
+Starting new gives a larger sum.
+
+The negative previous sum reduces the current result. So we discard it.
+
+### **What if all numbers are negative?**
+
+Consider:
+
+```
+[-8, -3, -6, -2, -5]
+```
+
+Expected output:
+
+```
+-2
+```
+
+Our implementation handles this because both variables start with `arr[0]`, not zero.
+
+If we initialized `maxSum = 0`, we would incorrectly return zero, even though the question requires a non-empty subarray.
+
+### **Return the actual subarray, not only its sum**
+
+Interviewers sometimes ask you to return the starting and ending indices too.
+
+```
+function maxSubarray(arr) {
+    let currentSum = arr[0];
+    let maxSum = arr[0];
+
+    let start = 0;
+    let end = 0;
+    let tempStart = 0;
+
+    for (let i = 1; i < arr.length; i++) {
+        if (arr[i] > currentSum + arr[i]) {
+            currentSum = arr[i];
+            tempStart = i;
+        } else {
+            currentSum += arr[i];
+        }
+
+        if (currentSum > maxSum) {
+            maxSum = currentSum;
+            start = tempStart;
+            end = i;
+        }
+    }
+
+    return {
+        maxSum,
+        start,
+        end,
+        subarray: arr.slice(start, end + 1)
+    };
+}
+```
+
+For our original example:
+
+```
+{
+    maxSum: 6,
+    start: 3,
+    end: 6,
+    subarray: [4, -1, 2, 1]
+}
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1)
+- The returned subarray requires O(k) output space, where k is its length.
+
+### **Circular Maximum Subarray Sum**
+
+A more advanced variation allows the subarray to wrap around the end of the array.
+
+Example:
+
+```
+const arr = [5, -3, 5];
+```
+
+Normal maximum subarray:
+
+```
+[5]
+```
+
+Sum = 5.
+
+Circular maximum subarray:
+
+```
+[5, 5]
+```
+
+The subarray takes the last and first elements.
+
+Sum = 10.
+
+**Key idea**
+
+The maximum circular sum is either:
+
+- The normal maximum subarray sum.
+- The total array sum minus the minimum subarray sum.
+
+MaximumCircular = max(MaximumNormal,TotalSum - MinimumSubarray)
+
+Special case: If all elements are negative, return the normal maximum. Otherwise, the circular formula would incorrectly return zero.
+
+```
+function maxCircularSubarraySum(arr) {
+    let total = 0;
+
+    let maxCurrent = arr[0];
+    let maxSum = arr[0];
+
+    let minCurrent = arr[0];
+    let minSum = arr[0];
+
+    for (let i = 0; i < arr.length; i++) {
+        total += arr[i];
+
+        if (i === 0) continue;
+
+        maxCurrent = Math.max(
+            arr[i],
+            maxCurrent + arr[i]
+        );
+
+        maxSum = Math.max(maxSum, maxCurrent);
+
+        minCurrent = Math.min(
+            arr[i],
+            minCurrent + arr[i]
+        );
+
+        minSum = Math.min(minSum, minCurrent);
+    }
+
+    if (maxSum < 0) {
+        return maxSum;
+    }
+
+    return Math.max(maxSum, total - minSum);
+}
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **Interview questions with answers**
+
+**Q1. What problem does Kadane's Algorithm solve?**
+
+It finds the maximum sum of a contiguous, non-empty subarray.
+
+**Q2. Why is Kadane's Algorithm O(n)?**
+
+It visits each array element once and performs constant-time calculations at each position.
+
+**Q3. Why do we use&#x20;**`Math.max(arr[i], currentSum + arr[i])`**?**
+
+It chooses between starting a new subarray and extending the previous subarray.
+
+**Q4. Does Kadane's Algorithm work with negative numbers?**
+
+Yes. Initializing with the first array element handles arrays containing only negative values.
+
+**Q5. Is a subsequence the same as a subarray?**
+
+No.
+
+- Subarray: Contiguous elements.
+- Subsequence: Elements in their original order, but they do not need to be contiguous.
+
+For `[1, 2, 3, 4]`:
+
+- `[2, 3]` is both a subarray and a subsequence.
+- `[1, 3, 4]` is a subsequence, but not a subarray.
+
+**Q6. What is the difference between Kadane's Algorithm and Sliding Window?**
+
+- Kadane's Algorithm finds the maximum-sum contiguous subarray without a fixed window size.
+- Sliding Window maintains a window according to a problem's size or validity conditions.
+
+Both solve array problems, but their decision rules differ.
+
+### **Complexity summary**
+
+| Approach           | Time  | Auxiliary space |
+| ------------------ | ----- | --------------- |
+| Brute force        | O(n²) | O(1)            |
+| Kadane's Algorithm | O(n)  | O(1)            |
+| Circular Kadane    | O(n)  | O(1)            |
+
+Kadane's Algorithm is now covered, including the circular variation and returning the actual subarray.
