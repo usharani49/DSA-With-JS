@@ -9133,10 +9133,10 @@ This is the same recurrence used by Merge Sort.
 
 | Recurrence              | Time complexity |
 | ----------------------- | --------------- |
-| \\(T(n)=T(n-1)+O(1)\\)  | Θ(n)            |
-| \\(T(n)=T(n/2)+O(1)\\)  | Θ(log n)        |
-| \\(T(n)=2T(n/2)+O(1)\\) | Θ(n)            |
-| \\(T(n)=2T(n/2)+O(n)\\) | Θ(n log n)      |
+| (T(n)=T(n-1)+O(1)\\)    | Θ(n)            |
+| (T(n)=T(n/2)+O(1)\\)    | Θ(log n)        |
+| (T(n)=2T(n/2)+O(1)\\)   | Θ(n)            |
+| (T(n)=2T(n/2)+O(n)\\)   | Θ(n log n)      |
 
 ## **One more important pattern: T(n) = T(n - 1) + O(n)**
 
@@ -9172,9 +9172,7 @@ Therefore:
 
 Theta(n^2)
 
-# **13. Practice problems with recurrence relations**
-
-These are useful interview-style problems.
+# **Practice problems with recurrence relations**
 
 **Question 1. What is the time complexity?**
 
