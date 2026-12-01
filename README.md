@@ -25205,3 +25205,557 @@ Left → Right → Root
 | Prefix evaluation    | Scan right to left     |
 | Infix conversion     | Use operator stack     |
 | Subtraction/division | Preserve operand order |
+
+## **Stack assessment**
+
+### **1. Valid Parentheses**
+
+**Problem**
+
+Given a string containing `()`, `{}`, and `[]`, check whether the brackets are valid.
+
+A string is valid when:
+
+- Every opening bracket has a matching closing bracket.
+- Brackets close in the correct order.
+- Every opening bracket is closed.
+
+**Examples**
+
+```
+Input: "()"
+Output: true
+
+Input: "()[]{}"
+Output: true
+
+Input: "(]"
+Output: false
+
+Input: "([{}])"
+Output: true
+
+Input: "((("
+Output: false
+```
+
+**Approach: Use a stack**
+
+When you see an opening bracket, push it onto the stack.
+
+When you see a closing bracket:
+
+1. Check whether the stack is empty. If it is, return `false`.
+2. Pop the most recent opening bracket.
+3. Check whether it matches the closing bracket.
+4. If it doesn't match, return `false`.
+
+After processing the string, the stack must be empty.
+
+**JavaScript solution**
+
+```
+
+function isValid(s) {
+    const stack = [];
+
+    const pairs = {
+        ")": "(",
+        "}": "{",
+        "]": "["
+    };
+
+    for (let char of s) {
+        // Opening bracket
+        if (char === "(" || char === "{" || char === "[") {
+            stack.push(char);
+        } else {
+            // No opening bracket available
+            if (stack.length === 0) {
+                return false;
+            }
+
+            const top = stack.pop();
+
+            // Check matching pair
+            if (top !== pairs[char]) {
+                return false;
+            }
+        }
+    }
+
+    return stack.length === 0;
+}
+
+console.log(isValid("()"));       // true
+console.log(isValid("([{}])"));   // true
+console.log(isValid("(]"));       // false
+console.log(isValid("((("));      // false
+
+```
+
+**Dry run:&#x20;**`([{}])`
+
+| Character | Operation      | Stack   |
+| --------- | -------------- | ------- |
+| `(`       | Push           | `(`     |
+| `[`       | Push           | `( [`   |
+| `{`       | Push           | `( [ {` |
+| `}`       | Pop `{`, match | `( [`   |
+| `]`       | Pop `[`, match | `(`     |
+| `)`       | Pop `(`, match | Empty   |
+
+The stack is empty at the end. Return `true`.
+
+**Complexity**
+
+- Time: O(n). We visit each character once.
+- Auxiliary space: O(n). In the worst case, all characters are opening brackets.
+
+**Important edge cases**
+
+| Input    | Output  | Reason                  |
+| -------- | ------- | ----------------------- |
+| `""`     | `true`  | No unmatched brackets   |
+| `"("`    | `false` | Opening bracket remains |
+| `")"`    | `false` | No opening bracket      |
+| `"([])"` | `true`  | Correct nesting         |
+| `"([)]"` | `false` | Incorrect nesting       |
+
+This implementation assumes the input contains only bracket characters. If other characters are allowed, we should explicitly ignore or validate them.
+
+**Interview follow-ups**
+
+1. Why do we need a stack instead of a normal variable?
+2. Why do we check whether the stack is empty before popping?
+3. What happens if we remove the final `return stack.length === 0`?
+4. Can we solve this problem without extra space?
+
+The key idea: the most recently opened bracket must close first. This is exactly LIFO.
+
+### **2. Implement a Stack Using an Array**
+
+**Problem**
+
+Create a Stack class with these operations:
+
+- `push(value)`: Add an element.
+- `pop()`: Remove and return the top element.
+- `peek()`: Return the top element without removing it.
+- `isEmpty()`: Check whether the stack is empty.
+- `size()`: Return the number of elements.
+
+**JavaScript solution**
+
+```
+
+class Stack {
+    constructor() {
+        this.items = [];
+    }
+
+    push(value) {
+        this.items.push(value);
+    }
+
+    pop() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        return this.items.pop();
+    }
+
+    peek() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        return this.items[this.items.length - 1];
+    }
+
+    isEmpty() {
+        return this.items.length === 0;
+    }
+
+    size() {
+        return this.items.length;
+    }
+}
+
+const stack = new Stack();
+
+stack.push(10);
+stack.push(20);
+stack.push(30);
+
+console.log(stack.peek());    // 30
+console.log(stack.pop());     // 30
+console.log(stack.peek());    // 20
+console.log(stack.size());    // 2
+console.log(stack.isEmpty()); // false
+
+```
+
+**Dry run**
+
+Initially:
+
+```
+items = []
+```
+
+| Operation  | Stack          | Result |
+| ---------- | -------------- | ------ |
+| `push(10)` | `[10]`         | Added  |
+| `push(20)` | `[10, 20]`     | Added  |
+| `push(30)` | `[10, 20, 30]` | Added  |
+| `peek()`   | `[10, 20, 30]` | 30     |
+| `pop()`    | `[10, 20]`     | 30     |
+| `pop()`    | `[10]`         | 20     |
+| `size()`   | `[10]`         | 1      |
+
+Notice that `peek()` doesn't remove anything. `pop()` does.
+
+**Complexity**
+
+| Operation | Time           |
+| --------- | -------------- |
+| Push      | O(1) amortized |
+| Pop       | O(1)           |
+| Peek      | O(1)           |
+| IsEmpty   | O(1)           |
+| Size      | O(1)           |
+
+Space complexity: O(n), where n is the number of stored elements.
+
+**Interview follow-ups**
+
+- Why does `push()` have amortized O(1) complexity?
+- What is stack underflow?
+- What should `pop()` return when the stack is empty?
+- How would you implement this stack using a linked list?
+
+### **3. Reverse a String Using a Stack**
+
+**Problem**
+
+Given a string, reverse it using stack operations.
+
+**Examples**
+
+```
+Input: "HELLO"
+Output: "OLLEH"
+
+Input: "DOG"
+Output: "GOD"
+
+Input: "A"
+Output: "A"
+```
+
+**Approach**
+
+1. Push every character into the stack.
+2. Pop characters one by one.
+3. Append each popped character to the result.
+
+Because a stack follows LIFO, the last character pushed is the first character removed.
+
+**JavaScript solution**
+
+```
+
+function reverseString(str) {
+    const stack = [];
+
+    // Push every character
+    for (let char of str) {
+        stack.push(char);
+    }
+
+    let reversed = "";
+
+    // Pop characters in reverse order
+    while (stack.length > 0) {
+        reversed += stack.pop();
+    }
+
+    return reversed;
+}
+
+console.log(reverseString("HELLO")); // OLLEH
+console.log(reverseString("DOG"));   // GOD
+console.log(reverseString("A"));     // A
+
+```
+
+**Dry run:&#x20;**`"DOG"`
+
+| Step | Operation | Stack     | Result  |
+| ---- | --------- | --------- | ------- |
+| 1    | Push D    | `[D]`     | `""`    |
+| 2    | Push O    | `[D,O]`   | `""`    |
+| 3    | Push G    | `[D,O,G]` | `""`    |
+| 4    | Pop G     | `[D,O]`   | `"G"`   |
+| 5    | Pop O     | `[D]`     | `"GO"`  |
+| 6    | Pop D     | `[]`      | `"GOD"` |
+
+**Complexity**
+
+- Time: O(n). We push and pop each character once.
+- Auxiliary space: O(n). The stack stores all characters.
+- Output space: O(n). The reversed string stores n characters.
+
+**Interview follow-ups**
+
+1. Can you reverse a string without a stack?
+2. How would you reverse an array in place?
+3. What is the difference between reversing a string with a stack and using two pointers?
+4. What happens with an empty string?
+
+## **Quick comparison**
+
+| Problem           | Main stack concept | Time                                   | Auxiliary space |
+| ----------------- | ------------------ | -------------------------------------- | --------------- |
+| Valid Parentheses | Matching pairs     | O(n)                                   | O(n)            |
+| Implement Stack   | LIFO operations    | O(1) per operation, amortized for push | O(n)            |
+| Reverse String    | Push and pop       | O(n)                                   | O(n)            |
+
+## **Your knowledge check**
+
+1. For `isValid("([)]")`, what is the output? Explain why.
+2. After `push(5)`, `push(10)`, `push(15)`, `pop()`, and `peek()`, what does `peek()` return?
+3. Why does reversing a string with a stack produce the opposite character order?
+4. What is the auxiliary space complexity of reversing a string using a stack?
+
+## **Your knowledge check answers**
+
+## **Valid Parentheses**
+
+**Q1. Why do we need a stack instead of a normal variable?**
+
+Because brackets can be nested at different levels.
+
+Example: `([{}])`
+
+We must remember every opening bracket and match it with the most recent unmatched opening bracket.
+
+A single variable cannot reliably track multiple nested brackets. A stack handles this through LIFO.
+
+**Q2. Why do we check whether the stack is empty before popping?**
+
+To avoid trying to match a closing bracket when no opening bracket exists.
+
+Example: `")"`
+
+There is nothing to pop. The string is invalid.
+
+**Q3. What happens if we remove the final&#x20;**`return stack.length === 0`**?**
+
+The function might incorrectly accept strings containing unmatched opening brackets.
+
+Example: `"((("`
+
+The loop finishes without finding a mismatch, but three opening brackets remain.
+
+The final check catches this.
+
+**Q4. Can we solve this problem without extra space?**
+
+For general nested brackets, we need to remember unmatched opening brackets.
+
+A stack uses O(n) worst-case auxiliary space.
+
+A fixed number of counters is insufficient for arbitrary nesting and bracket types.
+
+## **Implement a Stack Using an Array**
+
+**Q1. Why does&#x20;**`push()`**&#x20;have amortized O(1) complexity?**
+
+JavaScript arrays sometimes need to allocate a larger internal storage area when they run out of capacity.
+
+- Most pushes take O(1).
+- An occasional resize takes O(n).
+- Across many pushes, the average cost per push remains O(1).
+
+This is called amortized O(1).
+
+**Q2. What is stack underflow?**
+
+Stack underflow occurs when you try to remove an element from an empty stack.
+
+Example:
+
+```
+const stack = [];
+
+stack.pop(); // undefined
+```
+
+In our custom implementation, we return `null` instead.
+
+**Q3. What should&#x20;**`pop()`**&#x20;return when the stack is empty?**
+
+There is no single mandatory answer. It depends on the implementation.
+
+Common choices:
+
+- Return `null`.
+- Return `undefined`.
+- Throw an error.
+
+Our implementation returns `null`.
+
+**Q4. How would you implement this stack using a linked list?**
+
+Maintain a `top` pointer.
+
+- Push: Create a new node and connect it before the current top.
+- Pop: Move `top` to `top.next`.
+- Peek: Return `top.data`.
+- Empty: Check whether `top === null`.
+
+All these operations take O(1) time.
+
+## **Reverse a String Using a Stack**
+
+**Q1. Can you reverse a string without a stack?**
+
+Yes. Use two pointers or JavaScript's built-in methods.
+
+Using two pointers:
+
+```
+function reverseString(str) {
+    const arr = str.split("");
+
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left < right) {
+        [arr[left], arr[right]] = [arr[right], arr[left]];
+
+        left++;
+        right--;
+    }
+
+    return arr.join("");
+}
+
+console.log(reverseString("HELLO")); // OLLEH
+```
+
+Time: O(n).
+
+Auxiliary space: O(1) for the swapping algorithm itself, excluding the array copy and output. Including the array copy, space is O(n).
+
+**Q2. How would you reverse an array in place?**
+
+Use two pointers, one at the beginning and one at the end.
+
+Swap their values and move both pointers towards the center.
+
+```
+function reverseArray(arr) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left < right) {
+        [arr[left], arr[right]] = [arr[right], arr[left]];
+
+        left++;
+        right--;
+    }
+
+    return arr;
+}
+
+console.log(reverseArray([1, 2, 3, 4]));
+// [4, 3, 2, 1]
+```
+
+Time: O(n).
+
+Auxiliary space: O(1).
+
+**Q3. What is the difference between reversing a string with a stack and using two pointers?**
+
+| Stack                                   | Two pointers                                          |
+| --------------------------------------- | ----------------------------------------------------- |
+| Uses LIFO                               | Uses swapping                                         |
+| Requires O(n) extra space               | O(1) auxiliary space when reversing an array in place |
+| Push and pop operations                 | Swap elements from opposite ends                      |
+| Useful for understanding stack behavior | More space-efficient for in-place array reversal      |
+
+**Q4. What happens with an empty string?**
+
+The result is another empty string.
+
+```
+reverseString("");
+// ""
+```
+
+The loop doesn't execute because there are no characters.
+
+## **Final Knowledge Check**
+
+**Q1. For&#x20;**`isValid("([)]")`**, what is the output? Explain why.**
+
+false
+
+Dry run:
+
+| Character | Operation | Stack |
+| --------- | --------- | ----- |
+| `(`       | Push      | `(`   |
+| `[`       | Push      | `( [` |
+| `)`       | Pop `[`   | `(`   |
+
+The closing `)` expects `(`, but the popped bracket is `[`. Therefore, return `false`.
+
+**Q2. After&#x20;**`push(5)`**,&#x20;**`push(10)`**,&#x20;**`push(15)`**,&#x20;**`pop()`**, and&#x20;**`peek()`**, what does&#x20;**`peek()`**&#x20;return?**
+
+10
+
+Dry run:
+
+```
+push(5);   // [5]
+push(10);  // [5, 10]
+push(15);  // [5, 10, 15]
+pop();     // [5, 10]
+peek();    // 10
+```
+
+**Q3. Why does reversing a string with a stack produce the opposite character order?**
+
+Because a stack follows Last In, First Out.
+
+The last character pushed is the first character popped.
+
+For `"DOG"`:
+
+- Push D, O, G.
+- Pop G, O, D.
+- Result: `"GOD"`.
+
+**Q4. What is the auxiliary space complexity of reversing a string using a stack?**
+
+O(n)
+
+The stack stores all n characters.
+
+The output string also requires O(n) space, but output space and auxiliary space are separate measurements.
+
+## **Key concepts to retain**
+
+1. Stack follows LIFO.
+2. Push inserts an element at the top.
+3. Pop removes the top element.
+4. Peek reads the top without removing it.
+5. Valid Parentheses uses matching pairs and LIFO.
+6. Stack-based string reversal uses O(n) auxiliary space.
+7. Two-pointer array reversal works in O(n) time and O(1) auxiliary space.
