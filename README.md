@@ -12759,3 +12759,158 @@ function example(n) {\
 Θ(n log n)
 
 Θ(n²)
+
+## **Answers with explanations**
+
+### **Question 1**
+
+```
+for (let i = 1; i < n; i *= 3) {
+    for (let j = 0; j < n; j++) {
+        console.log(i, j);
+    }
+}
+```
+
+Answer: Θ(n log n)
+
+Explanation:
+
+- Outer loop: `i` multiplies by 3 each iteration. It runs Θ(log₃ n), which is Θ(log n).
+- Inner loop: runs n times, so Θ(n).
+- Nested loops multiply their execution counts.
+
+Theta(log n)*Theta(n) =Theta(n log n)
+
+### **Question 2**
+
+```
+function count(n) {
+    if (n <= 0) return;
+    count(n - 1);
+}
+```
+
+Answer: Θ(n) auxiliary space
+
+Explanation:
+
+For `count(4)`, the calls look like this:
+
+```
+count(4)
+  count(3)
+    count(2)
+      count(1)
+        count(0)
+```
+
+- Each call waits for the next call to finish.
+- All calls remain on the call stack.
+- Maximum stack depth is proportional to n.
+
+Time complexity: Θ(n).
+
+Auxiliary space complexity: Θ(n).
+
+### **Question 3**
+
+```
+for (let i = 0; i < n; i++) {
+    for (let j = 1; j < n; j *= 2) {
+        console.log(j);
+    }
+}
+```
+
+Answer: Θ(n log n)
+
+Explanation:
+
+- Outer loop increments by 1. It runs n times.
+- Inner loop doubles `j`. It runs Θ(log n) times.
+
+n*log n=Theta(n log n)
+
+Auxiliary space: Θ(1).
+
+### **Question 4**
+
+Given:
+
+f(n)=6n^2+3n+8
+
+Answer: Ω(n²)
+
+Explanation:
+
+The highest-degree term dominates as n grows.
+
+f(n)=Theta(n^2)
+
+Therefore:
+
+- Ω(n²) is valid.
+- Ω(n) is also valid, but less tight.
+- Ω(n³) is invalid because the function does not grow as fast as n³.
+- Ω(n⁴) is invalid for the same reason.
+
+Remember: Ω gives a lower bound. Θ gives a tight bound.
+
+### **Question 5**
+
+```
+function example(n) {
+    if (n <= 1) return;
+
+    example(n / 2);
+    example(n / 2);
+}
+```
+
+Answer: Θ(n)
+
+Explanation:
+
+Each call creates two recursive calls, each with half the input size.
+
+The recurrence is:
+
+T(n)=2T(n/2)+Theta(1)
+
+Using the Master Theorem:
+
+- a = 2
+- b = 2
+- f(n) = Θ(1)
+
+Calculate:
+
+n^(log_b a)=n^(log_2 2)=n
+
+Since f(n) = Θ(1), it is smaller than n.
+
+This is Master Theorem Case 1.
+
+T(n)=Theta(n)
+
+Auxiliary space: Θ(log n), because each recursive branch has logarithmic depth. The two recursive branches execute one after another, not simultaneously.
+
+## **Final score guide**
+
+| Question | Answer | Complexity |
+| -------- | ------ | ---------- |
+| 1        | B      | Θ(n log n) |
+| 2        | C      | Θ(n) space |
+| 3        | C      | Θ(n log n) |
+| 4        | B      | Ω(n²)      |
+| 5        | B      | Θ(n)       |
+
+## **One important interview distinction**
+
+For Question 5:
+
+- Total recursive calls: Θ(n).
+- Maximum recursion depth: Θ(log n).
+- Time complexity: Θ(n).
+- Auxiliary stack space: Θ(log n).
