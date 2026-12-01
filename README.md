@@ -16703,3 +16703,652 @@ Answer:
 ```
 
 The original array remains unchanged.
+
+## **Array traversal**
+
+Traversal means visiting every element of an array one by one.
+
+Example:
+
+```
+let numbers = [10, 20, 30, 40, 50];
+
+for (let i = 0; i < numbers.length; i++) {
+    console.log(numbers[i]);
+}
+```
+
+Output:
+
+```
+10
+20
+30
+40
+50
+```
+
+Dry run:
+
+| Iteration | i | numbers[i] |
+| --------- | - | ---------- |
+| 1         | 0 | 10         |
+| 2         | 1 | 20         |
+| 3         | 2 | 30         |
+| 4         | 3 | 40         |
+| 5         | 4 | 50         |
+
+The loop stops when `i` becomes 5 because `5 < 5` is false.
+
+Complexity:
+
+- Time: O(n), because we visit all n elements.
+- Auxiliary space: O(1), because we use only one loop variable.
+
+### **Alternative traversal methods**
+
+Using `for...of`:
+
+```
+let numbers = [10, 20, 30];
+
+for (let value of numbers) {
+    console.log(value);
+}
+```
+
+Using `forEach()`:
+
+```
+numbers.forEach(function(value) {
+    console.log(value);
+});
+```
+
+Interview tip: Know all three methods. A traditional `for` loop gives you direct control over the index and is useful for many algorithm problems.
+
+## **Finding the sum of array elements**
+
+Problem: Given an array, calculate the sum of all its elements.
+
+Input:
+
+```
+[10, 20, 30, 40]
+```
+
+Output:
+
+```
+100
+```
+
+Approach:
+
+1. Create a variable `sum` initialized to 0.
+2. Traverse the array.
+3. Add each element to `sum`.
+4. Return the final sum.
+
+Code:
+
+```
+function findSum(arr) {
+    let sum = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        sum = sum + arr[i];
+    }
+
+    return sum;
+}
+
+console.log(findSum([10, 20, 30, 40]));
+```
+
+Dry run:
+
+| i       | arr[i] | sum |
+| ------- | ------ | --- |
+| Initial | -      | 0   |
+| 0       | 10     | 10  |
+| 1       | 20     | 30  |
+| 2       | 30     | 60  |
+| 3       | 40     | 100 |
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Finding the largest element**
+
+Problem: Find the largest number in an array without using `Math.max()`.
+
+Input:
+
+```
+[12, 45, 7, 89, 23]
+```
+
+Output:
+
+```
+89
+```
+
+Code:
+
+```
+function findLargest(arr) {
+    let largest = arr[0];
+
+    for (let i = 1; i < arr.length; i++) {
+        if (arr[i] > largest) {
+            largest = arr[i];
+        }
+    }
+
+    return largest;
+}
+
+console.log(findLargest([12, 45, 7, 89, 23]));
+```
+
+Dry run:
+
+| Current element | largest before comparison | largest after comparison |
+| --------------- | ------------------------- | ------------------------ |
+| 45              | 12                        | 45                       |
+| 7               | 45                        | 45                       |
+| 89              | 45                        | 89                       |
+| 23              | 89                        | 89                       |
+
+Why initialize `largest` with `arr[0]` instead of `0`?
+
+Consider:
+
+```
+[-10, -5, -20, -2]
+```
+
+If you initialize `largest = 0`, the answer incorrectly becomes 0, even though 0 is not in the array.
+
+Initializing with the first element handles negative numbers correctly.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Edge case: An empty array has no largest element. In production code, validate the input first.
+
+```
+function findLargest(arr) {
+    if (arr.length === 0) {
+        return null;
+    }
+
+    let largest = arr[0];
+
+    for (let i = 1; i < arr.length; i++) {
+        if (arr[i] > largest) {
+            largest = arr[i];
+        }
+    }
+
+    return largest;
+}
+```
+
+## **Finding the smallest element**
+
+The logic is similar.
+
+```
+function findSmallest(arr) {
+    if (arr.length === 0) {
+        return null;
+    }
+
+    let smallest = arr[0];
+
+    for (let i = 1; i < arr.length; i++) {
+        if (arr[i] < smallest) {
+            smallest = arr[i];
+        }
+    }
+
+    return smallest;
+}
+
+console.log(findSmallest([12, 45, 7, 89, 23]));
+```
+
+Output:
+
+```
+7
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Searching for an element, Linear Search**
+
+Problem: Find whether a given number exists in an array.
+
+Input:
+
+```
+arr = [10, 25, 30, 45, 50]
+target = 30
+```
+
+Output:
+
+```
+2
+```
+
+Here, we return the index of the target.
+
+Code:
+
+```
+function linearSearch(arr, target) {
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] === target) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+console.log(linearSearch([10, 25, 30, 45, 50], 30));
+```
+
+Dry run:
+
+| Index | Element | Comparison       |
+| ----- | ------- | ---------------- |
+| 0     | 10      | 10 === 30, false |
+| 1     | 25      | 25 === 30, false |
+| 2     | 30      | 30 === 30, true  |
+
+The function immediately returns 2.
+
+Why return `-1`?
+
+Because array indexes start at 0. A value of `-1` indicates the target was not found.
+
+Complexity:
+
+| Case    | Time |
+| ------- | ---- |
+| Best    | Θ(1) |
+| Average | Θ(n) |
+| Worst   | Θ(n) |
+
+Auxiliary space: O(1).
+
+Important interview follow-up:
+
+What if the target appears multiple times?
+
+```
+[10, 20, 30, 20, 40]
+```
+
+The above implementation returns the first occurrence, index 1.
+
+To find every occurrence:
+
+```
+function findAllOccurrences(arr, target) {
+    let indexes = [];
+
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] === target) {
+            indexes.push(i);
+        }
+    }
+
+    return indexes;
+}
+
+console.log(findAllOccurrences([10, 20, 30, 20, 40], 20));
+```
+
+Output:
+
+```
+[1, 3]
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(k), where k is the number of matches stored in the output array.
+
+## **Reversing an array manually**
+
+Problem: Reverse an array without using `reverse()`.
+
+Input:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+Output:
+
+```
+[50, 40, 30, 20, 10]
+```
+
+Approach: Use two pointers.
+
+- `left` starts at index 0.
+- `right` starts at the last index.
+- Swap the two elements.
+- Move `left` forward.
+- Move `right` backward.
+- Stop when `left` is no longer less than `right`.
+
+Code:
+
+```
+function reverseArray(arr) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left < right) {
+        let temp = arr[left];
+
+        arr[left] = arr[right];
+        arr[right] = temp;
+
+        left++;
+        right--;
+    }
+
+    return arr;
+}
+
+console.log(reverseArray([10, 20, 30, 40, 50]));
+```
+
+Dry run:
+
+**Initial array**
+
+**10**
+
+0
+
+**20**
+
+1
+
+**30**
+
+2
+
+**40**
+
+3
+
+**50**
+
+4
+
+left = 0, right = 4
+
+**After first swap**
+
+**50**
+
+0
+
+**20**
+
+1
+
+**30**
+
+2
+
+**40**
+
+3
+
+**10**
+
+4
+
+left = 1, right = 3
+
+**After second swap**
+
+**50**
+
+0
+
+**40**
+
+1
+
+**30**
+
+2
+
+**20**
+
+3
+
+**10**
+
+4
+
+left = 2, right = 2. Loop stops.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Important: This implementation modifies the original array.
+
+If you want to preserve the original:
+
+```
+function reverseArrayCopy(arr) {
+    let result = [];
+
+    for (let i = arr.length - 1; i >= 0; i--) {
+        result.push(arr[i]);
+    }
+
+    return result;
+}
+```
+
+This version uses O(n) additional space.
+
+## **Interview questions and answers**
+
+**Q1. Why do we use&#x20;**`arr.length - 1`**&#x20;for the last index?**
+
+Because array indexes start at 0. An array with 5 elements has indexes 0 through 4.
+
+**Q2. What happens if you access an invalid index?**
+
+```
+let arr = [10, 20, 30];
+
+console.log(arr[5]);
+```
+
+Output: `undefined`.
+
+**Q3. What is the difference between returning&#x20;**`-1`**&#x20;and&#x20;**`undefined`**&#x20;in a search function?**
+
+`-1` is an explicit signal that the target was not found. `undefined` often indicates that no value was returned or that a property or index is missing. Both are possible, but use a consistent convention.
+
+**Q4. Can you reverse an array without creating another array?**
+
+Yes. Use two pointers and swap elements in place. This takes O(n) time and O(1) auxiliary space.
+
+**Q5. What is the complexity of finding both the largest and smallest elements in one traversal?**
+
+O(n) time and O(1) auxiliary space. You maintain two variables and update them during the same traversal.
+
+## **More coding questions with answers**
+
+These are useful for service-company screening rounds and entry-level product-company interviews.
+
+### **Problem 1: Count even and odd numbers**
+
+Input:
+
+```
+[1, 2, 3, 4, 5, 6]
+```
+
+Output:
+
+```
+Even: 3
+Odd: 3
+```
+
+Solution:
+
+```
+function countEvenOdd(arr) {
+    let even = 0;
+    let odd = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] % 2 === 0) {
+            even++;
+        } else {
+            odd++;
+        }
+    }
+
+    return { even, odd };
+}
+
+console.log(countEvenOdd([1, 2, 3, 4, 5, 6]));
+```
+
+Complexity: O(n) time, O(1) auxiliary space.
+
+### **Problem 2: Find the second-largest distinct element**
+
+Input:
+
+```
+[10, 5, 20, 8, 20]
+```
+
+Output:
+
+```
+10
+```
+
+Solution:
+
+```
+function secondLargest(arr) {
+    let largest = -Infinity;
+    let second = -Infinity;
+
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] > largest) {
+            second = largest;
+            largest = arr[i];
+        } else if (
+            arr[i] > second &&
+            arr[i] !== largest
+        ) {
+            second = arr[i];
+        }
+    }
+
+    return second === -Infinity ? null : second;
+}
+
+console.log(secondLargest([10, 5, 20, 8, 20]));
+```
+
+Dry run:
+
+| Element | largest | second    |
+| ------- | ------- | --------- |
+| 10      | 10      | -Infinity |
+| 5       | 10      | 5         |
+| 20      | 20      | 10        |
+| 8       | 20      | 10        |
+| 20      | 20      | 10        |
+
+Complexity: O(n) time, O(1) auxiliary space.
+
+The function returns `null` if no second distinct element exists.
+
+### **Problem 3: Move all zeros to the end**
+
+Input:
+
+```
+[0, 1, 0, 3, 12]
+```
+
+Output:
+
+```
+[1, 3, 12, 0, 0]
+```
+
+Solution:
+
+```
+function moveZeros(arr) {
+    let position = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] !== 0) {
+            arr[position] = arr[i];
+            position++;
+        }
+    }
+
+    while (position < arr.length) {
+        arr[position] = 0;
+        position++;
+    }
+
+    return arr;
+}
+
+console.log(moveZeros([0, 1, 0, 3, 12]));
+```
+
+How it works:
+
+1. `position` tracks where the next non-zero value belongs.
+2. The first loop copies all non-zero elements forward.
+3. The second loop fills the remaining positions with zero.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+This solution preserves the relative order of non-zero elements.
