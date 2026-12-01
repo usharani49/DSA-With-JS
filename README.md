@@ -9678,7 +9678,7 @@ function f(n) {\
 
 ## **Answers to the 5 practice questions**
 
-### **1.&#x20;**T(n)=4T(n/2)+n
+### 1.&#x20;T(n)=4T(n/2)+n
 
 Answer: Θ(n²)
 
@@ -9698,7 +9698,7 @@ Since n grows slower than (n^2), Case 1 applies.
 
 T(n)=Theta(n^2)
 
-### **2.&#x20;**T(n)=2T(n/2)+n^2
+### 2.&#x20;T(n)=2T(n/2)+n^2
 
 Answer: Θ(n²)
 
