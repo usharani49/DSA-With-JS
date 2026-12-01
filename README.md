@@ -24031,3 +24031,1079 @@ Dry run:
 8 - 2 = 6
 6 * 3 = 18
 ```
+
+## **Day 1: Stacks, Part 6. Stack variations and interview patterns**
+
+We have covered array-based stacks, linked-list stacks, monotonic stacks, expression evaluation, and several interview problems.
+
+Now let's cover three additional concepts.
+
+## **Implement a Stack Using One Queue**
+
+Interview problem
+
+Normally:
+
+- Stack follows LIFO.
+- Queue follows FIFO.
+
+The challenge is to implement stack operations using a queue.
+
+Required operations:
+
+- `push()`
+- `pop()`
+- `top()`
+- `empty()`
+
+### **Approach**
+
+Use one JavaScript array as a queue.
+
+When pushing a new element:
+
+1. Add the element to the end.
+2. Move all older elements behind it.
+
+This makes the newest element appear at the front.
+
+### **JavaScript implementation**
+
+```
+class StackUsingQueue {
+    constructor() {
+        this.queue = [];
+    }
+
+    push(value) {
+        this.queue.push(value);
+
+        let size = this.queue.length - 1;
+
+        while (size > 0) {
+            this.queue.push(this.queue.shift());
+            size--;
+        }
+    }
+
+    pop() {
+        return this.queue.shift();
+    }
+
+    top() {
+        return this.queue[0];
+    }
+
+    empty() {
+        return this.queue.length === 0;
+    }
+}
+
+let stack = new StackUsingQueue();
+
+stack.push(10);
+stack.push(20);
+stack.push(30);
+
+console.log(stack.top());   // 30
+console.log(stack.pop());   // 30
+console.log(stack.pop());   // 20
+console.log(stack.empty()); // false
+```
+
+### **Dry run**
+
+| Operation | Queue        |
+| --------- | ------------ |
+| push(10)  | [10]         |
+| push(20)  | [20, 10]     |
+| push(30)  | [30, 20, 10] |
+| pop()     | [20, 10]     |
+| pop()     | [10]         |
+
+The front of the queue always contains the stack's top element.
+
+### **Complexity**
+
+| Operation | Complexity                               |
+| --------- | ---------------------------------------- |
+| push      | O(n)                                     |
+| pop       | O(n) with a JavaScript array's `shift()` |
+| top       | O(1)                                     |
+| empty     | O(1)                                     |
+
+Important: JavaScript array `shift()` takes O(n) because the remaining elements need to move. In a queue implementation with an O(1) dequeue operation, `pop()` would be O(1).
+
+## **Implement a Queue Using Two Stacks**
+
+### **Approach**
+
+Maintain two stacks:
+
+- `inputStack`: stores newly added elements.
+- `outputStack`: supplies elements for removal.
+
+Operations:
+
+`enqueue(value)`:
+
+\- Push the value into `inputStack`.
+
+`dequeue()`:
+
+- If `outputStack` is empty, transfer all elements from `inputStack` to `outputStack`.
+- Pop from `outputStack`.
+
+Why does this work?
+
+Suppose we enqueue:
+
+```
+10, 20, 30
+```
+
+The input stack becomes:
+
+```
+[10, 20, 30]
+```
+
+Transfer everything to the output stack:
+
+```
+[30, 20, 10]
+```
+
+Now 10 is on top, so it leaves first. This preserves FIFO order.
+
+### **JavaScript implementation**
+
+```
+class QueueUsingStacks {
+    constructor() {
+        this.inputStack = [];
+        this.outputStack = [];
+    }
+
+    enqueue(value) {
+        this.inputStack.push(value);
+    }
+
+    dequeue() {
+        if (this.outputStack.length === 0) {
+
+            while (this.inputStack.length > 0) {
+                this.outputStack.push(
+                    this.inputStack.pop()
+                );
+            }
+        }
+
+        if (this.outputStack.length === 0) {
+            return null;
+        }
+
+        return this.outputStack.pop();
+    }
+
+    peek() {
+        if (this.outputStack.length === 0) {
+
+            while (this.inputStack.length > 0) {
+                this.outputStack.push(
+                    this.inputStack.pop()
+                );
+            }
+        }
+
+        if (this.outputStack.length === 0) {
+            return null;
+        }
+
+        return this.outputStack[
+            this.outputStack.length - 1
+        ];
+    }
+
+    empty() {
+        return (
+            this.inputStack.length === 0 &&
+            this.outputStack.length === 0
+        );
+    }
+}
+
+let queue = new QueueUsingStacks();
+
+queue.enqueue(10);
+queue.enqueue(20);
+queue.enqueue(30);
+
+console.log(queue.dequeue()); // 10
+console.log(queue.dequeue()); // 20
+console.log(queue.peek());    // 30
+```
+
+### **Complexity**
+
+| Operation | Complexity     |
+| --------- | -------------- |
+| enqueue   | O(1)           |
+| dequeue   | O(1) amortized |
+| peek      | O(1) amortized |
+| empty     | O(1)           |
+
+Why amortized O(1)?
+
+Each element:
+
+- Enters the input stack once.
+- Moves to the output stack at most once.
+- Leaves the output stack once.
+
+Across many operations, the total work is linear in the number of elements processed.
+
+## **Stack Overflow and Stack Underflow**
+
+These terms are common in technical interviews.
+
+### **Stack Overflow**
+
+Stack overflow occurs when a stack exceeds its available capacity.
+
+A common JavaScript example is excessive recursion.
+
+```
+function infiniteRecursion() {
+    infiniteRecursion();
+}
+
+infiniteRecursion();
+```
+
+This eventually throws:
+
+```
+RangeError: Maximum call stack size exceeded
+```
+
+### **Stack Underflow**
+
+Stack underflow occurs when you attempt to remove an element from an empty stack.
+
+Example:
+
+```
+let stack = [];
+
+console.log(stack.pop()); // undefined
+```
+
+JavaScript's built-in array returns `undefined`. A custom stack implementation might throw an error or return `null`.
+
+## **Important stack interview patterns**
+
+Learn to recognize these problem types.
+
+| Problem type                | Typical technique |
+| --------------------------- | ----------------- |
+| Matching brackets           | Stack             |
+| Reverse a string            | Stack             |
+| Undo operations             | Stack             |
+| Next greater element        | Monotonic stack   |
+| Daily temperatures          | Monotonic stack   |
+| Stock span                  | Monotonic stack   |
+| Largest histogram rectangle | Monotonic stack   |
+| Postfix evaluation          | Stack             |
+| Infix to postfix            | Stack             |
+| Queue using stacks          | Two stacks        |
+| Stack using queue           | Queue rotation    |
+
+## **Interview questions**
+
+1. What is the difference between stack overflow and stack underflow?
+2. Why is queue implemented using two stacks?
+3. What is amortized time complexity?
+4. Why does the queue using two stacks preserve FIFO order?
+5. Which data structure is used to manage function calls in JavaScript?
+6. What happens when a recursive function has no base case?
+7. Can a stack be implemented using a linked list?
+8. What is the difference between a normal stack and a monotonic stack?
+
+### **Answers**
+
+1. Overflow means exceeding stack capacity. Underflow means removing an element from an empty stack.
+2. Two stacks reverse the insertion order, allowing the oldest element to leave first.
+3. Amortized complexity measures the average cost per operation over a sequence of operations.
+4. Transferring elements between stacks reverses their order, placing the oldest element on top.
+5. The call stack manages function execution contexts.
+6. Recursion continues until the call stack limit is exceeded, typically causing a `RangeError` in JavaScript.
+7. Yes. Insert and remove nodes at the head to achieve O(1) push and pop.
+8. A normal stack has no ordering requirement. A monotonic stack maintains elements in increasing or decreasing order.
+
+## **Stack knowledge check**
+
+**1. Which operation causes stack underflow?**
+
+Push into an empty stack
+
+Pop from an empty stack
+
+Peek at a non-empty stack
+
+Increase stack size
+
+**2. What is the amortized time complexity of enqueue in a queue implemented using two stacks?**
+
+O(n)
+
+O(log n)
+
+O(1)
+
+O(n²)
+
+**3. Which data structure manages JavaScript function calls?**
+
+Queue
+
+Call stack
+
+Hash map
+
+Heap only
+
+**4. What is the time complexity of push and pop in a linked-list stack when operations happen at the head?**
+
+O(n)
+
+O(log n)
+
+O(1)
+
+O(n²)
+
+**5. Which structure maintains increasing or decreasing order?**
+
+Normal queue
+
+Monotonic stack
+
+Binary tree only
+
+Linked list only
+
+## **Stack knowledge check answers**
+
+1\. Which operation causes stack underflow?
+
+Answer: B. Pop from an empty stack.
+
+Underflow happens when you try to remove an element from an empty stack.
+
+2\. What is the amortized time complexity of enqueue in a queue implemented using two stacks?
+
+Answer: C. O(1).
+
+Each element enters the input stack once. It transfers to the output stack at most once.
+
+3\. Which data structure manages JavaScript function calls?
+
+Answer: B. Call stack.
+
+It tracks function calls and their execution contexts.
+
+4\. What is the time complexity of push and pop in a linked-list stack when operations happen at the head?
+
+Answer: C. O(1).
+
+Both operations update the head pointer without traversing the list.
+
+5\. Which structure maintains increasing or decreasing order?
+
+Answer: B. Monotonic stack.
+
+It maintains a specific order to solve problems such as Next Greater Element and Stock Span.
+
+## **Expression notation: Infix, Prefix and Postfix**
+
+One correction first: the three standard names are:
+
+- Infix notation
+- Prefix notation, also called Polish notation
+- Postfix notation, also called Reverse Polish notation
+
+### **Understand the three notations**
+
+Take this expression:
+
+A+B
+
+**Infix**
+
+# **A + B**
+
+Operator between operands
+
+**Prefix**
+
+# **+ A B**
+
+Operator before operands
+
+**Postfix**
+
+# **A B +**
+
+Operator after operands
+
+All three represent the same calculation.
+
+Let's use a more complex expression:
+
+(A+B)*C
+
+| Notation | Expression    |
+| -------- | ------------- |
+| Infix    | `(A + B) * C` |
+| Prefix   | `* + A B C`   |
+| Postfix  | `A B + C *`   |
+
+Notice the operator positions.
+
+- Infix: Between operands.
+- Prefix: Before operands.
+- Postfix: After operands.
+
+### **2. The expression tree. Root, left and right**
+
+An expression tree is a binary tree where:
+
+- Leaf nodes contain operands.
+- Internal nodes contain operators.
+- Each operator has left and right operands or subexpressions.
+
+For `(A+B)*C`, the expression tree is:
+
+Root is multiplication. Its left child is addition, and its right child is C.
+
+Now we use three tree traversal methods.
+
+**A. Preorder: Root → Left → Right**
+
+Remember: Root comes first.
+
+For the tree above:
+
+1. Visit `*`.
+2. Visit the left subtree: `+ A B`.
+3. Visit the right subtree: `C`.
+
+Result:
+
+```
+* + A B C
+```
+
+This is Prefix notation.
+
+**B. Inorder: Left → Root → Right**
+
+Remember: Root comes in the middle.
+
+1. Visit the left subtree: `A + B`.
+2. Visit the root: `*`.
+3. Visit the right subtree: `C`.
+
+Result:
+
+```
+(A + B) * C
+```
+
+This is Infix notation.
+
+**C. Postorder: Left → Right → Root**
+
+Remember: Root comes last.
+
+1. Visit the left subtree: `A B +`.
+2. Visit the right subtree: `C`.
+3. Visit the root: `*`.
+
+Result:
+
+```
+A B + C *
+```
+
+This is Postfix notation.
+
+**Remember this formula**
+
+# **Preorder = Root, Left, Right**
+
+# **Inorder = Left, Root, Right**
+
+# **Postorder = Left, Right, Root**
+
+These are the standard binary tree traversal orders.
+
+This is one of the most useful tricks for expression conversion questions.
+
+### **Operator precedence and associativity**
+
+Before converting expressions, you must understand two rules.
+
+**Operator precedence** determines which operator gets evaluated first.
+
+| Operator      | Precedence |
+| ------------- | ---------- |
+| `()`          | Highest    |
+| `^`           | 3          |
+| `*`, `/`, `%` | 2          |
+| `+`, `-`      | 1          |
+
+Parentheses control grouping. Exponentiation has higher precedence than multiplication, and multiplication has higher precedence than addition.
+
+**Associativity** determines the order when operators have equal precedence.
+
+| Operators | Associativity | Example             |
+| --------- | ------------- | ------------------- |
+| `+`, `-`  | Left to right | `A-B+C` = `(A-B)+C` |
+| `*`, `/`  | Left to right | `A/B*C` = `(A/B)*C` |
+| `^`       | Right to left | `A^B^C` = `A^(B^C)` |
+
+Why does associativity matter?
+
+Consider:
+
+```
+A - B - C
+```
+
+We evaluate from left to right:
+
+```
+(A - B) - C
+```
+
+Postfix:
+
+```
+A B - C -
+```
+
+But:
+
+```
+A ^ B ^ C
+```
+
+Means:
+
+```
+A ^ (B ^ C)
+```
+
+Prefix:
+
+```
+^ A ^ B C
+```
+
+Postfix:
+
+```
+A B C ^ ^
+```
+
+Do not treat every operator as left-associative.
+
+## **How to convert Infix to Postfix**
+
+Example:
+
+```
+A + B * C - D
+```
+
+Use these rules:
+
+1. Operand: Add directly to output.
+2. `(`: Push onto stack.
+3. `)`: Pop until `(` appears. Discard the parentheses.
+4. Operator: Pop higher-precedence operators first.
+5. For equal precedence, pop when the incoming operator is left-associative.
+6. At the end, pop all remaining operators.
+
+Let's solve it step by step.
+
+| Token | Output         | Operator stack |
+| ----- | -------------- | -------------- |
+| A     | A              | Empty          |
+| +     | A              | +              |
+| B     | A B            | +              |
+| \*    | A B            | + \*           |
+| C     | A B C          | + \*           |
+| -     | A B C \* +     | -              |
+| D     | A B C \* + D   | -              |
+| End   | A B C \* + D - | Empty          |
+
+Final postfix
+
+```
+A B C * + D -
+```
+
+Why did we pop `*` and `+` when we encountered `-`?
+
+- `*` has higher precedence than `-`.
+- `+` and `-` have equal precedence.
+- Both are left-associative.
+
+Therefore, both operators must be popped before pushing `-`.
+
+### **Another example with parentheses**
+
+Convert:
+
+```
+(A + B) * (C - D)
+```
+
+| Token | Output         | Stack  |
+| ----- | -------------- | ------ |
+| (     | Empty          | (      |
+| A     | A              | (      |
+| +     | A              | ( +    |
+| B     | A B            | ( +    |
+| )     | A B +          | Empty  |
+| \*    | A B +          | \*     |
+| (     | A B +          | \* (   |
+| C     | A B + C        | \* (   |
+| -     | A B + C        | \* ( - |
+| D     | A B + C D      | \* ( - |
+| )     | A B + C D -    | \*     |
+| End   | A B + C D - \* | Empty  |
+
+Final answer:
+
+```
+A B + C D - *
+```
+
+### **Shortcut for Infix to Postfix**
+
+- Operands go directly to output.
+- Operators wait in the stack.
+- Higher precedence operators leave the stack first.
+- Parentheses control when operators leave.
+- Empty the stack at the end.
+
+## **How to convert Infix to Prefix**
+
+There is a useful manual conversion trick.
+
+Steps:
+
+1. Reverse the infix expression.
+2. Swap `(` with `)` and `)` with `(`.
+3. Convert the reversed expression to postfix.
+4. Reverse the postfix result.
+
+Example:
+
+```
+(A + B) * C
+```
+
+Step 1. Reverse:
+
+```
+C * ) B + A (
+```
+
+Step 2. Swap parentheses:
+
+```
+C * ( B + A )
+```
+
+Step 3. Convert to postfix:
+
+```
+C B A + *
+```
+
+Step 4. Reverse:
+
+```
+* + A B C
+```
+
+Final prefix
+
+```
+* + A B C
+```
+
+Important: When implementing this reversal method for operators with associativity, handle equal-precedence operators carefully. A mechanical reuse of the normal infix-to-postfix rules can produce incorrect results for expressions such as `A-B-C` or `A^B^C`. For manual questions, preserve the original grouping and verify the result using an expression tree.
+
+## **How to evaluate Postfix expressions**
+
+Postfix evaluation is easier than conversion.
+
+Example:
+
+```
+5 3 + 2 *
+```
+
+Rules:
+
+1. Scan from left to right.
+2. Push operands.
+3. When you find an operator, pop two operands.
+4. Calculate `a operator b`.
+5. Push the result.
+
+Dry run:
+
+| Token | Action     | Stack  |
+| ----- | ---------- | ------ |
+| 5     | Push 5     | [5]    |
+| 3     | Push 3     | [5, 3] |
+| +     | 5 + 3 = 8  | [8]    |
+| 2     | Push 2     | [8, 2] |
+| \*    | 8 × 2 = 16 | [16]   |
+
+Answer = 16.
+
+**Postfix evaluation trick:**
+
+# **Scan Left → Right**
+
+- Number: Push.
+- Operator: Pop `b`, then `a`.
+- Calculate `a operator b`.
+- Push result.
+
+## **7. How to evaluate Prefix expressions**
+
+Prefix uses the same stack idea, but the scanning direction changes.
+
+Example:
+
+```
+* + 5 3 2
+```
+
+This represents:
+
+(5+3) * 2=16
+
+Rules:
+
+1. Scan from right to left.
+2. Push operands.
+3. When you find an operator, pop two operands.
+4. Calculate `a operator b`.
+5. Push the result.
+
+Dry run:
+
+| Token, scanning right to left | Action     | Stack     |
+| ----------------------------- | ---------- | --------- |
+| 2                             | Push 2     | [2]       |
+| 3                             | Push 3     | [2, 3]    |
+| 5                             | Push 5     | [2, 3, 5] |
+| +                             | 5 + 3 = 8  | [2, 8]    |
+| \*                            | 8 × 2 = 16 | [16]      |
+
+Answer = 16.
+
+**Prefix evaluation trick:**
+
+# **Scan Right → Left**
+
+- Number: Push.
+- Operator: Pop `a`, then `b`.
+- Calculate `a operator b`.
+- Push result.
+
+Notice the difference:
+
+| Operation             | Postfix       | Prefix        |
+| --------------------- | ------------- | ------------- |
+| Scanning              | Left to right | Right to left |
+| First popped operand  | b             | a             |
+| Second popped operand | a             | b             |
+| Calculation           | a op b        | a op b        |
+
+The operand order in the calculation stays the same. The scanning direction changes the order in which the operands are popped.
+
+### **JavaScript implementation: Prefix evaluation**
+
+```
+function evaluatePrefix(expression) {
+    let stack = [];
+    let tokens = expression.split(" ");
+
+    for (let i = tokens.length - 1; i >= 0; i--) {
+        let token = tokens[i];
+
+        if (!isNaN(Number(token))) {
+            stack.push(Number(token));
+        } else {
+            let a = stack.pop();
+            let b = stack.pop();
+
+            let result;
+
+            switch (token) {
+                case "+":
+                    result = a + b;
+                    break;
+                case "-":
+                    result = a - b;
+                    break;
+                case "*":
+                    result = a * b;
+                    break;
+                case "/":
+                    result = Math.trunc(a / b);
+                    break;
+            }
+
+            stack.push(result);
+        }
+    }
+
+    return stack.pop();
+}
+
+console.log(evaluatePrefix("* + 5 3 2"));
+```
+
+Output:
+
+```
+16
+```
+
+This simple implementation assumes valid, space-separated expressions containing integer operands and the four supported operators.
+
+## **Master comparison: Conversion and evaluation**
+
+This is a useful revision table.
+
+| Task               | Main method                                 |
+| ------------------ | ------------------------------------------- |
+| Infix to Postfix   | Operator stack, scan left to right          |
+| Infix to Prefix    | Reverse, swap parentheses, convert, reverse |
+| Postfix to Infix   | Scan left to right using an operand stack   |
+| Prefix to Infix    | Scan right to left using an operand stack   |
+| Postfix evaluation | Scan left to right                          |
+| Prefix evaluation  | Scan right to left                          |
+
+### **A. Postfix to Infix**
+
+Input:
+
+```
+A B + C *
+```
+
+Steps:
+
+1. Push `A`.
+2. Push `B`.
+3. See `+`. Pop B and A. Combine as `(A+B)`.
+4. Push `C`.
+5. See `*`. Pop C and `(A+B)`. Combine as `((A+B)*C)`.
+
+Output:
+
+```
+((A+B)*C)
+```
+
+### **B. Prefix to Infix**
+
+Input:
+
+```
+* + A B C
+```
+
+Scan right to left.
+
+1. Push C.
+2. Push B.
+3. Push A.
+4. See `+`. Pop A and B. Combine `(A+B)`.
+5. See `*`. Pop `(A+B)` and C. Combine `((A+B)*C)`.
+
+Output:
+
+```
+((A+B)*C)
+```
+
+### **C. Postfix to Prefix**
+
+Input:
+
+```
+A B + C *
+```
+
+Scan left to right.
+
+1. Push A.
+2. Push B.
+3. `+` combines A and B into `+ A B`.
+4. Push C.
+5. `*` combines `+ A B` and C.
+
+Output:
+
+```
+* + A B C
+```
+
+### **D. Prefix to Postfix**
+
+Input:
+
+```
+* + A B C
+```
+
+Scan right to left.
+
+1. Push C.
+2. Push B.
+3. Push A.
+4. `+` combines A and B into `A B +`.
+5. `*` combines `A B +` and C.
+
+Output:
+
+```
+A B + C *
+```
+
+## **All conversion tricks in one place**
+
+**Expression conversion cheat sheet**
+
+Infix to Postfix
+
+Scan left to right. Use an operator stack.
+
+Infix to Prefix
+
+Reverse, swap parentheses, convert to postfix with the correct associativity rules, then reverse.
+
+Postfix to Infix
+
+Scan left to right. Combine operands when an operator appears.
+
+Prefix to Infix
+
+Scan right to left. Combine operands when an operator appears.
+
+Postfix evaluation
+
+Scan left to right. Push numbers and calculate when an operator appears.
+
+Prefix evaluation
+
+Scan right to left. Push numbers and calculate when an operator appears.
+
+## **Common interview mistakes**
+
+1. Reversing operands during subtraction or division.
+2. Ignoring operator precedence.
+3. Ignoring associativity of exponentiation.
+4. Forgetting to remove parentheses during conversion.
+5. Forgetting to empty the operator stack at the end.
+6. Confusing expression conversion with expression evaluation.
+7. Assuming prefix and postfix need parentheses.
+
+One more important point: Prefix and postfix expressions are unambiguous when their tokens are properly separated and the expression is valid. Infix expressions often need precedence rules or parentheses to establish grouping.
+
+## **Practice these expressions**
+
+**1. Convert infix to postfix: A + B \* C**
+
+A B + C \*
+
+A B C \* +
+
+A B C + \*
+
+A + B C \*
+
+**2. Convert infix to prefix: (A + B) \* C**
+
+\* + A B C
+
+\+ A \* B C
+
+\* A + B C
+
+\+ \* A B C
+
+**3. Evaluate postfix: 8 2 - 3 \***
+
+2
+
+18
+
+30
+
+14
+
+**4. Evaluate prefix: - 20 / 12 3**
+
+16
+
+4
+
+24
+
+12
+
+**5. What is the postfix form of A - B - C?**
+
+A B C - -
+
+A B - C -
+
+A B - C +
+
+A B C + -
+
+**6. Which traversal produces postfix notation?**
+
+Preorder
+
+Inorder
+
+Postorder
+
+Level order
+
+### **What you should remember for interviews**
+
+- Expression tree:
+  - Preorder = Root, Left, Right = Prefix.
+  - Inorder = Left, Root, Right = Infix.
+  - Postorder = Left, Right, Root = Postfix.
+- Postfix evaluation scans left to right.
+- Prefix evaluation scans right to left.
+- Infix conversion requires operator precedence, associativity, and a stack.
+- Always preserve operand order for subtraction and division.
