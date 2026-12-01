@@ -12449,3 +12449,313 @@ Important: When you swap a 2 with the high element, do not increment `mid` immed
 | Merge sorted arrays        | Two pointers             | O(n + m)        |
 | Sort 0s, 1s and 2s         | Three pointers           | O(n)            |
 
+## **Level 4. Tricky time and space complexity**
+
+### **Nested loops with different conditions**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < i; j++) {
+            console.log(i, j);
+        }
+    }
+}
+```
+
+How many times does the inner loop execute?
+
+- When `i = 0`, it executes 0 times.
+- When `i = 1`, it executes 1 time.
+- When `i = 2`, it executes 2 times.
+- When `i = 3`, it executes 3 times.
+- It continues until `i = n - 1`.
+
+Total executions:
+
+0+1+2+...+(n-1)
+
+Using the sum formula:
+
+(n*(n-1))/2
+
+Ignore constants and lower-order terms.
+
+Time: Θ(n²)
+
+Auxiliary space: Θ(1). The loops use only two variables.
+
+### **Nested loops where the inner loop doubles**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        for (let j = 1; j < n; j *= 2) {
+            console.log(i, j);
+        }
+    }
+}
+```
+
+Outer loop: Θ(n).
+
+Inner loop:
+
+- `j = 1`
+- `j = 2`
+- `j = 4`
+- `j = 8`
+- `j = 16`
+
+The inner loop doubles `j` each time, so it executes Θ(log n) times.
+
+Total:
+
+Theta(n) * Theta(log n) =Theta(n log n)
+
+Time: Θ(n log n)
+
+Auxiliary space: Θ(1).
+
+### **3. Recursion with two recursive calls**
+
+```
+function example(n) {
+    if (n <= 1) {
+        return;
+    }
+
+    example(n / 2);
+    example(n / 2);
+}
+```
+
+Each call creates two more calls with half the input size.
+
+The recurrence is:
+
+T(n)=2T(n/2)+Theta(1)
+
+Let's understand the recursion tree.
+
+## **Recursion tree**
+
+Number of calls at each level
+
+**1 call**
+
+**2 calls**
+
+**4 calls**
+
+**8 calls**
+
+The number of levels is Θ(log n). The total number of calls is Θ(n).
+
+Why?
+
+At each level, the number of calls doubles. The tree has approximately n leaf calls.
+
+Total calls:
+
+1+2+4+8+...+n=Theta(n)
+
+Time: Θ(n)
+
+The maximum recursion depth is Θ(log n).
+
+Auxiliary space: Θ(log n)
+
+Important: Total calls and maximum recursion depth are different. Time counts all calls. Stack space counts the deepest active chain.
+
+### **4. Recursion with work at every level**
+
+```
+function example(n) {
+    if (n <= 1) {
+        return;
+    }
+
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    example(n / 2);
+}
+```
+
+At each recursive level:
+
+| Level | Work |
+| ----- | ---- |
+| 1     | n    |
+| 2     | n/2  |
+| 3     | n/4  |
+| 4     | n/8  |
+
+Total work:
+
+n + n/2 + n/4 + n/8 +...
+
+This geometric series is bounded by approximately \\(2n\\).
+
+Therefore:
+
+- Time: Θ(n)
+- Auxiliary space: Θ(log n)
+
+The function makes only one recursive call per level, so the stack depth is logarithmic.
+
+## **Big O, Omega and Theta. Practice**
+
+Remember these definitions:
+
+- Big O: asymptotic upper bound.
+- Omega (Ω): asymptotic lower bound.
+- Theta (Θ): tight asymptotic bound.
+
+Consider:
+
+f(n)=4n^2+7n+10
+
+Its tight bound is Θ(n²).
+
+But these are also valid:
+
+- O(n²), O(n³), O(n⁴)
+- Ω(n²), Ω(n), Ω(1)
+
+These are not valid:
+
+- O(n)
+- Ω(n³)
+- Θ(n³)
+
+Why? Because the function grows proportionally to n², not n or n³.
+
+### **Practice 1**
+
+```
+function search(arr, target) {
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] === target) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+```
+
+For an array of length n:
+
+- Best case: target is at index 0.
+- Worst case: target is at the last index or absent.
+- Average case: assume the target is equally likely to appear at any index.
+
+| Case    | Tight bound |
+| ------- | ----------- |
+| Best    | Θ(1)        |
+| Average | Θ(n)        |
+| Worst   | Θ(n)        |
+
+### **Practice 2**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    for (let j = 0; j < n * n; j++) {
+        console.log(j);
+    }
+}
+```
+
+First loop: Θ(n).
+
+Second loop: Θ(n²).
+
+Total:
+
+Theta(n+n^2)=Theta(n^2)
+
+So the tight bound is Θ(n²).
+
+Valid bounds include O(n²), O(n³), Ω(n²), and Ω(n).
+
+## **Test your understanding**
+
+**Question 1. What is the time complexity?**
+
+for (let i = 1; i < n; i \*= 3) {\
+&#x20; for (let j = 0; j < n; j++) {\
+&#x20;   console.log(i, j);\
+&#x20; }\
+}
+
+Θ(n)
+
+Θ(n log n)
+
+Θ(n²)
+
+Θ(log n)
+
+**Question 2. What is the auxiliary space complexity?**
+
+function count(n) {\
+&#x20; if (n <= 0) return;\
+&#x20; count(n - 1);\
+}
+
+Θ(1)
+
+Θ(log n)
+
+Θ(n)
+
+Θ(n²)
+
+**Question 3. What is the tight time complexity?**
+
+for (let i = 0; i < n; i++) {\
+&#x20; for (let j = 1; j < n; j \*= 2) {\
+&#x20;   console.log(j);\
+&#x20; }\
+}
+
+Θ(n)
+
+Θ(log n)
+
+Θ(n log n)
+
+Θ(n²)
+
+**Question 4. Which is a valid lower bound for f(n) = 6n² + 3n + 8?**
+
+Ω(n³)
+
+Ω(n²)
+
+Ω(n⁴)
+
+None of these
+
+**Question 5. What is the tight time complexity?**
+
+function example(n) {\
+&#x20; if (n <= 1) return;\
+&#x20; example(n / 2);\
+&#x20; example(n / 2);\
+}
+
+Θ(log n)
+
+Θ(n)
+
+Θ(n log n)
+
+Θ(n²)
