@@ -9698,7 +9698,7 @@ Since n grows slower than (n^2), Case 1 applies.
 
 T(n)=Theta(n^2)
 
-### **2.&#x20;**(T(n)=2T(n/2)+n^2
+### **2.&#x20;**T(n)=2T(n/2)+n^2
 
 Answer: Θ(n²)
 
