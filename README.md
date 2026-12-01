@@ -25326,10 +25326,41 @@ This implementation assumes the input contains only bracket characters. If other
 
 **Interview follow-ups**
 
-1. Why do we need a stack instead of a normal variable?
-2. Why do we check whether the stack is empty before popping?
-3. What happens if we remove the final `return stack.length === 0`?
-4. Can we solve this problem without extra space?
+**Q1. Why do we need a stack instead of a normal variable?**
+
+Because brackets can be nested at different levels.
+
+Example: `([{}])`
+
+We must remember every opening bracket and match it with the most recent unmatched opening bracket.
+
+A single variable cannot reliably track multiple nested brackets. A stack handles this through LIFO.
+
+**Q2. Why do we check whether the stack is empty before popping?**
+
+To avoid trying to match a closing bracket when no opening bracket exists.
+
+Example: `")"`
+
+There is nothing to pop. The string is invalid.
+
+**Q3. What happens if we remove the final&#x20;**`return stack.length === 0`**?**
+
+The function might incorrectly accept strings containing unmatched opening brackets.
+
+Example: `"((("`
+
+The loop finishes without finding a mismatch, but three opening brackets remain.
+
+The final check catches this.
+
+**Q4. Can we solve this problem without extra space?**
+
+For general nested brackets, we need to remember unmatched opening brackets.
+
+A stack uses O(n) worst-case auxiliary space.
+
+A fixed number of counters is insufficient for arbitrary nesting and bracket types.
 
 The key idea: the most recently opened bracket must close first. This is exactly LIFO.
 
@@ -25431,10 +25462,53 @@ Space complexity: O(n), where n is the number of stored elements.
 
 **Interview follow-ups**
 
-- Why does `push()` have amortized O(1) complexity?
-- What is stack underflow?
-- What should `pop()` return when the stack is empty?
-- How would you implement this stack using a linked list?
+**Q1. Why does&#x20;**`push()`**&#x20;have amortized O(1) complexity?**
+
+JavaScript arrays sometimes need to allocate a larger internal storage area when they run out of capacity.
+
+- Most pushes take O(1).
+- An occasional resize takes O(n).
+- Across many pushes, the average cost per push remains O(1).
+
+This is called amortized O(1).
+
+**Q2. What is stack underflow?**
+
+Stack underflow occurs when you try to remove an element from an empty stack.
+
+Example:
+
+```
+const stack = [];
+
+stack.pop(); // undefined
+```
+
+In our custom implementation, we return `null` instead.
+
+**Q3. What should&#x20;**`pop()`**&#x20;return when the stack is empty?**
+
+There is no single mandatory answer. It depends on the implementation.
+
+Common choices:
+
+- Return `null`.
+- Return `undefined`.
+- Throw an error.
+
+Our implementation returns `null`.
+
+**Q4. How would you implement this stack using a linked list?**
+
+Maintain a `top` pointer.
+
+- Push: Create a new node and connect it before the current top.
+- Pop: Move `top` to `top.next`.
+- Peek: Return `top.data`.
+- Empty: Check whether `top === null`.
+
+All these operations take O(1) time.
+
 
 ### **3. Reverse a String Using a Stack**
 
@@ -25509,117 +25583,6 @@ console.log(reverseString("A"));     // A
 - Output space: O(n). The reversed string stores n characters.
 
 **Interview follow-ups**
-
-1. Can you reverse a string without a stack?
-2. How would you reverse an array in place?
-3. What is the difference between reversing a string with a stack and using two pointers?
-4. What happens with an empty string?
-
-## **Quick comparison**
-
-| Problem           | Main stack concept | Time                                   | Auxiliary space |
-| ----------------- | ------------------ | -------------------------------------- | --------------- |
-| Valid Parentheses | Matching pairs     | O(n)                                   | O(n)            |
-| Implement Stack   | LIFO operations    | O(1) per operation, amortized for push | O(n)            |
-| Reverse String    | Push and pop       | O(n)                                   | O(n)            |
-
-## **Your knowledge check**
-
-1. For `isValid("([)]")`, what is the output? Explain why.
-2. After `push(5)`, `push(10)`, `push(15)`, `pop()`, and `peek()`, what does `peek()` return?
-3. Why does reversing a string with a stack produce the opposite character order?
-4. What is the auxiliary space complexity of reversing a string using a stack?
-
-## **Your knowledge check answers**
-
-## **Valid Parentheses**
-
-**Q1. Why do we need a stack instead of a normal variable?**
-
-Because brackets can be nested at different levels.
-
-Example: `([{}])`
-
-We must remember every opening bracket and match it with the most recent unmatched opening bracket.
-
-A single variable cannot reliably track multiple nested brackets. A stack handles this through LIFO.
-
-**Q2. Why do we check whether the stack is empty before popping?**
-
-To avoid trying to match a closing bracket when no opening bracket exists.
-
-Example: `")"`
-
-There is nothing to pop. The string is invalid.
-
-**Q3. What happens if we remove the final&#x20;**`return stack.length === 0`**?**
-
-The function might incorrectly accept strings containing unmatched opening brackets.
-
-Example: `"((("`
-
-The loop finishes without finding a mismatch, but three opening brackets remain.
-
-The final check catches this.
-
-**Q4. Can we solve this problem without extra space?**
-
-For general nested brackets, we need to remember unmatched opening brackets.
-
-A stack uses O(n) worst-case auxiliary space.
-
-A fixed number of counters is insufficient for arbitrary nesting and bracket types.
-
-## **Implement a Stack Using an Array**
-
-**Q1. Why does&#x20;**`push()`**&#x20;have amortized O(1) complexity?**
-
-JavaScript arrays sometimes need to allocate a larger internal storage area when they run out of capacity.
-
-- Most pushes take O(1).
-- An occasional resize takes O(n).
-- Across many pushes, the average cost per push remains O(1).
-
-This is called amortized O(1).
-
-**Q2. What is stack underflow?**
-
-Stack underflow occurs when you try to remove an element from an empty stack.
-
-Example:
-
-```
-const stack = [];
-
-stack.pop(); // undefined
-```
-
-In our custom implementation, we return `null` instead.
-
-**Q3. What should&#x20;**`pop()`**&#x20;return when the stack is empty?**
-
-There is no single mandatory answer. It depends on the implementation.
-
-Common choices:
-
-- Return `null`.
-- Return `undefined`.
-- Throw an error.
-
-Our implementation returns `null`.
-
-**Q4. How would you implement this stack using a linked list?**
-
-Maintain a `top` pointer.
-
-- Push: Create a new node and connect it before the current top.
-- Pop: Move `top` to `top.next`.
-- Peek: Return `top.data`.
-- Empty: Check whether `top === null`.
-
-All these operations take O(1) time.
-
-## **Reverse a String Using a Stack**
 
 **Q1. Can you reverse a string without a stack?**
 
@@ -25700,7 +25663,15 @@ reverseString("");
 
 The loop doesn't execute because there are no characters.
 
-## **Final Knowledge Check**
+## **Quick comparison**
+
+| Problem           | Main stack concept | Time                                   | Auxiliary space |
+| ----------------- | ------------------ | -------------------------------------- | --------------- |
+| Valid Parentheses | Matching pairs     | O(n)                                   | O(n)            |
+| Implement Stack   | LIFO operations    | O(1) per operation, amortized for push | O(n)            |
+| Reverse String    | Push and pop       | O(n)                                   | O(n)            |
+
+## **Your knowledge check**
 
 **Q1. For&#x20;**`isValid("([)]")`**, what is the output? Explain why.**
 
