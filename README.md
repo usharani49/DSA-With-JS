@@ -18652,3 +18652,2683 @@ Complexity:
 
 - Time: O(r × c).
 - Auxiliary space: O(1).
+
+## **Linked Lists**
+
+### **What is a linked list?**
+
+A linked list is a linear data structure made up of individual elements called nodes.
+
+Each node contains:
+
+1. Data, the value stored in the node.
+2. A pointer or reference to the next node.
+
+Unlike an array, linked-list nodes do not need to occupy consecutive memory locations.
+
+**Singly linked list**
+
+**10**
+
+Data
+
+Node 1
+
+**20**
+
+Data
+
+Node 2
+
+**30**
+
+Data
+
+Node 3
+
+**NULL**
+
+Each node points to the next node. The final node points to null.
+
+For example, an array looks like this:
+
+```
+let arr = [10, 20, 30];
+```
+
+A linked list conceptually looks like this:
+
+```
+10 → 20 → 30 → null
+```
+
+Both store the same values. Their internal structures differ.
+
+### **Why do we need linked lists?**
+
+Let's compare arrays and linked lists.
+
+| Feature                 | Array                   | Linked list               |
+| ----------------------- | ----------------------- | ------------------------- |
+| Storage                 | Indexed collection      | Connected nodes           |
+| Access by index         | O(1)                    | O(n)                      |
+| Search                  | O(n)                    | O(n)                      |
+| Insert at beginning     | O(n)                    | O(1)                      |
+| Delete at beginning     | O(n)                    | O(1)                      |
+| Insert after known node | O(n) for array shifting | O(1)                      |
+| Extra memory            | Usually lower           | Stores pointer references |
+
+Important: Inserting after a known linked-list node takes O(1), but finding that node first takes O(n) in a singly linked list.
+
+Linked lists are useful when you frequently insert or remove elements at known positions.
+
+They are less efficient when you frequently access elements by index.
+
+### **Understanding a node**
+
+Let's create our first node.
+
+```
+let node = {
+    data: 10,
+    next: null
+};
+
+console.log(node.data); // 10
+console.log(node.next); // null
+```
+
+Explanation:
+
+- `data` stores the actual value.
+- `next` stores a reference to another node.
+- `null` means there is no next node.
+
+Now create two nodes.
+
+```
+let first = {
+    data: 10,
+    next: null
+};
+
+let second = {
+    data: 20,
+    next: null
+};
+
+first.next = second;
+
+console.log(first.data);      // 10
+console.log(first.next.data); // 20
+```
+
+What happened?
+
+Initially, both nodes were independent.
+
+After:
+
+```
+first.next = second;
+```
+
+The first node points to the second node.
+
+**Node connection**
+
+**First node**
+
+# **10**
+
+next → second
+
+**Second node**
+
+# **20**
+
+next → null
+
+This connection is the basic principle behind linked lists.
+
+### **Creating a Node class**
+
+In real implementations, we use a class to create nodes.
+
+```
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+let first = new Node(10);
+let second = new Node(20);
+
+first.next = second;
+
+console.log(first.data);      // 10
+console.log(first.next.data); // 20
+```
+
+Understand the constructor:
+
+```
+constructor(data) {
+    this.data = data;
+    this.next = null;
+}
+```
+
+When you execute:
+
+```
+let first = new Node(10);
+```
+
+JavaScript creates an object equivalent to:
+
+```
+{
+    data: 10,
+    next: null
+}
+```
+
+`this` refers to the newly created object.
+
+### **Creating a complete linked list**
+
+Now let's connect three nodes.
+
+```
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+let first = new Node(10);
+let second = new Node(20);
+let third = new Node(30);
+
+first.next = second;
+second.next = third;
+```
+
+The structure becomes:
+
+```
+first
+  |
+  v
+  10 → 20 → 30 → null
+```
+
+But how do we access the linked list?
+
+We use a variable called `head`.
+
+The head stores a reference to the first node.
+
+```
+let head = first;
+```
+
+Now:
+
+```
+console.log(head.data);           // 10
+console.log(head.next.data);      // 20
+console.log(head.next.next.data); // 30
+```
+
+Remember:
+
+- `head` points to the first node.
+- `head.next` points to the second node.
+- `head.next.next` points to the third node.
+- `head.next.next.next` is `null`.
+
+### **Traversing a linked list**
+
+Traversal means visiting every node from the first node to the last node.
+
+Unlike arrays, we cannot directly access the third node using an index.
+
+We must follow the references.
+
+```
+function traverse(head) {
+    let current = head;
+
+    while (current !== null) {
+        console.log(current.data);
+        current = current.next;
+    }
+}
+```
+
+Complete example:
+
+```
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+let first = new Node(10);
+let second = new Node(20);
+let third = new Node(30);
+
+first.next = second;
+second.next = third;
+
+let head = first;
+
+function traverse(head) {
+    let current = head;
+
+    while (current !== null) {
+        console.log(current.data);
+        current = current.next;
+    }
+}
+
+traverse(head);
+```
+
+Output:
+
+```
+10
+20
+30
+```
+
+### **Dry run of traversal**
+
+Initially:
+
+```
+let current = head;
+```
+
+`current` points to the first node.
+
+| Step | current.data | Action                 |
+| ---- | ------------ | ---------------------- |
+| 1    | 10           | Print 10, move to next |
+| 2    | 20           | Print 20, move to next |
+| 3    | 30           | Print 30, move to next |
+| 4    | null         | Stop                   |
+
+Why do we use:
+
+```
+current = current.next;
+```
+
+Because it moves the reference to the next node.
+
+If you forget this statement, the loop never reaches `null`. It becomes an infinite loop.
+
+Complexity:
+
+- Time: O(n), because every node is visited.
+- Auxiliary space: O(1), because we use only one pointer variable.
+
+## **Types of linked lists**
+
+There are three main types you should understand.
+
+**1. Singly linked list**
+
+**10**
+
+**20**
+
+**30**
+
+null
+
+Each node points only to the next node. You can traverse forward.
+
+**2. Doubly linked list**
+
+**10**
+
+**20**
+
+**30**
+
+Each node has both `prev` and `next` references. You can traverse in both directions.
+
+**3. Circular linked list**
+
+**10**
+
+**20**
+
+**30**
+
+Back to 10
+
+The last node points back to the first node instead of null.
+
+We will implement these types separately.
+
+## **9. Linked-list interview questions with answers**
+
+**Q1. What is a node?**
+
+A node is an object that stores data and a reference to another node.
+
+**Q2. What is the head of a linked list?**
+
+The head is a reference to the first node.
+
+**Q3. What does&#x20;**`null`**&#x20;indicate?**
+
+In a normal singly linked list, it indicates the end of the list.
+
+**Q4. Why is accessing an element by index O(n)?**
+
+Because you must start at the head and follow the next references until you reach the required position.
+
+**Q5. Why is insertion at the beginning O(1)?**
+
+You create a new node, point it to the current head, and update the head.
+
+**Q6. Does a linked list require contiguous memory?**
+
+No. Its nodes can exist at different memory locations. References connect them.
+
+**Q7. What happens if you lose the head reference?**
+
+You lose the direct entry point to the list. Without another reference to its nodes, you cannot traverse the list.
+
+## **Coding questions with answers**
+
+### **Problem 1: Count the number of nodes**
+
+```
+function countNodes(head) {
+    let count = 0;
+    let current = head;
+
+    while (current !== null) {
+        count++;
+        current = current.next;
+    }
+
+    return count;
+}
+```
+
+For:
+
+```
+10 → 20 → 30 → null
+```
+
+Output: `3`.
+
+Time: O(n).
+
+Auxiliary space: O(1).
+
+### **Problem 2: Search for a value**
+
+```
+function searchLinkedList(head, target) {
+    let current = head;
+
+    while (current !== null) {
+        if (current.data === target) {
+            return true;
+        }
+
+        current = current.next;
+    }
+
+    return false;
+}
+```
+
+Example:
+
+```
+console.log(searchLinkedList(head, 20)); // true
+console.log(searchLinkedList(head, 50)); // false
+```
+
+Time:
+
+- Best: O(1).
+- Worst: O(n).
+
+Auxiliary space: O(1).
+
+## **Important differences to remember**
+
+| Concept       | Array               | Linked list                       |
+| ------------- | ------------------- | --------------------------------- |
+| First element | `arr[0]`            | `head`                            |
+| Next element  | `arr[1]`            | `head.next`                       |
+| Last element  | `arr[arr.length-1]` | Node whose `next` is null         |
+| Move forward  | Increase index      | Follow `next`                     |
+| Length        | `arr.length`        | Count nodes or maintain a counter |
+
+## **Implementing a complete singly linked list**
+
+Now we will build a complete linked list using JavaScript classes.
+
+## **Create the Node class**
+
+Every node stores two things:
+
+- `data`: the value.
+- `next`: reference to the next node.
+
+```
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+```
+
+Example:
+
+```
+let node1 = new Node(10);
+let node2 = new Node(20);
+
+node1.next = node2;
+```
+
+Structure:
+
+```
+10 → 20 → null
+```
+
+## **Create the LinkedList class**
+
+We will maintain two properties:
+
+- `head`: reference to the first node.
+- `size`: number of nodes.
+
+```
+class LinkedList {
+    constructor() {
+        this.head = null;
+        this.size = 0;
+    }
+}
+```
+
+Initially:
+
+```
+head = null
+size = 0
+```
+
+The list is empty.
+
+## **Insert at the beginning**
+
+Suppose the current list is:
+
+```
+20 → 30 → null
+```
+
+We want to insert `10` at the beginning.
+
+Expected result:
+
+```
+10 → 20 → 30 → null
+```
+
+Logic:
+
+1. Create a new node.
+2. Point the new node to the current head.
+3. Update head to the new node.
+4. Increase size.
+
+Code:
+
+```
+insertAtBeginning(data) {
+    let newNode = new Node(data);
+
+    newNode.next = this.head;
+
+    this.head = newNode;
+
+    this.size++;
+}
+```
+
+### **Dry run**
+
+Initially:
+
+```
+head
+ |
+ v
+20 → 30 → null
+```
+
+Step 1:
+
+```
+let newNode = new Node(10);
+```
+
+Step 2:
+
+```
+newNode.next = this.head;
+```
+
+Now the new node points to 20.
+
+Step 3:
+
+```
+this.head = newNode;
+```
+
+Final:
+
+```
+head
+ |
+ v
+10 → 20 → 30 → null
+```
+
+Complexity:
+
+- Time: O(1).
+- Auxiliary space: O(1) per insertion.
+
+Why O(1)?
+
+We do not traverse the existing list. We only update two references.
+
+## **Insert at the end**
+
+Suppose:
+
+```
+10 → 20 → null
+```
+
+Insert `30`.
+
+Expected:
+
+```
+10 → 20 → 30 → null
+```
+
+Logic:
+
+1. Create a new node.
+2. If the list is empty, make it the head.
+3. Otherwise, traverse to the last node.
+4. Connect the last node to the new node.
+5. Increase size.
+
+Code:
+
+```
+insertAtEnd(data) {
+    let newNode = new Node(data);
+
+    if (this.head === null) {
+        this.head = newNode;
+    } else {
+        let current = this.head;
+
+        while (current.next !== null) {
+            current = current.next;
+        }
+
+        current.next = newNode;
+    }
+
+    this.size++;
+}
+```
+
+### **Dry run**
+
+Initially:
+
+```
+10 → 20 → null
+```
+
+Create:
+
+```
+let newNode = new Node(30);
+```
+
+Set:
+
+```
+let current = this.head;
+```
+
+Now `current` points to 10.
+
+Check:
+
+```
+current.next !== null
+```
+
+It is true. Move forward:
+
+```
+current = current.next;
+```
+
+Now `current` points to 20.
+
+Check again:
+
+```
+current.next !== null
+```
+
+It is false because 20 is the last node.
+
+Connect:
+
+```
+current.next = newNode;
+```
+
+Final:
+
+```
+10 → 20 → 30 → null
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Why O(n)?
+
+We might need to visit every node to find the last one.
+
+Interview follow-up: How do you make insertion at the end O(1)?
+
+Maintain a `tail` reference pointing to the last node. We will discuss this optimization later.
+
+## **Insert at a specific position**
+
+Suppose:
+
+```
+10 → 20 → 40 → null
+```
+
+Insert `30` at position 2.
+
+We use zero-based positions.
+
+Expected:
+
+```
+10 → 20 → 30 → 40 → null
+```
+
+Logic:
+
+1. Validate the position.
+2. If position is 0, insert at the beginning.
+3. Otherwise, reach the node at position `index - 1`.
+4. Point the new node to the next node.
+5. Point the previous node to the new node.
+6. Increase size.
+
+Code:
+
+```
+insertAtPosition(data, index) {
+    if (index < 0 || index > this.size) {
+        return false;
+    }
+
+    if (index === 0) {
+        this.insertAtBeginning(data);
+        return true;
+    }
+
+    let newNode = new Node(data);
+    let current = this.head;
+
+    for (let i = 0; i < index - 1; i++) {
+        current = current.next;
+    }
+
+    newNode.next = current.next;
+    current.next = newNode;
+
+    this.size++;
+
+    return true;
+}
+```
+
+### **Dry run**
+
+Initial:
+
+```
+10 → 20 → 40 → null
+```
+
+We want to insert 30 at index 2.
+
+First:
+
+```
+let current = this.head;
+```
+
+`current` points to 10.
+
+Loop:
+
+```
+for (let i = 0; i < index - 1; i++)
+```
+
+Since index is 2, the loop runs once.
+
+Now `current` points to 20.
+
+Next:
+
+```
+newNode.next = current.next;
+```
+
+The new node points to 40.
+
+Then:
+
+```
+current.next = newNode;
+```
+
+20 now points to 30.
+
+Final:
+
+```
+10 → 20 → 30 → 40 → null
+```
+
+Complexity:
+
+- Best: O(1), insertion at beginning.
+- Worst: O(n), insertion near the end.
+- Auxiliary space: O(1).
+
+## **Delete from the beginning**
+
+Suppose:
+
+```
+10 → 20 → 30 → null
+```
+
+Delete the first node.
+
+Expected:
+
+```
+20 → 30 → null
+```
+
+Code:
+
+```
+deleteFromBeginning() {
+    if (this.head === null) {
+        return null;
+    }
+
+    let removedValue = this.head.data;
+
+    this.head = this.head.next;
+
+    this.size--;
+
+    return removedValue;
+}
+```
+
+Understand this line:
+
+```
+this.head = this.head.next;
+```
+
+Before:
+
+```
+head
+ |
+ v
+10 → 20 → 30 → null
+```
+
+After:
+
+```
+head
+ |
+ v
+20 → 30 → null
+```
+
+The list no longer references the first node. If nothing else references it, it becomes eligible for garbage collection.
+
+Complexity:
+
+- Time: O(1).
+- Auxiliary space: O(1).
+
+## **Delete from the end**
+
+Suppose:
+
+```
+10 → 20 → 30 → null
+```
+
+Delete the last node.
+
+Expected:
+
+```
+10 → 20 → null
+```
+
+In a singly linked list, we need to reach the second-last node.
+
+Code:
+
+```
+deleteFromEnd() {
+    if (this.head === null) {
+        return null;
+    }
+
+    if (this.head.next === null) {
+        let removedValue = this.head.data;
+        this.head = null;
+        this.size--;
+        return removedValue;
+    }
+
+    let current = this.head;
+
+    while (current.next.next !== null) {
+        current = current.next;
+    }
+
+    let removedValue = current.next.data;
+
+    current.next = null;
+
+    this.size--;
+
+    return removedValue;
+}
+```
+
+### **Why&#x20;**`current.next.next !== null`**?**
+
+We need to stop at the second-last node.
+
+For:
+
+```
+10 → 20 → 30 → null
+```
+
+- `current` starts at 10.
+- `current.next.next` is 30, so move to 20.
+- Now `current.next.next` is null, so stop.
+
+Then:
+
+```
+current.next = null;
+```
+
+The reference to the last node is removed.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Delete by value**
+
+Suppose:
+
+```
+10 → 20 → 30 → 40 → null
+```
+
+Delete the node containing `30`.
+
+Expected:
+
+```
+10 → 20 → 40 → null
+```
+
+Code:
+
+```
+deleteByValue(value) {
+    if (this.head === null) {
+        return false;
+    }
+
+    if (this.head.data === value) {
+        this.head = this.head.next;
+        this.size--;
+        return true;
+    }
+
+    let current = this.head;
+
+    while (
+        current.next !== null &&
+        current.next.data !== value
+    ) {
+        current = current.next;
+    }
+
+    if (current.next === null) {
+        return false;
+    }
+
+    current.next = current.next.next;
+
+    this.size--;
+
+    return true;
+}
+```
+
+### **Understand the key operation**
+
+```
+current.next = current.next.next;
+```
+
+Before:
+
+```
+10 → 20 → 30 → 40
+```
+
+Here `current` points to 20.
+
+`current.next` points to 30.
+
+`current.next.next` points to 40.
+
+After the assignment:
+
+```
+10 → 20 → 40
+```
+
+We bypass the node containing 30.
+
+Complexity:
+
+- Best: O(1).
+- Worst: O(n).
+- Auxiliary space: O(1).
+
+If duplicate values exist, this implementation removes the first matching node.
+
+## **Search for a node**
+
+We covered basic searching earlier. Now let's add it to our class.
+
+```
+search(value) {
+    let current = this.head;
+    let index = 0;
+
+    while (current !== null) {
+        if (current.data === value) {
+            return index;
+        }
+
+        current = current.next;
+        index++;
+    }
+
+    return -1;
+}
+```
+
+Example:
+
+```
+10 → 20 → 30 → null
+```
+
+Searching for 30 returns index 2.
+
+Complexity:
+
+- Best: O(1).
+- Worst: O(n).
+- Auxiliary space: O(1).
+
+## **Reverse a linked list**
+
+Important interview problem
+
+This is a common product-company coding question.
+
+Input:
+
+```
+10 → 20 → 30 → null
+```
+
+Output:
+
+```
+30 → 20 → 10 → null
+```
+
+We use three pointers:
+
+- `previous`
+- `current`
+- `nextNode`
+
+Code:
+
+```
+reverse() {
+    let previous = null;
+    let current = this.head;
+
+    while (current !== null) {
+        let nextNode = current.next;
+
+        current.next = previous;
+
+        previous = current;
+
+        current = nextNode;
+    }
+
+    this.head = previous;
+}
+```
+
+### **Detailed dry run**
+
+Initial:
+
+```
+previous = null
+current = 10
+```
+
+**Initial**
+
+10
+
+20
+
+30
+
+null
+
+previous = null, current = 10
+
+**After first iteration**
+
+10
+
+20
+
+30
+
+null
+
+previous = 10, current = 20
+
+**After second iteration**
+
+10
+
+20
+
+30
+
+null
+
+previous = 20, current = 30
+
+**Final**
+
+null
+
+30
+
+20
+
+10
+
+head = 30, and the reversed list ends at 10 → null
+
+Why do we save `nextNode` first?
+
+Because this statement:
+
+```
+current.next = previous;
+```
+
+changes the direction of the current node's link.
+
+If we do not save the original next node first, we lose access to the remaining list.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Complete LinkedList implementation**
+
+Here is the complete class with the operations we have covered.
+
+```
+
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+class LinkedList {
+    constructor() {
+        this.head = null;
+        this.size = 0;
+    }
+
+    insertAtBeginning(data) {
+        let newNode = new Node(data);
+        newNode.next = this.head;
+        this.head = newNode;
+        this.size++;
+    }
+
+    insertAtEnd(data) {
+        let newNode = new Node(data);
+
+        if (this.head === null) {
+            this.head = newNode;
+        } else {
+            let current = this.head;
+
+            while (current.next !== null) {
+                current = current.next;
+            }
+
+            current.next = newNode;
+        }
+
+        this.size++;
+    }
+
+    insertAtPosition(data, index) {
+        if (index < 0 || index > this.size) {
+            return false;
+        }
+
+        if (index === 0) {
+            this.insertAtBeginning(data);
+            return true;
+        }
+
+        let newNode = new Node(data);
+        let current = this.head;
+
+        for (let i = 0; i < index - 1; i++) {
+            current = current.next;
+        }
+
+        newNode.next = current.next;
+        current.next = newNode;
+        this.size++;
+
+        return true;
+    }
+
+    deleteFromBeginning() {
+        if (this.head === null) return null;
+
+        let value = this.head.data;
+        this.head = this.head.next;
+        this.size--;
+
+        return value;
+    }
+
+    deleteFromEnd() {
+        if (this.head === null) return null;
+
+        if (this.head.next === null) {
+            let value = this.head.data;
+            this.head = null;
+            this.size--;
+            return value;
+        }
+
+        let current = this.head;
+
+        while (current.next.next !== null) {
+            current = current.next;
+        }
+
+        let value = current.next.data;
+        current.next = null;
+        this.size--;
+
+        return value;
+    }
+
+    deleteByValue(value) {
+        if (this.head === null) return false;
+
+        if (this.head.data === value) {
+            this.head = this.head.next;
+            this.size--;
+            return true;
+        }
+
+        let current = this.head;
+
+        while (
+            current.next !== null &&
+            current.next.data !== value
+        ) {
+            current = current.next;
+        }
+
+        if (current.next === null) return false;
+
+        current.next = current.next.next;
+        this.size--;
+
+        return true;
+    }
+
+    search(value) {
+        let current = this.head;
+        let index = 0;
+
+        while (current !== null) {
+            if (current.data === value) return index;
+
+            current = current.next;
+            index++;
+        }
+
+        return -1;
+    }
+
+    reverse() {
+        let previous = null;
+        let current = this.head;
+
+        while (current !== null) {
+            let nextNode = current.next;
+            current.next = previous;
+            previous = current;
+            current = nextNode;
+        }
+
+        this.head = previous;
+    }
+
+    print() {
+        let current = this.head;
+        let result = [];
+
+        while (current !== null) {
+            result.push(current.data);
+            current = current.next;
+        }
+
+        console.log(result.join(" → ") + " → null");
+    }
+}
+
+// Usage
+let list = new LinkedList();
+
+list.insertAtEnd(10);
+list.insertAtEnd(20);
+list.insertAtEnd(30);
+
+list.insertAtBeginning(5);
+list.insertAtPosition(15, 2);
+
+list.print();
+// 5 → 10 → 15 → 20 → 30 → null
+
+list.deleteByValue(15);
+list.print();
+// 5 → 10 → 20 → 30 → null
+
+list.reverse();
+list.print();
+// 30 → 20 → 10 → 5 → null
+
+console.log(list.search(20)); // 2
+console.log(list.size);       // 4
+
+```
+
+## **Complexity reference**
+
+| Operation           | Time | Auxiliary space |
+| ------------------- | ---- | --------------- |
+| Insert at beginning | O(1) | O(1)            |
+| Insert at end       | O(n) | O(1)            |
+| Insert at position  | O(n) | O(1)            |
+| Delete at beginning | O(1) | O(1)            |
+| Delete at end       | O(n) | O(1)            |
+| Delete by value     | O(n) | O(1)            |
+| Search              | O(n) | O(1)            |
+| Traversal           | O(n) | O(1)            |
+| Reverse             | O(n) | O(1)            |
+
+These complexities assume a singly linked list without a maintained tail pointer.
+
+## **Additional interview questions**
+
+**Q1. Why do we need both&#x20;**`previous`**&#x20;and&#x20;**`current`**&#x20;when reversing a linked list?**
+
+`previous` stores the already reversed part. `current` identifies the node whose link we are changing.
+
+**Q2. Why do we use&#x20;**`current.next.next`**&#x20;when deleting the last node?**
+
+We need to stop at the second-last node so we can set its `next` to null.
+
+**Q3. What happens when you insert into an empty linked list?**
+
+The new node becomes the head.
+
+**Q4. What is the difference between deleting a node and deleting its reference?**
+
+Deleting a node from the list means updating links so the node is no longer part of the list. JavaScript handles memory reclamation through garbage collection when an object becomes unreachable.
+
+**Q5. Can we access the last node in O(1)?**
+
+Only if we maintain a tail reference. Without one, we must traverse from the head.
+
+## **Coding interview problems**
+
+These are common linked-list interview problems.
+
+### **Problem 1: Find the middle node**
+
+Input:
+
+```
+10 → 20 → 30 → 40 → 50 → null
+```
+
+Output:
+
+```
+30
+```
+
+Use slow and fast pointers.
+
+```
+function findMiddle(head) {
+    let slow = head;
+    let fast = head;
+
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    return slow;
+}
+```
+
+Why does this work?
+
+- Slow moves one node at a time.
+- Fast moves two nodes at a time.
+- When fast reaches the end, slow reaches the middle.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+For an even number of nodes, this implementation returns the second middle node.
+
+### **Problem 2: Detect a cycle**
+
+A cycle exists when a node points back to an earlier node instead of eventually reaching null.
+
+Example:
+
+```
+10 → 20 → 30 → 40
+      ↑         |
+      └─────────┘
+```
+
+Use Floyd's cycle detection algorithm.
+
+```
+function hasCycle(head) {
+    let slow = head;
+    let fast = head;
+
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+
+        if (slow === fast) {
+            return true;
+        }
+    }
+
+    return false;
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+The two pointers eventually meet if a cycle exists.
+
+### **Problem 3: Find the nth node from the end**
+
+Input:
+
+```
+10 → 20 → 30 → 40 → 50
+n = 2
+```
+
+Output:
+
+```
+40
+```
+
+Solution using two pointers:
+
+```
+function nthFromEnd(head, n) {
+    if (n <= 0) return null;
+
+    let first = head;
+    let second = head;
+
+    for (let i = 0; i < n; i++) {
+        if (first === null) return null;
+        first = first.next;
+    }
+
+    while (first !== null) {
+        first = first.next;
+        second = second.next;
+    }
+
+    return second;
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **What you should remember**
+
+Linked-list interviews often focus on pointer manipulation.
+
+You should understand these patterns:
+
+- `current = current.next`: move forward.
+- `current.next = newNode`: connect a new node.
+- `current.next = current.next.next`: bypass a node.
+- `previous = current`: move the previous pointer.
+- `current.next = previous`: reverse a link.
+
+## **Important interview problems**
+
+## **Find the middle node**
+
+This is a common interview question.
+
+Input:
+
+```
+10 → 20 → 30 → 40 → 50 → null
+```
+
+Output:
+
+```
+30
+```
+
+We use the slow and fast pointer technique.
+
+```
+function findMiddle(head) {
+    let slow = head;
+    let fast = head;
+
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    return slow;
+}
+```
+
+### **Dry run**
+
+| Iteration | Slow | Fast |
+| --------- | ---- | ---- |
+| Initial   | 10   | 10   |
+| 1         | 20   | 30   |
+| 2         | 30   | 50   |
+| Stop      | 30   | null |
+
+When fast reaches the end, slow is at the middle.
+
+**What if there are an even number of nodes?**
+
+Input:
+
+```
+10 → 20 → 30 → 40 → null
+```
+
+This implementation returns `30`, the second middle node.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Detect a cycle in a linked list**
+
+A cycle occurs when a node points back to an earlier node.
+
+**Example**
+
+10
+
+20
+
+30
+
+40
+
+**40 points back to 20**
+
+We use Floyd's Cycle Detection Algorithm, also called the tortoise and hare algorithm.
+
+```
+function hasCycle(head) {
+    let slow = head;
+    let fast = head;
+
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+
+        if (slow === fast) {
+            return true;
+        }
+    }
+
+    return false;
+}
+```
+
+### **Why does it work?**
+
+- Slow moves one node per iteration.
+- Fast moves two nodes per iteration.
+- If there is no cycle, fast eventually reaches `null`.
+- If there is a cycle, fast eventually catches slow.
+
+### **Dry run**
+
+Suppose the list is:
+
+```
+10 → 20 → 30 → 40
+      ↑         |
+      └─────────┘
+```
+
+The cycle is:
+
+```
+20 → 30 → 40 → 20
+```
+
+| Iteration | Slow | Fast |
+| --------- | ---- | ---- |
+| Initial   | 10   | 10   |
+| 1         | 20   | 30   |
+| 2         | 30   | 20   |
+| 3         | 40   | 40   |
+
+Both pointers meet at 40.
+
+The function returns `true`.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+### **Interview follow-up: Find where the cycle begins**
+
+After detecting a meeting point:
+
+1. Move slow back to head.
+2. Keep fast at the meeting point.
+3. Move both one node at a time.
+4. Their next meeting point is the cycle's starting node.
+
+```
+function detectCycleStart(head) {
+    let slow = head;
+    let fast = head;
+
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+
+        if (slow === fast) {
+            slow = head;
+
+            while (slow !== fast) {
+                slow = slow.next;
+                fast = fast.next;
+            }
+
+            return slow;
+        }
+    }
+
+    return null;
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Find the nth node from the end**
+
+Input:
+
+```
+10 → 20 → 30 → 40 → 50
+n = 2
+```
+
+Output:
+
+```
+40
+```
+
+We use two pointers with a gap of `n` nodes.
+
+```
+function nthFromEnd(head, n) {
+    if (n <= 0) return null;
+
+    let first = head;
+    let second = head;
+
+    for (let i = 0; i < n; i++) {
+        if (first === null) return null;
+        first = first.next;
+    }
+
+    while (first !== null) {
+        first = first.next;
+        second = second.next;
+    }
+
+    return second;
+}
+```
+
+### **Dry run**
+
+Initially:
+
+```
+10 → 20 → 30 → 40 → 50 → null
+```
+
+Move the first pointer two nodes ahead.
+
+```
+first  = 30
+second = 10
+```
+
+Now move both pointers together.
+
+| Iteration   | First | Second |
+| ----------- | ----- | ------ |
+| Initial gap | 30    | 10     |
+| 1           | 40    | 20     |
+| 2           | 50    | 30     |
+| 3           | null  | 40     |
+
+When first reaches null, second points to 40.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Remove duplicates from a sorted linked list**
+
+Input:
+
+```
+10 → 10 → 20 → 20 → 30 → null
+```
+
+Output:
+
+```
+10 → 20 → 30 → null
+```
+
+Because the list is sorted, duplicate values appear next to each other.
+
+Solution:
+
+```
+function removeDuplicates(head) {
+    let current = head;
+
+    while (current !== null && current.next !== null) {
+        if (current.data === current.next.data) {
+            current.next = current.next.next;
+        } else {
+            current = current.next;
+        }
+    }
+
+    return head;
+}
+```
+
+### **Dry run**
+
+Initial:
+
+```
+10 → 10 → 20 → 20 → 30
+```
+
+First comparison:
+
+```
+current.data === current.next.data
+```
+
+Both are 10.
+
+So:
+
+```
+current.next = current.next.next;
+```
+
+Now:
+
+```
+10 → 20 → 20 → 30
+```
+
+Next comparison: 10 and 20. They differ, so move current forward.
+
+Then compare 20 and 20. Remove the duplicate.
+
+Final:
+
+```
+10 → 20 → 30 → null
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Important: This solution assumes the linked list is sorted.
+
+## **Merge two sorted linked lists**
+
+Frequently asked coding problem
+
+Input:
+
+```
+List 1: 10 → 30 → 50 → null
+
+List 2: 20 → 40 → 60 → null
+```
+
+Output:
+
+```
+10 → 20 → 30 → 40 → 50 → 60 → null
+```
+
+Approach:
+
+- Compare the first unprocessed node in each list.
+- Attach the smaller node to the result.
+- Move forward in the list from which you selected the node.
+- Continue until one list is empty.
+- Attach the remaining nodes.
+
+### **JavaScript solution**
+
+```
+function mergeTwoLists(list1, list2) {
+    let dummy = new Node(0);
+    let current = dummy;
+
+    while (list1 !== null && list2 !== null) {
+        if (list1.data <= list2.data) {
+            current.next = list1;
+            list1 = list1.next;
+        } else {
+            current.next = list2;
+            list2 = list2.next;
+        }
+
+        current = current.next;
+    }
+
+    if (list1 !== null) {
+        current.next = list1;
+    } else {
+        current.next = list2;
+    }
+
+    return dummy.next;
+}
+```
+
+### **What is a dummy node?**
+
+A dummy node is a temporary starting node.
+
+```
+let dummy = new Node(0);
+```
+
+It simplifies the logic because we always attach the next smallest node to `current.next`.
+
+We return:
+
+```
+return dummy.next;
+```
+
+This skips the temporary dummy node.
+
+### **Dry run**
+
+Initial:
+
+```
+List 1: 10 → 30 → 50
+List 2: 20 → 40 → 60
+```
+
+| Comparison | Selected node | Result                 |
+| ---------- | ------------- | ---------------------- |
+| 10 vs 20   | 10            | 10                     |
+| 30 vs 20   | 20            | 10 → 20                |
+| 30 vs 40   | 30            | 10 → 20 → 30           |
+| 50 vs 40   | 40            | 10 → 20 → 30 → 40      |
+| 50 vs 60   | 50            | 10 → 20 → 30 → 40 → 50 |
+
+List 1 is now empty. Attach the remaining node 60.
+
+Final:
+
+```
+10 → 20 → 30 → 40 → 50 → 60 → null
+```
+
+Complexity:
+
+- Time: O(n + m), where n and m are the lengths of the two lists.
+- Auxiliary space: O(1) for pointer variables and the dummy node. This implementation reuses the original nodes rather than allocating a new node for every element.
+
+## **Check whether a linked list is a palindrome**
+
+A palindrome reads the same forward and backward.
+
+Examples:
+
+```
+10 → 20 → 20 → 10
+```
+
+This is a palindrome.
+
+```
+10 → 20 → 30
+```
+
+This is not a palindrome.
+
+### **Optimized approach**
+
+1. Find the middle node.
+2. Reverse the second half.
+3. Compare the first half and reversed second half.
+4. Return the result.
+
+```
+function isPalindrome(head) {
+    if (head === null || head.next === null) {
+        return true;
+    }
+
+    let slow = head;
+    let fast = head;
+
+    while (fast.next !== null && fast.next.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    let previous = null;
+    let current = slow.next;
+
+    while (current !== null) {
+        let nextNode = current.next;
+        current.next = previous;
+        previous = current;
+        current = nextNode;
+    }
+
+    let first = head;
+    let second = previous;
+
+    while (second !== null) {
+        if (first.data !== second.data) {
+            return false;
+        }
+
+        first = first.next;
+        second = second.next;
+    }
+
+    return true;
+}
+```
+
+This version reverses the second half and leaves it reversed after comparison. In production code, restore the original links if the caller expects the list to remain unchanged.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Doubly linked lists**
+
+So far, we have studied singly linked lists.
+
+A doubly linked list has two references in every node:
+
+- `prev`: points to the previous node.
+- `next`: points to the next node.
+
+**Doubly linked list**
+
+**10**
+
+prev: null
+
+**20**
+
+prev and next
+
+**30**
+
+next: null
+
+### **Create a doubly linked list node**
+
+```
+class DoublyNode {
+    constructor(data) {
+        this.data = data;
+        this.prev = null;
+        this.next = null;
+    }
+}
+```
+
+Create three nodes:
+
+```
+let first = new DoublyNode(10);
+let second = new DoublyNode(20);
+let third = new DoublyNode(30);
+
+first.next = second;
+
+second.prev = first;
+second.next = third;
+
+third.prev = second;
+```
+
+Now you can traverse in both directions.
+
+Forward:
+
+```
+let current = first;
+
+while (current !== null) {
+    console.log(current.data);
+    current = current.next;
+}
+```
+
+Output:
+
+```
+10
+20
+30
+```
+
+Backward:
+
+```
+let current = third;
+
+while (current !== null) {
+    console.log(current.data);
+    current = current.prev;
+}
+```
+
+Output:
+
+```
+30
+20
+10
+```
+
+### **Doubly linked list insertion at the beginning**
+
+```
+function insertAtBeginning(head, data) {
+    let newNode = new DoublyNode(data);
+
+    if (head !== null) {
+        newNode.next = head;
+        head.prev = newNode;
+    }
+
+    return newNode;
+}
+```
+
+Time complexity: O(1).
+
+### **Doubly linked list deletion of a known node**
+
+```
+function deleteNode(node) {
+    if (node === null) return;
+
+    if (node.prev !== null) {
+        node.prev.next = node.next;
+    }
+
+    if (node.next !== null) {
+        node.next.prev = node.prev;
+    }
+}
+```
+
+This assumes you already have a valid reference to the node and separately update the list's head or tail if the removed node is one of them.
+
+Time complexity: O(1).
+
+### **Singly vs doubly linked lists**
+
+| Feature           | Singly                   | Doubly                   |
+| ----------------- | ------------------------ | ------------------------ |
+| References        | `next`                   | `prev`, `next`           |
+| Traversal         | Forward                  | Both directions          |
+| Memory            | Lower                    | Higher                   |
+| Delete known node | Often need previous node | O(1) with node reference |
+| Implementation    | Simpler                  | More complex             |
+
+Examples of real-world use:
+
+- Browser history.
+- Undo and redo operations.
+- Navigation between items.
+- LRU cache implementations.
+
+## **Linked-list interview questions and answers**
+
+**Q1. What is Floyd's cycle detection algorithm?**
+
+An algorithm that uses slow and fast pointers to detect a cycle in O(n) time and O(1) auxiliary space.
+
+**Q2. Why do we use a dummy node when merging sorted lists?**
+
+It avoids separate logic for creating the first result node and simplifies pointer updates.
+
+**Q3. Can we perform binary search on a linked list efficiently?**
+
+No. Binary search requires efficient access to the middle element. Finding the middle of a linked list takes O(n) traversal. For a standard linked list, binary search does not provide the usual O(log n) time.
+
+**Q4. What is the difference between a singly and doubly linked list?**
+
+A singly linked list supports forward traversal. A doubly linked list supports forward and backward traversal.
+
+**Q5. What is the time complexity of reversing a linked list?**
+
+O(n) time and O(1) auxiliary space using an iterative solution.
+
+**Q6. How do you find the cycle's starting node?**
+
+Detect a meeting point using slow and fast pointers. Reset one pointer to the head, then move both one step at a time. Their next meeting point is the cycle's start.
+
+**Q7. Why is deleting a known node O(1) in a doubly linked list?**
+
+Because the node contains references to both its previous and next nodes. We update those two neighboring links directly.
+
+## **More coding interview problems**
+
+These are additional questions worth knowing.
+
+| Level  | Problem                            | Main technique            |
+| ------ | ---------------------------------- | ------------------------- |
+| Easy   | Count nodes                        | Traversal                 |
+| Easy   | Search a value                     | Traversal                 |
+| Easy   | Remove duplicates from sorted list | Pointer manipulation      |
+| Medium | Find middle node                   | Slow and fast pointers    |
+| Medium | Nth node from end                  | Two pointers              |
+| Medium | Reverse linked list                | Three pointers            |
+| Medium | Merge two sorted lists             | Two pointers              |
+| Medium | Detect cycle                       | Floyd's algorithm         |
+| Medium | Find cycle starting node           | Floyd's algorithm         |
+| Medium | Check palindrome                   | Reverse second half       |
+| Hard   | Reverse nodes in groups of k       | Pointer manipulation      |
+| Hard   | Merge k sorted lists               | Heap / divide and conquer |
+| Hard   | Copy list with random pointer      | Hash map / interweaving   |
+| Hard   | Find intersection of two lists     | Two pointers              |
+
+**Remember:** You do not need to memorize every implementation. Understand how references change. That is the core skill behind linked-list problems.
+
+### **Circular linked list**
+
+In a normal singly linked list, the last node points to `null`.
+
+In a circular linked list, the last node points back to the first node.
+
+**Normal linked list**
+
+**10**
+
+**20**
+
+**30**
+
+null
+
+**Circular linked list**
+
+**10**
+
+**20**
+
+**30**
+
+10
+
+The last node points back to the first node.
+
+Example implementation:
+
+```
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+let first = new Node(10);
+let second = new Node(20);
+let third = new Node(30);
+
+first.next = second;
+second.next = third;
+third.next = first;
+```
+
+Notice:
+
+```
+third.next = first;
+```
+
+There is no `null` at the end.
+
+### **How do you traverse a circular linked list?**
+
+A normal linked list uses:
+
+```
+while (current !== null)
+```
+
+This condition never becomes false in a circular list.
+
+Instead, stop when you reach the starting node again.
+
+```
+function displayCircularList(head) {
+    if (head === null) return;
+
+    let current = head;
+
+    do {
+        console.log(current.data);
+        current = current.next;
+    } while (current !== head);
+}
+```
+
+Output:
+
+```
+10
+20
+30
+```
+
+Why use `do...while`?
+
+It processes the first node before checking whether the pointer has returned to the head.
+
+### **Applications**
+
+- Round-robin CPU scheduling.
+- Multiplayer turn rotation.
+- Repeated playlist navigation.
+- Circular task scheduling.
+
+### **Tail pointer optimization**
+
+Our earlier linked-list implementation maintained only:
+
+```
+this.head = null;
+```
+
+To insert at the end, we had to traverse the entire list.
+
+Time complexity: O(n).
+
+We can maintain another reference called `tail`.
+
+```
+this.head = null;
+this.tail = null;
+```
+
+Now the tail always points to the last node.
+
+head
+
+tail
+
+**10**
+
+next
+
+**20**
+
+next
+
+**30**
+
+next: null
+
+### **Complete implementation**
+
+```
+class Node {
+    constructor(data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+class LinkedList {
+    constructor() {
+        this.head = null;
+        this.tail = null;
+        this.size = 0;
+    }
+
+    insertAtBeginning(data) {
+        let newNode = new Node(data);
+
+        if (this.head === null) {
+            this.head = newNode;
+            this.tail = newNode;
+        } else {
+            newNode.next = this.head;
+            this.head = newNode;
+        }
+
+        this.size++;
+    }
+
+    insertAtEnd(data) {
+        let newNode = new Node(data);
+
+        if (this.head === null) {
+            this.head = newNode;
+            this.tail = newNode;
+        } else {
+            this.tail.next = newNode;
+            this.tail = newNode;
+        }
+
+        this.size++;
+    }
+
+    deleteFromBeginning() {
+        if (this.head === null) return null;
+
+        let deletedValue = this.head.data;
+        this.head = this.head.next;
+
+        if (this.head === null) {
+            this.tail = null;
+        }
+
+        this.size--;
+        return deletedValue;
+    }
+
+    display() {
+        let current = this.head;
+        let result = [];
+
+        while (current !== null) {
+            result.push(current.data);
+            current = current.next;
+        }
+
+        console.log(result.join(" → "));
+    }
+}
+```
+
+Try it:
+
+```
+let list = new LinkedList();
+
+list.insertAtEnd(10);
+list.insertAtEnd(20);
+list.insertAtEnd(30);
+
+list.display();
+
+console.log(list.head.data);
+console.log(list.tail.data);
+console.log(list.size);
+```
+
+Output:
+
+```
+10 → 20 → 30
+10
+30
+3
+```
+
+### **Complexity comparison**
+
+| Operation           | Without tail | With tail |
+| ------------------- | ------------ | --------- |
+| Insert at beginning | O(1)         | O(1)      |
+| Insert at end       | O(n)         | O(1)      |
+| Delete at beginning | O(1)         | O(1)      |
+| Search              | O(n)         | O(n)      |
+| Delete at end       | O(n)         | O(n)      |
+
+A tail pointer makes insertion at the end faster. It does not make deletion at the end O(1) in a singly linked list because we still need to find the node before the tail.
+
+### **Common linked-list mistakes**
+
+These mistakes often appear in coding interviews.
+
+**Mistake 1: Losing the remaining list**
+
+Incorrect:
+
+```
+current.next = previous;
+current = current.next;
+```
+
+You overwrite the original next reference before saving it.
+
+Correct:
+
+```
+let nextNode = current.next;
+
+current.next = previous;
+
+previous = current;
+current = nextNode;
+```
+
+**Mistake 2: Forgetting the empty-list condition**
+
+Always consider:
+
+```
+if (head === null)
+```
+
+**Mistake 3: Forgetting the one-node condition**
+
+For example, when deleting the last node, you must update both head and tail if the list becomes empty.
+
+**Mistake 4: Comparing node values instead of references**
+
+For cycle detection:
+
+```
+slow === fast
+```
+
+Correct.
+
+```
+slow.data === fast.data
+```
+
+Incorrect. Different nodes can contain identical values.
+
+**Mistake 5: Creating an infinite loop**
+
+Circular lists need a stopping condition based on returning to the starting node, not `null`.
+
+## **Test your understanding**
+
+**1. What is the time complexity of inserting a node at the end when a tail pointer is maintained?**
+
+O(1)
+
+O(n)
+
+O(log n)
+
+O(n²)
+
+**2. What does the last node point to in a circular linked list?**
+
+null
+
+The previous node
+
+The first node
+
+A new node
+
+**3. Why do we save current.next before reversing a linked list?**
+
+To count nodes
+
+To avoid losing the remaining list
+
+To sort the list
+
+To find the tail
+
+**4. Which condition correctly detects a meeting in Floyd's cycle algorithm?**
+
+slow\.data === fast.data
+
+slow === fast
+
+slow\.next === null
+
+fast === head
+
+**5. What is the time complexity of deleting the last node in a singly linked list with a tail pointer?**
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n²)
+
+## **Test your understanding answers**
+
+1\. What is the time complexity of inserting a node at the end when a tail pointer is maintained?
+
+Answer: O(1)
+
+The tail pointer already references the last node. We attach the new node directly and update the tail.
+
+2\. What does the last node point to in a circular linked list?
+
+Answer: The first node.
+
+The last node points back to the head instead of `null`.
+
+3\. Why do we save `current.next` before reversing a linked list?
+
+Answer: To avoid losing the remaining list.
+
+We save the next node before changing the current node's link.
+
+4\. Which condition correctly detects a meeting in Floyd's cycle algorithm?
+
+Answer: `slow === fast`
+
+We compare node references, not their data. Two different nodes might contain the same value.
+
+5\. What is the time complexity of deleting the last node in a singly linked list with a tail pointer?
+
+Answer: O(n)
+
+The tail identifies the last node, but we still need to traverse from the head to find the node before it.
