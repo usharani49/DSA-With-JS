@@ -17352,3 +17352,635 @@ Complexity:
 - Auxiliary space: O(1).
 
 This solution preserves the relative order of non-zero elements.
+
+## **Inserting an element without&#x20;**`splice()`
+
+Suppose you have:
+
+```
+let arr = [10, 20, 30, 40];
+```
+
+You want to insert `25` at index `2`.
+
+Expected result:
+
+```
+[10, 20, 25, 30, 40]
+```
+
+How do you make space?
+
+You shift existing elements one position to the right, starting from the end.
+
+**Before insertion**
+
+**10**
+
+Index 0
+
+**20**
+
+Index 1
+
+**30**
+
+Index 2
+
+**40**
+
+Index 3
+
+**After shifting**
+
+**10**
+
+Index 0
+
+**20**
+
+Index 1
+
+**30**
+
+Index 2
+
+**30**
+
+Index 3
+
+**40**
+
+Index 4
+
+Index 2 is now available for the new value.
+
+**After insertion**
+
+**10**
+
+Index 0
+
+**20**
+
+Index 1
+
+**25**
+
+Index 2
+
+**30**
+
+Index 3
+
+**40**
+
+Index 4
+
+### **JavaScript implementation**
+
+```
+function insertAtIndex(arr, index, value) {
+    if (index < 0 || index > arr.length) {
+        return arr;
+    }
+
+    for (let i = arr.length - 1; i >= index; i--) {
+        arr[i + 1] = arr[i];
+    }
+
+    arr[index] = value;
+
+    return arr;
+}
+
+let numbers = [10, 20, 30, 40];
+
+console.log(insertAtIndex(numbers, 2, 25));
+```
+
+Output:
+
+```
+[10, 20, 25, 30, 40]
+```
+
+### **Dry run**
+
+Initially:
+
+```
+[10, 20, 30, 40]
+```
+
+The loop starts at the last index, 3.
+
+| Iteration | Operation         | Array                |
+| --------- | ----------------- | -------------------- |
+| 1         | `arr[4] = arr[3]` | [10, 20, 30, 40, 40] |
+| 2         | `arr[3] = arr[2]` | [10, 20, 30, 30, 40] |
+| 3         | `arr[2] = arr[1]` | [10, 20, 20, 30, 40] |
+| 4         | Stop              | Index 2 reached      |
+
+Then:
+
+```
+arr[2] = 25;
+```
+
+Final array:
+
+```
+[10, 20, 25, 30, 40]
+```
+
+Why do we start from the end?
+
+If we started from the beginning, we would overwrite elements before moving them.
+
+For example:
+
+```
+arr[2] = arr[1];
+arr[3] = arr[2];
+```
+
+After the first operation, the original value at index 2 is lost. The second operation copies the overwritten value instead of the original one.
+
+### **Complexity**
+
+| Case                | Time |
+| ------------------- | ---- |
+| Insert at beginning | O(n) |
+| Insert in middle    | O(n) |
+| Insert at end       | O(1) |
+
+Auxiliary space: O(1).
+
+This implementation assumes the array has enough capacity to accept another element. JavaScript handles its dynamic array storage internally.
+
+## **Deleting an element without&#x20;**`splice()`
+
+Suppose you have:
+
+```
+let arr = [10, 20, 30, 40, 50];
+```
+
+Delete the element at index 2.
+
+Expected result:
+
+```
+[10, 20, 40, 50]
+```
+
+How?
+
+Shift every element after index 2 one position to the left.
+
+### **JavaScript implementation**
+
+```
+function deleteAtIndex(arr, index) {
+    if (index < 0 || index >= arr.length) {
+        return arr;
+    }
+
+    for (let i = index; i < arr.length - 1; i++) {
+        arr[i] = arr[i + 1];
+    }
+
+    arr.length--;
+
+    return arr;
+}
+
+let numbers = [10, 20, 30, 40, 50];
+
+console.log(deleteAtIndex(numbers, 2));
+```
+
+Output:
+
+```
+[10, 20, 40, 50]
+```
+
+### **Dry run**
+
+Initially:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+| Iteration | Operation         | Array                |
+| --------- | ----------------- | -------------------- |
+| 1         | `arr[2] = arr[3]` | [10, 20, 40, 40, 50] |
+| 2         | `arr[3] = arr[4]` | [10, 20, 40, 50, 50] |
+| 3         | Stop              | -                    |
+
+Finally:
+
+```
+arr.length--;
+```
+
+The length changes from 5 to 4.
+
+Final array:
+
+```
+[10, 20, 40, 50]
+```
+
+Why do we need `arr.length--`?
+
+Shifting changes the values at existing indexes. It does not automatically remove the final duplicate position.
+
+### **Complexity**
+
+- Delete from beginning: O(n).
+- Delete from middle: O(n).
+- Delete from end: O(1).
+- Auxiliary space: O(1).
+
+## **Static arrays vs dynamic arrays**
+
+This is a common data structures interview topic.
+
+### **Static array**
+
+A static array has a fixed size.
+
+Example in C:
+
+```
+int numbers[5];
+```
+
+You allocate space for five integers.
+
+You cannot increase the array's allocated size directly.
+
+### **Dynamic array**
+
+A dynamic array grows when you add more elements.
+
+JavaScript arrays support dynamic growth.
+
+```
+let numbers = [10, 20];
+
+numbers.push(30);
+numbers.push(40);
+numbers.push(50);
+
+console.log(numbers);
+```
+
+Output:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+You do not manually allocate or resize its storage.
+
+### **How dynamic arrays grow**
+
+A typical dynamic array implementation maintains:
+
+- Size: number of elements currently stored.
+- Capacity: number of elements it has room to store.
+
+Suppose its capacity is 4.
+
+**Initial capacity: 4**
+
+**10**
+
+**20**
+
+**30**
+
+**40**
+
+Size = 4, Capacity = 4
+
+**After adding another element**
+
+**10**
+
+**20**
+
+**30**
+
+**40**
+
+**50**
+
+**-**
+
+**-**
+
+**-**
+
+Illustrative resizing: capacity grows to 8. The actual growth policy depends on the implementation.
+
+When capacity becomes full, a typical dynamic array:
+
+1. Allocates a larger storage area.
+2. Copies existing elements.
+3. Adds the new element.
+4. Releases the old storage when appropriate.
+
+This resizing operation takes O(n) time.
+
+However, adding an element with `push()` has amortized O(1) time.
+
+### **What does amortized O(1) mean?**
+
+It means that although some individual insertions take O(n) due to resizing, the average cost per insertion over a long sequence of insertions is O(1).
+
+Example:
+
+| Insertion | Possible operation        | Cost |
+| --------- | ------------------------- | ---- |
+| 1         | Add element               | O(1) |
+| 2         | Add element               | O(1) |
+| 3         | Add element               | O(1) |
+| 4         | Add element               | O(1) |
+| 5         | Resize and copy, then add | O(n) |
+
+The expensive resize does not happen on every insertion.
+
+This is why dynamic arrays offer efficient insertion at the end.
+
+## **Important array edge cases**
+
+Interviewers often test whether your solution handles unusual inputs.
+
+| Input           | What to consider   |
+| --------------- | ------------------ |
+| `[]`            | Empty array        |
+| `[10]`          | Single element     |
+| `[5, 5, 5]`     | All elements equal |
+| `[-5, -10, -2]` | Negative numbers   |
+| `[0, 0, 0]`     | All zeros          |
+| `[1, 2, 3, 4]`  | Already sorted     |
+| `[4, 3, 2, 1]`  | Reverse sorted     |
+| `[1, 2, 2, 3]`  | Duplicate elements |
+
+You should also consider:
+
+- Invalid indexes.
+- Target not found.
+- Repeated target values.
+- Whether the function modifies the original array.
+- Whether the array contains only numbers or mixed data types.
+
+## **Interview questions with answers**
+
+**Q1. Why does insertion at index 0 take O(n)?**
+
+Because all existing elements need to shift one position to the right.
+
+**Q2. Why does deletion at the last index take O(1)?**
+
+No remaining elements need to shift. We only reduce the array length.
+
+**Q3. What is the difference between size and capacity?**
+
+- Size is the number of elements currently stored.
+- Capacity is the number of elements the allocated storage can hold.
+
+**Q4. Why is&#x20;**`push()`**&#x20;amortized O(1), rather than always O(1)?**
+
+Occasional resizing requires copying existing elements, which takes O(n). Across many insertions, the average cost per insertion remains O(1).
+
+**Q5. Are JavaScript arrays fixed-size?**
+
+No. JavaScript arrays support dynamic growth and shrinking.
+
+**Q6. Does&#x20;**`delete arr[2]`**&#x20;remove an element and reduce the array length?**
+
+No.
+
+```
+let arr = [10, 20, 30, 40];
+
+delete arr[2];
+
+console.log(arr);
+console.log(arr.length);
+```
+
+Output:
+
+```
+[10, 20, empty, 40]
+4
+```
+
+The array has a hole at index 2. Its length remains 4.
+
+Use `splice()` or manual shifting when you want to remove an element and close the gap.
+
+## **Coding interview problems with answers**
+
+### **Problem 1: Remove all occurrences of a given value**
+
+Input:
+
+```
+arr = [3, 2, 2, 3, 4, 2]
+value = 2
+```
+
+Output:
+
+```
+[3, 3, 4]
+```
+
+Optimized solution using two pointers:
+
+```
+function removeElement(arr, value) {
+    let position = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] !== value) {
+            arr[position] = arr[i];
+            position++;
+        }
+    }
+
+    arr.length = position;
+
+    return arr;
+}
+
+console.log(removeElement([3, 2, 2, 3, 4, 2], 2));
+```
+
+Explanation:
+
+- `i` examines every element.
+- `position` tracks where the next retained element belongs.
+- When an element is not equal to `value`, copy it to `position`.
+- Finally, reduce the array length.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+### **Problem 2: Check whether an array is sorted**
+
+Assume ascending order.
+
+Input:
+
+```
+[10, 20, 30, 40]
+```
+
+Output:
+
+```
+true
+```
+
+Solution:
+
+```
+function isSorted(arr) {
+    for (let i = 1; i < arr.length; i++) {
+        if (arr[i] < arr[i - 1]) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+console.log(isSorted([10, 20, 30, 40]));
+console.log(isSorted([10, 30, 20, 40]));
+```
+
+Output:
+
+```
+true
+false
+```
+
+Why start at index 1?
+
+We compare each element with its previous element. Index 0 has no previous element.
+
+Complexity:
+
+- Best: O(1), if the first comparison fails.
+- Worst: O(n).
+- Auxiliary space: O(1).
+
+An empty or single-element array is considered sorted.
+
+### **Problem 3: Rotate an array to the right by one position**
+
+Input:
+
+```
+[1, 2, 3, 4, 5]
+```
+
+Output:
+
+```
+[5, 1, 2, 3, 4]
+```
+
+Solution:
+
+```
+function rotateRightByOne(arr) {
+    if (arr.length === 0) {
+        return arr;
+    }
+
+    let last = arr[arr.length - 1];
+
+    for (let i = arr.length - 1; i > 0; i--) {
+        arr[i] = arr[i - 1];
+    }
+
+    arr[0] = last;
+
+    return arr;
+}
+
+console.log(rotateRightByOne([1, 2, 3, 4, 5]));
+```
+
+Dry run:
+
+1. Save the last element, `5`.
+2. Move `4` to index 4.
+3. Move `3` to index 3.
+4. Move `2` to index 2.
+5. Move `1` to index 1.
+6. Put `5` at index 0.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Additional interview follow-ups**
+
+| Question                                   | Answer                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| Is array insertion always O(n)?            | No. Adding at the end is amortized O(1).                          |
+| Is array deletion always O(n)?             | No. Removing the last element is O(1).                            |
+| Does `slice()` change the original array?  | No.                                                               |
+| Does `splice()` change the original array? | Yes.                                                              |
+| Does `delete` reduce array length?         | No.                                                               |
+| What is amortized analysis?                | Analysis of average operation cost over a sequence of operations. |
+| Can JavaScript arrays store mixed types?   | Yes.                                                              |
+| Are JavaScript array indexes zero-based?   | Yes.                                                              |
+
+## **Check your understanding**
+
+**1. You insert an element at index 0 in an array containing n elements. What is the time complexity?**
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n²)
+
+**2. What does delete arr[1] do?**
+
+Removes the element and reduces length
+
+Creates a hole and keeps the length unchanged
+
+Shifts all elements left
+
+Deletes the entire array
+
+**3. Why is push() amortized O(1)?**
+
+It never resizes
+
+Every insertion copies all elements
+
+Occasional expensive resizing is spread across many insertions
+
+It uses binary search
