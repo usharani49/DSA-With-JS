@@ -34384,3 +34384,617 @@ Answer: To prevent duplicate queue entries and repeated processing.
 **Q8. What is a monotonic deque?**
 
 Answer: A deque that maintains elements in increasing or decreasing order. Sliding Window Maximum uses a decreasing deque.
+
+## **Queue Part 23: Implement a Priority Queue Using a Binary Heap**
+
+You have learned what a priority queue and a heap are. Now let's implement one.
+
+A priority queue removes elements according to priority, not insertion order.
+
+We'll build a Min Priority Queue using a Min Heap.
+
+### **Understand a Min Heap**
+
+A Min Heap is a complete binary tree where every parent is smaller than or equal to its children.
+
+Example:
+
+```
+          5
+        /   \
+       10    8
+      / \   /
+     20 15 12
+```
+
+The smallest element is always at the root.
+
+A heap is usually stored in an array:
+
+```
+[5, 10, 8, 20, 15, 12]
+```
+
+For an element at index `i`, using zero-based indexing:
+
+- Parent: `Math.floor((i - 1) / 2)`
+- Left child: `2 * i + 1`
+- Right child: `2 * i + 2`
+
+### **Operations and complexity**
+
+| Operation              | Time     |
+| ---------------------- | -------- |
+| Insert                 | O(log n) |
+| Remove minimum         | O(log n) |
+| Peek minimum           | O(1)     |
+| Check empty            | O(1)     |
+| Search arbitrary value | O(n)     |
+
+### **Insert operation**
+
+Suppose the heap is:
+
+```
+[5, 10, 8, 20, 15]
+```
+
+Insert `3`.
+
+Step 1. Add it to the end.
+
+```
+[5, 10, 8, 20, 15, 3]
+```
+
+Step 2. Compare it with its parent.
+
+Its parent is `8`.
+
+Since `3 < 8`, swap them.
+
+```
+[5, 10, 3, 20, 15, 8]
+```
+
+Step 3. Compare `3` with its new parent, `5`.
+
+Since `3 < 5`, swap again.
+
+```
+[3, 10, 5, 20, 15, 8]
+```
+
+The heap property is restored.
+
+This process is called heapify up, or sift up.
+
+### **Remove minimum operation**
+
+Start with:
+
+```
+[3, 10, 5, 20, 15, 8]
+```
+
+We need to remove the minimum, which is `3`.
+
+Step 1. Save the root value.
+
+```
+Removed = 3
+```
+
+Step 2. Move the last element to the root.
+
+```
+[8, 10, 5, 20, 15]
+```
+
+Step 3. Compare `8` with its children, `10` and `5`.
+
+The smaller child is `5`. Swap them.
+
+```
+[5, 10, 8, 20, 15]
+```
+
+The heap property is restored.
+
+This process is called heapify down, or sift down.
+
+### **Complete JavaScript implementation**
+
+```
+
+class MinHeap {
+    constructor() {
+        this.heap = [];
+    }
+
+    // Return parent index
+    parent(i) {
+        return Math.floor((i - 1) / 2);
+    }
+
+    // Return left child index
+    left(i) {
+        return 2 * i + 1;
+    }
+
+    // Return right child index
+    right(i) {
+        return 2 * i + 2;
+    }
+
+    // Swap two elements
+    swap(i, j) {
+        [this.heap[i], this.heap[j]] =
+            [this.heap[j], this.heap[i]];
+    }
+
+    // Insert a value
+    insert(value) {
+        this.heap.push(value);
+
+        let current = this.heap.length - 1;
+
+        // Heapify up
+        while (
+            current > 0 &&
+            this.heap[current] < this.heap[this.parent(current)]
+        ) {
+            const parentIndex = this.parent(current);
+
+            this.swap(current, parentIndex);
+            current = parentIndex;
+        }
+    }
+
+    // Return minimum without removing it
+    peek() {
+        if (this.heap.length === 0) {
+            return null;
+        }
+
+        return this.heap[0];
+    }
+
+    // Remove minimum
+    extractMin() {
+        if (this.heap.length === 0) {
+            return null;
+        }
+
+        if (this.heap.length === 1) {
+            return this.heap.pop();
+        }
+
+        const minimum = this.heap[0];
+
+        this.heap[0] = this.heap.pop();
+
+        // Heapify down
+        let current = 0;
+
+        while (true) {
+            const leftIndex = this.left(current);
+            const rightIndex = this.right(current);
+
+            let smallest = current;
+
+            if (
+                leftIndex < this.heap.length &&
+                this.heap[leftIndex] < this.heap[smallest]
+            ) {
+                smallest = leftIndex;
+            }
+
+            if (
+                rightIndex < this.heap.length &&
+                this.heap[rightIndex] < this.heap[smallest]
+            ) {
+                smallest = rightIndex;
+            }
+
+            if (smallest === current) {
+                break;
+            }
+
+            this.swap(current, smallest);
+            current = smallest;
+        }
+
+        return minimum;
+    }
+
+    isEmpty() {
+        return this.heap.length === 0;
+    }
+
+    size() {
+        return this.heap.length;
+    }
+}
+
+// Test
+const minHeap = new MinHeap();
+
+minHeap.insert(10);
+minHeap.insert(5);
+minHeap.insert(20);
+minHeap.insert(3);
+minHeap.insert(8);
+
+console.log(minHeap.heap);
+console.log(minHeap.peek());       // 3
+console.log(minHeap.extractMin()); // 3
+console.log(minHeap.extractMin()); // 5
+console.log(minHeap.heap);
+
+```
+
+Output:
+
+```
+[3, 5, 8, 10, 20]
+3
+3
+5
+[8, 10, 20]
+```
+
+The exact internal heap arrangement depends on insertion order, but it must always satisfy the Min Heap property.
+
+### **Understand the most important code**
+
+**Why do we insert at the end?**
+
+A heap must remain a complete binary tree. Adding a new element at the end preserves its shape. We then move it upward until the heap property is restored.
+
+**Why do we remove the root?**
+
+The root always contains the minimum value in a Min Heap. Therefore, removing the root gives us the highest-priority element.
+
+**Why do we compare both children during heapify down?**
+
+We must swap with the smaller child. Otherwise, the parent might become larger than one of its children, violating the Min Heap property.
+
+**Why is insertion O(log n)?**
+
+A complete binary tree with `n` elements has height approximately `log₂ n`. An inserted element moves upward by at most the tree height.
+
+**Why is extraction O(log n)?**
+
+The replacement root moves downward by at most the tree height.
+
+### **Min Heap versus Max Heap**
+
+| Operation   | Min Heap          | Max Heap          |
+| ----------- | ----------------- | ----------------- |
+| Root        | Minimum           | Maximum           |
+| Parent rule | Parent ≤ children | Parent ≥ children |
+| Insert      | O(log n)          | O(log n)          |
+| Remove root | O(log n)          | O(log n)          |
+| Peek        | O(1)              | O(1)              |
+
+To convert the implementation into a Max Heap, reverse the comparisons:
+
+```
+this.heap[current] > this.heap[parentIndex]
+```
+
+And during heapify down, select the largest child instead of the smallest.
+
+### **Verify the implementation's dry run**
+
+For the exact insertion sequence in the code:
+
+```
+insert(10);
+insert(5);
+insert(20);
+insert(3);
+insert(8);
+```
+
+The heap becomes:
+
+```
+[3, 5, 20, 10, 8]
+```
+
+Then:
+
+| Operation              | Returned value | Heap                |
+| ---------------------- | -------------- | ------------------- |
+| Insert 10, 5, 20, 3, 8 |                | `[3, 5, 20, 10, 8]` |
+| Peek                   | 3              | `[3, 5, 20, 10, 8]` |
+| Extract minimum        | 3              | `[5, 8, 20, 10]`    |
+| Extract minimum        | 5              | `[8, 10, 20]`       |
+
+The correct console output is:
+
+```
+[3, 5, 20, 10, 8]
+3
+3
+5
+[8, 10, 20]
+```
+
+### **Interview questions with answers**
+
+**Q1. Is a heap a sorted array?**
+
+Answer: No. A heap only guarantees the parent-child ordering rule. It does not guarantee that all elements are sorted.
+
+**Q2. How do you find an arbitrary value in a heap?**
+
+Answer: Search through the array. The worst-case time complexity is `O(n)` because the heap property does not tell us which subtree contains an arbitrary value.
+
+**Q3. What is heapify up?**
+
+Answer: After insertion, compare the new element with its parent. Swap while the new element violates the heap property. Continue until the root or a valid position is reached.
+
+**Q4. What is heapify down?**
+
+Answer: After removing the root, move the last element to the root. Compare it with its children and swap with the appropriate child until the heap property is restored.
+
+**Q5. What is the difference between a heap and a binary search tree?**
+
+Answer:
+
+- A heap maintains parent-child priority ordering.
+- A binary search tree maintains left-subtree values smaller than the node and right-subtree values larger than the node, under the usual unique-key rule.
+- A heap gives O(1) access to its minimum or maximum. A balanced BST supports ordered searching in O(log n).
+
+**Q6. What is the complexity of building a heap from an existing array?**
+
+Answer: `O(n)` using bottom-up heap construction. Inserting each element individually takes `O(n log n)` in the worst case.
+
+## **Queue Part 24: Common Heap Interview Problems**
+
+### **Problem 1: Find the Kth Largest Element**
+
+Given an array, find the Kth largest element.
+
+Example:
+
+```
+nums = [3, 2, 1, 5, 6, 4];
+k = 2;
+```
+
+Output:
+
+```
+5
+```
+
+Sorted descending:
+
+```
+[6, 5, 4, 3, 2, 1]
+```
+
+The second-largest element is `5`.
+
+#### **Brute force approach**
+
+Sort the array in descending order.
+
+```
+function findKthLargest(nums, k) {
+    nums.sort((a, b) => b - a);
+    return nums[k - 1];
+}
+```
+
+- Time: `O(n log n)`
+- Auxiliary space: Depends on the sorting implementation.
+
+#### **Optimized approach using Min Heap**
+
+Maintain a Min Heap containing only the largest `k` elements.
+
+Steps:
+
+1. Insert each number into the Min Heap.
+2. If heap size exceeds `k`, remove the minimum.
+3. After processing all numbers, the heap contains the largest `k` elements.
+4. The root is the Kth largest element.
+
+```
+function findKthLargest(nums, k) {
+    const heap = new MinHeap();
+
+    for (const num of nums) {
+        heap.insert(num);
+
+        if (heap.size() > k) {
+            heap.extractMin();
+        }
+    }
+
+    return heap.peek();
+}
+
+console.log(
+    findKthLargest([3, 2, 1, 5, 6, 4], 2)
+); // 5
+```
+
+Here, `MinHeap` is the class implemented in Part 23.
+
+Complexity:
+
+- Time: `O(n log k)`.
+- Auxiliary space: `O(k)`.
+
+This is useful when `k` is much smaller than `n`.
+
+### **Problem 2: Find the K Most Frequent Elements**
+
+Given an array, return the `k` most frequent elements.
+
+Example:
+
+```
+nums = [1, 1, 1, 2, 2, 3];
+k = 2;
+```
+
+Output:
+
+```
+[1, 2]
+```
+
+#### **Approach**
+
+1. Count the frequency of each number using a Map.
+2. Insert `[number, frequency]` pairs into a Min Heap.
+3. Keep only `k` elements.
+4. Extract the remaining elements.
+
+For this problem, we need a heap ordered by frequency. Here is a complete implementation using a custom Min Heap.
+
+```
+
+function topKFrequent(nums, k) {
+    const frequency = new Map();
+
+    for (const num of nums) {
+        frequency.set(
+            num,
+            (frequency.get(num) || 0) + 1
+        );
+    }
+
+    // Min Heap of [number, frequency]
+    const heap = [];
+
+    function push(item) {
+        heap.push(item);
+
+        let i = heap.length - 1;
+
+        while (i > 0) {
+            const p = Math.floor((i - 1) / 2);
+
+            if (heap[p][1] <= heap[i][1]) {
+                break;
+            }
+
+            [heap[p], heap[i]] = [heap[i], heap[p]];
+            i = p;
+        }
+    }
+
+    function pop() {
+        if (heap.length === 0) return null;
+
+        const result = heap[0];
+        const last = heap.pop();
+
+        if (heap.length > 0) {
+            heap[0] = last;
+
+            let i = 0;
+
+            while (true) {
+                const left = 2 * i + 1;
+                const right = 2 * i + 2;
+                let smallest = i;
+
+                if (
+                    left < heap.length &&
+                    heap[left][1] < heap[smallest][1]
+                ) {
+                    smallest = left;
+                }
+
+                if (
+                    right < heap.length &&
+                    heap[right][1] < heap[smallest][1]
+                ) {
+                    smallest = right;
+                }
+
+                if (smallest === i) break;
+
+                [heap[i], heap[smallest]] =
+                    [heap[smallest], heap[i]];
+
+                i = smallest;
+            }
+        }
+
+        return result;
+    }
+
+    for (const [num, count] of frequency) {
+        push([num, count]);
+
+        if (heap.length > k) {
+            pop();
+        }
+    }
+
+    return heap.map(item => item[0]);
+}
+
+console.log(
+    topKFrequent([1, 1, 1, 2, 2, 3], 2)
+); // [1, 2]
+
+```
+
+Complexity:
+
+Let `n` be the number of array elements and `m` the number of distinct elements.
+
+- Frequency counting: `O(n)`.
+- Heap operations: `O(m log k)`.
+- Auxiliary space: `O(m + k)`.
+
+The output order is not guaranteed to be sorted by frequency.
+
+### **Problem 3: Merge K Sorted Arrays**
+
+Given multiple sorted arrays, merge them into one sorted array.
+
+Example:
+
+```
+[
+    [1, 4, 7],
+    [2, 5, 8],
+    [3, 6, 9]
+]
+```
+
+Output:
+
+```
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
+A Min Heap helps us repeatedly select the smallest available element.
+
+Approach:
+
+1. Insert the first element of every array into the heap.
+2. Extract the minimum.
+3. Add it to the result.
+4. Insert the next element from the array that supplied the minimum.
+5. Repeat until the heap is empty.
+
+Complexity:
+
+- Let `N` be the total number of elements and `K` the number of arrays.
+- Time: `O(N log K)`.
+- Auxiliary space: `O(K)` for the heap, excluding output.
+
+This pattern is useful in external sorting, merging data streams and combining sorted datasets.
