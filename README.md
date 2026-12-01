@@ -9884,3 +9884,158 @@ function count(n) {
 5. Yes. Ω(1) is a valid but loose lower bound.
 
 The important point: a function with tight bound Θ(n) also satisfies O(n²) and Ω(1). But those are not its tight bounds.
+
+## **Mixed complexity analysis**
+
+### **Problem 1. Nested loops with different limits**
+
+```
+function example(n) {
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < i; j++) {
+      console.log(i, j);
+    }
+  }
+}
+```
+
+How many times does the inner statement execute?
+
+- When `i = 0`, it runs 0 times.
+- When `i = 1`, it runs 1 time.
+- When `i = 2`, it runs 2 times.
+- When `i = 3`, it runs 3 times.
+
+Total operations:
+
+0+1+2+...+(n-1)
+
+Using the sum formula:
+
+(n * (n-1)) /2
+
+Ignore constants and lower-order terms.
+
+Time: Θ(n²)
+
+Auxiliary space: Θ(1). Only two loop variables are used.
+
+### **Problem 2. Nested loops with independent limits**
+
+```
+function example(n, k) {
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < k; j++) {
+      console.log(i, j);
+    }
+  }
+}
+```
+
+- Outer loop: `n` iterations.
+- Inner loop: `k` iterations per outer iteration.
+
+T(n,k)=n * k 
+
+Time: Θ(nk)
+
+Auxiliary space: Θ(1).
+
+Do not simplify this to O(n²). We do not know whether `n` and `k` are equal.
+
+### **Problem 3. Nested loops with a changing variable**
+
+```
+function example(n) {
+  for (let i = 1; i < n; i *= 2) {
+    for (let j = 0; j < i; j++) {
+      console.log(i, j);
+    }
+  }
+}
+```
+
+The outer loop takes approximately:
+
+log_2 n
+
+But the inner loop does not run `n` times every time.
+
+Its iteration counts are:
+
+1+2+4+8+...+n
+
+This geometric series totals less than (2n).
+
+Time: Θ(n)
+
+Auxiliary space: Θ(1).
+
+This is an important distinction. Do not automatically multiply the maximum outer and inner iteration counts.
+
+### **Problem 4. Creating and returning an array**
+
+```
+function createArray(n) {
+  const result = [];
+
+  for (let i = 0; i < n; i++) {
+    result.push(i);
+  }
+
+  return result;
+}
+```
+
+- Loop runs `n` times.
+- Each `push()` takes amortized O(1).
+- The result stores `n` elements.
+
+Time: Θ(n).
+
+Auxiliary space: Θ(1), excluding the returned array.
+
+Output space: Θ(n).
+
+Total space: Θ(n).
+
+### **Problem 5. Using&#x20;**`filter()`**&#x20;and&#x20;**`includes()`
+
+```
+function commonElements(arr1, arr2) {
+  return arr1.filter(item => arr2.includes(item));
+}
+```
+
+Assume:
+
+- `arr1` contains `n` elements.
+- `arr2` contains `k` elements.
+
+Analysis:
+
+- `filter()` visits all `n` elements.
+- Each `includes()` takes up to O(k).
+- `filter()` creates a result array of up to `n` elements.
+
+Time complexity:
+
+Theta(nk)
+
+Auxiliary space excluding output: Θ(1) for this callback.
+
+Output space: O(n).
+
+Total space: O(n).
+
+A Set-based solution improves the expected time to O(n+k), with O(k) extra space.
+
+## **Your next five interview questions**
+
+Study these carefully. We will solve them step by step.
+
+1. An outer loop runs `n` times. An inner loop runs `n/2` times. What is the time complexity?
+2. A loop starts at `n` and repeatedly divides `i` by 3 until `i` becomes 1. What is its time complexity?
+3. A function creates two arrays, one of size `n` and another of size `k`. What is the total space complexity?
+4. A recursive function makes two recursive calls, each with input size `n/2`, and performs O(1) work outside those calls. Find its time complexity.
+5. A function uses `arr.includes()` inside a loop that runs `n` times. The array contains `n` elements. Find the worst-case time complexity.
