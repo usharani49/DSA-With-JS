@@ -27484,3 +27484,812 @@ Binary search repeatedly eliminates half of a sorted search space. It uses the d
 | Evaluate RPN                      | O(n)               | O(n)               |
 | Largest Rectangle                 | O(n)               | O(n)               |
 | Trapping Rain Water, two pointers | O(n)               | O(1)               |
+
+# **Queues**
+
+## **Part 1: Queue fundamentals**
+
+### **What is a Queue?**
+
+A Queue is a linear data structure that follows FIFO.
+
+FIFO means First In, First Out.
+
+The element inserted first is removed first.
+
+Think of a queue at a ticket counter:
+
+- The first person to arrive gets served first.
+- The next person waits behind them.
+- New people join at the back.
+- People leave from the front.
+
+
+Example:
+
+```
+Queue: [10, 20, 30]
+
+Front = 10
+Rear  = 30
+```
+
+If we remove an element, `10` leaves first.
+
+```
+Queue: [20, 30]
+```
+
+### **Important Queue Operations**
+
+| Operation    | Meaning                          |
+| ------------ | -------------------------------- |
+| Enqueue      | Insert an element at the rear    |
+| Dequeue      | Remove an element from the front |
+| Front / Peek | View the front element           |
+| Rear         | View the last element            |
+| isEmpty      | Check whether queue is empty     |
+| Size         | Return number of elements        |
+
+Let's understand each operation.
+
+**Enqueue**
+
+Adds a new element at the rear.
+
+```
+Queue = [10, 20]
+
+enqueue(30)
+
+Queue = [10, 20, 30]
+```
+
+**Dequeue**
+
+Removes the front element.
+
+```
+Queue = [10, 20, 30]
+
+dequeue()
+
+Queue = [20, 30]
+```
+
+**Peek**
+
+Returns the front element without removing it.
+
+```
+Queue = [20, 30]
+
+peek() // 20
+
+Queue = [20, 30]
+```
+
+**isEmpty**
+
+Returns `true` if the queue contains no elements.
+
+```
+Queue = []
+
+isEmpty() // true
+```
+
+### **Stack vs Queue**
+
+**Stack**
+
+LIFO
+
+Last inserted element leaves first.
+
+**Queue**
+
+FIFO
+
+First inserted element leaves first.
+
+| Feature    | Stack          | Queue           |
+| ---------- | -------------- | --------------- |
+| Principle  | LIFO           | FIFO            |
+| Insert     | Push           | Enqueue         |
+| Remove     | Pop            | Dequeue         |
+| Access     | Top            | Front           |
+| Common use | Function calls | Task scheduling |
+
+### **Implement a Queue Using a JavaScript Array**
+
+Let's start with a simple implementation.
+
+```
+
+class Queue {
+    constructor() {
+        this.items = [];
+    }
+
+    enqueue(value) {
+        this.items.push(value);
+    }
+
+    dequeue() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        return this.items.shift();
+    }
+
+    peek() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        return this.items[0];
+    }
+
+    isEmpty() {
+        return this.items.length === 0;
+    }
+
+    size() {
+        return this.items.length;
+    }
+}
+
+const queue = new Queue();
+
+queue.enqueue(10);
+queue.enqueue(20);
+queue.enqueue(30);
+
+console.log(queue.peek());     // 10
+console.log(queue.dequeue());  // 10
+console.log(queue.peek());     // 20
+console.log(queue.size());     // 2
+console.log(queue.isEmpty());  // false
+
+```
+
+**Understand the implementation**
+
+`constructor()` creates an empty array.
+
+`enqueue()` uses `push()` to add an element at the end.
+
+`dequeue()` uses `shift()` to remove the first element.
+
+`peek()` reads index `0`.
+
+`isEmpty()` checks whether the array length is zero.
+
+`size()` returns the array length.
+
+**Dry run**
+
+| Operation   | Queue          | Output |
+| ----------- | -------------- | ------ |
+| Initial     | `[]`           |        |
+| enqueue(10) | `[10]`         |        |
+| enqueue(20) | `[10, 20]`     |        |
+| enqueue(30) | `[10, 20, 30]` |        |
+| peek()      | `[10, 20, 30]` | 10     |
+| dequeue()   | `[20, 30]`     | 10     |
+| dequeue()   | `[30]`         | 20     |
+| size()      | `[30]`         | 1      |
+
+### **Time and Space Complexity**
+
+This implementation has one important drawback.
+
+| Operation           | Time complexity |
+| ------------------- | --------------- |
+| Enqueue using push  | O(1) amortized  |
+| Dequeue using shift | O(n)            |
+| Peek                | O(1)            |
+| isEmpty             | O(1)            |
+| Size                | O(1)            |
+
+Why is `shift()` O(n)?
+
+When the first element is removed, the remaining elements need to be moved or reindexed to maintain the array's normal indexed layout.
+
+For example:
+
+```
+[10, 20, 30, 40]
+```
+
+After removing `10`:
+
+```
+[20, 30, 40]
+```
+
+This requires work proportional to the number of remaining elements.
+
+Space complexity: O(n), where n is the number of elements.
+
+**Interview insight:** A simple array queue is easy to understand, but `shift()` is inefficient for large queues. We'll build a better implementation using a front pointer in the next part.
+
+## **Real-world applications of queues**
+
+1. CPU scheduling: Processes wait for their turn.
+2. Printer queue: Documents print in order.
+3. Network requests: Requests wait for processing.
+4. Message queues: Systems exchange messages asynchronously.
+5. Breadth-First Search: Graph nodes are explored level by level.
+6. Customer service systems: Customers are served in arrival order.
+
+## **Interview questions with answers**
+
+**Q1. What is FIFO?**
+
+First In, First Out. The first inserted element is the first removed element.
+
+**Q2. What is the difference between enqueue and dequeue?**
+
+Enqueue inserts an element at the rear. Dequeue removes an element from the front.
+
+**Q3. Why is&#x20;**`shift()`**&#x20;inefficient for implementing a queue?**
+
+Because removing the first array element requires reindexing the remaining elements. Its time complexity is O(n).
+
+**Q4. What is queue underflow?**
+
+Trying to remove an element from an empty queue.
+
+**Q5. What is the difference between front and rear?**
+
+- Front points to the next element to be removed.
+- Rear points to the most recently inserted element.
+
+**Q6. Can a queue contain duplicate values?**
+
+Yes. A normal queue allows duplicates.
+
+```
+[10, 20, 10, 30]
+```
+
+This is a valid queue.
+
+## **Knowledge check with answers**
+
+1. Insert `5`, `10`, `15`. What does the first dequeue return?
+
+   Answer: `5`.
+2. What is the queue after enqueue 1, enqueue 2, dequeue, enqueue 3?
+
+   Answer: `[2, 3]`.
+3. What is the time complexity of `shift()`?
+
+   Answer: O(n).
+4. Does `peek()` remove an element?
+
+   Answer: No.
+5. Which principle does a queue follow?
+
+   Answer: FIFO.
+
+## **Queue Part 2: Efficient Queue Using a Front Pointer**
+
+In Part 1, we used `push()` and `shift()`.
+
+The problem is `shift()`.
+
+When you remove the first element, JavaScript moves the remaining elements forward to fill the empty position. This takes O(n) time.
+
+We will remove this inefficiency.
+
+### **The front pointer approach**
+
+Instead of physically removing an element, we will maintain an index called `frontIndex`.
+
+- `frontIndex` points to the next element to remove.
+- `enqueue()` adds an element to the end.
+- `dequeue()` reads the front element and increments `frontIndex`.
+- No shifting happens.
+
+### **Implementation in JavaScript**
+
+```
+
+class Queue {
+    constructor() {
+        this.items = [];
+        this.frontIndex = 0;
+    }
+
+    enqueue(value) {
+        this.items.push(value);
+    }
+
+    dequeue() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        const value = this.items[this.frontIndex];
+        this.frontIndex++;
+
+        return value;
+    }
+
+    peek() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        return this.items[this.frontIndex];
+    }
+
+    isEmpty() {
+        return this.frontIndex >= this.items.length;
+    }
+
+    size() {
+        return this.items.length - this.frontIndex;
+    }
+}
+
+```
+
+### **Dry run**
+
+Let's execute these operations:
+
+```
+const queue = new Queue();
+
+queue.enqueue(10);
+queue.enqueue(20);
+queue.enqueue(30);
+
+queue.dequeue();
+queue.enqueue(40);
+
+console.log(queue.peek());
+console.log(queue.size());
+```
+
+Initially, the queue is empty.
+
+| Operation   | Internal array   | frontIndex | Queue contents |
+| ----------- | ---------------- | ---------- | -------------- |
+| enqueue(10) | [10]             | 0          | [10]           |
+| enqueue(20) | [10, 20]         | 0          | [10, 20]       |
+| enqueue(30) | [10, 20, 30]     | 0          | [10, 20, 30]   |
+| dequeue()   | [10, 20, 30]     | 1          | [20, 30]       |
+| enqueue(40) | [10, 20, 30, 40] | 1          | [20, 30, 40]   |
+
+Notice something important.
+
+The internal array still contains `10`. We did not physically delete it. We moved the front pointer from index 0 to index 1.
+
+Therefore:
+
+- `peek()` returns `20`.
+- `size()` returns `4 - 1 = 3`.
+- The logical queue contains `[20, 30, 40]`.
+
+### **Time and space complexity**
+
+| Operation | Time complexity |
+| --------- | --------------- |
+| enqueue   | O(1) amortized  |
+| dequeue   | O(1)            |
+| peek      | O(1)            |
+| isEmpty   | O(1)            |
+| size      | O(1)            |
+
+Space complexity: O(n).
+
+There is one limitation. Removed elements remain in the internal array. If you keep adding and removing elements, the array keeps growing even when the logical queue is small.
+
+We need a better solution for long-running queues.
+
+### **Interview questions**
+
+1. Why is `dequeue()` O(1) in this implementation?
+2. Why does the internal array still contain removed elements?
+3. What does `frontIndex` represent?
+4. If the internal array is `[10, 20, 30, 40]` and `frontIndex = 2`, what are the queue contents?
+5. What is the limitation of this implementation?
+
+**Answers**
+
+1. It reads one array element and increments an index. No shifting occurs.
+2. We only move the pointer. We do not physically delete elements.
+3. It identifies the index of the next element to remove.
+4. `[30, 40]`.
+5. Consumed elements remain in memory, so the backing array keeps growing.
+
+### **Circular Queue**
+
+A circular queue solves the unused-space problem by reusing positions in the array.
+
+We will implement it using `front`, `rear`, and `size`, with a fixed capacity. We will also dry-run wraparound operations and handle full and empty conditions.
+
+## **Queue Part 3: Circular Queue**
+
+A circular queue is an improved queue implementation. It reuses empty positions in a fixed-size array.
+
+### **1. Why do we need a circular queue?**
+
+Consider an array with a capacity of 5.
+
+Initially:
+
+```
+Index:  0   1   2   3   4
+       [10][20][30][40][50]
+```
+
+Suppose we dequeue three elements.
+
+The logical queue becomes:
+
+```
+[40, 50]
+```
+
+But the first three array positions are empty.
+
+If we use a normal front-pointer queue, new elements go to the end. Once the rear reaches index 4, the queue appears full, even though the first three positions are unused.
+
+A circular queue solves this by allowing the rear pointer to return to index 0.
+
+**Circular movement**
+
+When the rear reaches the last index, it returns to the beginning if space is available.
+
+### **How does circular movement work?**
+
+The key formula is:
+
+nextIndex = (currentIndex+1) mod capacity
+
+Suppose capacity is 5.
+
+| Current index | Calculation | Next index |
+| ------------- | ----------- | ---------- |
+| 0             | (0 + 1) % 5 | 1          |
+| 1             | (1 + 1) % 5 | 2          |
+| 2             | (2 + 1) % 5 | 3          |
+| 3             | (3 + 1) % 5 | 4          |
+| 4             | (4 + 1) % 5 | 0          |
+
+The modulo operator `%` brings the index back to zero.
+
+### **Circular queue implementation**
+
+We will use four properties:
+
+- `items`: stores elements.
+- `front`: index of the first element.
+- `rear`: index where the next element will be inserted.
+- `size`: number of elements currently stored.
+
+We will also use `capacity` to define the maximum number of elements.
+
+```
+
+class CircularQueue {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.items = new Array(capacity);
+
+        this.front = 0;
+        this.rear = 0;
+        this.size = 0;
+    }
+
+    enqueue(value) {
+        if (this.isFull()) {
+            return false;
+        }
+
+        this.items[this.rear] = value;
+
+        this.rear = (this.rear + 1) % this.capacity;
+        this.size++;
+
+        return true;
+    }
+
+    dequeue() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        const value = this.items[this.front];
+
+        this.items[this.front] = undefined;
+
+        this.front = (this.front + 1) % this.capacity;
+        this.size--;
+
+        return value;
+    }
+
+    peek() {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        return this.items[this.front];
+    }
+
+    isEmpty() {
+        return this.size === 0;
+    }
+
+    isFull() {
+        return this.size === this.capacity;
+    }
+
+    getSize() {
+        return this.size;
+    }
+}
+
+```
+
+### **Understand each operation**
+
+**Enqueue**
+
+```
+this.items[this.rear] = value;
+this.rear = (this.rear + 1) % this.capacity;
+this.size++;
+```
+
+1. Check whether the queue is full.
+2. Insert the value at the rear position.
+3. Move rear to the next circular position.
+4. Increase size.
+
+**Dequeue**
+
+```
+const value = this.items[this.front];
+
+this.items[this.front] = undefined;
+
+this.front = (this.front + 1) % this.capacity;
+this.size--;
+
+return value;
+```
+
+1. Check whether the queue is empty.
+2. Read the front element.
+3. Clear its array position.
+4. Move front to the next circular position.
+5. Decrease size.
+6. Return the removed value.
+
+**Why do we use&#x20;**`size`**?**
+
+We need to distinguish between a full queue and an empty queue.
+
+Both `front` and `rear` can point to the same index in either situation.
+
+The `size` variable makes the distinction simple:
+
+- `size === 0`: empty.
+- `size === capacity`: full.
+
+### **Complete dry run**
+
+Let's create a circular queue with capacity 5.
+
+```
+const queue = new CircularQueue(5);
+
+queue.enqueue(10);
+queue.enqueue(20);
+queue.enqueue(30);
+queue.enqueue(40);
+queue.enqueue(50);
+
+queue.dequeue();
+queue.dequeue();
+
+queue.enqueue(60);
+queue.enqueue(70);
+```
+
+Initial state:
+
+| Property | Value |
+| -------- | ----- |
+| front    | 0     |
+| rear     | 0     |
+| size     | 0     |
+
+After inserting five elements:
+
+Array after five insertions
+
+**10**
+
+0
+
+**20**
+
+1
+
+**30**
+
+2
+
+**40**
+
+3
+
+**50**
+
+4
+
+front = 0, rear = 0, size = 5. Queue is full.
+
+Now dequeue twice.
+
+- First dequeue removes `10`.
+- Second dequeue removes `20`.
+- `front` moves from 0 to 2.
+- `size` becomes 3.
+
+The array now looks like this:
+
+**Empty**
+
+0
+
+**Empty**
+
+1
+
+**30**
+
+2
+
+**40**
+
+3
+
+**50**
+
+4
+
+Now enqueue `60`.
+
+- Insert at index 0? No.
+- Current rear is 0 because it wrapped around after the fifth insertion.
+- Insert `60` at index 0.
+- Rear moves to 1.
+
+Enqueue `70`.
+
+- Insert at index 1.
+- Rear moves to 2.
+
+Final array:
+
+**60**
+
+0
+
+**70**
+
+1
+
+**30**
+
+2
+
+**40**
+
+3
+
+**50**
+
+4
+
+Logical queue: 30 → 40 → 50 → 60 → 70
+
+The queue reused the empty positions without shifting elements.
+
+### **Time and space complexity**
+
+| Operation | Complexity |
+| --------- | ---------- |
+| enqueue   | O(1)       |
+| dequeue   | O(1)       |
+| peek      | O(1)       |
+| isEmpty   | O(1)       |
+| isFull    | O(1)       |
+
+Space complexity: O(capacity).
+
+The array has a fixed capacity. It does not grow automatically.
+
+### **Important interview questions**
+
+1. Why do we use modulo in a circular queue?
+2. What happens when `rear` reaches the last index?
+3. How do we identify a full circular queue?
+4. How do we identify an empty circular queue?
+5. Why do we maintain a separate `size` variable?
+6. What happens when you enqueue into a full queue?
+7. What happens when you dequeue from an empty queue?
+8. How does a circular queue improve on the front-pointer queue?
+
+**Key distinction:** A circular queue reuses array positions. A normal front-pointer queue leaves removed positions unused unless you implement additional cleanup.
+
+### **Check your understanding**
+
+**1. A circular queue has capacity 5 and rear = 4. What is the next rear index after insertion?**
+
+4
+
+5
+
+0
+
+1
+
+**2. Capacity is 4 and size is 4. What happens when you enqueue another element?**
+
+It overwrites the front
+
+It returns false because the queue is full
+
+It increases capacity
+
+It shifts all elements
+
+**3. front = 2, rear = 2, size = 0. Is the queue empty or full?**
+
+Empty
+
+Full
+
+**4. What is the time complexity of dequeue in this circular queue?**
+
+O(n)
+
+O(log n)
+
+O(1)
+
+O(n²)
+
+## **Circular Queue Quiz Answers**
+
+1\. **Next rear index: 0**
+
+Formula:
+
+(4+1) mod 5=0
+
+The rear wraps around to index 0.
+
+2\. **Enqueue returns&#x20;**`false`**&#x20;because the queue is full.**
+
+When `size === capacity`, the queue rejects another insertion.
+
+3\. **The queue is empty.**
+
+`size = 0` means empty. Equal `front` and `rear` values alone do not determine whether a queue is full or empty.
+
+4\. **Time complexity: O(1).**
+
+Dequeue reads one element, advances the front pointer and decreases the size. It does not shift elements.
