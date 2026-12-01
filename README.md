@@ -25730,3 +25730,1303 @@ The output string also requires O(n) space, but output space and auxiliary space
 5. Valid Parentheses uses matching pairs and LIFO.
 6. Stack-based string reversal uses O(n) auxiliary space.
 7. Two-pointer array reversal works in O(n) time and O(1) auxiliary space.
+
+## **Stack assessment - Medium problems**
+
+We'll cover four important interview problems:
+
+1. Next Greater Element
+2. Min Stack
+3. Daily Temperatures
+4. Evaluate Reverse Polish Notation
+
+These problems introduce a useful technique called a monotonic stack. It helps solve problems involving the next greater or smaller element, temperature changes, stock prices, and histogram areas.
+
+### **Next Greater Element**
+
+**Problem**
+
+Given an array of integers, find the next greater element for every element.
+
+The next greater element is the first element to the right that is strictly greater than the current element.
+
+If no greater element exists, return `-1`.
+
+**Examples**
+
+```
+Input: [4, 5, 2, 10, 8]
+Output: [5, 10, 10, -1, -1]
+
+Input: [3, 2, 1]
+Output: [-1, -1, -1]
+
+Input: [1, 3, 2, 4]
+Output: [3, 4, 4, -1]
+```
+
+**Approach 1: Brute force**
+
+For every element:
+
+- Start searching from the next index.
+- Find the first element greater than the current element.
+- If found, store it.
+- Otherwise, store `-1`.
+
+**Brute-force JavaScript solution**
+
+```
+
+function nextGreaterElement(arr) {
+    const result = [];
+
+    for (let i = 0; i < arr.length; i++) {
+        let nextGreater = -1;
+
+        for (let j = i + 1; j < arr.length; j++) {
+            if (arr[j] > arr[i]) {
+                nextGreater = arr[j];
+                break;
+            }
+        }
+
+        result.push(nextGreater);
+    }
+
+    return result;
+}
+
+console.log(nextGreaterElement([4, 5, 2, 10, 8]));
+// [5, 10, 10, -1, -1]
+
+```
+
+**Dry run**
+
+Input: `[4, 5, 2, 10, 8]`
+
+- For `4`, the next greater element is `5`.
+- For `5`, the next greater element is `10`.
+- For `2`, the next greater element is `10`.
+- For `10`, no greater element exists.
+- For `8`, no greater element exists.
+
+Result: `[5, 10, 10, -1, -1]`
+
+Complexity:
+
+- Time: O(n²) worst case.
+- Auxiliary space: O(1), excluding the output array.
+
+**Approach 2: Optimized using a monotonic stack**
+
+Instead of repeatedly searching to the right, process the array from right to left.
+
+Maintain a stack of possible next greater elements.
+
+For each current element:
+
+1. While the stack is not empty and its top is less than or equal to the current element, pop it.
+2. If the stack is empty, the answer is `-1`.
+3. Otherwise, the stack's top is the next greater element.
+4. Push the current element onto the stack.
+
+Why do we pop smaller or equal elements?
+
+They cannot be the next greater element for the current value. They also cannot be the next greater element for any smaller value to their left when the current value is closer and larger.
+
+**Optimized JavaScript solution**
+
+```
+
+function nextGreaterElement(arr) {
+    const stack = [];
+    const result = new Array(arr.length);
+
+    for (let i = arr.length - 1; i >= 0; i--) {
+
+        while (
+            stack.length > 0 &&
+            stack[stack.length - 1] <= arr[i]
+        ) {
+            stack.pop();
+        }
+
+        if (stack.length === 0) {
+            result[i] = -1;
+        } else {
+            result[i] = stack[stack.length - 1];
+        }
+
+        stack.push(arr[i]);
+    }
+
+    return result;
+}
+
+console.log(nextGreaterElement([4, 5, 2, 10, 8]));
+// [5, 10, 10, -1, -1]
+
+```
+
+**Dry run:&#x20;**`[4, 5, 2, 10, 8]`
+
+We start from the right side.
+
+| Current | Stack before processing | Action                           | Result |
+| ------- | ----------------------- | -------------------------------- | ------ |
+| 8       | `[]`                    | No greater element. Push 8       | -1     |
+| 10      | `[8]`                   | Pop 8. Push 10                   | -1     |
+| 2       | `[10]`                  | Top 10 is greater. Push 2        | 10     |
+| 5       | `[10, 2]`               | Pop 2. Top 10 is greater. Push 5 | 10     |
+| 4       | `[10, 5]`               | Top 5 is greater. Push 4         | 5      |
+
+Final result:
+
+```
+[5, 10, 10, -1, -1]
+```
+
+**Complexity**
+
+- Time: O(n). Every element enters the stack once and leaves it at most once.
+- Auxiliary space: O(n) for the stack.
+- Output space: O(n) for the result array.
+
+This is called a monotonic decreasing stack because the values in the stack decrease from bottom to top.
+
+### **Min Stack**
+
+**Problem**
+
+Design a stack that supports these operations:
+
+- `push(value)`: Insert an element.
+- `pop()`: Remove the top element.
+- `top()`: Return the top element.
+- `getMin()`: Return the minimum element.
+
+The important condition: every operation must take O(1) time.
+
+**Example**
+
+```
+push(5)
+push(2)
+push(8)
+
+getMin()  // 2
+pop()     // removes 8
+getMin()  // 2
+pop()     // removes 2
+getMin()  // 5
+```
+
+A normal stack does not solve this efficiently because finding the minimum by scanning all elements takes O(n).
+
+**Approach: Use two stacks**
+
+Maintain:
+
+- `stack`: Stores all elements.
+- `minStack`: Stores the minimum value at every corresponding level.
+
+When pushing a value:
+
+- Push it into the main stack.
+- Push the smaller of the new value and the previous minimum into `minStack`.
+
+When popping:
+
+\- Pop from both stacks.
+
+**JavaScript solution**
+
+```
+
+class MinStack {
+    constructor() {
+        this.stack = [];
+        this.minStack = [];
+    }
+
+    push(value) {
+        this.stack.push(value);
+
+        if (this.minStack.length === 0) {
+            this.minStack.push(value);
+        } else {
+            const currentMin = this.minStack[
+                this.minStack.length - 1
+            ];
+
+            this.minStack.push(
+                Math.min(value, currentMin)
+            );
+        }
+    }
+
+    pop() {
+        if (this.stack.length === 0) {
+            return null;
+        }
+
+        this.minStack.pop();
+        return this.stack.pop();
+    }
+
+    top() {
+        if (this.stack.length === 0) {
+            return null;
+        }
+
+        return this.stack[this.stack.length - 1];
+    }
+
+    getMin() {
+        if (this.minStack.length === 0) {
+            return null;
+        }
+
+        return this.minStack[
+            this.minStack.length - 1
+        ];
+    }
+}
+
+const minStack = new MinStack();
+
+minStack.push(5);
+minStack.push(2);
+minStack.push(8);
+
+console.log(minStack.getMin()); // 2
+console.log(minStack.pop());    // 8
+console.log(minStack.getMin()); // 2
+console.log(minStack.pop());    // 2
+console.log(minStack.getMin()); // 5
+
+```
+
+**Dry run**
+
+| Operation  | Main stack  | Min stack   |
+| ---------- | ----------- | ----------- |
+| `push(5)`  | `[5]`       | `[5]`       |
+| `push(2)`  | `[5, 2]`    | `[5, 2]`    |
+| `push(8)`  | `[5, 2, 8]` | `[5, 2, 2]` |
+| `pop()`    | `[5, 2]`    | `[5, 2]`    |
+| `getMin()` | `[5, 2]`    | Minimum = 2 |
+| `pop()`    | `[5]`       | `[5]`       |
+| `getMin()` | `[5]`       | Minimum = 5 |
+
+Why does `minStack` contain `[5, 2, 2]`?
+
+- At the first level, the minimum is 5.
+- At the second level, the minimum is 2.
+- At the third level, the minimum remains 2.
+
+When we pop an element, we also remove its corresponding minimum entry. This restores the previous minimum automatically.
+
+**Complexity**
+
+| Operation | Time           |
+| --------- | -------------- |
+| Push      | O(1) amortized |
+| Pop       | O(1)           |
+| Top       | O(1)           |
+| GetMin    | O(1)           |
+
+Space complexity: O(n), because we maintain two stacks.
+
+### **Daily Temperatures**
+
+**Problem**
+
+You are given an array of daily temperatures.
+
+For each day, find how many days you must wait until a warmer temperature occurs.
+
+If no warmer day exists, return `0`.
+
+**Examples**
+
+```
+Input: [73, 74, 75, 71, 69, 72, 76, 73]
+
+Output: [1, 1, 4, 2, 1, 1, 0, 0]
+```
+
+Explanation:
+
+- Day 1: Temperature is 73. The next day is 74. Wait 1 day.
+- Day 2: Temperature is 74. The next day is 75. Wait 1 day.
+- Day 3: Temperature is 75. The next warmer day is 76, after 4 days.
+- Day 4: Temperature is 71. The next warmer day is 72, after 2 days.
+- Day 5: Temperature is 69. The next warmer day is 72, after 1 day.
+- Day 6: Temperature is 72. The next warmer day is 76, after 1 day.
+- Day 7: No warmer day exists. Return 0.
+- Day 8: No future day exists. Return 0.
+
+**Approach 1: Brute force**
+
+For every day, check all the days after it until you find a warmer temperature.
+
+```
+
+function dailyTemperatures(temperatures) {
+    const result = new Array(temperatures.length).fill(0);
+
+    for (let i = 0; i < temperatures.length; i++) {
+        for (let j = i + 1; j < temperatures.length; j++) {
+
+            if (temperatures[j] > temperatures[i]) {
+                result[i] = j - i;
+                break;
+            }
+        }
+    }
+
+    return result;
+}
+
+console.log(
+    dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73])
+);
+// [1, 1, 4, 2, 1, 1, 0, 0]
+
+```
+
+Complexity:
+
+- Time: O(n²) worst case.
+- Auxiliary space: O(1), excluding the output array.
+
+**Approach 2: Optimized using a monotonic stack**
+
+We use a stack to store indices of days whose next warmer day has not yet been found.
+
+Process temperatures from left to right.
+
+For each day:
+
+1. While the stack is not empty and today's temperature is greater than the temperature at the top index, pop that index.
+2. The current day is the next warmer day for the popped index.
+3. Calculate the waiting days using `currentIndex - previousIndex`.
+4. Push today's index onto the stack.
+
+**JavaScript solution**
+
+```
+
+function dailyTemperatures(temperatures) {
+    const n = temperatures.length;
+    const result = new Array(n).fill(0);
+    const stack = [];
+
+    for (let i = 0; i < n; i++) {
+
+        while (
+            stack.length > 0 &&
+            temperatures[i] > temperatures[stack[stack.length - 1]]
+        ) {
+            const previousIndex = stack.pop();
+
+            result[previousIndex] = i - previousIndex;
+        }
+
+        stack.push(i);
+    }
+
+    return result;
+}
+
+console.log(
+    dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73])
+);
+// [1, 1, 4, 2, 1, 1, 0, 0]
+
+```
+
+**Dry run:&#x20;**`[73, 74, 75, 71, 69, 72, 76, 73]`
+
+The stack stores indices, not temperatures.
+
+| Day index | Temperature | Action              | Result updated                   |
+| --------- | ----------- | ------------------- | -------------------------------- |
+| 0         | 73          | Push index 0        | None                             |
+| 1         | 74          | Pop 0, push 1       | `result[0] = 1`                  |
+| 2         | 75          | Pop 1, push 2       | `result[1] = 1`                  |
+| 3         | 71          | Push 3              | None                             |
+| 4         | 69          | Push 4              | None                             |
+| 5         | 72          | Pop 4 and 3, push 5 | `result[4] = 1`, `result[3] = 2` |
+| 6         | 76          | Pop 5 and 2, push 6 | `result[5] = 1`, `result[2] = 4` |
+| 7         | 73          | Push 7              | None                             |
+
+Indices 6 and 7 remain unresolved. Their result values stay `0`.
+
+Final result:
+
+```
+[1, 1, 4, 2, 1, 1, 0, 0]
+```
+
+**Complexity**
+
+- Time: O(n). Each index is pushed once and popped at most once.
+- Auxiliary space: O(n) for the stack.
+- Output space: O(n) for the result.
+
+**Important distinction**
+
+In Next Greater Element, we processed from right to left and stored values.
+
+In Daily Temperatures, we process from left to right and store indices.
+
+Why indices here?
+
+Because the answer requires the distance between two days, which is:
+
+```
+currentIndex - previousIndex
+```
+
+### **Evaluate Reverse Polish Notation (Postfix Expression)**
+
+**Problem**
+
+You are given an arithmetic expression in postfix notation.
+
+Evaluate the expression and return its result.
+
+Supported operators:
+
+- `+`
+- `-`
+- `*`
+- `/`
+
+For division, truncate the result toward zero.
+
+**Examples**
+
+```
+Input: ["2", "1", "+", "3", "*"]
+Output: 9
+
+Input: ["4", "13", "5", "/", "+"]
+Output: 6
+
+Input: ["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]
+Output: 22
+```
+
+**Understand the first example**
+
+Expression:
+
+```
+2 1 + 3 *
+```
+
+Step 1:
+
+```
+2 + 1 = 3
+```
+
+Step 2:
+
+```
+3 * 3 = 9
+```
+
+Answer: `9`.
+
+**Approach: Use a stack**
+
+1. Scan tokens from left to right.
+2. If the token is a number, push it.
+3. If the token is an operator:
+   - Pop the second operand `b`.
+   - Pop the first operand `a`.
+   - Calculate `a operator b`.
+   - Push the result.
+4. The final stack element is the answer.
+
+The order of popping matters for subtraction and division.
+
+For example, in `8 2 -`:
+
+- First pop gives `b = 2`.
+- Second pop gives `a = 8`.
+- Calculate `8 - 2 = 6`.
+
+**JavaScript solution**
+
+```
+
+function evalRPN(tokens) {
+    const stack = [];
+
+    for (let token of tokens) {
+
+        if (
+            token === "+" ||
+            token === "-" ||
+            token === "*" ||
+            token === "/"
+        ) {
+            const b = stack.pop();
+            const a = stack.pop();
+
+            let result;
+
+            if (token === "+") {
+                result = a + b;
+            } else if (token === "-") {
+                result = a - b;
+            } else if (token === "*") {
+                result = a * b;
+            } else {
+                result = Math.trunc(a / b);
+            }
+
+            stack.push(result);
+
+        } else {
+            stack.push(Number(token));
+        }
+    }
+
+    return stack.pop();
+}
+
+console.log(evalRPN(["2", "1", "+", "3", "*"]));
+// 9
+
+console.log(evalRPN(["4", "13", "5", "/", "+"]));
+// 6
+
+```
+
+**Dry run:&#x20;**`["4", "13", "5", "/", "+"]`
+
+| Token  | Operation                          | Stack        |
+| ------ | ---------------------------------- | ------------ |
+| `"4"`  | Push 4                             | `[4]`        |
+| `"13"` | Push 13                            | `[4, 13]`    |
+| `"5"`  | Push 5                             | `[4, 13, 5]` |
+| `"/"`  | Pop 5 and 13. Calculate 13 / 5 = 2 | `[4, 2]`     |
+| `"+"`  | Pop 2 and 4. Calculate 4 + 2 = 6   | `[6]`        |
+
+Final answer: `6`.
+
+**Complexity**
+
+- Time: O(n), where n is the number of tokens.
+- Auxiliary space: O(n), for the stack.
+- Output space: O(1), because we return one number.
+
+**Important interview points**
+
+1. Always pop `b` first and then `a`.
+2. Calculate `a - b`, not `b - a`.
+3. Calculate `a / b`, not `b / a`.
+4. Use `Math.trunc()` for division toward zero.
+5. Production code should validate malformed expressions and division by zero. The solution above assumes valid input.
+
+## **Medium-level interview questions and answers**
+
+### **Next Greater Element**
+
+**Q1. Why do we process the array from right to left?**
+
+Because we need to find the first greater element on the right.
+
+Processing from right to left lets us maintain a stack of possible answers from the already-processed portion.
+
+**Q2. Why do we pop elements smaller than or equal to the current element?**
+
+They cannot be the next greater element for the current value.
+
+For example, in `[4, 5, 2]`, when processing `4`, the value `2` is smaller and cannot be its answer. The closer, larger value `5` is the correct answer.
+
+**Q3. What is a monotonic stack?**
+
+A stack whose elements remain in a particular order.
+
+Common types:
+
+- Monotonic increasing stack: Values increase from bottom to top.
+- Monotonic decreasing stack: Values decrease from bottom to top.
+
+We use them to solve next greater, next smaller, stock span, and histogram problems.
+
+### **Min Stack**
+
+**Q4. Why do we maintain two stacks?**
+
+The main stack stores all values.
+
+The minimum stack remembers the minimum value at every level. This allows `getMin()` to return the minimum in O(1), without scanning the main stack.
+
+**Q5. What happens when we push duplicate minimum values?**
+
+The minimum stack stores duplicates too.
+
+Example:
+
+```
+push(5);
+push(2);
+push(2);
+push(8);
+```
+
+Main stack: `[5, 2, 2, 8]`
+
+Minimum stack: `[5, 2, 2, 2]`
+
+When we pop 8 and then one 2, the minimum remains 2.
+
+### **Daily Temperatures**
+
+**Q6. Why do we store indices instead of temperatures?**
+
+Because we need to calculate the number of days between two temperatures.
+
+We use:
+
+```
+currentIndex - previousIndex
+```
+
+**Q7. Why do we use&#x20;**`>`**&#x20;instead of&#x20;**`>=`**?**
+
+The problem asks for a strictly warmer temperature.
+
+Equal temperatures do not count.
+
+For example, `[70, 70, 75]` gives `[2, 1, 0]`.
+
+### **Evaluate Reverse Polish Notation**
+
+**Q8. Why do we pop&#x20;**`b`**&#x20;before&#x20;**`a`**?**
+
+Because the expression must preserve operand order.
+
+For `8 2 -`:
+
+```
+b = stack.pop(); // 2
+a = stack.pop(); // 8
+
+a - b; // 6
+```
+
+Reversing the order would give `-6`, which is incorrect.
+
+**Q9. Why do we use&#x20;**`Math.trunc()`**&#x20;instead of&#x20;**`Math.floor()`**?**
+
+Because division must truncate toward zero.
+
+```
+Math.trunc(-7 / 2); // -3
+Math.floor(-7 / 2); // -4
+```
+
+The required result is `-3`.
+
+## **Complexity comparison**
+
+| Problem                           | Time                    | Auxiliary space |
+| --------------------------------- | ----------------------- | --------------- |
+| Next Greater Element, brute force | O(n²)                   | O(1)            |
+| Next Greater Element, optimized   | O(n)                    | O(n)            |
+| Min Stack, each operation         | O(1) amortized for push | O(n) total      |
+| Daily Temperatures, brute force   | O(n²)                   | O(1)            |
+| Daily Temperatures, optimized     | O(n)                    | O(n)            |
+| Evaluate RPN                      | O(n)                    | O(n)            |
+
+## **Key lessons from these problems**
+
+- Use a normal stack when you need to reverse order or match nested elements.
+- Use a monotonic stack when you need the next greater or smaller element.
+- Store indices when you need positions or distances.
+- Maintain additional information in a second stack when you need O(1) minimum retrieval.
+- Always preserve operand order when evaluating mathematical expressions.
+
+## **Stack assessment - Hard problems**
+
+We'll study two important problems:
+
+1. Largest Rectangle in Histogram
+2. Trapping Rain Water
+
+Both use monotonic stacks. These are common interview problems because they test whether you understand how to maintain useful information in a stack.
+
+### **Largest Rectangle in Histogram**
+
+**Problem**
+
+You are given an array representing the heights of histogram bars. Every bar has a width of 1.
+
+Find the largest rectangular area that fits inside the histogram.
+
+**Examples**
+
+```
+Input: [2, 1, 5, 6, 2, 3]
+Output: 10
+
+Input: [2, 4]
+Output: 4
+
+Input: [2, 2, 2]
+Output: 6
+```
+
+For the first example, the largest rectangle uses the bars with heights 5 and 6.
+
+- Minimum height = 5
+- Width = 2
+- Area = 5 × 2 = 10
+
+**Approach 1: Brute force**
+
+For every bar:
+
+- Treat it as the minimum height of a rectangle.
+- Expand left and right while bars are at least that height.
+- Calculate the area.
+- Keep the maximum.
+
+**Brute-force JavaScript solution**
+
+```
+
+function largestRectangleArea(heights) {
+    let maxArea = 0;
+
+    for (let i = 0; i < heights.length; i++) {
+        let minHeight = heights[i];
+
+        for (let j = i; j < heights.length; j++) {
+            minHeight = Math.min(minHeight, heights[j]);
+
+            const width = j - i + 1;
+            const area = minHeight * width;
+
+            maxArea = Math.max(maxArea, area);
+        }
+    }
+
+    return maxArea;
+}
+
+console.log(largestRectangleArea([2, 1, 5, 6, 2, 3]));
+// 10
+
+```
+
+Why does this work?
+
+For every starting index `i`, we extend the rectangle to the right. We keep track of the shortest bar in the current range because the rectangle cannot be taller than that bar.
+
+Complexity:
+
+- Time: O(n²).
+- Auxiliary space: O(1).
+
+**Approach 2: Optimized using a monotonic increasing stack**
+
+We need to find the largest rectangle for each bar.
+
+Think of each bar as the minimum height of a possible rectangle.
+
+For a bar of height `h`, we need to find:
+
+- The first bar smaller than `h` on the left.
+- The first bar smaller than `h` on the right.
+
+These smaller bars form the boundaries. The rectangle cannot extend beyond them.
+
+The formula is:
+
+Width = Right boundary - Left boundary - 1
+
+Area = Height* Width
+
+We use a monotonic increasing stack of indices.
+
+**Algorithm**
+
+1. Traverse the histogram from left to right.
+2. Push the current index while its height is greater than or equal to the height at the stack's top.
+3. When the current height is smaller, pop taller bars.
+4. For each popped bar:
+   - Its height is the rectangle height.
+   - The current index is its right boundary.
+   - The new stack top is its left boundary.
+5. Calculate the area.
+6. After processing all bars, use a virtual bar of height `0` to remove the remaining indices.
+
+Why use a virtual bar?
+
+It forces every remaining bar to be processed, including bars that never encountered a smaller bar on their right.
+
+**Optimized JavaScript solution**
+
+```
+
+function largestRectangleArea(heights) {
+    const stack = [];
+    let maxArea = 0;
+
+    for (let i = 0; i <= heights.length; i++) {
+
+        // Virtual bar of height 0 at the end
+        const currentHeight =
+            i === heights.length ? 0 : heights[i];
+
+        while (
+            stack.length > 0 &&
+            heights[stack[stack.length - 1]] > currentHeight
+        ) {
+            const topIndex = stack.pop();
+
+            const height = heights[topIndex];
+
+            const leftBoundary =
+                stack.length === 0
+                    ? -1
+                    : stack[stack.length - 1];
+
+            const width = i - leftBoundary - 1;
+
+            const area = height * width;
+
+            maxArea = Math.max(maxArea, area);
+        }
+
+        stack.push(i);
+    }
+
+    return maxArea;
+}
+
+console.log(largestRectangleArea([2, 1, 5, 6, 2, 3]));
+// 10
+
+```
+
+**Dry run:&#x20;**`[2, 1, 5, 6, 2, 3]`
+
+The stack stores indices. We use a virtual zero-height bar at index 6.
+
+| Current index | Height | Action                | Area calculated                 |
+| ------------- | ------ | --------------------- | ------------------------------- |
+| 0             | 2      | Push index 0          | None                            |
+| 1             | 1      | Pop 0, push 1         | 2 × 1 = 2                       |
+| 2             | 5      | Push index 2          | None                            |
+| 3             | 6      | Push index 3          | None                            |
+| 4             | 2      | Pop 3, then 2. Push 4 | 6 × 1 = 6, 5 × 2 = 10           |
+| 5             | 3      | Push index 5          | None                            |
+| 6             | 0      | Pop 5, 4, 1           | 3 × 1 = 3, 2 × 4 = 8, 1 × 6 = 6 |
+
+The maximum area is `10`.
+
+**Understand the important calculation**
+
+When index 2, with height 5, is popped at index 4:
+
+- Right boundary = 4.
+- Left boundary = 1.
+- Width = 4 - 1 - 1 = 2.
+- Area = 5 × 2 = 10.
+
+Index 1 is the nearest smaller bar on the left. Index 4 is the first smaller bar on the right.
+
+**Complexity**
+
+- Time: O(n). Every index is pushed once and popped at most once.
+- Auxiliary space: O(n) for the stack.
+- Output space: O(1).
+
+**Edge cases**
+
+| Input             | Output |
+| ----------------- | ------ |
+| `[]`              | 0      |
+| `[5]`             | 5      |
+| `[2, 2, 2]`       | 6      |
+| `[5, 4, 3, 2, 1]` | 9      |
+| `[1, 2, 3, 4, 5]` | 9      |
+| `[0, 0, 0]`       | 0      |
+
+For `[5, 4, 3, 2, 1]`, the largest rectangle is height 3 and width 3, giving area 9.
+
+### **Trapping Rain Water**
+
+**Problem**
+
+You are given an array representing the heights of vertical bars. Each bar has width 1.
+
+Calculate how much rainwater the bars can trap after rainfall.
+
+**Examples**
+
+```
+Input: [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]
+Output: 6
+
+Input: [4, 2, 0, 3, 2, 5]
+Output: 9
+
+Input: [1, 2, 3, 4]
+Output: 0
+```
+
+**Understand the water calculation**
+
+For each position, the water level depends on the tallest bar to its left and the tallest bar to its right.
+
+The formula is:
+
+Water at i = max(0,min(L_max,R_max)-h[i])
+
+Where:
+
+- L_max = tallest bar to the left, including the current position.
+- R_max = tallest bar to the right, including the current position.
+- h[i] = current bar height.
+
+For example:
+
+```
+heights = [3, 0, 2]
+```
+
+At index 1:
+
+- Left maximum = 3.
+- Right maximum = 2.
+- Current height = 0.
+- Water = min(3, 2) - 0 = 2.
+
+**Approach 1: Brute force**
+
+For every position:
+
+1. Find the maximum height to its left.
+2. Find the maximum height to its right.
+3. Calculate the trapped water.
+4. Add it to the total.
+
+**JavaScript solution**
+
+```
+
+function trap(height) {
+    let totalWater = 0;
+
+    for (let i = 0; i < height.length; i++) {
+        let leftMax = 0;
+        let rightMax = 0;
+
+        // Find maximum height on the left
+        for (let j = 0; j <= i; j++) {
+            leftMax = Math.max(leftMax, height[j]);
+        }
+
+        // Find maximum height on the right
+        for (let j = i; j < height.length; j++) {
+            rightMax = Math.max(rightMax, height[j]);
+        }
+
+        const water =
+            Math.min(leftMax, rightMax) - height[i];
+
+        totalWater += water;
+    }
+
+    return totalWater;
+}
+
+console.log(
+    trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])
+);
+// 6
+
+```
+
+Complexity:
+
+- Time: O(n²).
+- Auxiliary space: O(1).
+
+**Approach 2: Optimized using a monotonic stack**
+
+We use a stack to store indices of bars.
+
+Process the array from left to right.
+
+When the current bar is taller than the bar at the top of the stack, we have found a right boundary for a possible water container.
+
+Steps:
+
+1. While the stack is not empty and the current bar is taller than the bar at the top, pop the top index. This is the bottom of a possible water container.
+2. If the stack becomes empty, there is no left boundary. Skip the calculation.
+3. Otherwise:
+   - The new stack top is the left boundary.
+   - The current index is the right boundary.
+   - Calculate the bounded height and width.
+4. Add the trapped water.
+5. Push the current index.
+
+The formula is:
+
+Width = Right - Left - 1
+
+Bounded height = min(h[Left],h[Right])-h[Bottom]
+
+Water = Width * Bounded height
+
+**JavaScript solution**
+
+```
+
+function trap(height) {
+    const stack = [];
+    let totalWater = 0;
+
+    for (let i = 0; i < height.length; i++) {
+
+        while (
+            stack.length > 0 &&
+            height[i] > height[stack[stack.length - 1]]
+        ) {
+            const bottom = stack.pop();
+
+            if (stack.length === 0) {
+                break;
+            }
+
+            const left = stack[stack.length - 1];
+            const right = i;
+
+            const width = right - left - 1;
+
+            const boundedHeight =
+                Math.min(height[left], height[right])
+                - height[bottom];
+
+            totalWater += width * boundedHeight;
+        }
+
+        stack.push(i);
+    }
+
+    return totalWater;
+}
+
+console.log(
+    trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])
+);
+// 6
+
+```
+
+**Dry run:&#x20;**`[3, 0, 2]`
+
+| Index | Height | Action                                               | Water added |
+| ----- | ------ | ---------------------------------------------------- | ----------- |
+| 0     | 3      | Push index 0                                         | 0           |
+| 1     | 0      | Push index 1                                         | 0           |
+| 2     | 2      | Pop index 1. Left boundary is 0, right boundary is 2 | 2           |
+
+Calculation at index 2:
+
+- Bottom height = 0.
+- Left height = 3.
+- Right height = 2.
+- Width = 2 - 0 - 1 = 1.
+- Bounded height = min(3, 2) - 0 = 2.
+- Water = 1 × 2 = 2.
+
+Total trapped water = `2`.
+
+**Complexity**
+
+- Time: O(n). Every index is pushed and popped at most once.
+- Auxiliary space: O(n) for the stack.
+- Output space: O(1).
+
+### **Trapping Rain Water: Another important solution using two pointers**
+
+There is another solution worth learning. It uses O(n) time and O(1) auxiliary space.
+
+This is often preferred in interviews when the interviewer asks for constant extra space.
+
+**Approach**
+
+Use two pointers:
+
+- `left` starts at index 0.
+- `right` starts at the last index.
+- Maintain `leftMax` and `rightMax`.
+- Process the side with the smaller current boundary.
+
+Why process the smaller side?
+
+If the left boundary is smaller than or equal to the right boundary, the left side determines the maximum water level at the current left position. The right boundary is already tall enough to contain that water.
+
+The reverse applies when the right boundary is smaller.
+
+**JavaScript solution**
+
+```
+
+function trap(height) {
+    let left = 0;
+    let right = height.length - 1;
+
+    let leftMax = 0;
+    let rightMax = 0;
+
+    let totalWater = 0;
+
+    while (left < right) {
+
+        if (height[left] <= height[right]) {
+
+            if (height[left] >= leftMax) {
+                leftMax = height[left];
+            } else {
+                totalWater += leftMax - height[left];
+            }
+
+            left++;
+
+        } else {
+
+            if (height[right] >= rightMax) {
+                rightMax = height[right];
+            } else {
+                totalWater += rightMax - height[right];
+            }
+
+            right--;
+        }
+    }
+
+    return totalWater;
+}
+
+console.log(
+    trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])
+);
+// 6
+
+```
+
+**Complexity**
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+**Comparison of the three approaches**
+
+| Approach        | Time  | Auxiliary space |
+| --------------- | ----- | --------------- |
+| Brute force     | O(n²) | O(1)            |
+| Monotonic stack | O(n)  | O(n)            |
+| Two pointers    | O(n)  | O(1)            |
+
+Remember both optimized methods. The stack approach is useful for learning monotonic stacks. The two-pointer approach gives better auxiliary space.
+
+## **Hard-level interview questions and answers**
+
+### **Largest Rectangle in Histogram**
+
+**Q1. Why do we use an increasing stack?**
+
+We need to find the nearest smaller bar on both sides of each bar.
+
+An increasing stack helps us identify those boundaries when a shorter bar appears.
+
+**Q2. Why do we store indices instead of heights?**
+
+We need indices to calculate rectangle width.
+
+```
+width = rightBoundary - leftBoundary - 1;
+```
+
+Storing only heights would not give us the positions of the boundaries.
+
+**Q3. Why do we use a virtual zero-height bar?**
+
+It forces all remaining bars in the stack to be processed.
+
+Without it, some bars might never encounter a shorter bar on their right.
+
+**Q4. Why do we subtract 1 when calculating width?**
+
+The boundary bars themselves are smaller than the rectangle height. They cannot be included.
+
+For example:
+
+```
+Left boundary = 1
+Right boundary = 4
+
+Width = 4 - 1 - 1 = 2
+```
+
+The rectangle occupies indices 2 and 3.
+
+### **Trapping Rain Water**
+
+**Q5. Why does the water level depend on the smaller boundary?**
+
+Water spills over the shorter boundary first.
+
+If the left boundary is 5 and the right boundary is 3, the water level cannot exceed 3.
+
+Therefore:
+
+```
+waterLevel = Math.min(leftMax, rightMax);
+```
+
+**Q6. Why do we store indices in the stack approach?**
+
+We need to calculate the width between the left boundary and right boundary.
+
+Indices also help us access the corresponding heights.
+
+**Q7. Why does the two-pointer solution use O(1) auxiliary space?**
+
+It maintains only:
+
+- Two pointers.
+- Two maximum-height variables.
+- One total-water variable.
+
+It does not create another array or stack.
+
+**Q8. Which approach should you choose in an interview?**
+
+- Largest Rectangle in Histogram: Monotonic increasing stack.
+- Trapping Rain Water: Two pointers for O(1) auxiliary space, or monotonic stack if the interviewer specifically asks for a stack solution.
+
+## **Final comparison of hard problems**
+
+| Problem                        | Main technique             | Time | Auxiliary space |
+| ------------------------------ | -------------------------- | ---- | --------------- |
+| Largest Rectangle in Histogram | Monotonic increasing stack | O(n) | O(n)            |
+| Trapping Rain Water            | Monotonic stack            | O(n) | O(n)            |
+| Trapping Rain Water            | Two pointers               | O(n) | O(1)            |
