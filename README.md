@@ -9675,3 +9675,212 @@ function f(n) {\
 Θ(n log n)
 
 Θ(n²)
+
+## **Answers to the 5 practice questions**
+
+### **1.&#x20;**\\(T(n)=4T(n/2)+n\\)
+
+Answer: Θ(n²)
+
+Using Master Theorem:
+
+- \\(a=4\\)
+- \\(b=2\\)
+- \\(f(n)=n\\)
+
+Calculate:
+
+\\[ n^{\log_b a}=n^{\log_2 4}=n^2 \\]
+
+Compare \\(f(n)=n\\) with \\(n^2\\).
+
+Since \\(n\\) grows slower than \\(n^2\\), Case 1 applies.
+
+\\[ T(n)=\Theta(n^2) \\]
+
+### **2.&#x20;**\\(T(n)=2T(n/2)+n^2\\)
+
+Answer: Θ(n²)
+
+- \\(a=2\\)
+- \\(b=2\\)
+- \\(f(n)=n^2\\)
+
+Calculate:
+
+n^(log_2 2) =n
+
+Here, (f(n)=n^2) grows faster than n.
+
+Case 3 applies.
+
+T(n)=Theta(n^2)
+
+### **3. Nested loops**
+
+```
+for (let i = 1; i <= n; i *= 2) {
+  for (let j = 0; j < n; j++) {
+    console.log(i, j);
+  }
+}
+```
+
+Answer: Θ(n log n)
+
+Outer loop:
+
+- `i` doubles each time.
+- Values: 1, 2, 4, 8, 16...
+- Number of iterations: log_2 n.
+
+Inner loop:
+
+- Runs `n` times for every outer iteration.
+
+Total:
+
+n * log n = Theta(n log n)
+
+### **4. Recursive function**
+
+```
+function f(n) {
+  if (n <= 1) return;
+  f(Math.floor(n / 2));
+}
+```
+
+Answer: O(log n) auxiliary space
+
+Each recursive call halves `n`.
+
+For example, if `n = 16`:
+
+```
+f(16)
+  f(8)
+    f(4)
+      f(2)
+        f(1)
+```
+
+There are approximately log_2 n recursive calls.
+
+Each call occupies stack memory.
+
+Therefore:
+
+- Time complexity: Θ(log n).
+- Auxiliary space: Θ(log n).
+
+### **5. Recursive function with a loop**
+
+```
+function f(n) {
+  if (n <= 1) return;
+
+  for (let i = 0; i < n; i++) {
+    console.log(i);
+  }
+
+  f(n / 2);
+}
+```
+
+Answer: Θ(n) time
+
+Let's calculate the work at each recursive level.
+
+| Recursive call | Loop iterations |
+| -------------- | --------------- |
+| f(n)           | n               |
+| f(n/2)         | n/2             |
+| f(n/4)         | n/4             |
+| f(n/8)         | n/8             |
+
+Total:
+
+T(n)=n+ n/2 + n/4+ n/8+...
+
+This is a geometric series.
+
+Its total is less than 2n.
+
+Therefore:
+
+T(n)=Theta(n)
+
+The recursion depth is logarithmic, so auxiliary stack space is Θ(log n).
+
+## **Next lesson: Applying O, Ω and Θ correctly**
+
+You have learned their definitions. Now you need to identify them from actual code and input situations.
+
+Consider this linear search:
+
+```
+function search(arr, target) {
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] === target) {
+      return i;
+    }
+  }
+
+  return -1;
+}
+```
+
+Suppose the array contains 100 elements.
+
+- Best case: target is at index 0. One comparison.
+- Worst case: target is at index 99 or absent. 100 comparisons.
+- Average case: assuming the target is equally likely to appear at any position, roughly 50 comparisons when present.
+
+Now express these using asymptotic notation.
+
+| Case    | Tight bound | Upper bound | Lower bound |
+| ------- | ----------- | ----------- | ----------- |
+| Best    | Θ(1)        | O(1)        | Ω(1)        |
+| Worst   | Θ(n)        | O(n)        | Ω(n)        |
+| Average | Θ(n)        | O(n)        | Ω(n)        |
+
+Remember:
+
+- O describes an upper bound.
+- Ω describes a lower bound.
+- Θ describes a tight bound.
+
+These notations describe growth rates. Best, worst and average describe input situations.
+
+### **Practice: Identify all three bounds**
+
+Consider:
+
+```
+function count(n) {
+  let total = 0;
+
+  for (let i = 0; i < n; i++) {
+    total++;
+  }
+
+  return total;
+}
+```
+
+1. What is the best-case time complexity?
+2. What is the worst-case time complexity?
+3. What is the tight bound?
+4. Is O(n^2) a valid upper bound?
+5. Is Omega(1) a valid lower bound?
+
+**Answers:**
+
+1. Θ(n). The loop always runs `n` times.
+2. Θ(n). There is no early exit.
+3. Θ(n).
+4. Yes. O(n^2) is a valid but loose upper bound.
+5. Yes. Ω(1) is a valid but loose lower bound.
+
+The important point: a function with tight bound Θ(n) also satisfies O(n²) and Ω(1). But those are not its tight bounds.
