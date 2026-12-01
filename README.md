@@ -28729,3 +28729,2185 @@ if (this.front === null) {
 ```
 
 This handles the single-element deletion case. Remember this pointer update during linked-list queue interviews.
+
+## **Queue Part 5: Deque (Double-Ended Queue)**
+
+So far, our queues followed FIFO.
+
+- Insert at the rear.
+- Remove from the front.
+
+A deque gives you more flexibility. You can insert and remove elements from both ends.
+
+### **1. What is a deque?**
+
+Deque stands for Double-Ended Queue.
+
+It supports four main operations:
+
+1. Insert at front.
+2. Insert at rear.
+3. Delete from front.
+4. Delete from rear.
+
+## **Double-Ended Queue**
+
+Front
+
+10
+
+20
+
+30
+
+Rear
+
+Insert / Delete
+
+Front ↔
+
+Insert / Delete
+
+↔ Rear
+
+### **2. Deque operations**
+
+| Operation            | Meaning              |
+| -------------------- | -------------------- |
+| `insertFront(value)` | Add element at front |
+| `insertRear(value)`  | Add element at rear  |
+| `deleteFront()`      | Remove front element |
+| `deleteRear()`       | Remove rear element  |
+| `getFront()`         | Read front element   |
+| `getRear()`          | Read rear element    |
+| `isEmpty()`          | Check whether empty  |
+
+### **3. Types of deque**
+
+There are two restricted deque variations.
+
+**Input-restricted deque**
+
+- Insertion is allowed at only one end.
+- Deletion is allowed at both ends.
+
+**Output-restricted deque**
+
+- Insertion is allowed at both ends.
+- Deletion is allowed at only one end.
+
+These variations appear in data structure theory and multiple-choice questions.
+
+### **4. Implement deque using a circular array**
+
+We will use a circular array because it supports O(1) operations at both ends.
+
+The important formulas are:
+
+Insert at front:
+
+\\[ front=(front-1+capacity)\bmod capacity \\]
+
+Insert at rear:
+
+\\[ rear=(rear+1)\bmod capacity \\]
+
+Delete at front:
+
+\\[ front=(front+1)\bmod capacity \\]
+
+Delete at rear:
+
+\\[ rear=(rear-1+capacity)\bmod capacity \\]
+
+We also maintain `size` to distinguish full and empty states.
+
+```
+
+class Deque {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.items = new Array(capacity);
+
+        this.front = 0;
+        this.rear = 0;
+        this.size = 0;
+    }
+
+    insertFront(value) {
+        if (this.isFull()) return false;
+
+        if (this.isEmpty()) {
+            this.front = 0;
+            this.rear = 0;
+        } else {
+            this.front =
+                (this.front - 1 + this.capacity) % this.capacity;
+        }
+
+        this.items[this.front] = value;
+        this.size++;
+
+        return true;
+    }
+
+    insertRear(value) {
+        if (this.isFull()) return false;
+
+        if (this.isEmpty()) {
+            this.front = 0;
+            this.rear = 0;
+        } else {
+            this.rear =
+                (this.rear + 1) % this.capacity;
+        }
+
+        this.items[this.rear] = value;
+        this.size++;
+
+        return true;
+    }
+
+    deleteFront() {
+        if (this.isEmpty()) return null;
+
+        const value = this.items[this.front];
+        this.items[this.front] = undefined;
+
+        if (this.size === 1) {
+            this.front = 0;
+            this.rear = 0;
+        } else {
+            this.front =
+                (this.front + 1) % this.capacity;
+        }
+
+        this.size--;
+
+        return value;
+    }
+
+    deleteRear() {
+        if (this.isEmpty()) return null;
+
+        const value = this.items[this.rear];
+        this.items[this.rear] = undefined;
+
+        if (this.size === 1) {
+            this.front = 0;
+            this.rear = 0;
+        } else {
+            this.rear =
+                (this.rear - 1 + this.capacity) % this.capacity;
+        }
+
+        this.size--;
+
+        return value;
+    }
+
+    getFront() {
+        return this.isEmpty() ? null : this.items[this.front];
+    }
+
+    getRear() {
+        return this.isEmpty() ? null : this.items[this.rear];
+    }
+
+    isEmpty() {
+        return this.size === 0;
+    }
+
+    isFull() {
+        return this.size === this.capacity;
+    }
+}
+
+```
+
+### **5. Dry run**
+
+Let's execute these operations.
+
+```
+const deque = new Deque(5);
+
+deque.insertRear(10);
+deque.insertRear(20);
+deque.insertFront(5);
+deque.deleteRear();
+deque.insertFront(1);
+```
+
+| Operation      | Logical deque |
+| -------------- | ------------- |
+| insertRear(10) | [10]          |
+| insertRear(20) | [10, 20]      |
+| insertFront(5) | [5, 10, 20]   |
+| deleteRear()   | [5, 10]       |
+| insertFront(1) | [1, 5, 10]    |
+
+Final result:
+
+```
+Front → 1 → 5 → 10 ← Rear
+```
+
+All four insertion and deletion operations take O(1) time.
+
+### **6. Where do we use deque?**
+
+- Sliding window maximum and minimum problems.
+- Palindrome checking.
+- Scheduling algorithms.
+- Maintaining elements from both ends efficiently.
+
+One important interview problem is finding the maximum value in every window of size `k`. A deque solves it in O(n) time. We will study it during queue problem-solving.
+
+## **Queue Part 6: Priority Queue**
+
+### **What is a priority queue?**
+
+A normal queue follows FIFO.
+
+A priority queue removes elements according to their priority, not their insertion order.
+
+Example: Hospital emergency department.
+
+| Patient   | Priority |
+| --------- | -------- |
+| Patient A | 3        |
+| Patient B | 1        |
+| Patient C | 2        |
+
+Assume a smaller number means higher priority.
+
+Even though Patient A arrived first, Patient B gets served first because priority 1 is highest.
+
+Removal order:
+
+1. Patient B
+2. Patient C
+3. Patient A
+
+If two elements have equal priority, FIFO order is often maintained by the implementation, but this depends on the design.
+
+### **Priority queue vs normal queue**
+
+| Feature        | Normal queue  | Priority queue             |
+| -------------- | ------------- | -------------------------- |
+| Removal order  | FIFO          | Highest or lowest priority |
+| Insertion      | Rear          | Based on implementation    |
+| Removal        | Front         | Highest-priority element   |
+| Main principle | Arrival order | Priority                   |
+
+### **What is a heap?**
+
+A binary heap is a common way to implement a priority queue efficiently.
+
+A heap is a complete binary tree that follows a heap property.
+
+There are two main types.
+
+**Min Heap**
+
+The parent is smaller than or equal to its children.
+
+```
+        2
+       / \
+      5   8
+     / \
+    10  7
+```
+
+The smallest element is at the root.
+
+**Max Heap**
+
+The parent is greater than or equal to its children.
+
+```
+        90
+       /  \
+      70   60
+     / \
+    40  50
+```
+
+The largest element is at the root.
+
+These examples show the heap property, not a requirement that sibling nodes be sorted.
+
+### **Heap stored in an array**
+
+A binary heap is commonly stored in an array.
+
+For zero-based indexing:
+
+For a node at index `i`:
+
+Parent(i)=(i-1)/2
+
+Left(i)=2i+1
+
+Right(i)=2i+2
+
+Example:
+
+```
+Array: [2, 5, 8, 10, 7]
+```
+
+Its tree representation:
+
+```
+        2
+       / \
+      5   8
+     / \
+    10  7
+```
+
+Index relationships:
+
+| Index | Value | Parent index |
+| ----- | ----- | ------------ |
+| 0     | 2     | None         |
+| 1     | 5     | 0            |
+| 2     | 8     | 0            |
+| 3     | 10    | 1            |
+| 4     | 7     | 1            |
+
+### **Priority queue complexity using a binary heap**
+
+| Operation                | Complexity |
+| ------------------------ | ---------- |
+| Peek highest priority    | O(1)       |
+| Insert                   | O(log n)   |
+| Remove highest priority  | O(log n)   |
+| Build heap from array    | O(n)       |
+| Search arbitrary element | O(n)       |
+
+Why is insertion O(log n)?
+
+A newly inserted element starts at the bottom. It moves upward while it violates the heap property. The height of a complete binary tree is O(log n).
+
+Why is removal O(log n)?
+
+We remove the root, move the last element to the root, and move it down until the heap property is restored.
+
+We will implement min heaps and max heaps in detail when we study heaps. For now, understand the relationship between priority queues and heaps.
+
+### **Where do we use priority queues?**
+
+- CPU scheduling.
+- Network routing algorithms.
+- Dijkstra's shortest-path algorithm.
+- Event-driven simulations.
+- Selecting the top K largest or smallest elements.
+
+## **Queue interview questions**
+
+1. What is a deque?
+2. What is the difference between input-restricted and output-restricted deque?
+3. Why is a circular array useful for implementing a deque?
+4. What is a priority queue?
+5. How does a priority queue differ from a FIFO queue?
+6. What is a min heap?
+7. What is a max heap?
+8. Where is the highest-priority element stored in a min heap?
+9. What is the time complexity of inserting into a binary heap?
+10. What is the time complexity of removing the root from a binary heap?
+11. Why is heap insertion O(log n)?
+12. Can a priority queue contain duplicate priorities?
+
+**Answers**
+
+1. A double-ended queue allows insertion and deletion at both ends.
+2. Input-restricted allows insertion at one end and deletion at both. Output-restricted allows insertion at both ends and deletion at one end.
+3. It reuses empty array positions and supports efficient operations at both ends.
+4. A queue that removes elements according to priority.
+5. FIFO uses arrival order. A priority queue uses priority.
+6. A complete binary tree where each parent is smaller than or equal to its children.
+7. A complete binary tree where each parent is greater than or equal to its children.
+8. At the root.
+9. O(log n).
+10. O(log n).
+11. An inserted element moves upward through at most the height of the heap, which is O(log n).
+12. Yes. Multiple elements can have the same priority.
+
+## **Queue Part 7: Queue Coding Problems**
+
+## **Problem 1: Generate Binary Numbers from 1 to N**
+
+### **Problem statement**
+
+Given an integer `N`, generate the binary representation of every number from `1` to `N`.
+
+**Example**
+
+Input:
+
+```
+N = 5;
+```
+
+Output:
+
+```
+["1", "10", "11", "100", "101"]
+```
+
+### **Understand the binary numbers**
+
+| Decimal | Binary |
+| ------- | ------ |
+| 1       | 1      |
+| 2       | 10     |
+| 3       | 11     |
+| 4       | 100    |
+| 5       | 101    |
+| 6       | 110    |
+| 7       | 111    |
+| 8       | 1000   |
+
+The challenge is to generate these binary strings in order.
+
+### **Brute-force approach**
+
+Convert each decimal number individually using JavaScript's `toString(2)`.
+
+```
+
+function generateBinaryBruteForce(n) {
+    const result = [];
+
+    for (let i = 1; i <= n; i++) {
+        result.push(i.toString(2));
+    }
+
+    return result;
+}
+
+console.log(generateBinaryBruteForce(5));
+
+```
+
+Output:
+
+```
+["1", "10", "11", "100", "101"]
+```
+
+This works, but it does not demonstrate how a queue generates the sequence.
+
+### **Optimized approach using a queue**
+
+Here is the important observation.
+
+If we already have a binary number represented as a string, we can generate its next two children:
+
+- Append `"0"`.
+- Append `"1"`.
+
+For example:
+
+```
+          1
+        /   \
+      10     11
+     / \    / \
+   100 101 110 111
+```
+
+This forms a binary tree.
+
+We use BFS (Breadth-First Search) to visit its nodes level by level.
+
+A queue is ideal because BFS follows FIFO.
+
+**Algorithm**
+
+1. Create an empty queue.
+2. Insert `"1"`.
+3. Remove the front element.
+4. Add it to the result.
+5. Generate two children by appending `"0"` and `"1"`.
+6. Insert both children into the queue.
+7. Repeat until we generate N numbers.
+
+### **JavaScript implementation**
+
+```
+
+function generateBinary(n) {
+    const queue = ["1"];
+    const result = [];
+
+    let front = 0;
+
+    while (result.length < n) {
+        const current = queue[front];
+        front++;
+
+        result.push(current);
+
+        queue.push(current + "0");
+        queue.push(current + "1");
+    }
+
+    return result;
+}
+
+console.log(generateBinary(5));
+
+```
+
+Output:
+
+```
+["1", "10", "11", "100", "101"]
+```
+
+We use a front index instead of `shift()` to avoid O(n) removal costs.
+
+### **6. Dry run**
+
+Input:
+
+```
+N = 5;
+```
+
+Initially:
+
+```
+Queue  = ["1"]
+Result = []
+```
+
+| Step | Removed | Added to result       | Newly inserted |
+| ---- | ------- | --------------------- | -------------- |
+| 1    | 1       | [1]                   | 10, 11         |
+| 2    | 10      | [1, 10]               | 100, 101       |
+| 3    | 11      | [1, 10, 11]           | 110, 111       |
+| 4    | 100     | [1, 10, 11, 100]      | 1000, 1001     |
+| 5    | 101     | [1, 10, 11, 100, 101] | 1010, 1011     |
+
+Final output:
+
+```
+["1", "10", "11", "100", "101"]
+```
+
+Notice that we generated numbers in the correct order without converting decimal numbers individually.
+
+### **Complexity analysis**
+
+Let N be the number of binary strings generated.
+
+- We remove N elements from the queue.
+- We generate two child strings for each element.
+- Each generated string has at most O(log N) characters.
+
+Therefore:
+
+| Complexity      | Value      |
+| --------------- | ---------- |
+| Time            | O(N log N) |
+| Auxiliary space | O(N log N) |
+| Output space    | O(N log N) |
+
+The strings themselves require O(log N) characters each. The queue and result together store O(N) strings.
+
+### **Important interview questions**
+
+**Q1. Why do we use a queue instead of a stack?**
+
+Because we need to generate binary numbers level by level. A queue processes earlier-generated numbers first.
+
+**Q2. Why do we append&#x20;**`"0"`**&#x20;and&#x20;**`"1"`**?**
+
+Appending zero and one generates the two binary children of the current number.
+
+**Q3. Why do we use strings instead of integers?**
+
+Because we construct binary representations directly without repeatedly converting decimal values.
+
+**Q4. What happens if N = 1?**
+
+Output:
+
+```
+["1"]
+```
+
+**Q5. What is the time complexity?**
+
+O(N log N), counting the cost of constructing and storing the strings.
+
+## **Problem 2: Binary Tree Level Order Traversal (BFS)**
+
+This is one of the most important queue applications in DSA interviews.
+
+### **Problem statement**
+
+Given the root of a binary tree, return its values level by level from left to right.
+
+Example tree:
+
+Root: 3. Children: 9 and 20. Children of 9: 15 and 7.
+
+Input:
+
+```
+       3
+      / \
+     9   20
+    / \
+   15  7
+```
+
+Output:
+
+```
+[[3], [9, 20], [15, 7]]
+```
+
+### **Understand BFS**
+
+BFS means Breadth-First Search.
+
+It visits all nodes at the current level before moving to the next level.
+
+For this tree:
+
+```
+Level 0:       3
+
+Level 1:     9   20
+
+Level 2:   15   7
+```
+
+Visit order:
+
+```
+3 → 9 → 20 → 15 → 7
+```
+
+### **Brute-force idea**
+
+One possible approach is to calculate each node's depth and group nodes by depth.
+
+However, this requires additional traversal or depth calculations.
+
+We can solve the problem more directly using a queue.
+
+### **Optimized BFS approach**
+
+Algorithm:
+
+1. Insert the root into the queue.
+2. Find the number of nodes currently in the queue. This represents the current level's node count.
+3. Remove exactly that many nodes.
+4. Add their values to the current level.
+5. Insert their left and right children.
+6. Add the completed level to the result.
+7. Repeat until the queue is empty.
+
+### **JavaScript implementation**
+
+```
+
+function levelOrder(root) {
+    if (root === null) {
+        return [];
+    }
+
+    const queue = [root];
+    const result = [];
+
+    let front = 0;
+
+    while (front < queue.length) {
+        const levelSize = queue.length - front;
+        const currentLevel = [];
+
+        for (let i = 0; i < levelSize; i++) {
+            const node = queue[front];
+            front++;
+
+            currentLevel.push(node.val);
+
+            if (node.left !== null) {
+                queue.push(node.left);
+            }
+
+            if (node.right !== null) {
+                queue.push(node.right);
+            }
+        }
+
+        result.push(currentLevel);
+    }
+
+    return result;
+}
+
+```
+
+This code assumes each tree node has `val`, `left`, and `right` properties.
+
+### **Dry run**
+
+Initial queue:
+
+```
+[3]
+```
+
+First iteration:
+
+- `levelSize = 1`
+- Remove 3.
+- Add 9 and 20.
+
+```
+Current level: [3]
+Queue: [9, 20]
+```
+
+Second iteration:
+
+- `levelSize = 2`
+- Remove 9 and 20.
+- Add 15 and 7 from node 9.
+
+```
+Current level: [9, 20]
+Queue: [15, 7]
+```
+
+Third iteration:
+
+- `levelSize = 2`
+- Remove 15 and 7.
+- Neither has children.
+
+```
+Current level: [15, 7]
+Queue: []
+```
+
+Final result:
+
+```
+[[3], [9, 20], [15, 7]]
+```
+
+### **Why is&#x20;**`levelSize`**&#x20;important?**
+
+This is the most important part of the implementation:
+
+```
+const levelSize = queue.length - front;
+```
+
+It records how many nodes belong to the current level.
+
+Without this fixed value, newly inserted children might get processed during the same level.
+
+We need to finish the current level before processing its children.
+
+### **Complexity analysis**
+
+Let N be the total number of nodes.
+
+- Every node enters the queue once.
+- Every node leaves the queue once.
+- Each node's children are checked once.
+
+Time complexity: O(N).
+
+Auxiliary space: O(N) in the worst case for a wide tree.
+
+Output space: O(N) for the returned level arrays.
+
+## **Your practice tasks**
+
+**1. For N = 4, what does generateBinary(4) return?**
+
+[1, 10, 11, 100]
+
+[1, 10, 100, 101]
+
+[1, 11, 100, 110]
+
+
+
+**2. For the tree below, what is its level order traversal? Root 1, children 2 and 3, node 2 has children 4 and 5.**
+
+[1, 2, 3, 4, 5]
+
+[1, 2, 4, 5, 3]
+
+[4, 5, 2, 3, 1]
+
+
+
+**3. Why do we store levelSize before processing a level?**
+
+To sort the nodes
+
+To process only the nodes belonging to the current level
+
+To remove duplicate nodes
+
+## **Queue Coding Problems: Practice Answers**
+
+### **1. For N = 4, what does&#x20;**`generateBinary(4)`**&#x20;return?**
+
+**Correct answer:&#x20;**`[1, 10, 11, 100]`
+
+Dry run:
+
+| Step | Removed | Result           |
+| ---- | ------- | ---------------- |
+| 1    | 1       | [1]              |
+| 2    | 10      | [1, 10]          |
+| 3    | 11      | [1, 10, 11]      |
+| 4    | 100     | [1, 10, 11, 100] |
+
+### **2. What is the level order traversal?**
+
+Given:
+
+```
+       1
+      / \
+     2   3
+    / \
+   4   5
+```
+
+**Correct answer:&#x20;**`[1, 2, 3, 4, 5]`
+
+BFS visits nodes level by level:
+
+- Level 0: `[1]`
+- Level 1: `[2, 3]`
+- Level 2: `[4, 5]`
+
+### **3. Why do we store&#x20;**`levelSize`**&#x20;before processing a level?**
+
+**Correct answer: To process only the nodes belonging to the current level.**
+
+Example:
+
+```
+const levelSize = queue.length - front;
+```
+
+This stores the number of nodes waiting at the beginning of the current level.
+
+Children added during processing belong to the next level. They must not be processed in the current iteration.
+
+## **Queue Part 8: Sliding Window Maximum Using a Deque**
+
+### **Problem statement**
+
+You are given an array and an integer `k`.
+
+Find the maximum element in every contiguous subarray (window) of size `k`.
+
+**Example**
+
+```
+const nums = [1, 3, -1, -3, 5, 3, 6, 7];
+const k = 3;
+```
+
+Output:
+
+```
+[3, 3, 5, 5, 6, 7]
+```
+
+### **Understand the sliding window**
+
+A window is a group of consecutive elements.
+
+For `k = 3`, our windows are:
+
+Window 1
+
+1
+
+**3**
+
+-1
+
+-3
+
+5
+
+3
+
+6
+
+7
+
+Maximum = 3
+
+Window 2
+
+1
+
+**3**
+
+-1
+
+-3
+
+5
+
+3
+
+6
+
+7
+
+Maximum = 3
+
+Window 3
+
+1
+
+3
+
+-1
+
+-3
+
+**5**
+
+3
+
+6
+
+7
+
+Maximum = 5
+
+Each new window moves one position to the right.
+
+The complete window sequence:
+
+| Window | Elements    | Maximum |
+| ------ | ----------- | ------- |
+| 1      | [1, 3, -1]  | 3       |
+| 2      | [3, -1, -3] | 3       |
+| 3      | [-1, -3, 5] | 5       |
+| 4      | [-3, 5, 3]  | 5       |
+| 5      | [5, 3, 6]   | 6       |
+| 6      | [3, 6, 7]   | 7       |
+
+Final answer: `[3, 3, 5, 5, 6, 7]`
+
+### **Brute-force approach**
+
+For every window:
+
+1. Start at index `i`.
+2. Examine the next `k` elements.
+3. Find the maximum.
+4. Move the window one position forward.
+5. Repeat.
+
+JavaScript implementation:
+
+```
+
+function maxSlidingWindowBrute(nums, k) {
+    const result = [];
+
+    for (let i = 0; i <= nums.length - k; i++) {
+        let maximum = nums[i];
+
+        for (let j = i; j < i + k; j++) {
+            if (nums[j] > maximum) {
+                maximum = nums[j];
+            }
+        }
+
+        result.push(maximum);
+    }
+
+    return result;
+}
+
+console.log(
+    maxSlidingWindowBrute([1, 3, -1, -3, 5, 3, 6, 7], 3)
+);
+
+```
+
+Output:
+
+```
+[3, 3, 5, 5, 6, 7]
+```
+
+**Complexity**
+
+- Number of windows: N - K + 1.
+- Elements checked per window: K.
+- Time: O((N - K + 1) × K), which is O(NK).
+- Auxiliary space: O(1), excluding the output.
+
+This becomes inefficient when the array is large.
+
+### **Optimized approach using a deque**
+
+We need to avoid repeatedly checking all elements in every window.
+
+Here is the key observation:
+
+Suppose we have these values:
+
+```
+[3, 5, 6]
+```
+
+If `6` is inside the current window, do we need to keep `3` and `5` as possible maximums?
+
+No.
+
+- 6 is larger than 5.
+- 6 is larger than 3.
+- 6 is also newer than both.
+- Therefore, 6 will remain in the window at least as long as those earlier elements.
+
+So, 3 and 5 are no longer useful as maximum candidates.
+
+This gives us the main rule:
+
+**Remove smaller elements from the rear whenever a larger element arrives.**
+
+We maintain a monotonic decreasing deque of array indices.
+
+### **What is a monotonic decreasing deque?**
+
+A deque is monotonic decreasing when its values remain in decreasing order from front to rear.
+
+Example:
+
+```
+Front → 9 → 7 → 4 → 2 ← Rear
+```
+
+The largest value is always at the front.
+
+We store indices instead of values because we need to know when an element leaves the current window.
+
+Three important rules:
+
+1. Remove indices from the front if they are outside the current window.
+2. Remove indices from the rear while their values are smaller than or equal to the current value.
+3. Add the current index at the rear.
+
+Once the first complete window is formed, the front index identifies its maximum.
+
+### **Optimized JavaScript implementation**
+
+```
+
+function maxSlidingWindow(nums, k) {
+    const deque = [];
+    const result = [];
+
+    let front = 0;
+
+    for (let i = 0; i < nums.length; i++) {
+
+        // Rule 1: Remove indices outside the window
+        while (
+            front < deque.length &&
+            deque[front] <= i - k
+        ) {
+            front++;
+        }
+
+        // Rule 2: Remove smaller or equal values
+        while (
+            deque.length > front &&
+            nums[deque[deque.length - 1]] <= nums[i]
+        ) {
+            deque.pop();
+        }
+
+        // Rule 3: Add current index
+        deque.push(i);
+
+        // Record maximum once the first window is complete
+        if (i >= k - 1) {
+            result.push(nums[deque[front]]);
+        }
+    }
+
+    return result;
+}
+
+console.log(
+    maxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3)
+);
+
+```
+
+Output:
+
+```
+[3, 3, 5, 5, 6, 7]
+```
+
+We use an array with a `front` pointer to avoid the O(n) cost of JavaScript's `shift()`.
+
+### **Understand the three rules**
+
+**Rule 1: Remove expired indices**
+
+```
+while (front < deque.length && deque[front] <= i - k) {
+    front++;
+}
+```
+
+The current window starts at:
+
+\\[ i-k+1 \\]
+
+Any index smaller than this is outside the window.
+
+Therefore, we remove it from the front.
+
+**Rule 2: Remove smaller values**
+
+```
+while (
+    deque.length > front &&
+    nums[deque[deque.length - 1]] <= nums[i]
+) {
+    deque.pop();
+}
+```
+
+We compare the current value with the value at the rear index.
+
+If the rear value is smaller than or equal to the current value, remove it.
+
+Why?
+
+The current value is larger or equal and appears later. The earlier value will never become the maximum while the current value remains in the window.
+
+**Rule 3: Insert the current index**
+
+```
+deque.push(i);
+```
+
+Now the deque contains the useful candidates for the current and future windows.
+
+**Record the maximum**
+
+```
+if (i >= k - 1) {
+    result.push(nums[deque[front]]);
+}
+```
+
+The first complete window ends at index `k - 1`.
+
+After this point, the front of the deque gives us the maximum for each window.
+
+### **Complete dry run**
+
+Input:
+
+```
+nums = [1, 3, -1, -3, 5, 3, 6, 7];
+k = 3;
+```
+
+We store indices in the deque.
+
+| i | nums[i] | Action                     | Deque values | Maximum   |
+| - | ------- | -------------------------- | ------------ | --------- |
+| 0 | 1       | Insert index 0             | [1]          | Not ready |
+| 1 | 3       | Remove 1, insert 3         | [3]          | Not ready |
+| 2 | -1      | Insert -1                  | [3, -1]      | 3         |
+| 3 | -3      | Insert -3                  | [3, -1, -3]  | 3         |
+| 4 | 5       | Remove -3, -1, 3. Insert 5 | [5]          | 5         |
+| 5 | 3       | Insert 3                   | [5, 3]       | 5         |
+| 6 | 6       | Remove 3, 5. Insert 6      | [6]          | 6         |
+| 7 | 7       | Remove 6. Insert 7         | [7]          | 7         |
+
+Final output
+
+```
+[3, 3, 5, 5, 6, 7]
+```
+
+Let's understand the important transitions.
+
+**At index 4, value = 5**
+
+Before insertion:
+
+```
+Deque values: [3, -1, -3]
+```
+
+Compare 5 with the rear:
+
+- 5 is greater than -3. Remove -3.
+- 5 is greater than -1. Remove -1.
+- 5 is greater than 3. Remove 3.
+
+Insert 5.
+
+```
+Deque values: [5]
+```
+
+Now 5 is the maximum.
+
+**At index 6, value = 6**
+
+Before insertion:
+
+```
+Deque values: [5, 3]
+```
+
+Remove both because 6 is greater.
+
+Insert 6.
+
+```
+Deque values: [6]
+```
+
+The maximum is now 6.
+
+### **Complexity analysis**
+
+# **O(N)**
+
+**Optimized time complexity**\
+Each index enters the deque once and leaves it at most once.
+
+Even though we use `while` loops inside the `for` loop, the total number of deque operations is O(N).
+
+# **O(K)**
+
+**Auxiliary space complexity**
+
+At most K useful indices belong to the current window.
+
+Comparison:
+
+| Approach    | Time  | Auxiliary space |
+| ----------- | ----- | --------------- |
+| Brute force | O(NK) | O(1)            |
+| Deque       | O(N)  | O(K)            |
+
+### **Common interview follow-up questions**
+
+**Q1. Why do we store indices instead of values?**
+
+We need indices to identify elements outside the current window.
+
+**Q2. Why do we remove smaller elements from the rear?**
+
+A newer, larger element makes an older, smaller element useless as a future maximum candidate.
+
+**Q3. Why is the deque decreasing?**
+
+We remove smaller values whenever a larger value arrives. Therefore, values from front to rear remain decreasing.
+
+**Q4. Why do we use&#x20;**`<=`**&#x20;instead of&#x20;**`<`**?**
+
+When two values are equal, the newer index stays. It expires later than the older index.
+
+**Q5. Why is the maximum always at the front?**
+
+Because the deque maintains decreasing value order.
+
+**Q6. Why is the optimized solution O(N), even with nested while loops?**
+
+Each index is inserted once and removed at most once. The total operations across the entire algorithm are linear.
+
+**Q7. What happens when K = 1?**
+
+Every element is its own window.
+
+Output equals the input array.
+
+**Q8. What happens when K = N?**
+
+There is only one window. The result contains the maximum of the entire array.
+
+## **Practice questions**
+
+**1. Input: [4, 2, 12, 3, 8], k = 2. What is the output?**
+
+[4, 12, 12, 8]
+
+[4, 2, 12, 8]
+
+[4, 12, 3, 8]
+
+
+
+**2. Why do we store indices in the deque?**
+
+To sort the array
+
+To identify expired elements
+
+To count duplicates
+
+
+
+**3. What is the optimized time complexity?**
+
+O(N²)
+
+O(NK)
+
+O(N)
+
+## **Sliding Window Maximum: Practice Answers**
+
+### **1. Input:&#x20;**`[4, 2, 12, 3, 8]`**, K = 2**
+
+Correct answer: [4, 12, 12, 8]
+
+Dry run:
+
+| Window  | Maximum |
+| ------- | ------- |
+| [4, 2]  | 4       |
+| [2, 12] | 12      |
+| [12, 3] | 12      |
+| [3, 8]  | 8       |
+
+Output:
+
+```
+[4, 12, 12, 8]
+```
+
+### **2. Why do we store indices in the deque?**
+
+Correct answer: To identify expired elements.
+
+An index tells us whether an element has moved outside the current window.
+
+For example, if the current index is 5 and K = 3, the window starts at index 3.
+
+Any index smaller than 3 is expired and must be removed.
+
+### **3. What is the optimized time complexity?**
+
+Correct answer: O(N)
+
+Each index:
+
+- Enters the deque once.
+- Leaves the deque at most once.
+
+Therefore, the total number of deque operations is O(N).
+
+## **Queue Part 9: Breadth-First Search (BFS) in Graphs**
+
+BFS is one of the most common graph traversal algorithms.
+
+You already learned BFS with binary trees. Now we will extend the same concept to graphs.
+
+### **What is a graph?**
+
+A graph is a data structure made up of:
+
+- Vertices (nodes): individual elements.
+- Edges: connections between vertices.
+
+Example:
+
+Six vertices connected by edges. This example is an undirected graph.
+
+Here:
+
+- A, B, C, D, E, F are vertices.
+- Lines connecting them are edges.
+
+### **Types of graphs**
+
+**Undirected graph**
+
+Edges work in both directions.
+
+If A connects to B, you can travel from A to B and B to A.
+
+```
+A ─── B
+```
+
+**Directed graph**
+
+Edges have a direction.
+
+```
+A ───→ B
+```
+
+You can travel from A to B, but not necessarily from B to A.
+
+**Weighted graph**
+
+Each edge has a weight or cost.
+
+```
+A ──5── B
+```
+
+The weight might represent distance, time, or price.
+
+**Unweighted graph**
+
+Edges have no numerical weight.
+
+### **How do we represent a graph in JavaScript?**
+
+Two common methods are:
+
+1. Adjacency matrix.
+2. Adjacency list.
+
+Let's understand both.
+
+#### **A. Adjacency matrix**
+
+A 2D array represents connections.
+
+Suppose we have:
+
+```
+A ─── B
+|     |
+D ─── C
+```
+
+Connections:
+
+- A connects to B and D.
+- B connects to A and C.
+- C connects to B and D.
+- D connects to A and C.
+
+Assign indices:
+
+```
+A = 0
+B = 1
+C = 2
+D = 3
+```
+
+Adjacency matrix:
+
+```
+const graph = [
+    [0, 1, 0, 1],
+    [1, 0, 1, 0],
+    [0, 1, 0, 1],
+    [1, 0, 1, 0]
+];
+```
+
+A value of `1` means an edge exists. A value of `0` means no edge exists.
+
+For example:
+
+```
+graph[0][1] // 1, A connects to B
+graph[0][2] // 0, A does not connect to C
+```
+
+#### **B. Adjacency list**
+
+Each vertex stores a list of its neighboring vertices.
+
+```
+const graph = {
+    A: ["B", "D"],
+    B: ["A", "C"],
+    C: ["B", "D"],
+    D: ["A", "C"]
+};
+```
+
+For example:
+
+```
+graph["A"]
+```
+
+Output:
+
+```
+["B", "D"]
+```
+
+This means A connects to B and D.
+
+**Which representation should you use?**
+
+| Feature         | Adjacency matrix | Adjacency list      |
+| --------------- | ---------------- | ------------------- |
+| Space           | O(V²)            | O(V + E)            |
+| Check edge      | O(1)             | O(degree of vertex) |
+| Find neighbors  | O(V)             | O(degree of vertex) |
+| Best suited for | Dense graphs     | Sparse graphs       |
+
+V = number of vertices.
+
+E = number of edges.
+
+For most coding interview graph problems, adjacency lists are common.
+
+### **What is BFS?**
+
+BFS stands for Breadth-First Search.
+
+It explores a graph level by level, starting from a selected vertex.
+
+It uses a queue because a queue follows FIFO.
+
+Consider this graph:
+
+```
+        A
+       / \
+      B   C
+     / \   \
+    D   E   F
+```
+
+Starting vertex: A.
+
+BFS visits:
+
+```
+A → B → C → D → E → F
+```
+
+The traversal happens in levels:
+
+| Level | Vertices |
+| ----- | -------- |
+| 0     | A        |
+| 1     | B, C     |
+| 2     | D, E, F  |
+
+### **Why do we need a visited set?**
+
+This is extremely important.
+
+Consider a graph with a cycle:
+
+```
+A ─── B
+|     |
+D ─── C
+```
+
+Suppose we start from A.
+
+- A connects to B and D.
+- B connects back to A.
+- D also connects back to A.
+
+Without tracking visited vertices, the algorithm might keep revisiting nodes.
+
+We use a `Set` to remember which vertices we have already visited.
+
+```
+const visited = new Set();
+
+visited.add("A");
+```
+
+Before visiting a neighbor, check:
+
+```
+if (!visited.has(neighbor)) {
+    visited.add(neighbor);
+}
+```
+
+Important: Mark a vertex visited when you enqueue it, not when you dequeue it. This prevents the same vertex from entering the queue multiple times.
+
+### **BFS algorithm step by step**
+
+1. Create an empty queue.
+2. Create an empty visited set.
+3. Add the starting vertex to both.
+4. Remove the front vertex from the queue.
+5. Process that vertex.
+6. Visit all its unvisited neighbors.
+7. Mark each neighbor visited and enqueue it.
+8. Repeat until the queue is empty.
+
+### **JavaScript implementation**
+
+We will use an adjacency list.
+
+```
+
+function bfs(graph, start) {
+    const visited = new Set();
+    const queue = [start];
+    const result = [];
+
+    let front = 0;
+
+    visited.add(start);
+
+    while (front < queue.length) {
+        const current = queue[front];
+        front++;
+
+        result.push(current);
+
+        for (const neighbor of graph[current]) {
+            if (!visited.has(neighbor)) {
+                visited.add(neighbor);
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    return result;
+}
+
+const graph = {
+    A: ["B", "C"],
+    B: ["A", "D", "E"],
+    C: ["A", "F"],
+    D: ["B"],
+    E: ["B"],
+    F: ["C"]
+};
+
+console.log(bfs(graph, "A"));
+
+```
+
+Output:
+
+```
+["A", "B", "C", "D", "E", "F"]
+```
+
+### **Complete dry run**
+
+Starting vertex: A.
+
+Initial state:
+
+```
+Queue:   [A]
+Visited: {A}
+Result:  []
+```
+
+**Step 1: Remove A**
+
+A's neighbors are B and C.
+
+Both are unvisited. Mark and enqueue them.
+
+```
+Queue:   [B, C]
+Visited: {A, B, C}
+Result:  [A]
+```
+
+**Step 2: Remove B**
+
+B's neighbors are A, D and E.
+
+- A is already visited.
+- D is unvisited.
+- E is unvisited.
+
+```
+Queue:   [C, D, E]
+Visited: {A, B, C, D, E}
+Result:  [A, B]
+```
+
+**Step 3: Remove C**
+
+C's neighbors are A and F.
+
+- A is already visited.
+- F is unvisited.
+
+```
+Queue:   [D, E, F]
+Visited: {A, B, C, D, E, F}
+Result:  [A, B, C]
+```
+
+**Step 4: Remove D**
+
+D connects to B. B is already visited.
+
+```
+Queue:   [E, F]
+Result:  [A, B, C, D]
+```
+
+**Step 5: Remove E**
+
+E connects to B. B is already visited.
+
+```
+Queue:   [F]
+Result:  [A, B, C, D, E]
+```
+
+**Step 6: Remove F**
+
+F connects to C. C is already visited.
+
+```
+Queue:   []
+Result:  [A, B, C, D, E, F]
+```
+
+The queue is empty. BFS is complete.
+
+### **Time and space complexity**
+
+For an adjacency-list representation:
+
+- Every vertex is visited at most once.
+- Every edge is examined at most twice in an undirected graph.
+
+Therefore:
+
+O(V+E)
+
+| Resource              | Complexity |
+| --------------------- | ---------- |
+| Time                  | O(V + E)   |
+| Visited set           | O(V)       |
+| Queue                 | O(V)       |
+| Total auxiliary space | O(V)       |
+
+For an adjacency matrix, BFS takes O(V²) time because we scan an entire row to find each vertex's neighbors.
+
+## **Important application: Shortest path in an unweighted graph**
+
+### **Problem statement**
+
+Given an unweighted graph, a starting vertex and a destination vertex, find the shortest path between them.
+
+Example:
+
+```
+        A
+       / \
+      B   C
+     /     \
+    D       E
+     \     /
+       F
+```
+
+Find the shortest path from A to F.
+
+Possible paths:
+
+- A → B → D → F = 3 edges.
+- A → C → E → F = 3 edges.
+
+Both are shortest paths.
+
+BFS finds a shortest path in an unweighted graph because it explores vertices in increasing order of distance from the starting vertex.
+
+### **BFS to find shortest distances**
+
+We maintain a `distance` Map.
+
+- Starting vertex has distance 0.
+- Its unvisited neighbors have distance 1.
+- Their unvisited neighbors have distance 2.
+- Continue until all reachable vertices are processed.
+
+```
+
+function shortestDistances(graph, start) {
+    const distance = new Map();
+    const queue = [start];
+
+    let front = 0;
+
+    distance.set(start, 0);
+
+    while (front < queue.length) {
+        const current = queue[front];
+        front++;
+
+        for (const neighbor of graph[current]) {
+            if (!distance.has(neighbor)) {
+                distance.set(
+                    neighbor,
+                    distance.get(current) + 1
+                );
+
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    return distance;
+}
+
+const graph = {
+    A: ["B", "C"],
+    B: ["A", "D"],
+    C: ["A", "E"],
+    D: ["B", "F"],
+    E: ["C", "F"],
+    F: ["D", "E"]
+};
+
+const distances = shortestDistances(graph, "A");
+
+console.log([...distances]);
+console.log(distances.get("F"));
+
+```
+
+Output:
+
+```
+[
+    ["A", 0],
+    ["B", 1],
+    ["C", 1],
+    ["D", 2],
+    ["E", 2],
+    ["F", 3]
+]
+
+3
+```
+
+The shortest distance from A to F is 3 edges.
+
+### **Reconstruct the actual shortest path**
+
+Sometimes the interviewer asks for the path, not just the distance.
+
+For this, maintain a `parent` Map.
+
+Whenever we first discover a vertex, record which vertex discovered it.
+
+For example:
+
+```
+parent[B] = A
+parent[D] = B
+parent[F] = D
+```
+
+We can reconstruct the path by moving backwards from F:
+
+```
+F → D → B → A
+```
+
+Reverse it:
+
+```
+A → B → D → F
+```
+
+Implementation:
+
+```
+
+function shortestPath(graph, start, target) {
+    const visited = new Set([start]);
+    const parent = new Map();
+
+    const queue = [start];
+    let front = 0;
+
+    while (front < queue.length) {
+        const current = queue[front];
+        front++;
+
+        if (current === target) {
+            break;
+        }
+
+        for (const neighbor of graph[current]) {
+            if (!visited.has(neighbor)) {
+                visited.add(neighbor);
+                parent.set(neighbor, current);
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    if (!visited.has(target)) {
+        return null;
+    }
+
+    const path = [];
+    let current = target;
+
+    while (current !== undefined) {
+        path.push(current);
+        current = parent.get(current);
+    }
+
+    path.reverse();
+
+    return path;
+}
+
+```
+
+Usage:
+
+```
+console.log(shortestPath(graph, "A", "F"));
+```
+
+Possible output:
+
+```
+["A", "B", "D", "F"]
+```
+
+There are two shortest paths in this example. BFS returns one based on the order of neighbors in the adjacency list.
+
+**Complexity:** O(V + E) time and O(V) auxiliary space.
+
+### **Important BFS limitation**
+
+BFS finds shortest paths by number of edges in an unweighted graph.
+
+It does not generally find the minimum total cost in a weighted graph.
+
+For example:
+
+```
+A ──2── B ──2── D
+ \              /
+  └────10──────┘
+```
+
+- A → D directly costs 10.
+- A → B → D costs 4.
+
+BFS considers the direct route shorter because it uses fewer edges. But its total cost is higher.
+
+For non-negative weighted graphs, Dijkstra's algorithm is a common solution.
+
+## **Disconnected graphs**
+
+Consider:
+
+```
+A ─── B ─── C
+
+D ─── E
+```
+
+If BFS starts at A, it visits only:
+
+```
+A → B → C
+```
+
+It does not reach D or E.
+
+This is because the graph has two disconnected components.
+
+To traverse every vertex, run BFS from every unvisited vertex.
+
+```
+
+function bfsAll(graph) {
+    const visited = new Set();
+    const result = [];
+
+    for (const vertex of Object.keys(graph)) {
+        if (visited.has(vertex)) {
+            continue;
+        }
+
+        const queue = [vertex];
+        let front = 0;
+
+        visited.add(vertex);
+
+        while (front < queue.length) {
+            const current = queue[front];
+            front++;
+
+            result.push(current);
+
+            for (const neighbor of graph[current]) {
+                if (!visited.has(neighbor)) {
+                    visited.add(neighbor);
+                    queue.push(neighbor);
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+```
+
+This visits every connected component.
+
+Time complexity remains O(V + E), assuming an adjacency list.
+
+## **BFS interview questions and answers**
+
+**Q1. Which data structure does BFS use?**
+
+Queue. BFS follows FIFO.
+
+**Q2. Which data structure does DFS commonly use?**
+
+Stack, either explicitly or through recursion.
+
+**Q3. Why do we need a visited set?**
+
+To prevent revisiting vertices, especially when graphs contain cycles.
+
+**Q4. When should we mark a vertex as visited?**
+
+When inserting it into the queue. This prevents duplicate queue entries.
+
+**Q5. What is BFS time complexity using an adjacency list?**
+
+O(V + E).
+
+**Q6. What is BFS time complexity using an adjacency matrix?**
+
+O(V²).
+
+**Q7. Does BFS find the shortest path?**
+
+Yes, in an unweighted graph, measured by the number of edges.
+
+**Q8. Does BFS find the minimum-cost path in a weighted graph?**
+
+Not generally. Dijkstra's algorithm handles graphs with non-negative edge weights.
+
+**Q9. What happens when a graph is disconnected?**
+
+A BFS starting from one vertex visits only its connected component. Run BFS from each unvisited vertex to cover the entire graph.
+
+**Q10. What is the difference between BFS and DFS?**
+
+| BFS                                        | DFS                                                   |
+| ------------------------------------------ | ----------------------------------------------------- |
+| Explores level by level                    | Explores deeply before backtracking                   |
+| Uses queue                                 | Uses stack or recursion                               |
+| Finds shortest paths in unweighted graphs  | Does not guarantee shortest paths                     |
+| Often requires more memory for wide graphs | Often requires memory proportional to traversal depth |
+
+## **Practice questions**
+
+**1. Which data structure does BFS use?**
+
+Stack
+
+Queue
+
+Heap
+
+Linked list
+
+
+**2. Why do we mark a vertex visited when enqueueing it?**
+
+To sort vertices
+
+To prevent duplicate queue entries
+
+To reduce graph edges
+
+
+**3. What is BFS time complexity with an adjacency list?**
+
+O(V²)
+
+O(V + E)
+
+O(log V)
+
+O(E²)
+
+
+**4. Which algorithm finds shortest paths in an unweighted graph?**
+
+DFS
+
+Binary Search
+
+BFS
+
+Selection Sort
+
+
+**5. A graph has two disconnected components. What is needed to visit every vertex?**
+
+Run BFS only once
+
+Run BFS from each unvisited vertex
+
+Remove all cycles
+
+## **BFS practice answers**
+
+1\. **Queue**\
+BFS follows First In, First Out (FIFO).
+
+2\. **To prevent duplicate queue entries**\
+Mark a vertex visited when enqueueing it. This prevents another vertex from adding it again.
+
+3\. **O(V + E)**\
+With an adjacency list, BFS visits each vertex and examines each edge.
+
+4\. **BFS**\
+BFS finds the shortest path in an unweighted graph by exploring level by level.
+
+5\. **Run BFS from each unvisited vertex**\
+A disconnected graph has separate components. One BFS cannot reach all components.
