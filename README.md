@@ -21332,3 +21332,399 @@ We compare node references, not their data. Two different nodes might contain th
 Answer: O(n)
 
 The tail identifies the last node, but we still need to traverse from the head to find the node before it.
+
+## **Stacks**
+
+### **What is a stack?**
+
+A stack is a linear data structure that follows the LIFO principle.
+
+LIFO means Last In, First Out.
+
+The last element you insert is the first element you remove.
+
+Think of a stack of plates.
+
+- You place a plate on top.
+- You remove a plate from the top.
+- You cannot directly remove a plate from the middle without moving the plates above it.
+
+This is how a stack works.
+
+### **Important stack operations**
+
+A stack mainly supports these operations:
+
+| Operation          | Meaning                          |
+| ------------------ | -------------------------------- |
+| `push()`           | Add an element to the top        |
+| `pop()`            | Remove the top element           |
+| `peek()` / `top()` | View the top element             |
+| `isEmpty()`        | Check whether the stack is empty |
+| `size()`           | Get the number of elements       |
+
+Let's understand each one.
+
+**Push**
+
+Add an element to the top.
+
+```
+let stack = [];
+
+stack.push(10);
+stack.push(20);
+stack.push(30);
+
+console.log(stack);
+```
+
+Output:
+
+```
+[10, 20, 30]
+```
+
+The top element is `30`.
+
+**Pop**
+
+Remove the top element.
+
+```
+let removed = stack.pop();
+
+console.log(removed);
+console.log(stack);
+```
+
+Output:
+
+```
+30
+[10, 20]
+```
+
+The last inserted element was removed first.
+
+**Peek**
+
+View the top element without removing it.
+
+```
+let top = stack[stack.length - 1];
+
+console.log(top);
+```
+
+Output:
+
+```
+20
+```
+
+The stack remains unchanged.
+
+**isEmpty**
+
+```
+console.log(stack.length === 0);
+```
+
+Returns `false` because the stack contains elements.
+
+### **Visual dry run**
+
+Let's perform these operations:
+
+```
+let stack = [];
+
+stack.push(10);
+stack.push(20);
+stack.push(30);
+stack.pop();
+stack.push(40);
+stack.pop();
+```
+
+Follow the changes:
+
+**push(10)**
+
+Step 1
+
+**10**
+
+Top ↑
+
+**push(20)**
+
+Step 2
+
+**10**
+
+**20**
+
+Top ↑
+
+**push(30)**
+
+Step 3
+
+**10**
+
+**20**
+
+**30**
+
+Top ↑
+
+**pop()**
+
+Step 4
+
+**10**
+
+**20**
+
+Top ↑
+
+**push(40)**
+
+Step 5
+
+**10**
+
+**20**
+
+**40**
+
+Top ↑
+
+**pop()**
+
+Step 6
+
+**10**
+
+**20**
+
+Top ↑
+
+Final stack:
+
+```
+[10, 20]
+```
+
+Top element: `20`.
+
+### **Implement a stack using a JavaScript array**
+
+JavaScript arrays provide built-in `push()` and `pop()` methods.
+
+We can use them to implement a stack.
+
+```
+class Stack {
+    constructor() {
+        this.items = [];
+    }
+
+    push(element) {
+        this.items.push(element);
+    }
+
+    pop() {
+        if (this.isEmpty()) {
+            return "Stack is empty";
+        }
+
+        return this.items.pop();
+    }
+
+    peek() {
+        if (this.isEmpty()) {
+            return "Stack is empty";
+        }
+
+        return this.items[this.items.length - 1];
+    }
+
+    isEmpty() {
+        return this.items.length === 0;
+    }
+
+    size() {
+        return this.items.length;
+    }
+
+    display() {
+        console.log(this.items);
+    }
+}
+```
+
+### **Test the implementation**
+
+```
+let stack = new Stack();
+
+stack.push(10);
+stack.push(20);
+stack.push(30);
+
+stack.display();
+
+console.log(stack.peek());
+console.log(stack.pop());
+
+stack.display();
+
+console.log(stack.size());
+console.log(stack.isEmpty());
+```
+
+Output:
+
+```
+[10, 20, 30]
+30
+30
+[10, 20]
+2
+false
+```
+
+Notice that `peek()` returns `30` without removing it. `pop()` returns and removes `30`.
+
+### **Stack time and space complexity**
+
+| Operation | Time complexity |
+| --------- | --------------- |
+| Push      | O(1) amortized  |
+| Pop       | O(1)            |
+| Peek      | O(1)            |
+| isEmpty   | O(1)            |
+| Size      | O(1)            |
+| Search    | O(n)            |
+
+Space complexity: O(n) for storing n elements.
+
+Array resizing explains why `push()` is O(1) amortized. An occasional resize takes O(n), but the average cost across many insertions remains O(1).
+
+### **Where do stacks appear in real applications?**
+
+1. Browser history: Back navigation uses stack-like behavior.
+2. Undo operations: The latest action is undone first.
+3. Function calls: JavaScript uses the call stack.
+4. Expression evaluation: Compilers use stacks to process expressions.
+5. Parentheses validation: Stacks help match opening and closing brackets.
+6. Backtracking: Algorithms use stacks to return to earlier states.
+
+### **Common interview questions**
+
+**Q1. What is LIFO?**
+
+Last In, First Out. The last inserted element is removed first.
+
+**Q2. What is the difference between push and pop?**
+
+`push()` inserts an element. `pop()` removes and returns the top element.
+
+**Q3. What happens when you pop an empty JavaScript array?**
+
+It returns `undefined`. Our custom implementation checks for an empty stack first.
+
+**Q4. Is accessing the top element O(1)?**
+
+Yes. We access it using `stack[stack.length - 1]`.
+
+**Q5. Can we implement a stack using a linked list?**
+
+Yes. Insert and delete at the head. Both operations take O(1) time.
+
+## **Practice questions**
+
+**1. A stack contains [5, 10, 15]. What does pop() return?**
+
+5
+
+10
+
+15
+
+undefined
+
+**2. Which operation returns the top element without removing it?**
+
+push()
+
+pop()
+
+peek()
+
+shift()
+
+**3. What is the time complexity of peek() using an array?**
+
+O(n)
+
+O(log n)
+
+O(1)
+
+O(n²)
+
+**4. What principle does a stack follow?**
+
+FIFO
+
+LIFO
+
+Random access
+
+Sorted order
+
+**5. What does JavaScript return when pop() is called on an empty array?**
+
+null
+
+0
+
+false
+
+undefined
+
+## **Practice questions answers**
+
+1\. A stack contains `[5, 10, 15]`. What does `pop()` return?
+
+Answer: `15`
+
+&#x20;  A stack follows LIFO. The last inserted element is removed first.
+
+2\. Which operation returns the top element without removing it?
+
+Answer: `peek()`
+
+&#x20;  It reads the top element but leaves the stack unchanged.
+
+3\. What is the time complexity of `peek()` using an array?
+
+&#x20;  Answer: O(1)
+
+We access the last element directly using `stack[stack.length - 1]`.
+
+4\. What principle does a stack follow?
+
+&#x20;  Answer: LIFO (Last In, First Out).
+
+&#x20;  The last element inserted is the first one removed.
+
+5\. What does JavaScript return when `pop()` is called on an empty array?
+
+Answer: `undefined`
+
+JavaScript's built-in `Array.prototype.pop()` returns `undefined` when the array is empty.
