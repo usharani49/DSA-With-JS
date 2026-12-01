@@ -17984,3 +17984,671 @@ Every insertion copies all elements
 Occasional expensive resizing is spread across many insertions
 
 It uses binary search
+
+## **Check your understanding answers**
+
+### **1. Inserting an element at index 0**
+
+Correct answer: O(n)
+
+All existing elements must shift one position to the right to make room for the new element.
+
+For example:
+
+```
+[10, 20, 30, 40]
+```
+
+Insert `5` at index 0:
+
+```
+[5, 10, 20, 30, 40]
+```
+
+We move 4 existing elements. Therefore, the time complexity is O(n).
+
+### **2. What does&#x20;**`delete arr[1]`**&#x20;do?**
+
+Correct answer: Creates a hole and keeps the length unchanged
+
+Example:
+
+```
+let arr = [10, 20, 30];
+
+delete arr[1];
+
+console.log(arr);        // [10, empty, 30]
+console.log(arr.length); // 3
+```
+
+It removes the property at index 1. It does not shift the remaining elements or reduce the array length.
+
+### **3. Why is&#x20;**`push()`**&#x20;amortized O(1)?**
+
+Correct answer: Occasional expensive resizing is spread across many insertions
+
+Most `push()` operations take O(1).
+
+When the underlying storage becomes full, the engine might allocate more capacity and move existing elements. That particular operation takes O(n).
+
+But this expensive operation happens occasionally. Across many insertions, the average cost per insertion remains O(1).
+
+## **Two-dimensional arrays**
+
+So far, we have worked with one-dimensional arrays.
+
+Now let's understand two-dimensional arrays, also called 2D arrays or matrices.
+
+### **What is a 2D array?**
+
+A 2D array stores data in rows and columns.
+
+Think of an Excel spreadsheet.
+
+**Example: Employee scores**
+
+| **Index** | **Column 0** | **Column 1** | **Column 2** |
+| --------- | ------------ | ------------ | ------------ |
+| **Row 0** | **85**       | **90**       | **78**       |
+| **Row 1** | **75**       | **88**       | **92**       |
+| **Row 2** | **90**       | **82**       | **86**       |
+
+JavaScript representation:
+
+```
+let scores = [
+    [85, 90, 78],
+    [75, 88, 92],
+    [90, 82, 86]
+];
+```
+
+Here:
+
+- There are 3 rows.
+- Each row contains 3 columns.
+- Total elements = 3 × 3 = 9.
+
+### **Accessing elements**
+
+Syntax:
+
+```
+array[rowIndex][columnIndex]
+```
+
+Examples:
+
+```
+console.log(scores[0][0]); // 85
+console.log(scores[0][2]); // 78
+console.log(scores[1][1]); // 88
+console.log(scores[2][2]); // 86
+```
+
+Understand this carefully:
+
+```
+scores[1]
+```
+
+Returns the entire second row:
+
+```
+[75, 88, 92]
+```
+
+But:
+
+```
+scores[1][2]
+```
+
+Returns the third element of that row:
+
+```
+92
+```
+
+### **Traversing a 2D array**
+
+We use nested loops.
+
+- Outer loop controls rows.
+- Inner loop controls columns.
+
+```
+let matrix = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+];
+
+for (let i = 0; i < matrix.length; i++) {
+    for (let j = 0; j < matrix[i].length; j++) {
+        console.log(matrix[i][j]);
+    }
+}
+```
+
+Output:
+
+```
+1
+2
+3
+4
+5
+6
+7
+8
+9
+```
+
+Dry run:
+
+| Outer loop `i` | Inner loop `j` | Element |
+| -------------- | -------------- | ------- |
+| 0              | 0              | 1       |
+| 0              | 1              | 2       |
+| 0              | 2              | 3       |
+| 1              | 0              | 4       |
+| 1              | 1              | 5       |
+| 1              | 2              | 6       |
+| 2              | 0              | 7       |
+| 2              | 1              | 8       |
+| 2              | 2              | 9       |
+
+Time complexity: O(r × c), where r is the number of rows and c is the number of columns.
+
+Auxiliary space: O(1).
+
+For a square matrix with n rows and n columns, time complexity is O(n²).
+
+### **Calculate the sum of all matrix elements**
+
+Problem:
+
+Find the sum of all elements.
+
+Input:
+
+```
+[
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+```
+
+Output:
+
+```
+45
+```
+
+Solution:
+
+```
+function matrixSum(matrix) {
+    let sum = 0;
+
+    for (let i = 0; i < matrix.length; i++) {
+        for (let j = 0; j < matrix[i].length; j++) {
+            sum += matrix[i][j];
+        }
+    }
+
+    return sum;
+}
+
+console.log(matrixSum([
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]));
+```
+
+Complexity:
+
+- Time: O(r × c).
+- Auxiliary space: O(1).
+
+### **Find the largest element in a matrix**
+
+Input:
+
+```
+[
+    [10, 25, 30],
+    [45, 12, 18],
+    [20, 60, 15]
+]
+```
+
+Output:
+
+```
+60
+```
+
+Solution:
+
+```
+function findLargest(matrix) {
+    if (matrix.length === 0) {
+        return null;
+    }
+
+    let largest = -Infinity;
+
+    for (let i = 0; i < matrix.length; i++) {
+        for (let j = 0; j < matrix[i].length; j++) {
+            if (matrix[i][j] > largest) {
+                largest = matrix[i][j];
+            }
+        }
+    }
+
+    return largest;
+}
+```
+
+Complexity:
+
+- Time: O(r × c).
+- Auxiliary space: O(1).
+
+### **Calculate the sum of each row**
+
+Input:
+
+```
+[
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+```
+
+Output:
+
+```
+[6, 15, 24]
+```
+
+Solution:
+
+```
+function rowSums(matrix) {
+    let result = [];
+
+    for (let i = 0; i < matrix.length; i++) {
+        let sum = 0;
+
+        for (let j = 0; j < matrix[i].length; j++) {
+            sum += matrix[i][j];
+        }
+
+        result.push(sum);
+    }
+
+    return result;
+}
+```
+
+Dry run:
+
+- Row 0: 1 + 2 + 3 = 6
+- Row 1: 4 + 5 + 6 = 15
+- Row 2: 7 + 8 + 9 = 24
+
+Complexity:
+
+- Time: O(r × c).
+- Auxiliary space: O(r) for the result array.
+
+### **Calculate the sum of each column**
+
+Input:
+
+```
+[
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+```
+
+Output:
+
+```
+[12, 15, 18]
+```
+
+Solution:
+
+```
+function columnSums(matrix) {
+    if (matrix.length === 0) {
+        return [];
+    }
+
+    let result = [];
+
+    for (let j = 0; j < matrix[0].length; j++) {
+        let sum = 0;
+
+        for (let i = 0; i < matrix.length; i++) {
+            sum += matrix[i][j];
+        }
+
+        result.push(sum);
+    }
+
+    return result;
+}
+```
+
+Explanation:
+
+For column 0:
+
+```
+1 + 4 + 7 = 12
+```
+
+For column 1:
+
+```
+2 + 5 + 8 = 15
+```
+
+For column 2:
+
+```
+3 + 6 + 9 = 18
+```
+
+Complexity:
+
+- Time: O(r × c).
+- Auxiliary space: O(c).
+
+This example assumes a rectangular matrix with equal column counts in every row.
+
+## **Important matrix operations**
+
+### **A. Main diagonal**
+
+The main diagonal contains elements where the row index equals the column index.
+
+For this matrix:
+
+```
+[
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+```
+
+**1**
+
+**2**
+
+**3**
+
+**4**
+
+**5**
+
+**6**
+
+**7**
+
+**8**
+
+**9**
+
+Highlighted values: 1, 5, 9
+
+Code:
+
+```
+function mainDiagonalSum(matrix) {
+    let sum = 0;
+
+    for (let i = 0; i < matrix.length; i++) {
+        sum += matrix[i][i];
+    }
+
+    return sum;
+}
+```
+
+Output: `15`.
+
+Time complexity: O(n), for an n × n matrix.
+
+### **B. Secondary diagonal**
+
+The secondary diagonal contains elements where:
+
+i+j=n-1
+
+For a 3 × 3 matrix, the elements are:
+
+```
+3, 5, 7
+```
+
+Code:
+
+```
+function secondaryDiagonalSum(matrix) {
+    let n = matrix.length;
+    let sum = 0;
+
+    for (let i = 0; i < n; i++) {
+        sum += matrix[i][n - 1 - i];
+    }
+
+    return sum;
+}
+```
+
+Output: `15`.
+
+Time complexity: O(n).
+
+### **C. Transpose of a matrix**
+
+Transpose means converting rows into columns and columns into rows.
+
+Original:
+
+```
+[
+    [1, 2, 3],
+    [4, 5, 6]
+]
+```
+
+Transpose:
+
+```
+[
+    [1, 4],
+    [2, 5],
+    [3, 6]
+]
+```
+
+Code:
+
+```
+function transpose(matrix) {
+    if (matrix.length === 0) {
+        return [];
+    }
+
+    let rows = matrix.length;
+    let cols = matrix[0].length;
+    let result = [];
+
+    for (let j = 0; j < cols; j++) {
+        let newRow = [];
+
+        for (let i = 0; i < rows; i++) {
+            newRow.push(matrix[i][j]);
+        }
+
+        result.push(newRow);
+    }
+
+    return result;
+}
+
+console.log(transpose([
+    [1, 2, 3],
+    [4, 5, 6]
+]));
+```
+
+Complexity:
+
+- Time: O(r × c).
+- Auxiliary space: O(r × c) for the output matrix.
+
+## **Matrix interview questions with answers**
+
+**Q1. What is a two-dimensional array?**
+
+An array whose elements are themselves arrays. It represents data in rows and columns.
+
+**Q2. How do you access an element in a matrix?**
+
+Using `matrix[row][column]`.
+
+**Q3. What is the time complexity of traversing a matrix?**
+
+O(r × c), because every element is visited.
+
+**Q4. What is the difference between a main and secondary diagonal?**
+
+- Main diagonal: `matrix[i][i]`.
+- Secondary diagonal: `matrix[i][n - 1 - i]`.
+
+**Q5. What is a matrix transpose?**
+
+It converts rows into columns and columns into rows.
+
+**Q6. Does JavaScript guarantee a rectangular 2D array?**
+
+No. JavaScript arrays can contain rows of different lengths. These are called jagged arrays.
+
+Example:
+
+```
+let matrix = [
+    [1, 2],
+    [3, 4, 5],
+    [6]
+];
+```
+
+Use `matrix[i].length` when traversing rows of potentially different lengths.
+
+## **Additional coding questions**
+
+### **Problem 1: Find a target in a matrix**
+
+Input:
+
+```
+matrix = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+];
+
+target = 5;
+```
+
+Output:
+
+```
+Found at row 1, column 1
+```
+
+Solution:
+
+```
+function searchMatrix(matrix, target) {
+    for (let i = 0; i < matrix.length; i++) {
+        for (let j = 0; j < matrix[i].length; j++) {
+            if (matrix[i][j] === target) {
+                return [i, j];
+            }
+        }
+    }
+
+    return [-1, -1];
+}
+```
+
+Complexity:
+
+- Worst-case time: O(r × c).
+- Auxiliary space: O(1).
+
+### **Problem 2: Reverse every row**
+
+Input:
+
+```
+[
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+```
+
+Output:
+
+```
+[
+    [3, 2, 1],
+    [6, 5, 4],
+    [9, 8, 7]
+]
+```
+
+Solution:
+
+```
+function reverseRows(matrix) {
+    for (let i = 0; i < matrix.length; i++) {
+        let left = 0;
+        let right = matrix[i].length - 1;
+
+        while (left < right) {
+            let temp = matrix[i][left];
+            matrix[i][left] = matrix[i][right];
+            matrix[i][right] = temp;
+
+            left++;
+            right--;
+        }
+    }
+
+    return matrix;
+}
+```
+
+Complexity:
+
+- Time: O(r × c).
+- Auxiliary space: O(1).
