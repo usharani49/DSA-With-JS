@@ -10229,3 +10229,364 @@ Answer:
 - Searching checks elements until it finds the target or reaches the end.
 
 This difference is fundamental to array-based interview problems.
+
+## **Array manipulation techniques**
+
+Arrays are among the most common topics in coding interviews.
+
+Before solving complex problems, learn these four techniques:
+
+1. Traversal
+2. Two pointers
+3. Frequency counting
+4. Prefix sums
+
+### **Array traversal**
+
+Traversal means visiting each element of an array.
+
+```
+const arr = [10, 20, 30, 40];
+
+for (let i = 0; i < arr.length; i++) {
+  console.log(arr[i]);
+}
+```
+
+Output:
+
+```
+10
+20
+30
+40
+```
+
+Time complexity: O(n).
+
+Auxiliary space: O(1).
+
+You can also use `for...of`:
+
+```
+for (const value of arr) {
+  console.log(value);
+}
+```
+
+Use indexed loops when you need the element's position or want to modify elements by index.
+
+### **Two pointers technique**
+
+Two pointers means using two index variables to solve a problem efficiently.
+
+Common approaches:
+
+- One pointer starts at the beginning.
+- Another starts at the end.
+- Move them towards each other based on a condition.
+
+Example: Reverse an array.
+
+Input:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+Code:
+
+```
+function reverseArray(arr) {
+  let left = 0;
+  let right = arr.length - 1;
+
+  while (left < right) {
+    let temp = arr[left];
+    arr[left] = arr[right];
+    arr[right] = temp;
+
+    left++;
+    right--;
+  }
+
+  return arr;
+}
+
+console.log(reverseArray([10, 20, 30, 40, 50]));
+```
+
+Output:
+
+```
+[50, 40, 30, 20, 10]
+```
+
+How it works:
+
+| Step | Left | Right | Action         |
+| ---- | ---- | ----- | -------------- |
+| 1    | 0    | 4     | Swap 10 and 50 |
+| 2    | 1    | 3     | Swap 20 and 40 |
+| 3    | 2    | 2     | Stop           |
+
+Time complexity: O(n).
+
+Auxiliary space: O(1).
+
+Compare this with creating a new reversed array. The two-pointer approach modifies the original array without allocating another array.
+
+### **Frequency counting**
+
+Frequency counting means counting how many times each value appears.
+
+Example:
+
+```
+const arr = [10, 20, 10, 30, 20, 10];
+
+const frequency = {};
+
+for (const num of arr) {
+  frequency[num] = (frequency[num] || 0) + 1;
+}
+
+console.log(frequency);
+```
+
+Output:
+
+```
+{
+  "10": 3,
+  "20": 2,
+  "30": 1
+}
+```
+
+Explanation:
+
+- First `10`: count becomes 1.
+- Second `10`: count becomes 2.
+- Third `10`: count becomes 3.
+
+The expression:
+
+```
+frequency[num] = (frequency[num] || 0) + 1;
+```
+
+means:
+
+- If the value already exists, use its current count.
+- Otherwise, start from zero.
+- Add one.
+
+Time complexity: O(n) expected.
+
+Space complexity: O(d), where `d` is the number of distinct values.
+
+This technique is useful for:
+
+- Finding duplicate elements.
+- Finding the most frequent element.
+- Checking whether two strings are anagrams.
+- Counting character occurrences.
+
+### **Prefix sums**
+
+A prefix sum stores the cumulative sum of elements.
+
+Consider:
+
+```
+const arr = [2, 4, 6, 8, 10];
+```
+
+Build the prefix sum:
+
+```
+function buildPrefixSum(arr) {
+  const prefix = [];
+  let sum = 0;
+
+  for (const num of arr) {
+    sum += num;
+    prefix.push(sum);
+  }
+
+  return prefix;
+}
+
+console.log(buildPrefixSum(arr));
+```
+
+Output:
+
+```
+[2, 6, 12, 20, 30]
+```
+
+Each position stores the sum of all elements from index 0 to that position.
+
+For example:
+
+- `prefix[0] = 2`
+- `prefix[1] = 2 + 4 = 6`
+- `prefix[2] = 2 + 4 + 6 = 12`
+
+**Why is this useful?**
+
+Suppose you need the sum from index 1 to index 3.
+
+Original array:
+
+```
+[2, 4, 6, 8, 10]
+```
+
+The answer is:
+
+4+6+8=18
+
+Using prefix sums:
+
+prefix[3]-prefix[0]=20-2=18
+
+After building the prefix array, each range-sum query takes O(1).
+
+| Operation           | Complexity |
+| ------------------- | ---------- |
+| Build prefix sums   | O(n)       |
+| One range-sum query | O(1)       |
+| Space               | O(n)       |
+
+For a range from index `left` to `right`:
+
+```
+function rangeSum(prefix, left, right) {
+  if (left === 0) {
+    return prefix[right];
+  }
+
+  return prefix[right] - prefix[left - 1];
+}
+```
+
+## **Practice questions with answers**
+
+### **Question 1. Find the largest element**
+
+```
+function findLargest(arr) {
+  let largest = arr[0];
+
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] > largest) {
+      largest = arr[i];
+    }
+  }
+
+  return largest;
+}
+
+console.log(findLargest([12, 45, 7, 89, 23]));
+```
+
+Answer: `89`
+
+Time: O(n).
+
+Auxiliary space: O(1).
+
+### **Question 2. Count even numbers**
+
+```
+function countEven(arr) {
+  let count = 0;
+
+  for (const num of arr) {
+    if (num % 2 === 0) {
+      count++;
+    }
+  }
+
+  return count;
+}
+
+console.log(countEven([1, 2, 3, 4, 5, 6]));
+```
+
+Answer: `3`
+
+Time: O(n).
+
+Auxiliary space: O(1).
+
+### **Question 3. Find the second-largest distinct element**
+
+```
+function secondLargest(arr) {
+  let largest = -Infinity;
+  let second = -Infinity;
+
+  for (const num of arr) {
+    if (num > largest) {
+      second = largest;
+      largest = num;
+    } else if (num > second && num !== largest) {
+      second = num;
+    }
+  }
+
+  return second === -Infinity ? null : second;
+}
+
+console.log(secondLargest([10, 40, 20, 40, 30]));
+```
+
+Answer: `30`
+
+Time: O(n).
+
+Auxiliary space: O(1).
+
+The code handles duplicate maximum values and returns `null` if no second distinct value exists.
+
+### **Question 4. Find duplicates using a Set**
+
+```
+function findDuplicates(arr) {
+  const seen = new Set();
+  const duplicates = new Set();
+
+  for (const num of arr) {
+    if (seen.has(num)) {
+      duplicates.add(num);
+    } else {
+      seen.add(num);
+    }
+  }
+
+  return [...duplicates];
+}
+
+console.log(findDuplicates([1, 2, 3, 2, 4, 1, 5]));
+```
+
+Answer:
+
+```
+[2, 1]
+```
+
+Time: O(n) expected.
+
+Auxiliary space: O(n).
+
+## **What you need to understand before moving on**
+
+- Traversal visits every element.
+- Two pointers reduce unnecessary repeated work.
+- Frequency counting uses an object or Map to track occurrences.
+- Prefix sums make repeated range-sum queries efficient.
