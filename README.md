@@ -9227,3 +9227,451 @@ O(log n)
 O(n²)
 
 O(n log n)
+
+## **Answers: Recurrence relations**
+
+1\. Question 1: O(n)
+
+`n` decreases by 1 in every recursive call.
+
+T(n)=T(n-1)+O(1)
+
+2\. Question 2: O(log n)
+
+`n` is divided by 2 in every recursive call.
+
+T(n)=T(n/2)+O(1)
+
+3\. Question 3: O(n)
+
+&#x20;  Two recursive calls operate on half the input.
+
+T(n)=2T(n/2)+O(1)
+
+4\. Question 4: O(n log n)
+
+&#x20;  Each recursion level performs O(n) total work. There are O(log n) levels.
+
+T(n)=2T(n/2)+O(n)
+
+5\. Question 5: O(n²)
+
+&#x20;  The function performs decreasing amounts of work:
+
+n+(n-1)+(n-2)+...+1
+
+&#x20;  Therefore, the complexity is Θ(n²).
+
+# **Master Theorem**
+
+The Master Theorem helps calculate the time complexity of many divide-and-conquer algorithms without expanding every recursive call.
+
+It applies to recurrences of this form:
+
+T(n)=aT(n/b)+f(n)
+
+Understand the three variables:
+
+| Variable | Meaning                                |
+| -------- | -------------------------------------- |
+| a        | Number of recursive calls              |
+| b        | Factor by which input size decreases   |
+| f(n)     | Work performed outside recursive calls |
+
+Example:
+
+T(n)=2T(n/2)+O(n)
+
+- a = 2
+- b = 2
+- f(n) = n
+
+Now calculate:
+
+n^(log_b a)
+
+n^(log_2 2)=n
+
+Compare `f(n)` with n^(log_b a).
+
+There are three main cases.
+
+## **Case 1: Recursive work dominates**
+
+If:
+
+f(n)=O(n^(log_b a-epsilon))
+
+for some constant epsilon>0, then:
+
+T(n)=Theta(n^(log_b a))
+
+Example:
+
+T(n)=2T(n/2)+O(1)
+
+Here:
+
+- a = 2
+- b = 2
+- f(n) = 1
+
+Calculate:
+
+n^(log_2 2)=n
+
+Constant work is smaller than `n`.
+
+Answer:
+
+Theta(n)
+
+## **Case 2: Both contribute equally**
+
+If:
+
+f(n)=Theta(n^(log_b a))
+
+then:
+
+T(n)=Theta(n^(log_b a) log n)
+
+Example:
+
+T(n)=2T(n/2)+O(n)
+
+Calculate:
+
+n^(log_2 2)=n
+
+Here `f(n)` is also `n`.
+
+Answer:
+
+Theta(n log n)
+
+This is the Merge Sort recurrence.
+
+## **Case 3: Work outside recursion dominates**
+
+If:
+
+f(n)=Omega(n^(log_b a + epsilon))
+
+and the regularity condition holds, then:
+
+(n)=Theta(f(n))
+
+Example:
+
+T(n)=2T(n/2)+O(n^2)
+
+Calculate:
+
+n^(log_2 2)=n
+
+But outside work is n^2, which grows faster.
+
+Answer:
+
+Theta(n^2))
+
+The regularity condition matters in this case. It requires the recursive contribution to remain sufficiently smaller than the outside work. It holds for this example.
+
+## **Master Theorem summary**
+
+| Case | Comparison        | Result                             |
+| ---- | ----------------- | ---------------------------------- |
+| 1    | f(n) grows slower | Θ(n^log_b(a))                      |
+| 2    | Same growth       | Θ(n^log_b(a) log n)                |
+| 3    | f(n) grows faster | Θ(f(n)), with regularity condition |
+
+**A practical way to solve these questions**
+
+1. Identify `a`, `b` and `f(n)`.
+2. Calculate (n^(log_b a)).
+3. Compare it with `f(n)`.
+4. Select the matching case.
+
+Important: Master Theorem does not directly solve every recurrence. For example, (T(n)=T(n-1)+n) does not have the required `n/b` form.
+
+# **Master Theorem practice**
+
+Let's work through five examples with answers.
+
+| Recurrence             | Result     | Reason |
+| ---------------------- | ---------- | ------ |
+| (T(n)=2T(n/2)+1)       | Θ(n)       | Case 1 |
+| (T(n)=2T(n/2)+n)       | Θ(n log n) | Case 2 |
+| (T(n)=2T(n/2)+n^2)     | Θ(n²)      | Case 3 |
+| (T(n)=4T(n/2)+n)       | Θ(n²)      | Case 1 |
+| (T(n)=3T(n/2)+n)       | Θ(n^log₂3) | Case 1 |
+
+Let's understand the last two.
+
+### **Example 4**
+
+T(n)=4T(n/2)+n
+
+Here:
+
+- a = 4
+- b = 2
+- f(n) = n
+
+Calculate:
+
+n^(log_2 4) = n^2
+
+Since `n` grows slower than `n²`, Case 1 applies.
+
+Answer:
+
+Theta(n^2)
+
+### **Example 5**
+
+T(n)=3T(n/2)+n
+
+Calculate:
+
+n^{log_2 3} ~= n^(1.585)
+
+Since `n` grows slower than \\(n^{1.585}\\), Case 1 applies.
+
+Answer:
+
+Theta(n^1.585)
+
+You do not need to memorize every decimal. Understand how to identify the dominant term.
+
+# **Time and space complexity of recursion**
+
+Time and space complexity are different.
+
+Consider:
+
+```
+function sum(n) {
+    if (n <= 0) {
+        return 0;
+    }
+
+    return n + sum(n - 1);
+}
+```
+
+Time complexity:
+
+- There are `n` recursive calls.
+- Each call performs constant work.
+
+Theta(n)
+
+Auxiliary space:
+
+- The maximum recursion depth is `n`.
+- Each call remains on the call stack until the next call returns.
+
+Theta(n)
+
+Now consider:
+
+```
+function sum(n) {
+    let total = 0;
+
+    for (let i = 1; i <= n; i++) {
+        total += i;
+    }
+
+    return total;
+}
+```
+
+Time complexity:
+
+Theta(n)
+
+Auxiliary space:
+
+O(1)
+
+Both functions take linear time. But their space complexities differ.
+
+| Implementation | Time | Auxiliary space |
+| -------------- | ---- | --------------- |
+| Recursive sum  | Θ(n) | Θ(n)            |
+| Iterative sum  | Θ(n) | O(1)            |
+
+This is an important interview distinction.
+
+# **Mixed complexity problems**
+
+### **Problem 1: Two independent loops**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    for (let j = 0; j < n; j++) {
+        console.log(j);
+    }
+}
+```
+
+First loop: O(n).
+
+Second loop: O(n).
+
+Total:
+
+O(n)+O(n)=O(2n)=O(n)
+
+Space: O(1).
+
+### **Problem 2: Nested loops with different sizes**
+
+```
+function example(n, k) {
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < k; j++) {
+            console.log(i, j);
+        }
+    }
+}
+```
+
+Outer loop: `n`.
+
+Inner loop: `k`.
+
+Total:
+
+{O(nk)
+
+Space: O(1).
+
+Do not simplify this to O(n²) unless you know `k` grows proportionally to `n`.
+
+### **Problem 3: Nested loops with multiplication**
+
+```
+function example(n) {
+    for (let i = 1; i <= n; i++) {
+        for (let j = 1; j <= n; j *= 2) {
+            console.log(i, j);
+        }
+    }
+}
+```
+
+Outer loop: O(n).
+
+Inner loop: O(log n), because `j` doubles.
+
+Total:
+
+O(n log n)
+
+Space: O(1).
+
+### **Problem 4: Recursion with a loop**
+
+```
+function example(n) {
+    if (n <= 1) return;
+
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    example(n / 2);
+}
+```
+
+Recurrence:
+
+T(n)=T(n/2)+O(n)
+
+Expansion:
+
+n + n/2 + n/4 + n/8 +...
+
+This geometric series is bounded by approximately `2n`.
+
+Answer:
+
+Theta(n)
+
+Auxiliary space: O(log n), because the recursion depth is logarithmic.
+
+# **Practice questions**
+
+**Question 1. T(n) = 4T(n/2) + n. What is the complexity?**\
+
+
+Θ(n)
+
+Θ(n log n)
+
+Θ(n²)
+
+Θ(n³)
+
+**Question 2. T(n) = 2T(n/2) + n². What is the complexity?**\
+
+
+Θ(n)
+
+Θ(n log n)
+
+Θ(n²)
+
+Θ(n³)
+
+**Question 3. What is the time complexity?**\
+for (let i = 1; i <= n; i \*= 2) {\
+&#x20; for (let j = 0; j < n; j++) {\
+&#x20;   console.log(i, j);\
+&#x20; }\
+}
+
+Θ(n)
+
+Θ(log n)
+
+Θ(n log n)
+
+Θ(n²)
+
+**Question 4. What is the auxiliary space complexity?**\
+function f(n) {\
+&#x20; if (n <= 1) return;\
+&#x20; f(Math.floor(n / 2));\
+}
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n²)
+
+**Question 5. What is the time complexity?**\
+function f(n) {\
+&#x20; if (n <= 1) return;\
+&#x20; for (let i = 0; i < n; i++) console.log(i);\
+&#x20; f(n / 2);\
+}
+
+Θ(log n)
+
+Θ(n)
+
+Θ(n log n)
+
+Θ(n²)
