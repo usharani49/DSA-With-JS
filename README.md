@@ -34998,3 +34998,642 @@ Complexity:
 - Auxiliary space: `O(K)` for the heap, excluding output.
 
 This pattern is useful in external sorting, merging data streams and combining sorted datasets.
+
+## **Hashing, Hash Maps and Hash Sets**
+
+### **Part 1: Understanding Hashing**
+
+Before learning `Map` and `Set`, you need to understand hashing.
+
+### **What is hashing?**
+
+Hashing is a technique that converts a key into a numerical value using a hash function.
+
+This numerical value helps determine where data should be stored in a hash table.
+
+Example:
+
+Suppose you want to store employee information.
+
+```
+{
+    id: 101,
+    name: "Rahul",
+    department: "IT"
+}
+```
+
+You want to retrieve an employee using their ID.
+
+Instead of searching every employee one by one, a hash table uses a hash function to calculate where the employee's data belongs.
+
+### **What is a hash function?**
+
+A hash function takes an input key and produces a hash value.
+
+For example, imagine this simple hash function:
+
+```
+function hash(key) {
+    return key % 10;
+}
+```
+
+If the key is `101`:
+
+```
+101 % 10 = 1
+```
+
+The calculated index is `1`.
+
+If the key is `105`:
+
+```
+105 % 10 = 5
+```
+
+The calculated index is `5`.
+
+The hash function helps locate the storage position.
+
+**Example hash table**
+
+Hash function: key % 10
+
+Index 0
+
+## **—**
+
+Index 1
+
+## **101**
+
+Index 2
+
+## **—**
+
+Index 3
+
+## **—**
+
+Index 4
+
+## **—**
+
+Index 5
+
+## **105**
+
+Index 6
+
+## **—**
+
+Index 7
+
+## **—**
+
+Index 8
+
+## **—**
+
+Index 9
+
+## **—**
+
+101 is stored at index 1. 105 is stored at index 5.
+
+This is a simplified example to explain the concept. Real hash functions use more sophisticated calculations.
+
+### **What is a hash table?**
+
+A hash table is a data structure that stores information using keys and values.
+
+Example:
+
+| Key | Value |
+| --- | ----- |
+| 101 | Rahul |
+| 102 | Priya |
+| 103 | Amit  |
+
+You can retrieve a value using its key.
+
+```
+employees.get(101);
+```
+
+Output:
+
+```
+Rahul
+```
+
+### **What is a hash collision?**
+
+A collision occurs when two different keys produce the same hash table index.
+
+Using our simple hash function:
+
+```
+function hash(key) {
+    return key % 10;
+}
+```
+
+Consider:
+
+```
+101 % 10 = 1
+111 % 10 = 1
+121 % 10 = 1
+```
+
+All three keys map to index `1`.
+
+This is called a hash collision.
+
+Collisions are normal in hash tables. A good hash table must handle them correctly.
+
+### **How are collisions handled?**
+
+Two common techniques are:
+
+**A. Separate Chaining**
+
+Each table position stores a collection of entries.
+
+Example:
+
+```
+Index 1 → 101, 111, 121
+Index 2 → 102
+Index 3 → 103
+```
+
+When multiple keys map to the same index, they are stored in the same bucket.
+
+**B. Open Addressing**
+
+If the calculated position is occupied, the hash table searches for another available position.
+
+One common technique is linear probing.
+
+Example:
+
+```
+Index 1 → 101
+Index 2 → 111
+Index 3 → 121
+```
+
+If index 1 is occupied, check index 2, then index 3, until an available position is found.
+
+### **Hash table operations and complexity**
+
+| Operation | Average time | Worst case |
+| --------- | ------------ | ---------- |
+| Insert    | O(1)         | O(n)       |
+| Search    | O(1)         | O(n)       |
+| Delete    | O(1)         | O(n)       |
+
+Why is the worst case `O(n)`?
+
+If many keys collide into the same bucket, searching might require checking many entries.
+
+Why is the average case `O(1)`?
+
+A well-designed hash table distributes keys across buckets, so operations usually examine only a small number of entries.
+
+### **Interview questions with answers**
+
+**Q1. What is hashing?**
+
+Answer: Hashing converts a key into a hash value using a hash function. This helps store and retrieve data efficiently.
+
+**Q2. What is a hash function?**
+
+Answer: A hash function takes a key as input and calculates a value used to determine its storage location.
+
+**Q3. What is a collision?**
+
+Answer: A collision occurs when two different keys map to the same hash table position.
+
+**Q4. Can collisions be completely avoided?**
+
+Answer: Not in a fixed-size hash table when the possible key space is larger than the available positions. Collision handling is therefore essential.
+
+**Q5. What is separate chaining?**
+
+Answer: It handles collisions by storing multiple entries in the same bucket, commonly using a linked list or another collection.
+
+**Q6. What is linear probing?**
+
+Answer: It is an open-addressing technique. When a position is occupied, the hash table checks the next position until it finds an available one.
+
+**Q7. Why are hash table operations usually O(1)?**
+
+Answer: A good hash function distributes keys effectively, allowing the table to locate entries without scanning the entire collection.
+
+## **Hashing Part 2: JavaScript Map**
+
+Now let's understand `Map`, one of the most important JavaScript data structures for coding interviews.
+
+### **What is a Map?**
+
+A `Map` is a JavaScript data structure that stores data in key-value pairs.
+
+Each key is unique.
+
+Example:
+
+```
+const employees = new Map();
+
+employees.set(101, "Rahul");
+employees.set(102, "Priya");
+employees.set(103, "Amit");
+
+console.log(employees);
+```
+
+Conceptually:
+
+```
+101 → Rahul
+102 → Priya
+103 → Amit
+```
+
+Here:
+
+- `101`, `102`, `103` are keys.
+- `"Rahul"`, `"Priya"`, `"Amit"` are values.
+
+### **Important Map methods**
+
+Let's learn each method with examples.
+
+**A. set()**
+
+Adds a new key-value pair or updates an existing key.
+
+```
+const map = new Map();
+
+map.set("name", "Rahul");
+map.set("age", 25);
+
+console.log(map);
+```
+
+**B. get()**
+
+Retrieves the value associated with a key.
+
+```
+console.log(map.get("name"));
+```
+
+Output:
+
+```
+Rahul
+```
+
+If the key does not exist, `get()` returns `undefined`.
+
+**C. has()**
+
+Checks whether a key exists.
+
+```
+console.log(map.has("age"));       // true
+console.log(map.has("salary"));    // false
+```
+
+**D. delete()**
+
+Removes an entry using its key.
+
+```
+map.delete("age");
+
+console.log(map.has("age")); // false
+```
+
+**E. size**
+
+Returns the number of entries.
+
+```
+console.log(map.size);
+```
+
+**F. clear()**
+
+Removes every entry.
+
+```
+map.clear();
+
+console.log(map.size); // 0
+```
+
+### **Duplicate keys in Map**
+
+A Map does not allow duplicate keys.
+
+If you insert the same key again, its value gets updated.
+
+```
+const employee = new Map();
+
+employee.set(101, "Rahul");
+employee.set(101, "Priya");
+
+console.log(employee.get(101));
+```
+
+Output:
+
+```
+Priya
+```
+
+The Map still contains only one entry.
+
+### **Different data types as keys**
+
+One important advantage of Map is that its keys can have different data types.
+
+```
+const map = new Map();
+
+map.set(1, "Number key");
+map.set("1", "String key");
+map.set(true, "Boolean key");
+
+console.log(map.get(1));
+console.log(map.get("1"));
+console.log(map.get(true));
+```
+
+Output:
+
+```
+Number key
+String key
+Boolean key
+```
+
+The number `1` and string `"1"` are different keys.
+
+### **Objects as Map keys**
+
+Map also supports objects as keys.
+
+```
+const map = new Map();
+
+const user1 = { id: 101 };
+const user2 = { id: 101 };
+
+map.set(user1, "Rahul");
+map.set(user2, "Priya");
+
+console.log(map.size);      // 2
+console.log(map.get(user1)); // Rahul
+console.log(map.get(user2)); // Priya
+```
+
+Why does the size equal 2?
+
+Because `user1` and `user2` are two different object references.
+
+Even though their properties are identical, they are separate objects.
+
+Map compares object keys by reference identity, not by comparing their properties.
+
+### **Iterating through a Map**
+
+There are several ways to iterate over a Map.
+
+**Method 1: for...of**
+
+```
+const employees = new Map([
+    [101, "Rahul"],
+    [102, "Priya"],
+    [103, "Amit"]
+]);
+
+for (const [id, name] of employees) {
+    console.log(id, name);
+}
+```
+
+Output:
+
+```
+101 Rahul
+102 Priya
+103 Amit
+```
+
+**Method 2: keys()**
+
+```
+for (const id of employees.keys()) {
+    console.log(id);
+}
+```
+
+**Method 3: values()**
+
+```
+for (const name of employees.values()) {
+    console.log(name);
+}
+```
+
+**Method 4: forEach()**
+
+```
+employees.forEach((value, key) => {
+    console.log(key, value);
+});
+```
+
+Important: Map's `forEach()` callback receives the value first and the key second.
+
+### **Map complexity**
+
+| Operation | Average time |
+| --------- | ------------ |
+| set()     | O(1)         |
+| get()     | O(1)         |
+| has()     | O(1)         |
+| delete()  | O(1)         |
+| Iteration | O(n)         |
+| clear()   | O(n)         |
+
+These are typical average performance expectations. The ECMAScript specification requires average access times to be sublinear, not specifically O(1).
+
+### **Map vs Object**
+
+Both can store key-value pairs, but they have important differences.
+
+| Feature                      | Map                      | Object                     |
+| ---------------------------- | ------------------------ | -------------------------- |
+| Keys                         | Any value                | Strings and Symbols        |
+| Key uniqueness               | Yes                      | Yes                        |
+| Size property                | `map.size`               | No direct size property    |
+| Iteration                    | Directly iterable        | Not directly iterable      |
+| Insertion order              | Preserved                | Special ordering rules     |
+| Prototype                    | No inherited object keys | Has a prototype by default |
+| Frequent additions/deletions | Designed for this use    | Also supports them         |
+
+When should you use Map?
+
+- When keys are not limited to strings or symbols.
+- When you need frequent additions and deletions.
+- When you need easy iteration.
+- When you need a reliable entry count using `size`.
+
+When should you use an Object?
+
+- When representing a structured record.
+- When defining an employee, product or user.
+- When your keys are known property names.
+
+### **Interview questions with answers**
+
+**Q1. What is a Map in JavaScript?**
+
+Answer: Map is a built-in data structure that stores unique keys and their associated values. It preserves insertion order and supports keys of any type.
+
+**Q2. What happens when you insert an existing key?**
+
+Answer: The existing value is replaced. The Map size does not increase.
+
+**Q3. Can two objects with identical properties be separate Map keys?**
+
+Answer: Yes. Objects are compared by reference identity.
+
+**Q4. What does&#x20;**`get()`**&#x20;return when a key is missing?**
+
+Answer: `undefined`.
+
+**Q5. How do you check whether a key exists?**
+
+Answer: Use `map.has(key)`.
+
+**Q6. Does Map preserve insertion order?**
+
+Answer: Yes. Iteration follows the order in which keys were first inserted. Updating an existing key does not move it to the end.
+
+**Q7. Can Map contain an&#x20;**`undefined`**&#x20;value?**
+
+Answer: Yes.
+
+```
+const map = new Map();
+
+map.set("salary", undefined);
+
+console.log(map.has("salary")); // true
+console.log(map.get("salary")); // undefined
+```
+
+This is why `has()` is useful when you need to distinguish a missing key from a key whose value is `undefined`.
+
+**Q8. What is the difference between&#x20;**`map.delete(key)`**&#x20;and&#x20;**`map.clear()`**?**
+
+Answer:
+
+- `delete(key)` removes one entry.
+- `clear()` removes all entries.
+
+### **Practical coding example: Employee frequency**
+
+Suppose you receive employee department names and need to count employees in each department.
+
+Input:
+
+```
+const departments = [
+    "IT",
+    "HR",
+    "IT",
+    "Finance",
+    "HR",
+    "IT"
+];
+```
+
+Solution:
+
+```
+
+function countDepartments(departments) {
+    const frequency = new Map();
+
+    for (const department of departments) {
+        frequency.set(
+            department,
+            (frequency.get(department) || 0) + 1
+        );
+    }
+
+    return frequency;
+}
+
+const result = countDepartments([
+    "IT",
+    "HR",
+    "IT",
+    "Finance",
+    "HR",
+    "IT"
+]);
+
+console.log(result);
+
+```
+
+Output:
+
+```
+IT       → 3
+HR       → 2
+Finance  → 1
+```
+
+Dry run:
+
+| Department | Previous count | New count |
+| ---------- | -------------- | --------- |
+| IT         | 0              | 1         |
+| HR         | 0              | 1         |
+| IT         | 1              | 2         |
+| Finance    | 0              | 1         |
+| HR         | 1              | 2         |
+| IT         | 2              | 3         |
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(d), where `d` is the number of distinct departments.
+
+The expression:
+
+```
+frequency.get(department) || 0
+```
+
+means:
+
+- Get the existing count.
+- If no truthy count exists, use zero.
+- Add one.
