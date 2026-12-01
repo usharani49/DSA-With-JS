@@ -8867,3 +8867,390 @@ The array's original length
 The relative order of elements with equal sorting keys
 
 The original array without modification
+
+## **Answers: JavaScript&#x20;**`sort()`
+
+1. `[5, 20, 3].sort()` produces `[20, 3, 5]`.
+   - Default sorting compares strings.
+   - `"20"` comes before `"3"`, which comes before `"5"`.
+2. Descending numerical order: `(a, b) => b - a`.
+3. Yes. `arr.sort()` modifies the original array.
+4. Stable sorting preserves the relative order of elements with equal sorting keys.
+
+# **Recurrence relations**
+
+This is an important topic for understanding the time complexity of recursive algorithms.
+
+First, understand what a recurrence relation means.
+
+A recurrence relation describes the running time of a recursive function using the running time of its smaller recursive calls.
+
+For example:
+
+```
+function countDown(n) {
+    if (n <= 0) {
+        return;
+    }
+
+    console.log(n);
+    countDown(n - 1);
+}
+```
+
+How many times does this function execute?
+
+For `n = 5`:
+
+```
+countDown(5)
+countDown(4)
+countDown(3)
+countDown(2)
+countDown(1)
+countDown(0)
+```
+
+There are 6 function calls, including the base case.
+
+The recurrence is:
+
+T(n)=T(n-1)+O(1)
+
+Why?
+
+- `T(n-1)` represents the recursive call.
+- `O(1)` represents the constant work in the current call.
+
+This gives:
+
+T(n)=O(n)
+
+The recursion stack also uses O(n) space.
+
+## **Recursion with n reducing by 1**
+
+Consider:
+
+```
+function example(n) {
+    if (n <= 1) {
+        return;
+    }
+
+    example(n - 1);
+}
+```
+
+Let's expand it.
+
+T(n)=T(n-1)+1
+
+Substitute repeatedly:
+
+T(n)=T(n-2)+1+1
+
+T(n)=T(n-3)+1+1+1
+
+After `n` steps:
+
+T(n)=T(1)+n-1
+
+Therefore:
+
+Θ(n)
+
+This is linear time.
+
+## **Recursion with n divided by 2**
+
+Consider:
+
+```
+function example(n) {
+    if (n <= 1) {
+        return;
+    }
+
+    example(Math.floor(n / 2));
+}
+```
+
+Suppose `n = 16`.
+
+```
+16 → 8 → 4 → 2 → 1
+```
+
+The input is divided by 2 at every call.
+
+The recurrence:
+
+T(n)=T(n/2)+O(1)
+
+How many times can we divide `n` by 2 before reaching 1?
+
+n/(2^k)=1
+
+Therefore:
+
+n=2^k
+
+k=\log_2 n
+
+Θ(log n)
+
+The recursion stack also uses O(log n) space.
+
+## **Two recursive calls on half the input**
+
+Now consider:
+
+```
+function example(n) {
+    if (n <= 1) {
+        return;
+    }
+
+    example(Math.floor(n / 2));
+    example(Math.floor(n / 2));
+}
+```
+
+Each function call creates two smaller recursive calls.
+
+The recurrence is:
+
+T(n)=2T(n/2)+O(1)
+
+Let's understand the recursion tree.
+
+**Recursion tree for n = 8**
+
+**8**
+
+4
+
+4
+
+2
+
+2
+
+2
+
+2
+
+**1**
+
+**1**
+
+**1**
+
+**1**
+
+**1**
+
+**1**
+
+**1**
+
+**1**
+
+**Number of calls at each level**
+
+| Level | Calls |
+| ----- | ----- |
+| 0     | 1     |
+| 1     | 2     |
+| 2     | 4     |
+| 3     | 8     |
+
+Total calls = 1 + 2 + 4 + 8 = 15.
+
+For `n = 8`, there are 8 leaves.
+
+In general, the total number of calls grows proportionally to:
+
+1+2+4+...+n
+
+This is a geometric series.
+
+Its total is proportional to `n`.
+
+Therefore:
+
+Theta(n)
+
+This is an important distinction:
+
+- One recursive call on half the input: Θ(log n).
+- Two recursive calls on half the input, with constant work per call: Θ(n).
+
+## **Two recursive calls on half the input with linear work**
+
+Consider:
+
+```
+function example(n) {
+    if (n <= 1) {
+        return;
+    }
+
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    example(Math.floor(n / 2));
+    example(Math.floor(n / 2));
+}
+```
+
+The recurrence:
+
+T(n)=2T(n/2)+O(n)
+
+At each level, the total work is:
+
+| Level | Number of calls | Work per call | Total work |
+| ----- | --------------- | ------------- | ---------- |
+| 0     | 1               | n             | n          |
+| 1     | 2               | n/2           | n          |
+| 2     | 4               | n/4           | n          |
+| 3     | 8               | n/8           | n          |
+
+Each level performs approximately `n` work.
+
+There are O(log n) levels.
+
+Therefore:
+
+Theta(n log n)
+
+This is the same recurrence used by Merge Sort.
+
+# **Four important recurrence patterns**
+
+| Recurrence              | Time complexity |
+| ----------------------- | --------------- |
+| \\(T(n)=T(n-1)+O(1)\\)  | Θ(n)            |
+| \\(T(n)=T(n/2)+O(1)\\)  | Θ(log n)        |
+| \\(T(n)=2T(n/2)+O(1)\\) | Θ(n)            |
+| \\(T(n)=2T(n/2)+O(n)\\) | Θ(n log n)      |
+
+## **One more important pattern: T(n) = T(n - 1) + O(n)**
+
+Consider:
+
+```
+function example(n) {
+    if (n <= 1) {
+        return;
+    }
+
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    example(n - 1);
+}
+```
+
+The recurrence:
+
+T(n)=T(n-1)+O(n)
+
+Expand:
+
+n+(n-1)+(n-2)+...+1
+
+Using the sum formula:
+
+(n(n+1))/2
+
+Therefore:
+
+Theta(n^2)
+
+# **13. Practice problems with recurrence relations**
+
+These are useful interview-style problems.
+
+**Question 1. What is the time complexity?**
+
+function f(n) {\
+&#x20; if (n <= 1) return;\
+&#x20; f(n - 1);\
+}
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n²)
+
+**Question 2. What is the time complexity?**
+
+function f(n) {\
+&#x20; if (n <= 1) return;\
+&#x20; f(Math.floor(n / 2));\
+}
+
+O(1)
+
+O(log n)
+
+O(n)
+
+O(n log n)
+
+**Question 3. What is the time complexity?**
+
+function f(n) {\
+&#x20; if (n <= 1) return;\
+&#x20; f(n / 2);\
+&#x20; f(n / 2);\
+}
+
+O(log n)
+
+O(n)
+
+O(n log n)
+
+O(n²)
+
+**Question 4. What is the time complexity?**
+
+function f(n) {\
+&#x20; if (n <= 1) return;\
+&#x20; for (let i = 0; i < n; i++) console.log(i);\
+&#x20; f(n / 2);\
+&#x20; f(n / 2);\
+}
+
+O(n)
+
+O(n log n)
+
+O(n²)
+
+O(log n)
+
+**Question 5. What is the time complexity?**
+
+function f(n) {\
+&#x20; if (n <= 1) return;\
+&#x20; for (let i = 0; i < n; i++) console.log(i);\
+&#x20; f(n - 1);\
+}
+
+O(n)
+
+O(log n)
+
+O(n²)
+
+O(n log n)
