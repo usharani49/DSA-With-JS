@@ -22839,3 +22839,619 @@ The minimum remains 2.
 Answer: O(n)
 
 Every element enters the stack once and leaves it at most once. Therefore, the total stack operations are O(n).
+
+## **Advanced interview problems**
+
+## **Stock Span Problem**
+
+### **Problem**
+
+You are given stock prices for consecutive days.
+
+For each day, calculate the number of consecutive days up to and including the current day for which the stock price was less than or equal to the current day's price.
+
+Input:
+
+```
+[100, 80, 60, 70, 60, 75, 85]
+```
+
+Output:
+
+```
+[1, 1, 1, 2, 1, 4, 6]
+```
+
+### **Understand with an example**
+
+| Day | Price | Span | Explanation                           |
+| --- | ----- | ---- | ------------------------------------- |
+| 1   | 100   | 1    | First day                             |
+| 2   | 80    | 1    | 80 is below 100                       |
+| 3   | 60    | 1    | 60 is below 80                        |
+| 4   | 70    | 2    | 70 is greater than 60                 |
+| 5   | 60    | 1    | 60 is below 70                        |
+| 6   | 75    | 4    | 75 is greater than 60, 70, 60         |
+| 7   | 85    | 6    | 85 is greater than 75, 60, 70, 60, 80 |
+
+### **Approach 1: Brute force**
+
+For each day:
+
+- Start counting from the current day.
+- Move backward through previous days.
+- Continue while previous prices are less than or equal to today's price.
+- Stop when you find a greater price.
+
+```
+function stockSpanBrute(prices) {
+    let result = [];
+
+    for (let i = 0; i < prices.length; i++) {
+        let span = 1;
+
+        for (let j = i - 1; j >= 0; j--) {
+            if (prices[j] <= prices[i]) {
+                span++;
+            } else {
+                break;
+            }
+        }
+
+        result.push(span);
+    }
+
+    return result;
+}
+
+console.log(
+    stockSpanBrute([100, 80, 60, 70, 60, 75, 85])
+);
+```
+
+Time complexity: O(n²) worst case.
+
+Auxiliary space: O(1), excluding the output array.
+
+### **Approach 2: Optimized using a stack**
+
+Instead of repeatedly checking previous days, maintain a stack of indices.
+
+The stack stores indices of prices in decreasing order.
+
+For each price:
+
+1. While the stack is not empty and the top price is less than or equal to the current price, pop it.
+2. If the stack is empty, span equals `i + 1`.
+3. Otherwise, span equals `i - stackTop`.
+4. Push the current index.
+
+### **JavaScript code**
+
+```
+function stockSpan(prices) {
+    let stack = [];
+    let result = [];
+
+    for (let i = 0; i < prices.length; i++) {
+
+        while (
+            stack.length > 0 &&
+            prices[stack[stack.length - 1]] <= prices[i]
+        ) {
+            stack.pop();
+        }
+
+        if (stack.length === 0) {
+            result[i] = i + 1;
+        } else {
+            result[i] = i - stack[stack.length - 1];
+        }
+
+        stack.push(i);
+    }
+
+    return result;
+}
+
+console.log(
+    stockSpan([100, 80, 60, 70, 60, 75, 85])
+);
+```
+
+Output:
+
+```
+[1, 1, 1, 2, 1, 4, 6]
+```
+
+### **Dry run**
+
+Input:
+
+```
+[100, 80, 60, 70, 60, 75, 85]
+```
+
+The stack stores indices, not prices.
+
+| Day index | Price | Indices popped | Span | Stack after  |
+| --------- | ----- | -------------- | ---- | ------------ |
+| 0         | 100   | None           | 1    | [0]          |
+| 1         | 80    | None           | 1    | [0, 1]       |
+| 2         | 60    | None           | 1    | [0, 1, 2]    |
+| 3         | 70    | 2              | 2    | [0, 1, 3]    |
+| 4         | 60    | None           | 1    | [0, 1, 3, 4] |
+| 5         | 75    | 4, 3           | 4    | [0, 1, 5]    |
+| 6         | 85    | 5, 1           | 6    | [0, 6]       |
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+Why O(n)?
+
+Each index is pushed once and popped at most once.
+
+## **Daily Temperatures**
+
+Medium
+
+### **Problem**
+
+You are given daily temperatures.
+
+For each day, calculate how many days you must wait until a warmer temperature.
+
+If no warmer day exists, return 0.
+
+Input:
+
+```
+[73, 74, 75, 71, 69, 72, 76, 73]
+```
+
+Output:
+
+```
+[1, 1, 4, 2, 1, 1, 0, 0]
+```
+
+### **Understand with an example**
+
+| Day | Temperature | Wait | Explanation                |
+| --- | ----------- | ---- | -------------------------- |
+| 0   | 73          | 1    | 74 is warmer tomorrow      |
+| 1   | 74          | 1    | 75 is warmer tomorrow      |
+| 2   | 75          | 4    | 76 appears after four days |
+| 3   | 71          | 2    | 72 appears after two days  |
+| 4   | 69          | 1    | 72 appears tomorrow        |
+| 5   | 72          | 1    | 76 appears tomorrow        |
+| 6   | 76          | 0    | No warmer day              |
+| 7   | 73          | 0    | No warmer day              |
+
+### **Approach**
+
+We use a decreasing monotonic stack of indices.
+
+Traverse from left to right.
+
+For every new temperature:
+
+1. Compare it with the temperature at the top stack index.
+2. If the current temperature is warmer, pop the previous index.
+3. Calculate the waiting days using `currentIndex - previousIndex`.
+4. Continue until the stack is empty or the top temperature is greater than or equal to the current temperature.
+5. Push the current index.
+
+### **JavaScript code**
+
+```
+function dailyTemperatures(temperatures) {
+    let stack = [];
+    let result = new Array(temperatures.length).fill(0);
+
+    for (let i = 0; i < temperatures.length; i++) {
+
+        while (
+            stack.length > 0 &&
+            temperatures[i] > temperatures[stack[stack.length - 1]]
+        ) {
+            let previousIndex = stack.pop();
+
+            result[previousIndex] = i - previousIndex;
+        }
+
+        stack.push(i);
+    }
+
+    return result;
+}
+
+console.log(
+    dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73])
+);
+```
+
+### **Dry run**
+
+Input:
+
+```
+[73, 74, 75, 71, 69, 72, 76, 73]
+```
+
+| Current day | Temperature | Popped indices | Updated result    |
+| ----------- | ----------- | -------------- | ----------------- |
+| 0           | 73          | None           | [0,0,0,0,0,0,0,0] |
+| 1           | 74          | 0              | [1,0,0,0,0,0,0,0] |
+| 2           | 75          | 1              | [1,1,0,0,0,0,0,0] |
+| 3           | 71          | None           | [1,1,0,0,0,0,0,0] |
+| 4           | 69          | None           | [1,1,0,0,0,0,0,0] |
+| 5           | 72          | 4, 3           | [1,1,0,2,1,0,0,0] |
+| 6           | 76          | 5, 2           | [1,1,4,2,1,1,0,0] |
+| 7           | 73          | None           | [1,1,4,2,1,1,0,0] |
+
+The final two days remain zero because no warmer temperature appears later.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+### **Stock Span vs Daily Temperatures**
+
+| Feature      | Stock Span                | Daily Temperatures |
+| ------------ | ------------------------- | ------------------ |
+| Direction    | Looks backward            | Looks forward      |
+| Stack stores | Indices                   | Indices            |
+| Removes      | Smaller or equal values   | Smaller values     |
+| Result       | Consecutive previous days | Days until warmer  |
+
+## **Largest Rectangle in a Histogram**
+
+### **Problem**
+
+You are given an array representing the heights of histogram bars.
+
+Each bar has a width of 1.
+
+Find the largest rectangular area that fits inside the histogram.
+
+Input:
+
+```
+[2, 1, 5, 6, 2, 3]
+```
+
+Output:
+
+```
+10
+```
+
+### **Understand the problem**
+
+The largest rectangle covers the bars with heights 5 and 6.
+
+- Width = 2
+- Height = 5
+- Area = 2 × 5 = 10
+
+Formula:
+
+Area = Height * Width
+
+### **Approach 1: Brute force**
+
+For each starting index:
+
+- Expand the rectangle to the right.
+- Track the minimum height.
+- Calculate the area at each step.
+- Keep the maximum area.
+
+```
+function largestRectangleBrute(heights) {
+    let maxArea = 0;
+
+    for (let i = 0; i < heights.length; i++) {
+        let minHeight = Infinity;
+
+        for (let j = i; j < heights.length; j++) {
+            minHeight = Math.min(minHeight, heights[j]);
+
+            let width = j - i + 1;
+            let area = minHeight * width;
+
+            maxArea = Math.max(maxArea, area);
+        }
+    }
+
+    return maxArea;
+}
+
+console.log(
+    largestRectangleBrute([2, 1, 5, 6, 2, 3])
+);
+```
+
+Time complexity: O(n²).
+
+Auxiliary space: O(1).
+
+### **Approach 2: Optimized using a monotonic stack**
+
+The key idea is to find, for each bar:
+
+- The nearest smaller bar on the left.
+- The nearest smaller bar on the right.
+
+These two boundaries determine the maximum width for a rectangle of the current bar's height.
+
+Formula:
+
+Width = RightBoundary - LeftBoundary - 1
+
+Area = Height * Width
+
+We can calculate these boundaries using an increasing monotonic stack.
+
+### **JavaScript code**
+
+```
+function largestRectangleArea(heights) {
+    let stack = [];
+    let maxArea = 0;
+
+    for (let i = 0; i <= heights.length; i++) {
+
+        let currentHeight =
+            i === heights.length ? 0 : heights[i];
+
+        while (
+            stack.length > 0 &&
+            currentHeight < heights[stack[stack.length - 1]]
+        ) {
+            let height = heights[stack.pop()];
+
+            let width;
+
+            if (stack.length === 0) {
+                width = i;
+            } else {
+                width = i - stack[stack.length - 1] - 1;
+            }
+
+            let area = height * width;
+
+            maxArea = Math.max(maxArea, area);
+        }
+
+        stack.push(i);
+    }
+
+    return maxArea;
+}
+
+console.log(
+    largestRectangleArea([2, 1, 5, 6, 2, 3])
+);
+```
+
+Output:
+
+```
+10
+```
+
+### **Understand the important logic**
+
+This condition is central:
+
+```
+currentHeight < heights[stack[stack.length - 1]]
+```
+
+When the current bar is shorter than the bar at the top of the stack, we know the taller bar cannot extend any further to the right.
+
+So we pop it and calculate its maximum rectangle.
+
+This line adds a virtual bar of height zero at the end:
+
+```
+let currentHeight =
+    i === heights.length ? 0 : heights[i];
+```
+
+It forces all remaining bars to be processed.
+
+### **Dry run**
+
+Input:
+
+```
+[2, 1, 5, 6, 2, 3]
+```
+
+| Index | Height | Important action      |
+| ----- | ------ | --------------------- |
+| 0     | 2      | Push index 0          |
+| 1     | 1      | Pop height 2, area 2  |
+| 2     | 5      | Push index 2          |
+| 3     | 6      | Push index 3          |
+| 4     | 2      | Pop height 6, area 6  |
+| 4     | 2      | Pop height 5, area 10 |
+| 5     | 3      | Push index 5          |
+| 6     | 0      | Pop remaining bars    |
+
+Largest area = 10.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+### **Why does the optimized solution work?**
+
+Every bar is pushed once and popped at most once.
+
+When a bar is popped:
+
+- Its height is known.
+- The current index gives its right boundary.
+- The new stack top gives its left boundary.
+
+Therefore, we calculate the maximum possible rectangle for that bar in constant time.
+
+## **Compare all three problems**
+
+| Problem            | Main technique             | Time | Auxiliary space |
+| ------------------ | -------------------------- | ---- | --------------- |
+| Stock Span         | Monotonic decreasing stack | O(n) | O(n)            |
+| Daily Temperatures | Monotonic decreasing stack | O(n) | O(n)            |
+| Largest Rectangle  | Monotonic increasing stack | O(n) | O(n)            |
+
+## **Interview questions**
+
+1. What is a monotonic stack?
+2. Why does Stock Span store indices instead of prices?
+3. Why does Daily Temperatures use a decreasing stack?
+4. Why do we add a virtual zero-height bar in the histogram problem?
+5. How do we calculate the width of a histogram rectangle?
+6. Why are these optimized solutions O(n), even though they contain `while` loops?
+
+**Answers:**
+
+1. A stack that maintains elements in increasing or decreasing order.
+2. Indices let us calculate the distance between days.
+3. A warmer temperature resolves previous days waiting for a warmer day.
+4. It forces all remaining bars to be popped and processed.
+5. `right boundary - left boundary - 1`.
+6. Every element enters the stack once and leaves it at most once.
+
+## **Practice questions**
+
+**1. For stock prices [10, 20, 30], what are the spans?**
+
+[1, 2, 3]
+
+[1, 1, 1]
+
+[3, 2, 1]
+
+[1, 2, 2]
+
+**2. For temperatures [30, 40, 35, 50], what is the output?**
+
+[1, 2, 1, 0]
+
+[1, 1, 2, 0]
+
+[3, 2, 1, 0]
+
+[1, 1, 1, 0]
+
+**3. What is the largest rectangle area for [2, 4]?**
+
+4
+
+6
+
+8
+
+2
+
+**4. Why is the optimized histogram solution O(n)?**
+
+It uses binary search
+
+Every index is pushed and popped at most once
+
+It skips half the array
+
+It uses nested loops
+
+## **Practice questions answers**
+
+### **1. Stock Span**
+
+Input:
+
+```
+[10, 20, 30]
+```
+
+Answer: A
+
+```
+[1, 2, 3]
+```
+
+Explanation:
+
+- 10: No previous day. Span = 1.
+- 20: Previous price 10 is smaller. Span = 2.
+- 30: Previous prices 10 and 20 are smaller. Span = 3.
+
+### **2. Daily Temperatures**
+
+Input:
+
+```
+[30, 40, 35, 50]
+```
+
+Answer: B
+
+```
+[1, 2, 1, 0]
+```
+
+Explanation:
+
+- 30: Wait 1 day for 40.
+- 40: Wait 2 days for 50.
+- 35: Wait 1 day for 50.
+- 50: No warmer day. Return 0.
+
+### **3. Largest Rectangle in Histogram**
+
+Input:
+
+```
+[2, 4]
+```
+
+Answer: A
+
+```
+4
+```
+
+Explanation:
+
+There are two possible maximum rectangles:
+
+- First bar alone: 2 × 1 = 2.
+- Second bar alone: 4 × 1 = 4.
+- Both bars together: 2 × 2 = 4.
+
+Therefore, maximum area = 4.
+
+### **4. Why is the optimized histogram solution O(n)?**
+
+Answer: B
+
+Every index is:
+
+- Pushed into the stack once.
+- Popped from the stack at most once.
+
+Although the code contains a `while` loop inside a `for` loop, the total number of stack operations is proportional to n.
+
+Therefore:
+
+- Time complexity: O(n).
+- Auxiliary space: O(n).
