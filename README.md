@@ -13553,3 +13553,441 @@ async function display() {
 | 4        | B              |
 | 5        | A              |
 
+## **JavaScript interview concepts**
+
+### **Understanding&#x20;**`this`
+
+`this` refers to the object associated with the current function call.
+
+Its value depends on how you call the function, not simply where you define it.
+
+**Example 1:&#x20;**`this`**&#x20;inside an object method**
+
+```
+const employee = {
+    name: "Ravi",
+
+    display() {
+        console.log(this.name);
+    }
+};
+
+employee.display();
+```
+
+Output:
+
+```
+Ravi
+```
+
+Why?
+
+You call `display()` through `employee`.
+
+Therefore, `this` refers to the `employee` object.
+
+**Example 2: Regular function**
+
+```
+function show() {
+    console.log(this);
+}
+
+show();
+```
+
+In a browser's non-strict script, `this` refers to the global `window` object.
+
+In strict mode, `this` is `undefined`.
+
+**Example 3: Arrow function**
+
+Arrow functions do not create their own `this`. They inherit it from the surrounding lexical scope.
+
+```
+const employee = {
+    name: "Ravi",
+
+    display() {
+        const show = () => {
+            console.log(this.name);
+        };
+
+        show();
+    }
+};
+
+employee.display();
+```
+
+Output:
+
+```
+Ravi
+```
+
+The arrow function inherits `this` from `display()`, where `this` refers to `employee`.
+
+Important interview rule:
+
+- Regular function: `this` depends on the call.
+- Arrow function: `this` comes from the surrounding scope.
+
+### **&#x20;**`call()`**,&#x20;**`apply()`**&#x20;and&#x20;**`bind()`
+
+These methods let you control the `this` value of a regular function.
+
+Consider:
+
+```
+function introduce(city, country) {
+    console.log(
+        this.name + " lives in " + city + ", " + country
+    );
+}
+
+const employee = {
+    name: "Ravi"
+};
+```
+
+`call()`
+
+Calls the function immediately. Pass arguments individually.
+
+```
+introduce.call(employee, "Hyderabad", "India");
+```
+
+Output:
+
+```
+Ravi lives in Hyderabad, India
+```
+
+`apply()`
+
+Calls the function immediately. Pass arguments as an array.
+
+```
+introduce.apply(employee, ["Hyderabad", "India"]);
+```
+
+Output:
+
+```
+Ravi lives in Hyderabad, India
+```
+
+`bind()`
+
+Returns a new function with a fixed `this` value. It does not execute the function immediately.
+
+```
+const employeeIntro = introduce.bind(employee);
+
+employeeIntro("Hyderabad", "India");
+```
+
+Output:
+
+```
+Ravi lives in Hyderabad, India
+```
+
+Comparison:
+
+| Method | Executes immediately? | Arguments               |
+| ------ | --------------------- | ----------------------- |
+| call   | Yes                   | Individual              |
+| apply  | Yes                   | Array                   |
+| bind   | No                    | Individual, when called |
+
+### **Prototypes**
+
+Every JavaScript object has an internal prototype link.
+
+Through this link, an object can access properties and methods from another object.
+
+Example:
+
+```
+const person = {
+    greet() {
+        console.log("Hello!");
+    }
+};
+
+const employee = {
+    name: "Ravi"
+};
+
+Object.setPrototypeOf(employee, person);
+
+employee.greet();
+```
+
+Output:
+
+```
+Hello!
+```
+
+Why?
+
+- `employee` does not have its own `greet()` method.
+- JavaScript checks its prototype.
+- It finds `greet()` in `person`.
+- It executes that method.
+
+This lookup process is called the prototype chain.
+
+**Prototype chain**
+
+**employee**
+
+`name: "Ravi"`
+
+**person**
+
+`greet()`
+
+**Object.prototype**
+
+null, end of the chain
+
+You can inspect the prototype using:
+
+```
+Object.getPrototypeOf(employee);
+```
+
+### **Constructor functions**
+
+Before ES6 classes, developers commonly used constructor functions to create objects.
+
+```
+function Employee(name, role) {
+    this.name = name;
+    this.role = role;
+}
+
+const emp1 = new Employee("Ravi", "Developer");
+const emp2 = new Employee("Priya", "Tester");
+
+console.log(emp1.name); // Ravi
+console.log(emp2.name); // Priya
+```
+
+What does `new` do?
+
+1. Creates a new empty object.
+2. Links its prototype to `Employee.prototype`.
+3. Calls `Employee` with `this` referring to the new object.
+4. Returns the new object, unless the constructor explicitly returns another object.
+
+### **Adding methods to the prototype**
+
+```
+function Employee(name) {
+    this.name = name;
+}
+
+Employee.prototype.display = function () {
+    console.log(this.name);
+};
+
+const emp1 = new Employee("Ravi");
+const emp2 = new Employee("Priya");
+
+emp1.display(); // Ravi
+emp2.display(); // Priya
+```
+
+Both instances share the same `display` method through their prototype.
+
+This avoids creating a separate copy of the method for every employee.
+
+### **Classes and inheritance**
+
+ES6 introduced class syntax.
+
+```
+class Employee {
+    constructor(name, salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+
+    display() {
+        console.log(this.name, this.salary);
+    }
+}
+
+const emp1 = new Employee("Ravi", 50000);
+
+emp1.display();
+```
+
+Output:
+
+```
+Ravi 50000
+```
+
+A class provides a cleaner syntax over JavaScript's prototype-based inheritance.
+
+**Inheritance example**
+
+```
+class Employee {
+    constructor(name) {
+        this.name = name;
+    }
+
+    introduce() {
+        console.log("I am " + this.name);
+    }
+}
+
+class Developer extends Employee {
+    constructor(name, language) {
+        super(name);
+        this.language = language;
+    }
+
+    code() {
+        console.log("I write " + this.language);
+    }
+}
+
+const dev = new Developer("Ravi", "JavaScript");
+
+dev.introduce();
+dev.code();
+```
+
+Output:
+
+```
+I am Ravi
+I write JavaScript
+```
+
+Understand these keywords:
+
+- `extends`: establishes inheritance.
+- `super()`: calls the parent constructor.
+- `super.method()`: calls a parent method.
+- `constructor()`: initializes a new instance.
+
+Important: You must call `super()` before using `this` in a derived class constructor.
+
+### **Method overriding**
+
+A child class can provide its own implementation of a parent method.
+
+```
+class Employee {
+    work() {
+        console.log("Employee is working");
+    }
+}
+
+class Developer extends Employee {
+    work() {
+        console.log("Developer is writing code");
+    }
+}
+
+const dev = new Developer();
+
+dev.work();
+```
+
+Output:
+
+```
+Developer is writing code
+```
+
+This is method overriding, an example of runtime polymorphism.
+
+## **Interview practice**
+
+**1. What is the output?**
+
+const user = {\
+&#x20; name: 'Ravi',\
+&#x20; show() {\
+&#x20;   console.log(this.name);\
+&#x20; }\
+};\
+user.show();
+
+undefined
+
+Ravi
+
+Error
+
+null
+
+**2. What is the output?**
+
+const user = { name: 'Ravi' };\
+function show() {\
+&#x20; console.log(this.name);\
+}\
+show\.call(user);
+
+undefined
+
+Ravi
+
+user
+
+Error
+
+**3. What is the output?**
+
+const parent = { x: 10 };\
+const child = Object.create(parent);\
+console.log(child.x);
+
+undefined
+
+0
+
+10
+
+Error
+
+**4. What is the output?**
+
+class A {\
+&#x20; show() { return 'A'; }\
+}\
+class B extends A {\
+&#x20; show() { return 'B'; }\
+}\
+console.log(new B().show());
+
+A
+
+B
+
+undefined
+
+Error
+
+**5. What does bind() return?**
+
+The result of immediately calling the function
+
+A new function with a bound this value
+
+An array of arguments
+
+The prototype of the function
