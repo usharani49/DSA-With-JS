@@ -10590,3 +10590,480 @@ Auxiliary space: O(n).
 - Two pointers reduce unnecessary repeated work.
 - Frequency counting uses an object or Map to track occurrences.
 - Prefix sums make repeated range-sum queries efficient.
+
+## **Strings in JavaScript**
+
+A string is a sequence of characters.
+
+```
+const name = "Google";
+```
+
+Each character has an index.
+
+| Index | Character |
+| ----- | --------- |
+| 0     | G         |
+| 1     | o         |
+| 2     | o         |
+| 3     | g         |
+| 4     | l         |
+| 5     | e         |
+
+### **Important string operations**
+
+| Operation            | Example              | Typical time |
+| -------------------- | -------------------- | ------------ |
+| Access character     | `str[0]`             | O(1)         |
+| Get length           | `str.length`         | O(1)         |
+| Convert to lowercase | `str.toLowerCase()`  | O(n)         |
+| Search               | `str.includes("oo")` | O(n)         |
+| Find position        | `str.indexOf("g")`   | O(n)         |
+| Extract substring    | `str.slice(0, 3)`    | O(n)         |
+| Split into array     | `str.split("")`      | O(n)         |
+
+JavaScript strings are immutable.
+
+Immutable means you cannot directly change an existing string character.
+
+```
+let word = "Hello";
+
+word[0] = "Y";
+
+console.log(word);
+```
+
+Output:
+
+```
+Hello
+```
+
+To create a changed string:
+
+```
+word = "Y" + word.slice(1);
+
+console.log(word);
+```
+
+Output:
+
+```
+Yello
+```
+
+### **Reverse a string**
+
+Problem: Reverse `"google"`.
+
+```
+function reverseString(str) {
+  let result = "";
+
+  for (let i = str.length - 1; i >= 0; i--) {
+    result += str[i];
+  }
+
+  return result;
+}
+
+console.log(reverseString("google"));
+```
+
+Output:
+
+```
+elgoog
+```
+
+Time complexity: O(n).
+
+Space complexity: O(n) for the resulting string.
+
+Another approach:
+
+```
+function reverseString(str) {
+  return str.split("").reverse().join("");
+}
+```
+
+This uses:
+
+- `split("")`: converts the string into an array.
+- `reverse()`: reverses the array.
+- `join("")`: combines characters into a string.
+
+### **Check whether a string is a palindrome**
+
+A palindrome reads the same forward and backward.
+
+Examples:
+
+- `madam`
+- `level`
+- `racecar`
+
+Code:
+
+```
+function isPalindrome(str) {
+  let left = 0;
+  let right = str.length - 1;
+
+  while (left < right) {
+    if (str[left] !== str[right]) {
+      return false;
+    }
+
+    left++;
+    right--;
+  }
+
+  return true;
+}
+
+console.log(isPalindrome("madam"));
+console.log(isPalindrome("hello"));
+```
+
+Output:
+
+```
+true
+false
+```
+
+Time complexity:
+
+- Best case: O(1), if the first comparison fails.
+- Worst case: O(n).
+
+Auxiliary space: O(1).
+
+This is a two-pointer technique applied to strings.
+
+### **Character frequency**
+
+Problem: Count how many times each character appears.
+
+Input: `"banana"`
+
+```
+function characterFrequency(str) {
+  const frequency = {};
+
+  for (const char of str) {
+    frequency[char] = (frequency[char] || 0) + 1;
+  }
+
+  return frequency;
+}
+
+console.log(characterFrequency("banana"));
+```
+
+Output:
+
+```
+{
+  b: 1,
+  a: 3,
+  n: 2
+}
+```
+
+Time complexity: O(n) expected.
+
+Space complexity: O(d), where `d` is the number of distinct characters.
+
+### **Check whether two strings are anagrams**
+
+Anagrams contain the same characters with the same frequencies, but in a different order.
+
+Examples:
+
+- `listen` and `silent`: anagrams.
+- `hello` and `world`: not anagrams.
+
+Solution using frequency counting:
+
+```
+function areAnagrams(str1, str2) {
+  if (str1.length !== str2.length) {
+    return false;
+  }
+
+  const frequency = {};
+
+  for (const char of str1) {
+    frequency[char] = (frequency[char] || 0) + 1;
+  }
+
+  for (const char of str2) {
+    if (!frequency[char]) {
+      return false;
+    }
+
+    frequency[char]--;
+  }
+
+  return true;
+}
+
+console.log(areAnagrams("listen", "silent"));
+console.log(areAnagrams("hello", "world"));
+```
+
+Output:
+
+```
+true
+false
+```
+
+Time complexity: O(n) expected.
+
+Auxiliary space: O(d).
+
+This implementation treats uppercase and lowercase as different characters. It also assumes ordinary character indexing is suitable for the input. Unicode characters such as some emoji require more careful handling.
+
+## **Sliding window technique**
+
+Sliding window is an important interview technique for array and string problems.
+
+It helps you avoid repeatedly calculating the same values.
+
+### **Problem: Maximum sum of any 3 consecutive elements**
+
+Input:
+
+```
+const arr = [2, 1, 5, 1, 3, 2];
+```
+
+We need to find the maximum sum of three consecutive elements.
+
+Possible windows:
+
+| Window  | Sum |
+| ------- | --- |
+| 2, 1, 5 | 8   |
+| 1, 5, 1 | 7   |
+| 5, 1, 3 | 9   |
+| 1, 3, 2 | 6   |
+
+Answer: `9`.
+
+### **Approach 1. Brute force**
+
+```
+function maxSum(arr, k) {
+  let maximum = -Infinity;
+
+  for (let i = 0; i <= arr.length - k; i++) {
+    let sum = 0;
+
+    for (let j = i; j < i + k; j++) {
+      sum += arr[j];
+    }
+
+    maximum = Math.max(maximum, sum);
+  }
+
+  return maximum;
+}
+
+console.log(maxSum([2, 1, 5, 1, 3, 2], 3));
+```
+
+Time complexity: O(n × k).
+
+Auxiliary space: O(1).
+
+### **Approach 2. Sliding window**
+
+Instead of calculating each window from scratch:
+
+1. Calculate the first window's sum.
+2. Remove the element leaving the window.
+3. Add the new element entering the window.
+4. Update the maximum.
+
+```
+function maxSum(arr, k) {
+  let sum = 0;
+
+  for (let i = 0; i < k; i++) {
+    sum += arr[i];
+  }
+
+  let maximum = sum;
+
+  for (let i = k; i < arr.length; i++) {
+    sum = sum - arr[i - k] + arr[i];
+
+    maximum = Math.max(maximum, sum);
+  }
+
+  return maximum;
+}
+
+console.log(maxSum([2, 1, 5, 1, 3, 2], 3));
+```
+
+Output:
+
+```
+9
+```
+
+Time: O(n)
+
+Auxiliary space: O(1).
+
+The improvement comes from avoiding repeated addition.
+
+**How the window moves**
+
+Input: [2, 1, 5, 1, 3, 2], window size: 3
+
+### **2**
+
+### **1**
+
+### **5**
+
+### **1**
+
+### **3**
+
+### **2**
+
+First window: 2 + 1 + 5 = 8
+
+### **2**
+
+### **1**
+
+### **5**
+
+### **1**
+
+### **3**
+
+### **2**
+
+Next window: remove 2, add 1. Sum = 7
+
+### **2**
+
+### **1**
+
+### **5**
+
+### **1**
+
+### **3**
+
+### **2**
+
+Next window: remove 1, add 3. Sum = 9
+
+### **2**
+
+### **1**
+
+### **5**
+
+### **1**
+
+### **3**
+
+### **2**
+
+**Maximum sum = 9**
+
+## **Practice questions with answers**
+
+### **Question 1. Count vowels**
+
+Input: `"google"`
+
+```
+function countVowels(str) {
+  let count = 0;
+
+  for (const char of str.toLowerCase()) {
+    if ("aeiou".includes(char)) {
+      count++;
+    }
+  }
+
+  return count;
+}
+
+console.log(countVowels("google"));
+```
+
+Answer: `3`
+
+Time: O(n).
+
+Auxiliary space: O(n) for the lowercase copy in this implementation.
+
+### **Question 2. Find the first non-repeating character**
+
+Input: `"swiss"`
+
+```
+function firstNonRepeating(str) {
+  const frequency = {};
+
+  for (const char of str) {
+    frequency[char] = (frequency[char] || 0) + 1;
+  }
+
+  for (const char of str) {
+    if (frequency[char] === 1) {
+      return char;
+    }
+  }
+
+  return null;
+}
+
+console.log(firstNonRepeating("swiss"));
+```
+
+Answer: `"w"`
+
+Time: O(n) expected.
+
+Space: O(d).
+
+### **Question 3. Maximum sum of two consecutive elements**
+
+Input: `[4, 2, 7, 1, 8, 3]`
+
+```
+function maxPairSum(arr) {
+  let maximum = -Infinity;
+
+  for (let i = 0; i < arr.length - 1; i++) {
+    maximum = Math.max(maximum, arr[i] + arr[i + 1]);
+  }
+
+  return maximum;
+}
+
+console.log(maxPairSum([4, 2, 7, 1, 8, 3]));
+```
+
+Answer: `9`, from `1 + 8`.
+
+Time: O(n).
+
+Auxiliary space: O(1).
