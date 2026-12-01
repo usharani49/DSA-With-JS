@@ -24475,7 +24475,7 @@ Notice the operator positions.
 - Prefix: Before operands.
 - Postfix: After operands.
 
-### **2. The expression tree. Root, left and right**
+### **The expression tree. Root, left and right**
 
 An expression tree is a binary tree where:
 
@@ -24789,7 +24789,7 @@ Answer = 16.
 - Calculate `a operator b`.
 - Push result.
 
-## **7. How to evaluate Prefix expressions**
+## **How to evaluate Prefix expressions**
 
 Prefix uses the same stack idea, but the scanning direction changes.
 
@@ -25107,3 +25107,101 @@ Level order
 - Prefix evaluation scans right to left.
 - Infix conversion requires operator precedence, associativity, and a stack.
 - Always preserve operand order for subtraction and division.
+
+## **Expression notation practice answers**
+
+### **1. Convert infix to postfix:&#x20;**`A + B * C`
+
+Answer: B
+
+```
+A B C * +
+```
+
+Explanation:
+
+- Multiplication has higher precedence than addition.
+- First calculate `B * C`.
+- Then add `A`.
+
+### **2. Convert infix to prefix:&#x20;**`(A + B) * C`
+
+Answer: A
+
+```
+* + A B C
+```
+
+Explanation:
+
+The expression tree has:
+
+- Root: `*`
+- Left subtree: `+ A B`
+- Right operand: `C`
+
+Preorder traversal gives Root → Left → Right.
+
+### **3. Evaluate postfix:&#x20;**`8 2 - 3 *`
+
+Answer: B, 18
+
+Dry run:
+
+```
+8 - 2 = 6
+6 * 3 = 18
+```
+
+### **4. Evaluate prefix:&#x20;**`- 20 / 12 3`
+
+Answer: A, 16
+
+Dry run:
+
+```
+12 / 3 = 4
+20 - 4 = 16
+```
+
+Remember: Prefix evaluation scans from right to left.
+
+### **5. Convert&#x20;**`A - B - C`**&#x20;into postfix**
+
+Answer: B
+
+```
+A B - C -
+```
+
+Explanation:
+
+Subtraction is left-associative.
+
+```
+(A - B) - C
+```
+
+First convert `A - B`, then subtract `C`.
+
+### **6. Which traversal produces postfix notation?**
+
+Answer: C, Postorder
+
+Postorder traversal:
+
+```
+Left → Right → Root
+```
+
+## **Your expression notation revision**
+
+| Concept              | Rule                   |
+| -------------------- | ---------------------- |
+| Prefix               | Root → Left → Right    |
+| Infix                | Left → Root → Right    |
+| Postfix              | Left → Right → Root    |
+| Postfix evaluation   | Scan left to right     |
+| Prefix evaluation    | Scan right to left     |
+| Infix conversion     | Use operator stack     |
+| Subtraction/division | Preserve operand order |
