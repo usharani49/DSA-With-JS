@@ -75303,3 +75303,2172 @@ No. The recurrence and cost function must satisfy specific mathematical conditio
 
 Divide and Conquer DP commonly exploits monotonicity of the best partition position across target states. Knuth Optimization uses a stronger neighboring-interval bound for certain interval DP recurrences.
 
+
+## **Heap Sort**
+
+Heap Sort is a comparison-based sorting algorithm that uses a Binary Heap.
+
+It sorts an array in O(n log n) time and O(1) auxiliary space.
+
+## **First, understand a Binary Heap**
+
+A Binary Heap is a complete binary tree.
+
+A complete binary tree fills each level from left to right, except possibly the last level.
+
+There are two types:
+
+- Max Heap: Parent is greater than or equal to its children.
+- Min Heap: Parent is smaller than or equal to its children.
+
+For Heap Sort in ascending order, we use a Max Heap.
+
+Example:
+
+```
+          50
+         /  \
+       30    40
+      / \    /
+    10  20  35
+```
+
+The largest value is always at the root.
+
+## **How is a heap stored in an array?**
+
+We don't need to create tree nodes.
+
+We represent the heap using an array.
+
+```
+const arr = [50, 30, 40, 10, 20, 35];
+```
+
+For an element at index `i`:
+
+| Relationship | Formula                   |
+| ------------ | ------------------------- |
+| Parent       | `Math.floor((i - 1) / 2)` |
+| Left child   | `2 * i + 1`               |
+| Right child  | `2 * i + 2`               |
+
+For example, index `1` contains `30`.
+
+- Left child: index `3`, value `10`.
+- Right child: index `4`, value `20`.
+- Parent: index `0`, value `50`.
+
+## **What is Heapify?**
+
+Heapify restores the Max Heap property at a particular node, assuming its left and right subtrees are already Max Heaps.
+
+Suppose:
+
+```
+       20
+      /  \
+    50    30
+```
+
+The parent is smaller than its largest child.
+
+Swap `20` and `50`:
+
+```
+       50
+      /  \
+    20    30
+```
+
+Now the Max Heap property is restored.
+
+### **JavaScript implementation**
+
+```
+
+function heapify(arr, n, i) {
+  let largest = i;
+
+  const left = 2 * i + 1;
+  const right = 2 * i + 2;
+
+  // Check left child.
+  if (
+    left < n &&
+    arr[left] > arr[largest]
+  ) {
+    largest = left;
+  }
+
+  // Check right child.
+  if (
+    right < n &&
+    arr[right] > arr[largest]
+  ) {
+    largest = right;
+  }
+
+  // If parent is not the largest, swap.
+  if (largest !== i) {
+    [arr[i], arr[largest]] =
+      [arr[largest], arr[i]];
+
+    // Restore the affected subtree.
+    heapify(arr, n, largest);
+  }
+}
+
+```
+
+`n` is the current heap size.
+
+`i` is the index where we start restoring the heap.
+
+Why do we use recursion?
+
+After swapping, the value moved down might violate the heap property at its new position. So we continue heapifying there.
+
+Time complexity of one heapify operation: O(log n).
+
+## **Build a Max Heap**
+
+We first convert the entire array into a Max Heap.
+
+Consider:
+
+```
+[4, 10, 3, 5, 1]
+```
+
+Its tree representation:
+
+```
+         4
+        / \
+      10   3
+      / \
+     5   1
+```
+
+We start from the last non-leaf node.
+
+Formula:
+
+lastParent=[n/2]-1 
+
+For an array of length 5:
+
+lastParent=[5/2]-1=1 
+
+So we call heapify for indices `1`, then `0`.
+
+After heapifying index 1:
+
+```
+         4
+        / \
+       10   3
+      / \
+     5   1
+```
+
+No change is needed because 10 is already larger than its children.
+
+Heapify index 0:
+
+```
+         10
+        /  \
+       5    3
+      / \
+     4   1
+```
+
+Array:
+
+```
+[10, 5, 3, 4, 1]
+```
+
+We now have a Max Heap.
+
+### **Build Heap code**
+
+```
+
+function buildMaxHeap(arr) {
+  const n = arr.length;
+
+  for (
+    let i = Math.floor(n / 2) - 1;
+    i >= 0;
+    i--
+  ) {
+    heapify(arr, n, i);
+  }
+}
+
+```
+
+An important interview fact:
+
+Building a heap takes O(n), not O(n log n).
+
+Although each heapify operation can take O(log n), most nodes are near the bottom and require very little work.
+
+## **Heap Sort algorithm**
+
+Now that we have a Max Heap, the largest value is at index `0`.
+
+We repeatedly:
+
+1. Swap the root with the last element in the active heap.
+2. Reduce the heap size by one.
+3. Heapify the root again.
+
+Let's sort:
+
+```
+[4, 10, 3, 5, 1]
+```
+
+### **Step 1: Build Max Heap**
+
+```
+[10, 5, 3, 4, 1]
+```
+
+### **Step 2: Move the largest element to the end**
+
+Swap 10 and 1:
+
+```
+[1, 5, 3, 4, 10]
+```
+
+The last element is now sorted.
+
+Heapify the remaining four elements:
+
+```
+[5, 4, 3, 1, 10]
+```
+
+### **Step 3: Repeat**
+
+Swap 5 and 1:
+
+```
+[1, 4, 3, 5, 10]
+```
+
+Heapify the remaining three:
+
+```
+[4, 1, 3, 5, 10]
+```
+
+### **Step 4: Repeat**
+
+Swap 4 and 3:
+
+```
+[3, 1, 4, 5, 10]
+```
+
+The remaining two elements form a valid Max Heap.
+
+Swap 3 and 1:
+
+```
+[1, 3, 4, 5, 10]
+```
+
+Sorted
+
+## **Complete Heap Sort implementation**
+
+```
+
+function heapify(arr, n, i) {
+  let largest = i;
+
+  const left = 2 * i + 1;
+  const right = 2 * i + 2;
+
+  if (
+    left < n &&
+    arr[left] > arr[largest]
+  ) {
+    largest = left;
+  }
+
+  if (
+    right < n &&
+    arr[right] > arr[largest]
+  ) {
+    largest = right;
+  }
+
+  if (largest !== i) {
+    [arr[i], arr[largest]] =
+      [arr[largest], arr[i]];
+
+    heapify(arr, n, largest);
+  }
+}
+
+function heapSort(arr) {
+  const n = arr.length;
+
+  // Step 1: Build Max Heap.
+  for (
+    let i = Math.floor(n / 2) - 1;
+    i >= 0;
+    i--
+  ) {
+    heapify(arr, n, i);
+  }
+
+  // Step 2: Extract maximum repeatedly.
+  for (let i = n - 1; i > 0; i--) {
+
+    // Move maximum to its final position.
+    [arr[0], arr[i]] =
+      [arr[i], arr[0]];
+
+    // Restore heap for remaining elements.
+    heapify(arr, i, 0);
+  }
+
+  return arr;
+}
+
+console.log(heapSort([4, 10, 3, 5, 1]));
+// [1, 3, 4, 5, 10]
+
+```
+
+This implementation sorts the original array in place.
+
+## **Complexity analysis**
+
+| Operation            | Complexity                      |
+| -------------------- | ------------------------------- |
+| Build Max Heap       | O(n)                            |
+| One heapify          | O(log n)                        |
+| Extract maximum      | O(log n)                        |
+| Extract all elements | O(n log n)                      |
+| Total time           | O(n log n)                      |
+| Auxiliary space      | O(log n) with recursive heapify |
+
+Important correction: This recursive implementation uses O(log n) call-stack space. An iterative heapify implementation achieves O(1) auxiliary space.
+
+Heap Sort has O(n log n) best, average and worst-case time complexity.
+
+## **Heap Sort vs other sorting algorithms**
+
+| Algorithm              | Best       | Average    | Worst      | Auxiliary space                   |
+| ---------------------- | ---------- | ---------- | ---------- | --------------------------------- |
+| Bubble Sort, optimized | O(n)       | O(n²)      | O(n²)      | O(1)                              |
+| Selection Sort         | O(n²)      | O(n²)      | O(n²)      | O(1)                              |
+| Insertion Sort         | O(n)       | O(n²)      | O(n²)      | O(1)                              |
+| Merge Sort             | O(n log n) | O(n log n) | O(n log n) | O(n)                              |
+| Quick Sort             | O(n log n) | O(n log n) | O(n²)      | Depends on implementation         |
+| Heap Sort              | O(n log n) | O(n log n) | O(n log n) | O(log n) recursive implementation |
+
+Heap Sort is not stable. Equal elements do not necessarily retain their original relative order.
+
+## **Interview questions and answers**
+
+**Q1. Why do we use a Max Heap for ascending Heap Sort?**
+
+Because the largest element stays at the root. We repeatedly move it to the end.
+
+**Q2. Why do we start building the heap from&#x20;**`Math.floor(n / 2) - 1`**?**
+
+All nodes after this index are leaves. Leaves already satisfy the heap property.
+
+**Q3. What is the time complexity of building a heap?**
+
+O(n).
+
+**Q4. What is the worst-case time complexity of Heap Sort?**
+
+O(n log n).
+
+**Q5. Is Heap Sort stable?**
+
+No.
+
+**Q6. Does Heap Sort need an additional array?**
+
+No. It sorts the original array in place.
+
+**Q7. What is the difference between Heap Sort and Merge Sort?**
+
+Heap Sort uses a heap and can sort in place. Merge Sort uses merging and typically needs O(n) auxiliary space for arrays.
+
+**Q8. Why do we reduce the heap size after every extraction?**
+
+The extracted maximum is already in its final sorted position. It must not participate in subsequent heap operations.
+
+
+## **Network Flow and Bipartite Matching**
+
+Network Flow is a graph algorithm used to calculate how much flow can move through a network while respecting capacity limits.
+
+It has applications in:
+
+- Transportation networks.
+- Internet traffic routing.
+- Resource allocation.
+- Job assignments.
+- Matching workers to tasks.
+- Supply chain optimization.
+
+We'll build the concepts from the beginning.
+
+# **What is a Flow Network?**
+
+A flow network is a directed graph where every edge has a capacity.
+
+Consider:
+
+```
+        10
+   S ------> A
+   |         |
+  8|         |5
+   |         |
+   v         v
+   B ------> T
+       10
+```
+
+Here:
+
+- `S` = Source, where flow starts.
+- `T` = Sink, where flow ends.
+- `A` and `B` = Intermediate vertices.
+- Numbers represent edge capacities.
+
+For example:
+
+```
+S → A has capacity 10
+A → T has capacity 5
+```
+
+This means the edge from A to T cannot carry more than 5 units of flow.
+
+## **Rules of Network Flow**
+
+A valid flow must satisfy three rules.
+
+**Rule 1: Capacity constraint**
+
+Flow cannot exceed edge capacity.
+
+0 <= flow(u,v) <= capacity(u,v)
+
+**Rule 2: Flow conservation**
+
+For every intermediate vertex:
+
+Incoming flow = Outgoing flow.
+
+For example, if A receives 5 units, it must send 5 units onward.
+
+**Rule 3: Source and sink**
+
+- Source produces the flow.
+- Sink receives the flow.
+
+Our objective is to maximize the total flow from source to sink.
+
+# **Maximum Flow Problem**
+
+Consider this network:
+
+```
+          10
+      S ------> A
+      |         |
+    10|         |4
+      |         |
+      v         v
+      B ------> T
+          10
+```
+
+There are two possible paths:
+
+Path 1:
+
+```
+S → A → T
+```
+
+Maximum possible flow = 4.
+
+Path 2:
+
+```
+S → B → T
+```
+
+Maximum possible flow = 10.
+
+Therefore:
+
+MaximumFlow = 4+10 = 14
+
+But what if paths share edges or capacities?
+
+We need an algorithm to find the optimal flow.
+
+# **Ford-Fulkerson Algorithm**
+
+Ford-Fulkerson finds the maximum flow by repeatedly finding a path from source to sink with available capacity.
+
+Such a path is called an augmenting path.
+
+The algorithm:
+
+1. Start with zero flow.
+2. Find a path from source to sink.
+3. Find the minimum remaining capacity along that path.
+4. Send that amount of flow.
+5. Update residual capacities.
+6. Repeat until no augmenting path exists.
+
+## **What is residual capacity?**
+
+Suppose an edge has:
+
+```
+Capacity = 10
+Current flow = 6
+```
+
+Remaining capacity:
+
+10-6=4
+
+This is the forward residual capacity.
+
+But there is another important concept.
+
+If we send 6 units from A to B, we can potentially send flow backward from B to A to cancel some of that previous decision.
+
+The reverse residual capacity becomes 6.
+
+Why?
+
+Because a later augmenting path might need to reroute previously assigned flow.
+
+This is essential for finding the maximum possible flow.
+
+## **Residual graph example**
+
+Original edge:
+
+```
+A -------> B
+   10
+```
+
+Suppose we send 6 units.
+
+Residual graph:
+
+```
+A -------> B
+     4
+
+A <------- B
+     6
+```
+
+- Forward residual capacity = 4.
+- Reverse residual capacity = 6.
+
+The reverse edge does not mean the original network allows physical backward movement. It represents the ability to cancel previously assigned flow.
+
+# **Edmonds-Karp Algorithm**
+
+Edmonds-Karp is a specific implementation of Ford-Fulkerson.
+
+It uses BFS to find the shortest augmenting path in terms of number of edges.
+
+This gives a predictable time complexity.
+
+O(VE^2)
+
+Where:
+
+- V = number of vertices.
+- E = number of edges.
+
+## **JavaScript implementation**
+
+We'll use an adjacency matrix for residual capacities.
+
+The matrix is simple for learning, though adjacency lists are often more memory-efficient for sparse graphs.
+
+```
+
+function bfs(residual, source, sink, parent) {
+  const n = residual.length;
+
+  const visited = Array(n).fill(false);
+  const queue = [source];
+
+  visited[source] = true;
+  parent[source] = -1;
+
+  let head = 0;
+
+  while (head < queue.length) {
+    const u = queue[head++];
+
+    for (let v = 0; v < n; v++) {
+
+      if (
+        !visited[v] &&
+        residual[u][v] > 0
+      ) {
+        visited[v] = true;
+        parent[v] = u;
+
+        if (v === sink) {
+          return true;
+        }
+
+        queue.push(v);
+      }
+    }
+  }
+
+  return false;
+}
+
+function edmondsKarp(capacity, source, sink) {
+  const n = capacity.length;
+
+  // Copy capacities to create residual graph.
+  const residual = capacity.map(
+    row => [...row]
+  );
+
+  const parent = Array(n).fill(-1);
+
+  let maxFlow = 0;
+
+  while (
+    bfs(residual, source, sink, parent)
+  ) {
+    // Find bottleneck capacity.
+    let pathFlow = Infinity;
+
+    let v = sink;
+
+    while (v !== source) {
+      const u = parent[v];
+
+      pathFlow = Math.min(
+        pathFlow,
+        residual[u][v]
+      );
+
+      v = u;
+    }
+
+    // Update residual capacities.
+    v = sink;
+
+    while (v !== source) {
+      const u = parent[v];
+
+      residual[u][v] -= pathFlow;
+      residual[v][u] += pathFlow;
+
+      v = u;
+    }
+
+    maxFlow += pathFlow;
+  }
+
+  return maxFlow;
+}
+
+```
+
+## **Test the algorithm**
+
+Consider:
+
+```
+          10
+      0 ------> 1
+      |          |
+    10|          |4
+      |          |
+      v          v
+      2 ------> 3
+          10
+```
+
+Vertices:
+
+- 0 = Source.
+- 3 = Sink.
+
+```
+
+const capacity = [
+  [0, 10, 10, 0],
+  [0, 0, 0, 4],
+  [0, 0, 0, 10],
+  [0, 0, 0, 0]
+];
+
+console.log(
+  edmondsKarp(capacity, 0, 3)
+);
+
+// 14
+
+```
+
+The algorithm finds:
+
+```
+0 → 1 → 3
+Flow = 4
+```
+
+Then:
+
+```
+0 → 2 → 3
+Flow = 10
+```
+
+Total maximum flow:
+
+```
+4 + 10 = 14
+```
+
+## **Complexity**
+
+| Operation                      | Complexity |
+| ------------------------------ | ---------- |
+| One BFS using adjacency matrix | O(V²)      |
+| Number of augmentations        | O(VE)      |
+| Total Edmonds-Karp             | O(VE²)     |
+| Matrix storage                 | O(V²)      |
+
+With adjacency lists, BFS takes O(V + E), and the standard Edmonds-Karp bound is O(VE²).
+
+# **Max-Flow Min-Cut Theorem**
+
+This is one of the most important network flow concepts.
+
+The theorem states:
+
+MaximumFlow = MinimumCutCapacity
+
+What is a cut?
+
+A cut separates the source from the sink into two groups.
+
+Every edge crossing from the source side to the sink side contributes its capacity to the cut.
+
+Consider:
+
+```
+Source side       Sink side
+
+    S  ---------->  T
+         capacity 8
+```
+
+The minimum cut capacity is 8.
+
+Therefore, maximum flow is also 8.
+
+Why is this useful?
+
+It gives us a way to prove that a flow is maximum.
+
+If we find a valid flow of 8 and a cut with capacity 8, no larger flow is possible.
+
+# **Bipartite Graphs**
+
+Now let's move to a closely related problem.
+
+A bipartite graph is a graph whose vertices can be divided into two separate groups.
+
+Edges connect vertices from opposite groups only.
+
+Example:
+
+```
+Students             Projects
+
+   S1 -------------- P1
+    |
+    +--------------- P2
+
+   S2 -------------- P2
+
+   S3 -------------- P1
+    |
+    +--------------- P3
+```
+
+Here:
+
+- Left group = Students.
+- Right group = Projects.
+- An edge means a student is eligible for a project.
+
+Our goal might be to assign students to projects so that no student or project is assigned more than once.
+
+# **What is Bipartite Matching?**
+
+A matching is a set of edges where no two selected edges share a vertex.
+
+For example:
+
+```
+S1 → P2
+S2 → P1
+S3 → P3
+```
+
+This is a valid matching.
+
+Every student gets a different project.
+
+The maximum bipartite matching problem asks:
+
+What is the largest number of valid assignments?
+
+## **Simple example**
+
+```
+Students          Projects
+
+S1 -------------- P1
+ |
+ +--------------- P2
+
+S2 -------------- P1
+
+S3 -------------- P2
+ |
+ +--------------- P3
+```
+
+A possible maximum matching:
+
+```
+S1 → P2
+S2 → P1
+S3 → P3
+```
+
+Maximum matching size = 3.
+
+# **Convert Matching into Maximum Flow**
+
+This is an important interview connection.
+
+We can transform a bipartite matching problem into a flow network.
+
+Create:
+
+1. A source node.
+2. One node for every left-side vertex.
+3. One node for every right-side vertex.
+4. A sink node.
+
+Add edges:
+
+- Source → each left vertex, capacity 1.
+- Left vertex → right vertex if an assignment is allowed, capacity 1.
+- Each right vertex → sink, capacity 1.
+
+Example:
+
+```
+             Source
+             / | \
+            1  1  1
+           /   |   \
+         S1    S2   S3
+          | \   |   | \
+          |  \  |   |  \
+         P1   P2   P1   P3
+           \   |    \   |
+            \  |     \  |
+               Sink
+```
+
+A flow of 1 along a path represents one assignment.
+
+Because capacities are 1, no student or project is assigned more than once.
+
+Therefore:
+
+MaximumMatching = MaximumFlow
+
+# **Basic Bipartite Matching using DFS**
+
+For a simple bipartite matching problem, we don't need to implement a full flow network.
+
+We can use augmenting paths directly.
+
+The idea:
+
+1. Try to assign a project to a student.
+2. If the project is already assigned, try to move its current student to another project.
+3. If that succeeds, assign the project to the new student.
+
+### **JavaScript implementation**
+
+```
+
+function maximumMatching(graph, students, projects) {
+  const matchProject = Array(projects).fill(-1);
+
+  function dfs(student, visited) {
+
+    for (const project of graph[student]) {
+
+      if (visited[project]) continue;
+
+      visited[project] = true;
+
+      // Project is free.
+      // Or its current student can move elsewhere.
+      if (
+        matchProject[project] === -1 ||
+        dfs(matchProject[project], visited)
+      ) {
+        matchProject[project] = student;
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  let matching = 0;
+
+  for (let student = 0; student < students; student++) {
+    const visited = Array(projects).fill(false);
+
+    if (dfs(student, visited)) {
+      matching++;
+    }
+  }
+
+  return {
+    matching,
+    assignments: matchProject
+      .map((student, project) => ({
+        student,
+        project
+      }))
+      .filter(item => item.student !== -1)
+  };
+}
+
+```
+
+### **Test**
+
+```
+
+const graph = [
+  [0, 1], // Student 0 can take projects 0 and 1.
+  [0],    // Student 1 can take project 0.
+  [1, 2]  // Student 2 can take projects 1 and 2.
+];
+
+console.log(
+  maximumMatching(graph, 3, 3)
+);
+
+```
+
+One valid result:
+
+```
+Matching size: 3
+
+Student 0 → Project 1
+Student 1 → Project 0
+Student 2 → Project 2
+```
+
+The exact assignment order can differ, but the maximum matching size is 3.
+
+### **Complexity**
+
+For this DFS-based algorithm:
+
+O(VE)
+
+where V and E refer to the bipartite graph.
+
+This is useful for smaller and medium-sized matching problems.
+
+# **Hopcroft-Karp Algorithm**
+
+For larger bipartite graphs, Hopcroft-Karp is more efficient.
+
+It finds multiple shortest augmenting paths in one phase.
+
+Instead of finding only one augmenting path at a time, it:
+
+1. Uses BFS to determine the shortest augmenting-path length.
+2. Uses DFS to find a maximal collection of vertex-disjoint shortest augmenting paths.
+3. Updates the matching.
+4. Repeats until no augmenting path remains.
+
+Its time complexity is:
+
+O(E sqrt V)
+
+This is faster than the basic DFS matching algorithm for large graphs.
+
+### **When should you use it?**
+
+- Large bipartite matching problems.
+- Many students and projects.
+- Large job assignment eligibility graphs.
+- Maximum matching in sparse bipartite graphs.
+
+For weighted assignment problems, other algorithms such as the Hungarian Algorithm are often more appropriate.
+
+# **Important differences**
+
+| Algorithm              | Purpose                    | Complexity                               |
+| ---------------------- | -------------------------- | ---------------------------------------- |
+| Ford-Fulkerson         | Maximum flow               | Depends on path selection and capacities |
+| Edmonds-Karp           | Maximum flow using BFS     | O(VE²)                                   |
+| DFS Bipartite Matching | Maximum matching           | O(VE)                                    |
+| Hopcroft-Karp          | Maximum bipartite matching | O(E√V)                                   |
+| Hungarian Algorithm    | Minimum-cost assignment    | O(n³) in the standard square case        |
+
+# **Interview questions and answers**
+
+**Q1. What is a flow network?**
+
+A directed graph where each edge has a capacity and flow must respect capacity and conservation constraints.
+
+**Q2. What is an augmenting path?**
+
+A path from source to sink with positive residual capacity on every edge.
+
+**Q3. What is residual capacity?**
+
+The additional flow that an edge can carry. Reverse residual edges represent the ability to cancel previous flow.
+
+**Q4. Why does Edmonds-Karp use BFS?**
+
+BFS finds the augmenting path with the fewest edges, giving the O(VE²) complexity guarantee.
+
+**Q5. What is the Max-Flow Min-Cut theorem?**
+
+The maximum possible source-to-sink flow equals the minimum capacity of a cut separating source and sink.
+
+**Q6. What is a bipartite graph?**
+
+A graph whose vertices can be divided into two groups, with edges only between the groups.
+
+**Q7. What is a matching?**
+
+A collection of edges that do not share vertices.
+
+**Q8. How do we convert bipartite matching into maximum flow?**
+
+Connect source to left vertices, eligible left-right pairs, and right vertices to sink. Give all edges capacity 1.
+
+**Q9. What is the advantage of Hopcroft-Karp?**
+
+It finds multiple shortest augmenting paths per phase, achieving O(E√V).
+
+**Q10. Is maximum matching the same as maximum-weight matching?**
+
+No. Maximum matching maximizes the number of selected edges. Maximum-weight matching maximizes the total weight of selected edges.
+
+
+## **Suffix Automaton**
+
+A Suffix Automaton is a data structure used to answer questions about substrings of a string efficiently.
+
+It is especially useful for:
+
+- Checking whether a substring exists.
+- Counting distinct substrings.
+- Finding the longest common substring.
+- Finding repeated substrings.
+- Processing multiple substring queries.
+
+Let's build it step by step.
+
+## **First, understand substrings**
+
+Consider:
+
+```
+const s = "aba";
+```
+
+Its non-empty substrings are:
+
+```
+a
+b
+a
+ab
+ba
+aba
+```
+
+Unique substrings:
+
+```
+a
+b
+ab
+ba
+aba
+```
+
+Total distinct substrings = 5.
+
+A brute-force solution generates every substring and stores it in a Set.
+
+```
+
+function countDistinctSubstrings(s) {
+  const unique = new Set();
+
+  for (let i = 0; i < s.length; i++) {
+    for (let j = i + 1; j <= s.length; j++) {
+      unique.add(s.slice(i, j));
+    }
+  }
+
+  return unique.size;
+}
+
+console.log(countDistinctSubstrings("aba"));
+// 5
+
+```
+
+There are O(n²) substrings, and creating and hashing each substring also costs time.
+
+This approach can take O(n³) total character-processing time in a straightforward implementation.
+
+A Suffix Automaton provides a much more efficient solution.
+
+## **What is a Suffix Automaton?**
+
+A Suffix Automaton is a finite-state machine that recognizes all substrings of a given string.
+
+It represents the substrings using states and transitions.
+
+Each state stores three important things:
+
+1. `len`: Maximum substring length represented by the state.
+2. `link`: Suffix link to another state.
+3. `next`: Transitions to other states based on characters.
+
+Let's understand each one.
+
+## **Understanding states**
+
+Each state represents an equivalence class of substrings.
+
+Two substrings belong to the same state when they have the same set of ending positions in the original string.
+
+For now, remember:
+
+A state does not necessarily represent one single substring. It represents a group of related substrings.
+
+The root state represents the empty string.
+
+Its maximum length is zero.
+
+```
+State 0:
+len = 0
+link = -1
+```
+
+## **What is a transition?**
+
+A transition connects one state to another through a character.
+
+For example:
+
+```
+State 0 --a--> State 1
+```
+
+This means we can extend a recognized substring by appending `a`.
+
+In JavaScript, we store transitions using a Map:
+
+```
+{
+  len: 1,
+  link: 0,
+  next: new Map()
+}
+```
+
+The Map stores character-to-state relationships.
+
+## **What is a suffix link?**
+
+A suffix link connects a state to the state representing its longest proper suffix that belongs to a different equivalence class.
+
+Example:
+
+```
+String: "abc"
+
+Suffixes:
+abc
+bc
+c
+```
+
+The suffix link allows us to move toward shorter suffixes efficiently.
+
+It is essential during automaton construction.
+
+Do not confuse:
+
+- Transition: Extend a substring by adding a character.
+- Suffix link: Move toward a shorter suffix.
+
+## **Build a Suffix Automaton**
+
+We construct the automaton by processing the string one character at a time.
+
+Initially:
+
+```
+One root state.
+
+len = 0
+link = -1
+```
+
+For each new character, we:
+
+1. Create a new state.
+2. Add transitions from states that do not yet have a transition for this character.
+3. Follow suffix links while adding those transitions.
+4. Connect the new state to an existing state when lengths match the required condition.
+5. Otherwise, create a clone state and redirect transitions.
+
+The clone operation is the most important part of the algorithm.
+
+## **Why do we need clone states?**
+
+Consider the string:
+
+```
+"ab"
+```
+
+After processing `a`:
+
+```
+Root --a--> State 1
+```
+
+After processing `b`, we add:
+
+```
+State 1 --b--> State 2
+Root --b--> State 2
+```
+
+For this simple string, no clone is required.
+
+But consider:
+
+```
+"abb"
+```
+
+When processing the second `b`, the existing state reached by the `b` transition has a maximum length that is too large for the suffix relationship we need.
+
+We must split its equivalence class.
+
+We create a clone state.
+
+A clone copies the existing state's transitions and suffix link, but receives a shorter `len`.
+
+We then redirect the appropriate transitions to the clone.
+
+This preserves the correct substring relationships.
+
+The key condition is:
+
+len[p]+1 notequal len[q] 
+
+where:
+
+- `p` is the state from which the existing transition is found.
+- `q` is the state reached by that transition.
+
+If the condition holds, cloning is necessary.
+
+## **Complete JavaScript implementation**
+
+This implementation uses Maps for transitions.
+
+```
+
+class SuffixAutomaton {
+  constructor(s) {
+    this.states = [
+      {
+        len: 0,
+        link: -1,
+        next: new Map()
+      }
+    ];
+
+    this.last = 0;
+
+    for (const ch of s) {
+      this.extend(ch);
+    }
+  }
+
+  extend(ch) {
+    const states = this.states;
+
+    // Create a new state.
+    const cur = states.length;
+
+    states.push({
+      len: states[this.last].len + 1,
+      link: 0,
+      next: new Map()
+    });
+
+    let p = this.last;
+
+    // Add missing transitions.
+    while (
+      p !== -1 &&
+      !states[p].next.has(ch)
+    ) {
+      states[p].next.set(ch, cur);
+      p = states[p].link;
+    }
+
+    if (p === -1) {
+      states[cur].link = 0;
+    } else {
+      const q = states[p].next.get(ch);
+
+      if (
+        states[p].len + 1 === states[q].len
+      ) {
+        states[cur].link = q;
+      } else {
+        // Create clone state.
+        const clone = states.length;
+
+        states.push({
+          len: states[p].len + 1,
+          link: states[q].link,
+          next: new Map(states[q].next)
+        });
+
+        // Redirect transitions.
+        while (
+          p !== -1 &&
+          states[p].next.get(ch) === q
+        ) {
+          states[p].next.set(ch, clone);
+          p = states[p].link;
+        }
+
+        states[q].link = clone;
+        states[cur].link = clone;
+      }
+    }
+
+    this.last = cur;
+  }
+
+  contains(pattern) {
+    let current = 0;
+
+    for (const ch of pattern) {
+      if (!this.states[current].next.has(ch)) {
+        return false;
+      }
+
+      current = this.states[current].next.get(ch);
+    }
+
+    return true;
+  }
+
+  countDistinctSubstrings() {
+    let result = 0;
+
+    for (let i = 1; i < this.states.length; i++) {
+      const state = this.states[i];
+
+      result +=
+        state.len -
+        this.states[state.link].len;
+    }
+
+    return result;
+  }
+}
+
+```
+
+## **Test the implementation**
+
+```
+
+const sam = new SuffixAutomaton("aba");
+
+console.log(sam.contains("ab"));
+// true
+
+console.log(sam.contains("ba"));
+// true
+
+console.log(sam.contains("abc"));
+// false
+
+console.log(sam.countDistinctSubstrings());
+// 5
+
+```
+
+The automaton answers substring-existence queries by following transitions.
+
+If every character in the pattern has a valid transition, the pattern exists.
+
+## **Count distinct substrings**
+
+This formula is especially important:
+
+Distinct =     sum           (len[v]-len[link[v]])
+            {v notequal root}
+Why?
+
+Each state contributes all substring lengths between:
+
+len[link[v]]+1
+
+and:
+
+len[v]
+
+The number of those lengths is:
+
+len[v]-len[link[v]]
+
+Adding contributions from all non-root states counts every distinct non-empty substring exactly once.
+
+For `"aba"`, the answer is 5.
+
+## **Complexity analysis**
+
+For a string of length n:
+
+| Operation                 | Complexity                                   |
+| ------------------------- | -------------------------------------------- |
+| Construction              | O(n) expected with constant-time transitions |
+| Number of states          | At most 2n - 1 for n ≥ 2                     |
+| Number of transitions     | O(n)                                         |
+| Substring existence query | O(m) expected                                |
+| Count distinct substrings | O(n)                                         |
+
+Here, m is the length of the query pattern.
+
+Important JavaScript detail:
+
+Using `Map` gives expected constant-time transition lookup under typical conditions. The strict construction bound depends on the transition representation and alphabet assumptions.
+
+For a small fixed alphabet, an array of transitions gives predictable constant-time lookup.
+
+## **Suffix Automaton vs Suffix Array vs Trie**
+
+| Data structure   | Main purpose                                 |
+| ---------------- | -------------------------------------------- |
+| Trie             | Stores prefixes of a collection of strings   |
+| Suffix Trie      | Stores all suffixes, potentially O(n²) space |
+| Suffix Array     | Stores sorted suffix starting positions      |
+| Suffix Automaton | Represents all distinct substrings compactly |
+
+A Suffix Automaton is particularly useful when you need to process many substring queries against one fixed string.
+
+## **Common interview applications**
+
+**Application 1: Does a pattern exist?**
+
+Build the automaton once. Follow transitions for each query.
+
+**Application 2: Count distinct substrings.**
+
+Use the sum of `len[state] - len[link[state]]`.
+
+**Application 3: Longest common substring.**
+
+Build an automaton for the first string.
+
+Scan the second string while following transitions and suffix links when a transition is missing.
+
+Track the longest matching length.
+
+This takes O(n + m) expected time with suitable transition access, where n and m are the two string lengths.
+
+**Application 4: Find repeated substrings.**
+
+Track how many original-string positions correspond to each state using occurrence counts propagated along suffix links in decreasing `len` order.
+
+States with occurrence counts greater than one represent repeated substring classes.
+
+## **Interview questions and answers**
+
+**Q1. What does a Suffix Automaton represent?**
+
+All substrings of a given string, represented through states and transitions.
+
+**Q2. What is the root state?**
+
+The initial state representing the empty string. Its `len` is zero and its suffix link is -1.
+
+**Q3. What is the purpose of a suffix link?**
+
+It connects a state to the state representing its longest proper suffix from a different equivalence class.
+
+**Q4. Why do we create clone states?**
+
+To split an existing equivalence class when its maximum length does not satisfy the required suffix-link relationship.
+
+**Q5. What is the maximum number of states?**
+
+At most 2n - 1 for a string of length n ≥ 2.
+
+**Q6. What is the construction complexity?**
+
+O(n) expected with suitable constant-time transition access.
+
+**Q7. How do you count distinct substrings?**
+
+Sum `len[v] - len[link[v]]` over every non-root state.
+
+**Q8. How does substring search work?**
+
+Start at the root and follow transitions for each character. If a transition is missing, the pattern does not exist.
+
+**Q9. Is a Suffix Automaton the same as a Suffix Trie?**
+
+No. A Suffix Trie explicitly stores suffix paths and can require O(n²) space. A Suffix Automaton uses O(n) states and transitions.
+
+**Q10. What is the role of&#x20;**`last`**&#x20;during construction?**
+
+It identifies the state representing the entire prefix processed so far. Each new character extends this state.
+
+
+## **Probability and Randomized Algorithms**
+
+Randomized algorithms use random choices during execution.
+
+These choices help improve expected performance, avoid predictable worst-case inputs, or solve problems involving uncertainty.
+
+Google interviews sometimes test these concepts through array problems, streaming data, probability puzzles, and algorithm analysis.
+
+Let's start with the fundamentals.
+
+## **What is a randomized algorithm?**
+
+A normal deterministic algorithm produces the same execution path for the same input.
+
+A randomized algorithm uses random values to make decisions.
+
+Example: Quick Sort.
+
+A deterministic Quick Sort might always select the first element as its pivot.
+
+If the array is already sorted, this can produce O(n²) time.
+
+Randomized Quick Sort selects a random pivot.
+
+This reduces the chance of repeatedly encountering highly unbalanced partitions.
+
+Important distinction:
+
+Randomization does not guarantee that every execution is fast. It improves expected performance.
+
+## **Probability fundamentals**
+
+Probability measures how likely an event is.
+
+P(Event)= Favorable outcomes/Total equally likely outcomes
+
+Example:
+
+A fair six-sided die has six possible outcomes.
+
+Probability of rolling a 4:
+
+P(4)= 1/6
+
+Probability of rolling an even number:
+
+P(even) = 3/6 = 1/2 
+
+### **Complement rule**
+
+P(not A)=1-P(A)
+
+Example:
+
+Probability of not rolling a 4:
+
+1-(1/6) = 5/6
+
+### **Independent events**
+
+Two events are independent when one does not affect the probability of the other.
+
+For independent events:
+
+P(A \cap B) = P(A) * P(B)
+
+Example:
+
+Flip a coin twice.
+
+Probability of getting heads both times:
+
+1/2 * 1/2 = 1/4
+
+### **Conditional probability**
+
+Probability of A happening when B has already happened:
+
+P(A|B)= P(A\cap B)/P(B)
+
+This is useful when interview problems give partial information.
+
+## **Expected value**
+
+Expected value is the average result we expect over many repeated experiments.
+
+E[X]= sum x_iP(x_i) 
+
+Example:
+
+A fair die:
+
+| Outcome | Probability |
+| ------- | ----------- |
+| 1       | 1/6         |
+| 2       | 1/6         |
+| 3       | 1/6         |
+| 4       | 1/6         |
+| 5       | 1/6         |
+| 6       | 1/6         |
+
+Expected value:
+
+E[X]= (1+2+3+4+5+6) /6=3.5 
+
+The result of one roll will not be 3.5. It is the long-run average.
+
+## **Expected time complexity**
+
+Consider an algorithm that takes:
+
+- O(n) time in most executions.
+- O(n²) time in rare executions.
+
+Its expected time depends on how likely each execution is.
+
+For randomized Quick Sort, the expected time is:
+
+O(n log n)
+
+Worst-case time remains:
+
+O(n^2)
+
+This distinction is important in interviews.
+
+Expected complexity is not the same as worst-case complexity.
+
+# **Randomized Quickselect**
+
+Quickselect finds the Kth smallest element in an unsorted array.
+
+Example:
+
+```
+const arr = [7, 10, 4, 3, 20, 15];
+```
+
+Sorted array:
+
+```
+[3, 4, 7, 10, 15, 20]
+```
+
+The 3rd smallest element is `7`.
+
+Sorting the entire array takes O(n log n).
+
+Quickselect avoids sorting both partitions.
+
+It works like Quick Sort but continues processing only the partition containing the target index.
+
+## **How Quickselect works**
+
+1. Choose a pivot.
+2. Partition the array around the pivot.
+3. Find the pivot's final sorted position.
+4. Compare that position with the target index.
+5. Continue only on the relevant side.
+
+For the 3rd smallest element, the target index is:
+
+k-1 = 3-1 = 2
+
+## **Partition example**
+
+Array:
+
+```
+[7, 10, 4, 3, 20, 15]
+```
+
+Suppose the pivot is 7.
+
+After partitioning:
+
+```
+[4, 3, 7, 10, 20, 15]
+```
+
+Pivot index = 2.
+
+Our target index = 2.
+
+Therefore, the answer is 7.
+
+We don't need to sort the elements on either side.
+
+## **JavaScript implementation**
+
+This version uses randomized Lomuto partitioning.
+
+```
+
+function randomizedPartition(arr, left, right) {
+  // Choose a random pivot index.
+  const randomIndex =
+    left + Math.floor(
+      Math.random() * (right - left + 1)
+    );
+
+  // Move pivot to the end.
+  [arr[randomIndex], arr[right]] =
+    [arr[right], arr[randomIndex]];
+
+  const pivot = arr[right];
+
+  let i = left;
+
+  for (let j = left; j < right; j++) {
+    if (arr[j] < pivot) {
+      [arr[i], arr[j]] =
+        [arr[j], arr[i]];
+
+      i++;
+    }
+  }
+
+  // Place pivot in its final position.
+  [arr[i], arr[right]] =
+    [arr[right], arr[i]];
+
+  return i;
+}
+
+function quickselect(arr, k) {
+  if (
+    k < 1 ||
+    k > arr.length
+  ) {
+    throw new Error("Invalid k");
+  }
+
+  const target = k - 1;
+
+  let left = 0;
+  let right = arr.length - 1;
+
+  while (left <= right) {
+    const pivotIndex =
+      randomizedPartition(arr, left, right);
+
+    if (pivotIndex === target) {
+      return arr[pivotIndex];
+    }
+
+    if (pivotIndex < target) {
+      left = pivotIndex + 1;
+    } else {
+      right = pivotIndex - 1;
+    }
+  }
+}
+
+const arr = [7, 10, 4, 3, 20, 15];
+
+console.log(quickselect(arr, 3));
+// 7
+
+```
+
+Note: This implementation assumes distinct values for its simple partition explanation. It still returns the correct kth smallest value when duplicates exist, but a three-way partition is often more efficient when many values are equal.
+
+## **Complexity**
+
+| Case            | Time  |
+| --------------- | ----- |
+| Best            | O(n)  |
+| Expected        | O(n)  |
+| Worst           | O(n²) |
+| Auxiliary space | O(1)  |
+
+The implementation modifies the original array.
+
+Random pivot selection makes consistently poor partitions unlikely, but does not eliminate the theoretical worst case.
+
+# **Reservoir Sampling**
+
+This is an important algorithm for streaming data.
+
+Suppose you have 1 million records, but you only want to select one record uniformly at random.
+
+You cannot store all records in memory.
+
+You also don't know how many records will arrive.
+
+Reservoir Sampling solves this problem.
+
+### **Problem**
+
+You receive a stream:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+Select one element so that every element has an equal probability of being selected.
+
+We want:
+
+P(each element selected)= 1/n
+
+### **Algorithm for selecting one element**
+
+1. Select the first element.
+2. When the second element arrives, replace the selected element with probability 1/2.
+3. When the third arrives, replace it with probability 1/3.
+4. When the fourth arrives, replace it with probability 1/4.
+5. Continue similarly.
+
+### **JavaScript implementation**
+
+```
+
+function reservoirSample(stream) {
+  let selected;
+  let count = 0;
+
+  for (const item of stream) {
+    count++;
+
+    if (
+      Math.floor(Math.random() * count) === 0
+    ) {
+      selected = item;
+    }
+  }
+
+  return selected;
+}
+
+const data = [10, 20, 30, 40, 50];
+
+console.log(reservoirSample(data));
+
+```
+
+Each item has a 1/5 probability of being selected.
+
+## **Why does it work?**
+
+Let's calculate the probability that the first item remains selected.
+
+- It is selected initially.
+- It must survive replacement at the second step: probability 1/2.
+- It must survive the third step: probability 2/3.
+- It must survive the fourth step: probability 3/4.
+- It must survive the fifth step: probability 4/5.
+
+Therefore:
+
+P(first remains)= 1 * 1/2 * 2/3 * 3/4 * 4/5
+= 1/5
+
+The same argument applies to every item.
+
+So every item has an equal probability of selection.
+
+### **Complexity**
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+# **Reservoir Sampling for K elements**
+
+What if you need 3 random elements instead of one?
+
+Use a reservoir of size K.
+
+Algorithm:
+
+1. Store the first K elements.
+2. For the next element at zero-based index i, choose a random integer from 0 to i.
+3. If the selected integer is less than K, replace that reservoir position.
+4. Otherwise, leave the reservoir unchanged.
+
+### **JavaScript implementation**
+
+```
+
+function reservoirSampleK(stream, k) {
+  if (k < 0) {
+    throw new Error("Invalid k");
+  }
+
+  const reservoir = [];
+  let count = 0;
+
+  for (const item of stream) {
+    if (count < k) {
+      reservoir.push(item);
+    } else {
+      const randomIndex =
+        Math.floor(Math.random() * (count + 1));
+
+      if (randomIndex < k) {
+        reservoir[randomIndex] = item;
+      }
+    }
+
+    count++;
+  }
+
+  if (k > count) {
+    throw new Error("k exceeds stream size");
+  }
+
+  return reservoir;
+}
+
+console.log(
+  reservoirSampleK(
+    [10, 20, 30, 40, 50, 60],
+    3
+  )
+);
+
+```
+
+Every possible group of three elements has an equal probability of being selected.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(k).
+
+# **Randomized algorithms and common applications**
+
+| Algorithm              | Randomized choice               | Expected time                    |
+| ---------------------- | ------------------------------- | -------------------------------- |
+| Randomized Quick Sort  | Random pivot                    | O(n log n)                       |
+| Randomized Quickselect | Random pivot                    | O(n)                             |
+| Reservoir Sampling     | Random replacement              | O(n)                             |
+| Randomized Hashing     | Random hash parameters or seeds | Depends on design                |
+| Randomized Treap       | Random priorities               | O(log n) per operation, expected |
+
+## **Important probability interview problems**
+
+### **Question 1: What is the probability of getting at least one head in two coin tosses?**
+
+Possible outcomes:
+
+```
+HH
+HT
+TH
+TT
+```
+
+Three outcomes contain at least one head.
+
+P= 3/4
+
+### **Question 2: What is the probability of rolling a sum of 7 with two dice?**
+
+There are 36 equally likely outcomes.
+
+Favorable outcomes:
+
+```
+(1,6)
+(2,5)
+(3,4)
+(4,3)
+(5,2)
+(6,1)
+```
+
+Therefore:
+
+P= 6/36 = 1/6
+
+### **Question 3: How many coin tosses do you expect before getting heads?**
+
+Let E be the expected number of tosses.
+
+After one toss:
+
+- With probability 1/2, you get heads and finish.
+- With probability 1/2, you get tails and start over.
+
+Therefore:
+
+E = 1+(1/2)(0)+(1/2)E
+
+(1/2)E = 1
+
+E=2
+
+Expected tosses = 2.
+
+### **Question 4: You have 100 identical-looking balls. One is heavier. What is the minimum number of weighings needed using a balance scale?**
+
+Use groups of approximately three.
+
+A balance-scale weighing has three possible outcomes:
+
+- Left side heavier.
+- Right side heavier.
+- Equal.
+
+Each weighing provides up to three outcomes.
+
+We need the smallest k such that:
+
+3^k >= 100
+
+Since:
+
+3^4=81,3^5=243
+
+The minimum is 5 weighings.
+
+# **Expected complexity vs amortized complexity**
+
+These two concepts are often confused.
+
+Expected complexity:
+
+- Depends on random choices or a probability distribution.
+- Example: Randomized Quickselect has expected O(n) time.
+
+Amortized complexity:
+
+- Analyzes the average cost per operation across a sequence of operations.
+- Does not require random choices.
+- Example: Dynamic array push is amortized O(1).
+
+A dynamic array might occasionally resize in O(n), but across many insertions, the average cost per insertion is O(1).
+
+# **Interview questions and answers**
+
+Q1. What is a randomized algorithm?
+
+An algorithm that uses random choices during execution.
+
+Q2. Does expected O(n) guarantee every execution takes O(n)?
+
+No. Some executions might take longer. Expected time describes average performance over the algorithm's random choices.
+
+Q3. What is the difference between Quick Sort and Quickselect?
+
+Quick Sort sorts both partitions. Quickselect processes only the partition containing the target element.
+
+Q4. What is the expected time complexity of randomized Quickselect?
+
+O(n).
+
+Q5. What is its worst-case complexity?
+
+O(n²).
+
+Q6. What is Reservoir Sampling?
+
+A technique for uniformly selecting a fixed number of elements from a stream using limited memory.
+
+Q7. Why is Reservoir Sampling useful?
+
+It works when the data size is unknown and storing the entire stream is impractical.
+
+Q8. What is the space complexity of selecting one element using Reservoir Sampling?
+
+O(1).
+
+Q9. What is the difference between expected and amortized analysis?
+
+Expected analysis uses probability. Amortized analysis studies the average cost over a sequence of operations.
+
+Q10. Does random pivot selection eliminate Quick Sort's worst case?
+
+No. It makes the worst case unlikely, but the worst-case complexity remains O(n²).
