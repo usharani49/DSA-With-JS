@@ -49368,15 +49368,15 @@ This solution is practical for relatively small n, not hundreds of cities.
 
 ## **Important Bitmask DP concepts**
 
-\| Concept | Meaning |\
-\|---|---|\
-\| `1 << n` | Creates a bit representing position n |\
-\| `1 << n` total masks | Number of subsets for n items |\
-\| `mask & bit` | Check whether an item is selected |\
-\| `mask | bit` | Add an item |\
-\| `mask ^ bit` | Toggle an item |\
-\| `countSetBits(mask)` | Count selected items |\
-\| `fullMask` | All items selected, `(1 << n) - 1` |
+\| Concept              | Meaning                               |\
+\|----------------------|---------------------------------------|\
+\| `1 << n`             | Creates a bit representing position n |\
+\| `1 << n` total masks | Number of subsets for n items         |\
+\| `mask & bit`         | Check whether an item is selected     |\
+\| `mask | bit`         | Add an item                           |\
+\| `mask ^ bit`         | Toggle an item                        |\
+\| `countSetBits(mask)` | Count selected items                  |\
+\| `fullMask`           | All items selected, `(1 << n) - 1`    |
 
 ### **Common interview questions and answers**
 
