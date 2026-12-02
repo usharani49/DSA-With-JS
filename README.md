@@ -41834,3 +41834,6255 @@ Two important examples:
 - Red-Black Tree: Uses node colors and balancing rules to control tree height.
 
 Both provide O(log n) search, insertion, and deletion.
+
+## **Important Binary Tree Interview Problems**
+
+Now let's solve the most common binary tree problems.
+
+We'll use this tree for the first few examples:
+
+```
+          1
+         / \
+        2   3
+       / \   \
+      4   5   6
+```
+
+Our `Node` class:
+
+```
+class Node {
+    constructor(value) {
+        this.value = value;
+        this.left = null;
+        this.right = null;
+    }
+}
+```
+
+## **Find the maximum depth of a binary tree**
+
+Maximum depth is the number of nodes along the longest path from the root to a leaf.
+
+Example:
+
+```
+          1
+         / \
+        2   3
+       / \
+      4   5
+```
+
+Longest path: `1 → 2 → 4`
+
+Maximum depth = 3 nodes.
+
+**Approach**
+
+- If the node is null, return 0.
+- Find the left subtree depth.
+- Find the right subtree depth.
+- Return 1 + the larger depth.
+
+```
+function maxDepth(root) {
+    if (root === null) {
+        return 0;
+    }
+
+    const leftDepth = maxDepth(root.left);
+    const rightDepth = maxDepth(root.right);
+
+    return 1 + Math.max(leftDepth, rightDepth);
+}
+```
+
+Dry run:
+
+```
+maxDepth(4) = 1
+maxDepth(5) = 1
+maxDepth(2) = 1 + max(1, 1) = 2
+maxDepth(3) = 1
+maxDepth(1) = 1 + max(2, 1) = 3
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h), recursion stack.
+
+## **Find the minimum depth**
+
+Minimum depth is the number of nodes along the shortest path from the root to a leaf.
+
+Important: A missing child is not a leaf.
+
+Consider:
+
+```
+       1
+      /
+     2
+    /
+   3
+```
+
+Minimum depth is 3, not 1.
+
+```
+function minDepth(root) {
+    if (root === null) {
+        return 0;
+    }
+
+    if (root.left === null) {
+        return 1 + minDepth(root.right);
+    }
+
+    if (root.right === null) {
+        return 1 + minDepth(root.left);
+    }
+
+    return 1 + Math.min(
+        minDepth(root.left),
+        minDepth(root.right)
+    );
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h).
+
+## **Check whether a binary tree is balanced**
+
+A height-balanced binary tree has a height difference of at most 1 between the left and right subtrees of every node.
+
+The condition is:
+
+|leftHeight-rightHeight| <= 1
+
+Example of a balanced tree:
+
+```
+        1
+       / \
+      2   3
+     /
+    4
+```
+
+Example of an unbalanced tree:
+
+```
+        1
+       /
+      2
+     /
+    3
+   /
+  4
+```
+
+**Optimized solution**
+
+Instead of calculating height repeatedly, calculate it once for each node.
+
+Return `-1` when an imbalance is found.
+
+```
+function checkHeight(root) {
+    if (root === null) {
+        return 0;
+    }
+
+    const leftHeight = checkHeight(root.left);
+
+    if (leftHeight === -1) {
+        return -1;
+    }
+
+    const rightHeight = checkHeight(root.right);
+
+    if (rightHeight === -1) {
+        return -1;
+    }
+
+    if (Math.abs(leftHeight - rightHeight) > 1) {
+        return -1;
+    }
+
+    return 1 + Math.max(leftHeight, rightHeight);
+}
+
+function isBalanced(root) {
+    return checkHeight(root) !== -1;
+}
+```
+
+Why is this optimized?
+
+A straightforward solution calculates subtree heights repeatedly. Its worst-case time can reach O(n²).
+
+This solution visits each node once.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h).
+
+## **Find the diameter of a binary tree**
+
+Diameter means the length of the longest path between any two nodes.
+
+The path does not have to pass through the root.
+
+Consider:
+
+```
+          1
+         / \
+        2   3
+       / \
+      4   5
+```
+
+Longest path:
+
+```
+4 → 2 → 1 → 3
+```
+
+Diameter = 3 edges.
+
+At every node, calculate:
+
+diameterThroughNode = leftHeight + rightHeight
+
+Keep track of the maximum.
+
+```
+function diameterOfBinaryTree(root) {
+    let diameter = 0;
+
+    function height(node) {
+        if (node === null) {
+            return 0;
+        }
+
+        const leftHeight = height(node.left);
+        const rightHeight = height(node.right);
+
+        diameter = Math.max(
+            diameter,
+            leftHeight + rightHeight
+        );
+
+        return 1 + Math.max(leftHeight, rightHeight);
+    }
+
+    height(root);
+
+    return diameter;
+}
+```
+
+Dry run:
+
+- Node 4: height 1.
+- Node 5: height 1.
+- Node 2: left height 1, right height 1. Diameter through 2 = 2.
+- Node 3: height 1.
+- Node 1: left height 2, right height 1. Diameter through 1 = 3.
+
+Answer: `3`.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h).
+
+Note: This implementation returns diameter in edges. Some problems ask for the number of nodes on the path. In that case, add 1 to the edge count for a non-empty tree.
+
+## **Lowest Common Ancestor (LCA)**
+
+The Lowest Common Ancestor of two nodes is the lowest node in the tree that has both nodes as descendants. A node can be its own descendant for this definition.
+
+Example:
+
+```
+          1
+         / \
+        2   3
+       / \
+      4   5
+```
+
+Find LCA of `4` and `5`.
+
+Answer: `2`.
+
+Find LCA of `4` and `3`.
+
+Answer: `1`.
+
+**Solution for a general binary tree**
+
+```
+function lowestCommonAncestor(root, p, q) {
+    if (root === null) {
+        return null;
+    }
+
+    if (root === p || root === q) {
+        return root;
+    }
+
+    const left = lowestCommonAncestor(root.left, p, q);
+    const right = lowestCommonAncestor(root.right, p, q);
+
+    if (left !== null && right !== null) {
+        return root;
+    }
+
+    return left !== null ? left : right;
+}
+```
+
+Here, `p` and `q` are node references, not just values.
+
+How it works:
+
+1. If the current node is null, return null.
+2. If the current node is either target, return it.
+3. Search the left subtree.
+4. Search the right subtree.
+5. If both searches find a target, the current node is the LCA.
+6. Otherwise, return whichever side found a target.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h).
+
+This version assumes both target nodes exist in the tree.
+
+## **Check whether two trees are identical**
+
+Two trees are identical when:
+
+- Their structures match.
+- Their corresponding node values match.
+
+```
+function isSameTree(p, q) {
+    if (p === null && q === null) {
+        return true;
+    }
+
+    if (p === null || q === null) {
+        return false;
+    }
+
+    if (p.value !== q.value) {
+        return false;
+    }
+
+    return (
+        isSameTree(p.left, q.left) &&
+        isSameTree(p.right, q.right)
+    );
+}
+```
+
+Complexity:
+
+- Time: O(n), where n is the number of nodes compared, assuming similarly sized trees.
+- Auxiliary space: O(h).
+
+## **Invert a binary tree**
+
+Inverting a binary tree means swapping the left and right children at every node.
+
+Before:
+
+```
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+After:
+
+```
+        1
+       / \
+      3   2
+         / \
+        5   4
+```
+
+JavaScript:
+
+```
+function invertTree(root) {
+    if (root === null) {
+        return null;
+    }
+
+    const temp = root.left;
+    root.left = root.right;
+    root.right = temp;
+
+    invertTree(root.left);
+    invertTree(root.right);
+
+    return root;
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h).
+
+This modifies the original tree.
+
+## **Important interview revision**
+
+| Problem                | Main technique          | Time |
+| ---------------------- | ----------------------- | ---- |
+| Maximum depth          | Recursion               | O(n) |
+| Minimum depth          | Recursion               | O(n) |
+| Balanced tree          | Height calculation      | O(n) |
+| Diameter               | Height + global maximum | O(n) |
+| Lowest common ancestor | Recursive search        | O(n) |
+| Same tree              | Recursive comparison    | O(n) |
+| Invert tree            | Recursive swapping      | O(n) |
+
+## **Common interview questions**
+
+**Q1. Why does the diameter not always pass through the root?**
+
+Because the longest path might exist entirely inside one subtree.
+
+**Q2. Why is the optimized balanced-tree solution O(n)?**
+
+Each node's height is calculated once. We avoid repeatedly traversing the same subtrees.
+
+**Q3. What is the difference between depth and height?**
+
+Depth measures distance from the root to a node. Height measures the longest downward distance from a node to a leaf.
+
+**Q4. What does&#x20;**`-1`**&#x20;represent in the balanced-tree implementation?**
+
+It is a special signal indicating an unbalanced subtree. It is not a valid height.
+
+**Q5. What is the difference between LCA in a BST and a normal binary tree?**
+
+A BST uses value ordering to find the LCA efficiently, often in O(h). A general binary tree needs to search its subtrees, taking O(n) time in this approach.
+
+## **Advanced Binary Tree Problems**
+
+Let's continue with tree construction, iterative traversal, and advanced traversal patterns.
+
+## **Iterative tree traversal**
+
+So far, we used recursion for preorder, inorder, and postorder.
+
+We can also perform these traversals using an explicit stack.
+
+### **A. Iterative preorder**
+
+Order: Root → Left → Right.
+
+```
+function preorderIterative(root) {
+    if (root === null) return [];
+
+    const stack = [root];
+    const result = [];
+
+    while (stack.length > 0) {
+        const current = stack.pop();
+
+        result.push(current.value);
+
+        // Push right first, so left is processed first.
+        if (current.right !== null) {
+            stack.push(current.right);
+        }
+
+        if (current.left !== null) {
+            stack.push(current.left);
+        }
+    }
+
+    return result;
+}
+```
+
+Why push right first?
+
+A stack follows LIFO, Last In, First Out.
+
+If we push the right child first, the left child comes out first.
+
+Example:
+
+```
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+Output: `[1, 2, 4, 5, 3]`
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h) for a typical balanced tree, O(n) worst case.
+
+### **B. Iterative inorder**
+
+Order: Left → Root → Right.
+
+```
+function inorderIterative(root) {
+    const stack = [];
+    const result = [];
+
+    let current = root;
+
+    while (current !== null || stack.length > 0) {
+
+        // Go as far left as possible.
+        while (current !== null) {
+            stack.push(current);
+            current = current.left;
+        }
+
+        // Process the node.
+        current = stack.pop();
+        result.push(current.value);
+
+        // Visit its right subtree.
+        current = current.right;
+    }
+
+    return result;
+}
+```
+
+Output: `[4, 2, 5, 1, 3]`
+
+The important idea is that we keep pushing nodes while moving left. Once we cannot move left, we process the most recently stored node.
+
+### **C. Iterative postorder**
+
+Order: Left → Right → Root.
+
+One straightforward method uses two stacks.
+
+```
+function postorderIterative(root) {
+    if (root === null) return [];
+
+    const stack1 = [root];
+    const stack2 = [];
+    const result = [];
+
+    while (stack1.length > 0) {
+        const current = stack1.pop();
+
+        stack2.push(current);
+
+        if (current.left !== null) {
+            stack1.push(current.left);
+        }
+
+        if (current.right !== null) {
+            stack1.push(current.right);
+        }
+    }
+
+    while (stack2.length > 0) {
+        result.push(stack2.pop().value);
+    }
+
+    return result;
+}
+```
+
+Output: `[4, 5, 2, 3, 1]`
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+## **Construct a binary tree from traversals**
+
+This is a common interview problem.
+
+Suppose you receive:
+
+```
+const preorder = [3, 9, 20, 15, 7];
+const inorder = [9, 3, 15, 20, 7];
+```
+
+Build the original tree.
+
+```
+        3
+       / \
+      9   20
+         /  \
+        15   7
+```
+
+### **Understand the logic**
+
+Preorder follows:
+
+Root → Left → Right.
+
+Therefore, the first preorder element is always the root.
+
+Here, the root is `3`.
+
+Inorder follows:
+
+Left → Root → Right.
+
+Find `3` in the inorder array:
+
+```
+[9]  3  [15, 20, 7]
+```
+
+Everything before `3` belongs to the left subtree.
+
+Everything after `3` belongs to the right subtree.
+
+Repeat this process recursively.
+
+### **JavaScript implementation**
+
+```
+function buildTree(preorder, inorder) {
+    let preIndex = 0;
+
+    const inorderMap = new Map();
+
+    for (let i = 0; i < inorder.length; i++) {
+        inorderMap.set(inorder[i], i);
+    }
+
+    function build(left, right) {
+        if (left > right) {
+            return null;
+        }
+
+        const rootValue = preorder[preIndex++];
+
+        const root = new Node(rootValue);
+
+        const mid = inorderMap.get(rootValue);
+
+        root.left = build(left, mid - 1);
+        root.right = build(mid + 1, right);
+
+        return root;
+    }
+
+    return build(0, inorder.length - 1);
+}
+```
+
+Complexity:
+
+- Time: O(n), using a Map for inorder positions.
+- Auxiliary space: O(n), including the Map and recursion stack.
+
+Important assumptions:
+
+- All node values are unique.
+- Both traversals describe the same binary tree.
+
+## **Level order traversal, level by level**
+
+Previously, we printed all nodes in level order.
+
+Now let's return each level separately.
+
+Expected output:
+
+```
+[
+    [1],
+    [2, 3],
+    [4, 5, 6]
+]
+```
+
+### **Solution**
+
+```
+function levelOrderByLevel(root) {
+    if (root === null) return [];
+
+    const queue = [root];
+    let front = 0;
+
+    const result = [];
+
+    while (front < queue.length) {
+        const levelSize = queue.length - front;
+        const level = [];
+
+        for (let i = 0; i < levelSize; i++) {
+            const current = queue[front++];
+
+            level.push(current.value);
+
+            if (current.left !== null) {
+                queue.push(current.left);
+            }
+
+            if (current.right !== null) {
+                queue.push(current.right);
+            }
+        }
+
+        result.push(level);
+    }
+
+    return result;
+}
+```
+
+The key line is:
+
+```
+const levelSize = queue.length - front;
+```
+
+It records how many nodes belong to the current level before we add the next level's children.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+## **Zigzag level order traversal**
+
+Normal level order visits:
+
+```
+1
+2 3
+4 5 6
+```
+
+Zigzag traversal alternates direction:
+
+```
+1
+3 2
+4 5 6
+```
+
+### **Solution**
+
+```
+function zigzagLevelOrder(root) {
+    if (root === null) return [];
+
+    const queue = [root];
+    let front = 0;
+
+    const result = [];
+    let leftToRight = true;
+
+    while (front < queue.length) {
+        const levelSize = queue.length - front;
+        const level = [];
+
+        for (let i = 0; i < levelSize; i++) {
+            const current = queue[front++];
+
+            level.push(current.value);
+
+            if (current.left !== null) {
+                queue.push(current.left);
+            }
+
+            if (current.right !== null) {
+                queue.push(current.right);
+            }
+        }
+
+        if (!leftToRight) {
+            level.reverse();
+        }
+
+        result.push(level);
+        leftToRight = !leftToRight;
+    }
+
+    return result;
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+## **Right side view of a binary tree**
+
+Imagine looking at the tree from its right side.
+
+You should see the rightmost node at each level.
+
+Example:
+
+```
+        1
+       / \
+      2   3
+       \   \
+        5   4
+```
+
+Right side view:
+
+```
+[1, 3, 4]
+```
+
+### **Solution**
+
+```
+function rightSideView(root) {
+    if (root === null) return [];
+
+    const queue = [root];
+    let front = 0;
+
+    const result = [];
+
+    while (front < queue.length) {
+        const levelSize = queue.length - front;
+
+        for (let i = 0; i < levelSize; i++) {
+            const current = queue[front++];
+
+            if (i === levelSize - 1) {
+                result.push(current.value);
+            }
+
+            if (current.left !== null) {
+                queue.push(current.left);
+            }
+
+            if (current.right !== null) {
+                queue.push(current.right);
+            }
+        }
+    }
+
+    return result;
+}
+```
+
+The last node processed at each level is the rightmost node.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+## **Vertical order traversal**
+
+This is a more advanced tree problem.
+
+Assign each node a horizontal position:
+
+- Root: column 0.
+- Left child: parent column − 1.
+- Right child: parent column + 1.
+
+Example:
+
+```
+          1
+         / \
+        2   3
+       / \ / \
+      4  5 6  7
+```
+
+Column positions:
+
+```
+Column -2: 4
+Column -1: 2
+Column  0: 1, 5, 6
+Column +1: 3
+Column +2: 7
+```
+
+A simple vertical grouping solution:
+
+```
+function verticalOrder(root) {
+    if (root === null) return [];
+
+    const map = new Map();
+    const queue = [[root, 0]];
+    let front = 0;
+
+    let minColumn = 0;
+    let maxColumn = 0;
+
+    while (front < queue.length) {
+        const [node, column] = queue[front++];
+
+        if (!map.has(column)) {
+            map.set(column, []);
+        }
+
+        map.get(column).push(node.value);
+
+        minColumn = Math.min(minColumn, column);
+        maxColumn = Math.max(maxColumn, column);
+
+        if (node.left !== null) {
+            queue.push([node.left, column - 1]);
+        }
+
+        if (node.right !== null) {
+            queue.push([node.right, column + 1]);
+        }
+    }
+
+    const result = [];
+
+    for (let col = minColumn; col <= maxColumn; col++) {
+        result.push(map.get(col));
+    }
+
+    return result;
+}
+```
+
+Output:
+
+```
+[
+    [4],
+    [2],
+    [1, 5, 6],
+    [3],
+    [7]
+]
+```
+
+This version groups nodes by column in BFS order. Some interview problems define additional sorting rules for nodes sharing the same row and column. Those require extra sorting.
+
+Complexity:
+
+- Time: O(n), excluding any extra sorting.
+- Auxiliary space: O(n).
+
+## **Boundary traversal**
+
+Boundary traversal visits the outside boundary of a binary tree in anti-clockwise order.
+
+It consists of:
+
+1. Root.
+2. Left boundary, excluding leaves.
+3. All leaf nodes from left to right.
+4. Right boundary in reverse order, excluding leaves.
+
+Example:
+
+```
+          1
+         / \
+        2   3
+       / \   \
+      4   5   6
+         / \   \
+        7   8   9
+```
+
+Boundary traversal:
+
+```
+1 → 2 → 4 → 7 → 8 → 9 → 6 → 3
+```
+
+This problem combines tree traversal, boundary conditions, and careful handling of leaf nodes.
+
+We will focus on the implementation when revising advanced tree problems.
+
+## **Interview questions**
+
+**Q1. Why do we push the right child first in iterative preorder?**
+
+Because a stack follows LIFO. Pushing right first ensures the left child is processed first.
+
+**Q2. Why do we use a Map when constructing a tree from preorder and inorder?**
+
+To find each root's position in inorder in O(1) average time instead of repeatedly scanning the array.
+
+**Q3. Why do we use BFS for level order traversal?**
+
+A queue processes nodes in the same order they appear level by level.
+
+**Q4. What is the difference between vertical order and level order?**
+
+Level order groups nodes by depth. Vertical order groups them by horizontal column.
+
+**Q5. What is the time complexity of traversing a tree?**
+
+O(n), because every node is visited once.
+
+**Q6. Can preorder and postorder alone uniquely construct every binary tree?**
+
+No. In general, they do not uniquely identify the tree. Additional constraints or traversal information are needed.
+
+
+## **Tries (Prefix Trees)**
+
+A Trie is a tree-based data structure used to store and search strings efficiently.
+
+It is especially useful when multiple words share common prefixes.
+
+Examples:
+
+- Google search autocomplete.
+- Dictionary word lookup.
+- Search suggestions.
+- Spell checking.
+- Word games.
+
+### **Why do we need a Trie?**
+
+Suppose you have these words:
+
+```
+["cat", "car", "care", "dog", "door"]
+```
+
+If you use an array, searching for a word requires checking stored words.
+
+A Trie shares common prefixes.
+
+For example, `cat`, `car`, and `care` share the prefix `ca`.
+
+Conceptually:
+
+```
+             root
+            /    \
+           c      d
+           |      |
+           a      o
+          / \     |
+         t   r    g
+             |    |
+             e    r
+```
+
+Each edge represents a character.
+
+Each path from the root represents a prefix.
+
+A special marker identifies the end of a complete word.
+
+### **How does a Trie node work?**
+
+Each node stores:
+
+1. Its children.
+2. Whether a complete word ends at that node.
+
+JavaScript implementation:
+
+```
+class TrieNode {
+    constructor() {
+        this.children = new Map();
+        this.isEndOfWord = false;
+    }
+}
+```
+
+Why use a Map?
+
+Because each character points to its corresponding child node.
+
+For example:
+
+```
+node.children.set("a", new TrieNode());
+```
+
+This creates a child for character `a`.
+
+### **Implement a Trie**
+
+First, create the Trie class.
+
+```
+class Trie {
+    constructor() {
+        this.root = new TrieNode();
+    }
+}
+```
+
+The root represents the starting point. It does not represent a character.
+
+### **Insert a word**
+
+Suppose we insert `"cat"`.
+
+Step by step:
+
+1. Start at the root.
+2. Check whether child `c` exists.
+3. If not, create it.
+4. Move to `c`.
+5. Repeat for `a`.
+6. Repeat for `t`.
+7. Mark `t` as the end of a word.
+
+```
+insert(word) {
+    let current = this.root;
+
+    for (const char of word) {
+        if (!current.children.has(char)) {
+            current.children.set(char, new TrieNode());
+        }
+
+        current = current.children.get(char);
+    }
+
+    current.isEndOfWord = true;
+}
+```
+
+Now insert:
+
+```
+trie.insert("cat");
+trie.insert("car");
+trie.insert("care");
+```
+
+The shared prefix `ca` is stored once.
+
+Important: `car` and `care` share nodes, but the `r` node must be marked as the end of a word because `car` is a complete word.
+
+### **Search for a complete word**
+
+Suppose you search for `"cat"`.
+
+Follow the characters:
+
+```
+root → c → a → t
+```
+
+If every character exists and the final node has `isEndOfWord === true`, the word exists.
+
+```
+search(word) {
+    let current = this.root;
+
+    for (const char of word) {
+        if (!current.children.has(char)) {
+            return false;
+        }
+
+        current = current.children.get(char);
+    }
+
+    return current.isEndOfWord;
+}
+```
+
+Why check `isEndOfWord`?
+
+Because finding a path does not guarantee the complete word exists.
+
+For example, if you inserted `"care"`:
+
+- Search `"car"` should return false if `"car"` was never inserted.
+- Search `"care"` should return true.
+
+### **Search for a prefix**
+
+Prefix search checks whether a path exists. It does not require the final node to mark a complete word.
+
+```
+startsWith(prefix) {
+    let current = this.root;
+
+    for (const char of prefix) {
+        if (!current.children.has(char)) {
+            return false;
+        }
+
+        current = current.children.get(char);
+    }
+
+    return true;
+}
+```
+
+Suppose you inserted:
+
+```
+["cat", "car", "care", "dog"]
+```
+
+| Search             | Result |
+| ------------------ | ------ |
+| `search("cat")`    | true   |
+| `search("car")`    | true   |
+| `search("ca")`     | false  |
+| `startsWith("ca")` | true   |
+| `startsWith("do")` | true   |
+| `startsWith("z")`  | false  |
+
+### **Complete Trie implementation**
+
+```
+class TrieNode {
+    constructor() {
+        this.children = new Map();
+        this.isEndOfWord = false;
+    }
+}
+
+class Trie {
+    constructor() {
+        this.root = new TrieNode();
+    }
+
+    insert(word) {
+        let current = this.root;
+
+        for (const char of word) {
+            if (!current.children.has(char)) {
+                current.children.set(char, new TrieNode());
+            }
+
+            current = current.children.get(char);
+        }
+
+        current.isEndOfWord = true;
+    }
+
+    search(word) {
+        let current = this.root;
+
+        for (const char of word) {
+            if (!current.children.has(char)) {
+                return false;
+            }
+
+            current = current.children.get(char);
+        }
+
+        return current.isEndOfWord;
+    }
+
+    startsWith(prefix) {
+        let current = this.root;
+
+        for (const char of prefix) {
+            if (!current.children.has(char)) {
+                return false;
+            }
+
+            current = current.children.get(char);
+        }
+
+        return true;
+    }
+}
+```
+
+Test it:
+
+```
+const trie = new Trie();
+
+trie.insert("cat");
+trie.insert("car");
+trie.insert("care");
+trie.insert("dog");
+
+console.log(trie.search("cat"));       // true
+console.log(trie.search("care"));      // true
+console.log(trie.search("ca"));        // false
+console.log(trie.startsWith("ca"));    // true
+console.log(trie.startsWith("do"));    // true
+console.log(trie.search("cow"));       // false
+```
+
+### **Delete a word from a Trie**
+
+Deletion is more complicated because words share prefixes.
+
+Suppose we inserted:
+
+```
+["car", "care", "cat"]
+```
+
+Now delete `"car"`.
+
+We must remove the word-ending marker from `r`, but we must not remove the `r` node because `"care"` still needs it.
+
+We can recursively delete nodes only when they have:
+
+- No children.
+- No word-ending marker.
+
+```
+delete(word) {
+    function remove(node, index) {
+        if (index === word.length) {
+            if (!node.isEndOfWord) {
+                return false;
+            }
+
+            node.isEndOfWord = false;
+            return node.children.size === 0;
+        }
+
+        const char = word[index];
+        const child = node.children.get(char);
+
+        if (!child) {
+            return false;
+        }
+
+        const shouldDeleteChild = remove(child, index + 1);
+
+        if (shouldDeleteChild) {
+            node.children.delete(char);
+        }
+
+        return !node.isEndOfWord && node.children.size === 0;
+    }
+
+    remove(this.root, 0);
+}
+```
+
+This method belongs inside the `Trie` class.
+
+### **Trie complexity**
+
+Let `L` be the length of the word or prefix.
+
+| Operation     | Time complexity |
+| ------------- | --------------- |
+| Insert        | O(L) expected   |
+| Search        | O(L) expected   |
+| Prefix search | O(L) expected   |
+| Delete        | O(L) expected   |
+
+Space complexity depends on how many unique prefixes are stored.
+
+For N words with an average length L, the worst-case space is O(N × L).
+
+A Trie shares common prefixes, so actual storage is often smaller.
+
+### **Common Trie interview problems**
+
+**Q1. What is the difference between a Trie and a HashMap?**
+
+A HashMap stores key-value pairs. A Trie stores characters in a shared prefix structure.
+
+**Q2. Why do we need&#x20;**`isEndOfWord`**?**
+
+To distinguish a complete word from a prefix.
+
+**Q3. Can a Trie store duplicate words?**
+
+The basic implementation does not count duplicates. Inserting an existing word simply leaves its end marker true.
+
+**Q4. Why shouldn't we delete a shared prefix node?**
+
+Other words might depend on that node.
+
+**Q5. Where are Tries useful?**
+
+Autocomplete, prefix matching, dictionaries, and word search.
+
+
+## **Backtracking**
+
+Backtracking is a problem-solving technique used to explore multiple possible solutions.
+
+You make a choice, explore its result, and undo the choice when you need to try another path.
+
+It is commonly used in:
+
+- Subsets and permutations.
+- Combination Sum.
+- N-Queens.
+- Sudoku Solver.
+- Word Search.
+- Maze problems.
+
+### **What is backtracking?**
+
+Consider this problem:
+
+You have three numbers:
+
+```
+[1, 2, 3]
+```
+
+You want to generate every possible subset.
+
+Possible answers:
+
+```
+[]
+[1]
+[2]
+[3]
+[1, 2]
+[1, 3]
+[2, 3]
+[1, 2, 3]
+```
+
+For every number, you have two choices:
+
+1. Include the number.
+2. Exclude the number.
+
+This creates a decision tree.
+
+The basic backtracking process:
+
+```
+1. Make a choice.
+2. Explore the next possibility.
+3. Undo your choice.
+4. Try another possibility.
+```
+
+The undo step is called backtracking.
+
+### **Backtracking versus normal recursion**
+
+Recursion means a function calls itself.
+
+Backtracking uses recursion to explore different choices.
+
+Example of normal recursion:
+
+```
+function countdown(n) {
+    if (n === 0) return;
+
+    console.log(n);
+    countdown(n - 1);
+}
+```
+
+Example of backtracking:
+
+```
+function generate(index, path) {
+    if (index === 3) {
+        console.log(path);
+        return;
+    }
+
+    // Choice 1: Include the number
+    path.push(index + 1);
+    generate(index + 1, path);
+
+    // Undo the choice
+    path.pop();
+
+    // Choice 2: Exclude the number
+    generate(index + 1, path);
+}
+```
+
+The important difference is that backtracking explores alternative choices and restores the previous state between branches.
+
+### **Problem: Generate all subsets**
+
+Input:
+
+```
+[1, 2, 3]
+```
+
+Output:
+
+```
+[
+    [],
+    [1],
+    [1, 2],
+    [1, 2, 3],
+    [1, 3],
+    [2],
+    [2, 3],
+    [3]
+]
+```
+
+There are 2^n possible subsets because every element has two choices.
+
+**Step 1: Write the function**
+
+```
+function subsets(nums) {
+    const result = [];
+    const path = [];
+
+    function backtrack(index) {
+        if (index === nums.length) {
+            result.push([...path]);
+            return;
+        }
+
+        // Include current element
+        path.push(nums[index]);
+        backtrack(index + 1);
+
+        // Undo inclusion
+        path.pop();
+
+        // Exclude current element
+        backtrack(index + 1);
+    }
+
+    backtrack(0);
+
+    return result;
+}
+```
+
+**Step 2: Understand the execution**
+
+For `[1, 2]`:
+
+```
+                    []
+                 /      \
+              [1]        []
+             /   \      /   \
+         [1,2]   [1]   [2]   []
+```
+
+The leaves give all four subsets.
+
+**Why use&#x20;**`path.pop()`**?**
+
+Suppose you include `1` and explore all possibilities after it.
+
+When that branch finishes, you must remove `1` before exploring the branch where `1` is excluded.
+
+**Why use&#x20;**`[...path]`**?**
+
+Because arrays are reference types.
+
+If you push `path` directly into `result`, later changes to `path` also affect the stored reference.
+
+`[...path]` creates a separate shallow copy.
+
+Complexity:
+
+- Time: O(n × 2ⁿ), including copying each subset.
+- Auxiliary space: O(n) for the recursion stack and current path, excluding output.
+- Output space: O(n × 2ⁿ).
+
+### **Problem: Generate all permutations**
+
+A subset selects elements. A permutation arranges elements in different orders.
+
+Input:
+
+```
+[1, 2, 3]
+```
+
+Output:
+
+```
+[
+    [1, 2, 3],
+    [1, 3, 2],
+    [2, 1, 3],
+    [2, 3, 1],
+    [3, 1, 2],
+    [3, 2, 1]
+]
+```
+
+Number of permutations:
+
+n!
+
+For three elements:
+
+3! = 3 * 2 * 1 = 6
+
+**Solution using a visited array**
+
+```
+function permutations(nums) {
+    const result = [];
+    const path = [];
+    const used = new Array(nums.length).fill(false);
+
+    function backtrack() {
+        if (path.length === nums.length) {
+            result.push([...path]);
+            return;
+        }
+
+        for (let i = 0; i < nums.length; i++) {
+            if (used[i]) {
+                continue;
+            }
+
+            path.push(nums[i]);
+            used[i] = true;
+
+            backtrack();
+
+            // Undo the choice
+            path.pop();
+            used[i] = false;
+        }
+    }
+
+    backtrack();
+
+    return result;
+}
+```
+
+**Dry run**
+
+Input:
+
+```
+[1, 2]
+```
+
+1. Choose 1.
+2. Choose 2.
+3. Store `[1, 2]`.
+4. Remove 2 and mark it unused.
+5. Return and remove 1.
+6. Choose 2.
+7. Choose 1.
+8. Store `[2, 1]`.
+
+Output:
+
+```
+[[1, 2], [2, 1]]
+```
+
+Complexity:
+
+- Time: O(n × n!), including copying results.
+- Auxiliary space: O(n), excluding output.
+
+### **Problem: Combination Sum**
+
+Given an array of positive integers and a target, find all combinations whose sum equals the target.
+
+You can reuse each number multiple times.
+
+Input:
+
+```
+candidates = [2, 3, 6, 7];
+target = 7;
+```
+
+Output:
+
+```
+[
+    [2, 2, 3],
+    [7]
+]
+```
+
+**Approach**
+
+At every position, you have two choices:
+
+- Include the current number and stay at the same index, because reuse is allowed.
+- Skip the current number and move to the next index.
+
+```
+function combinationSum(candidates, target) {
+    const result = [];
+    const path = [];
+
+    function backtrack(index, remaining) {
+        if (remaining === 0) {
+            result.push([...path]);
+            return;
+        }
+
+        if (index === candidates.length || remaining < 0) {
+            return;
+        }
+
+        // Include current number
+        path.push(candidates[index]);
+
+        backtrack(
+            index,
+            remaining - candidates[index]
+        );
+
+        // Undo inclusion
+        path.pop();
+
+        // Exclude current number
+        backtrack(index + 1, remaining);
+    }
+
+    backtrack(0, target);
+
+    return result;
+}
+```
+
+Why does the include branch use the same index?
+
+Because we are allowed to reuse the current candidate.
+
+Why does the exclude branch use `index + 1`?
+
+Because we have decided not to use the current candidate anymore.
+
+Complexity: Exponential in the worst case. The exact number of explored branches depends on the candidates and target. Output space also depends on the number and length of combinations.
+
+Assumption: Candidates are distinct positive integers.
+
+### **Problem: Word Search**
+
+Given a character grid and a word, determine whether the word exists.
+
+You can move:
+
+- Up.
+- Down.
+- Left.
+- Right.
+
+You cannot reuse the same cell within one word path.
+
+Example:
+
+```
+const board = [
+    ["A", "B", "C", "E"],
+    ["S", "F", "C", "S"],
+    ["A", "D", "E", "E"]
+];
+
+const word = "ABCCED";
+```
+
+Answer: `true`.
+
+**Solution**
+
+```
+function exist(board, word) {
+    const rows = board.length;
+    const cols = board[0].length;
+
+    function backtrack(row, col, index) {
+        if (index === word.length) {
+            return true;
+        }
+
+        if (
+            row < 0 || row >= rows ||
+            col < 0 || col >= cols ||
+            board[row][col] !== word[index]
+        ) {
+            return false;
+        }
+
+        const char = board[row][col];
+
+        // Mark this cell as visited
+        board[row][col] = "#";
+
+        const found =
+            backtrack(row + 1, col, index + 1) ||
+            backtrack(row - 1, col, index + 1) ||
+            backtrack(row, col + 1, index + 1) ||
+            backtrack(row, col - 1, index + 1);
+
+        // Restore the original cell
+        board[row][col] = char;
+
+        return found;
+    }
+
+    for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+            if (backtrack(row, col, 0)) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+```
+
+The key backtracking step is:
+
+```
+board[row][col] = "#";
+
+// Explore neighboring cells
+
+board[row][col] = char;
+```
+
+We temporarily mark the cell to prevent revisiting it in the same path. Then we restore it.
+
+Complexity:
+
+- Time: O(R × C × 4 × 3^(L-1)) upper bound, where L is word length. After the first move, there are at most three new directions because we cannot immediately revisit the previous cell.
+- Auxiliary space: O(L) for recursion.
+
+This implementation assumes a non-empty rectangular board.
+
+### **N-Queens problem**
+
+This is a classic advanced backtracking problem.
+
+Place N queens on an N × N chessboard so that no two queens attack each other.
+
+Queens attack along:
+
+- Rows.
+- Columns.
+- Diagonals.
+
+For N = 4, one valid arrangement is:
+
+```
+. Q . .
+. . . Q
+Q . . .
+. . Q .
+```
+
+We place one queen per row.
+
+For each row:
+
+1. Try each column.
+2. Check whether the column is safe.
+3. Check both diagonals.
+4. Place the queen.
+5. Move to the next row.
+6. Undo the placement if we need to explore another option.
+
+A queen at `(row, col)` shares a diagonal with another position `(r, c)` when:
+
+|row-r|=|col-c|
+
+This is the key diagonal condition.
+
+### **Common backtracking interview questions**
+
+**Q1. What are the main steps of backtracking?**
+
+Choose, explore, undo, and try another choice.
+
+**Q2. Why do we copy the current path before storing it?**
+
+To prevent later modifications from changing previously stored results.
+
+**Q3. What is the difference between subsets and permutations?**
+
+Subsets select elements without considering order. Permutations arrange elements, so order matters.
+
+**Q4. Why do we need a visited array for permutations?**
+
+To prevent using the same array element more than once in a single permutation.
+
+**Q5. What is pruning?**
+
+Pruning means stopping a branch early when it cannot produce a valid solution.
+
+For example, in Combination Sum, if the remaining target becomes negative, we stop exploring that branch.
+
+**Q6. Is every recursive problem a backtracking problem?**
+
+No. Backtracking specifically explores choices and usually reverses them to try alternatives.
+
+## **How to recognize backtracking problems**
+
+Look for phrases such as:
+
+- Generate all possible combinations.
+- Find all permutations.
+- Find every valid arrangement.
+- Explore all paths.
+- Place items under constraints.
+- Find all solutions satisfying certain conditions.
+
+A common backtracking template is:
+
+```
+function backtrack(state) {
+    if (solutionFound(state)) {
+        saveSolution(state);
+        return;
+    }
+
+    for (const choice of availableChoices(state)) {
+        if (!isValid(choice, state)) {
+            continue;
+        }
+
+        makeChoice(choice, state);
+
+        backtrack(state);
+
+        undoChoice(choice, state);
+    }
+}
+```
+
+This is the structure behind many interview problems.
+
+
+## **Greedy Algorithms**
+
+Greedy algorithms solve problems by making the best available choice at each step.
+
+They do not normally reconsider earlier choices.
+
+The goal is to reach a globally optimal solution through locally optimal decisions.
+
+### **Understand the greedy approach**
+
+Suppose you have coins:
+
+```
+[10, 5, 2, 1]
+```
+
+You need to make an amount of 18 using the fewest coins.
+
+Greedy approach:
+
+1. Choose the largest coin that does not exceed 18. Choose 10.
+2. Remaining amount = 8.
+3. Choose 5.
+4. Remaining amount = 3.
+5. Choose 2.
+6. Remaining amount = 1.
+7. Choose 1.
+
+Answer:
+
+```
+[10, 5, 2, 1]
+```
+
+Total coins = 4.
+
+At each step, we choose the largest possible coin.
+
+Important: Greedy does not work for every problem. This coin strategy works for this denomination system, but not for every possible set of denominations.
+
+### **Greedy versus brute force versus dynamic programming**
+
+Suppose you need to choose activities that do not overlap.
+
+- Brute force: Try every possible combination.
+- Greedy: Choose the activity that finishes earliest, then repeat.
+- Dynamic Programming: Compare multiple possible choices and store optimal results for smaller subproblems.
+
+Greedy is often simpler and faster, but it needs a correctness argument.
+
+## **Problem: Activity Selection**
+
+You are given activities with start and finish times.
+
+Select the maximum number of non-overlapping activities.
+
+Input:
+
+```
+const activities = [
+    [1, 3],
+    [2, 5],
+    [4, 6],
+    [6, 8],
+    [5, 9]
+];
+```
+
+Each activity is represented as:
+
+```
+[startTime, finishTime]
+```
+
+### **Approach**
+
+Choose the activity that finishes earliest.
+
+Why?
+
+It leaves the maximum remaining time for future activities.
+
+Steps:
+
+1. Sort activities by finish time.
+2. Select the first activity.
+3. Check the next activity.
+4. Select it if its start time is greater than or equal to the last selected finish time.
+
+### **JavaScript solution**
+
+```
+function activitySelection(activities) {
+    activities.sort((a, b) => a[1] - b[1]);
+
+    const selected = [];
+
+    let lastFinishTime = -Infinity;
+
+    for (const activity of activities) {
+        const [start, finish] = activity;
+
+        if (start >= lastFinishTime) {
+            selected.push(activity);
+            lastFinishTime = finish;
+        }
+    }
+
+    return selected;
+}
+
+const activities = [
+    [1, 3],
+    [2, 5],
+    [4, 6],
+    [6, 8],
+    [5, 9]
+];
+
+console.log(activitySelection(activities));
+```
+
+Output:
+
+```
+[
+    [1, 3],
+    [4, 6],
+    [6, 8]
+]
+```
+
+Three activities are selected.
+
+Complexity:
+
+- Sorting: O(n log n).
+- Traversal: O(n).
+- Total time: O(n log n).
+- Auxiliary space: O(1) excluding sorting implementation and output.
+
+Note: This implementation sorts the original input array.
+
+## **Problem: Fractional Knapsack**
+
+You have a bag with a maximum capacity.
+
+Each item has:
+
+- Weight.
+- Value.
+
+You can take a fraction of an item.
+
+Example:
+
+```
+const items = [
+    { weight: 10, value: 60 },
+    { weight: 20, value: 100 },
+    { weight: 30, value: 120 }
+];
+
+const capacity = 50;
+```
+
+### **Approach**
+
+Calculate value per unit weight:
+
+ratio = value/weight 
+
+Choose items with the highest ratio first.
+
+| Item | Weight | Value | Value/Weight |
+| ---- | ------ | ----- | ------------ |
+| A    | 10     | 60    | 6            |
+| B    | 20     | 100   | 5            |
+| C    | 30     | 120   | 4            |
+
+Take:
+
+- All of A: value 60.
+- All of B: value 100.
+- 20 weight units of C: value 80.
+
+Total value = 240.
+
+### **JavaScript solution**
+
+```
+function fractionalKnapsack(items, capacity) {
+    items.sort((a, b) =>
+        (b.value / b.weight) - (a.value / a.weight)
+    );
+
+    let totalValue = 0;
+
+    for (const item of items) {
+        if (capacity === 0) {
+            break;
+        }
+
+        if (item.weight <= capacity) {
+            totalValue += item.value;
+            capacity -= item.weight;
+        } else {
+            const fraction = capacity / item.weight;
+
+            totalValue += item.value * fraction;
+            capacity = 0;
+        }
+    }
+
+    return totalValue;
+}
+```
+
+Answer: `240`.
+
+Complexity:
+
+- Time: O(n log n).
+- Auxiliary space: O(1) excluding sorting implementation.
+
+Important interview distinction:
+
+Fractional Knapsack can be solved optimally using this greedy approach.
+
+0/1 Knapsack does not generally work with this greedy strategy because you must take each item completely or leave it.
+
+## **Problem: Minimum number of platforms**
+
+A railway station has trains arriving and departing at different times.
+
+Find the minimum number of platforms needed so no train waits.
+
+Input:
+
+```
+const arrival = [900, 940, 950, 1100, 1500, 1800];
+
+const departure = [910, 1200, 1120, 1130, 1900, 2000];
+```
+
+### **Approach**
+
+Sort arrival and departure times separately.
+
+Use two pointers:
+
+- `i` tracks the next arriving train.
+- `j` tracks the next departing train.
+
+If a train arrives before the earliest relevant departure, we need another platform.
+
+Otherwise, a train has departed, freeing a platform.
+
+```
+function minimumPlatforms(arrival, departure) {
+    const arr = [...arrival].sort((a, b) => a - b);
+    const dep = [...departure].sort((a, b) => a - b);
+
+    let i = 0;
+    let j = 0;
+
+    let platforms = 0;
+    let maxPlatforms = 0;
+
+    while (i < arr.length) {
+        if (arr[i] <= dep[j]) {
+            platforms++;
+
+            maxPlatforms = Math.max(
+                maxPlatforms,
+                platforms
+            );
+
+            i++;
+        } else {
+            platforms--;
+            j++;
+        }
+    }
+
+    return maxPlatforms;
+}
+```
+
+Output:
+
+```
+3
+```
+
+Why do we use `<=`?
+
+This implementation assumes a train arriving at the exact departure time still needs a separate platform.
+
+If your problem states that the departing train frees the platform at that exact time, use `<` instead.
+
+Complexity:
+
+- Time: O(n log n).
+- Auxiliary space: O(n) for the copied arrays.
+
+## **Problem: Jump Game**
+
+You are given an array.
+
+Each element represents the maximum number of steps you can jump forward from that position.
+
+Determine whether you can reach the last index.
+
+Input:
+
+```
+[2, 3, 1, 1, 4]
+```
+
+Output: `true`.
+
+Another input:
+
+```
+[3, 2, 1, 0, 4]
+```
+
+Output: `false`.
+
+### **Approach**
+
+Track the farthest index you can reach.
+
+At each position:
+
+- If the current index is beyond the farthest reachable index, return false.
+- Otherwise, update the farthest reachable index.
+
+```
+function canJump(nums) {
+    let farthest = 0;
+
+    for (let i = 0; i < nums.length; i++) {
+        if (i > farthest) {
+            return false;
+        }
+
+        farthest = Math.max(
+            farthest,
+            i + nums[i]
+        );
+
+        if (farthest >= nums.length - 1) {
+            return true;
+        }
+    }
+
+    return true;
+}
+```
+
+Dry run:
+
+Input:
+
+```
+[2, 3, 1, 1, 4]
+```
+
+| Index | Value | Farthest reachable |
+| ----- | ----- | ------------------ |
+| 0     | 2     | 2                  |
+| 1     | 3     | 4                  |
+| 2     | 1     | 4                  |
+| 3     | 1     | 4                  |
+
+At index 1, we can reach index 4.
+
+Answer: `true`.
+
+For the second input, the farthest reachable index stops at 3. Index 4 is unreachable.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Problem: Gas Station**
+
+You have a circular route with gas stations.
+
+Two arrays:
+
+- `gas[i]`: fuel available at station i.
+- `cost[i]`: fuel required to travel to the next station.
+
+Find a starting station from which you can complete the circuit.
+
+Input:
+
+```
+gas  = [1, 2, 3, 4, 5];
+cost = [3, 4, 5, 1, 2];
+```
+
+Output:
+
+```
+3
+```
+
+The answer is index 3, using zero-based indexing.
+
+### **Greedy observation**
+
+If total available gas is less than total required gas, completing the circuit is impossible.
+
+Also, if starting at station `start` and the running fuel becomes negative at station `i`, none of the stations from `start` through `i` can be a valid starting point.
+
+So we move the starting point to `i + 1`.
+
+```
+function canCompleteCircuit(gas, cost) {
+    let totalGas = 0;
+    let totalCost = 0;
+
+    let currentTank = 0;
+    let start = 0;
+
+    for (let i = 0; i < gas.length; i++) {
+        const difference = gas[i] - cost[i];
+
+        totalGas += gas[i];
+        totalCost += cost[i];
+
+        currentTank += difference;
+
+        if (currentTank < 0) {
+            start = i + 1;
+            currentTank = 0;
+        }
+    }
+
+    if (totalGas < totalCost) {
+        return -1;
+    }
+
+    return start;
+}
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **How to recognize Greedy problems**
+
+Look for problems where:
+
+- You repeatedly select the next best option.
+- Sorting helps determine the order of selection.
+- You want a minimum or maximum result.
+- A local choice leaves the best possible remaining options.
+- You can prove that a local choice belongs to some globally optimal solution.
+
+Do not assume that choosing the largest or smallest value always works. You need a correctness argument.
+
+## **Greedy interview questions**
+
+Q1. Does greedy always produce the optimal solution?
+
+Answer: No. It works only when the problem has the greedy-choice property and optimal substructure.
+
+Q2. What is the greedy-choice property?
+
+Answer: It means an optimal solution exists that starts with the locally best choice.
+
+Q3. What is optimal substructure?
+
+Answer: An optimal solution can be built from optimal solutions to smaller subproblems.
+
+Q4. What is the difference between Greedy and Dynamic Programming?
+
+Answer: Greedy commits to a local choice. Dynamic Programming evaluates multiple possibilities and stores results for overlapping subproblems.
+
+Q5. Is Fractional Knapsack a greedy problem?
+
+Answer: Yes. Selecting the highest value-to-weight ratio first gives an optimal solution when fractions are allowed.
+
+Q6. Is 0/1 Knapsack a greedy problem?
+
+Answer: A simple ratio-based greedy strategy does not guarantee an optimal solution. Dynamic Programming is a standard approach.
+
+## **Greedy problems to remember**
+
+| Problem             | Main technique         | Time       |
+| ------------------- | ---------------------- | ---------- |
+| Activity Selection  | Sort by finish time    | O(n log n) |
+| Fractional Knapsack | Value/weight ratio     | O(n log n) |
+| Minimum Platforms   | Sorting + two pointers | O(n log n) |
+| Jump Game           | Track farthest reach   | O(n)       |
+| Gas Station         | Running balance        | O(n)       |
+
+
+# **Dynamic Programming (DP)**
+
+## **What is Dynamic Programming?**
+
+Dynamic Programming is a technique for solving problems by breaking them into smaller subproblems and storing their results.
+
+Instead of solving the same subproblem repeatedly, DP solves it once and reuses the result.
+
+### **Understand the problem with Fibonacci**
+
+The Fibonacci sequence is:
+
+```
+0, 1, 1, 2, 3, 5, 8, 13, 21, ...
+```
+
+Each number is the sum of the previous two numbers.
+
+F(n)=F(n-1)+F(n-2)
+
+Base cases:
+
+F(0)=0, F(1)=1
+
+For example:
+
+```
+F(5)
+= F(4) + F(3)
+= 3 + 2
+= 5
+```
+
+### **Approach 1: Normal recursion**
+
+Let's write the simplest solution.
+
+```
+
+function fibonacci(n) {
+    if (n === 0) return 0;
+    if (n === 1) return 1;
+
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+console.log(fibonacci(5)); // 5
+
+```
+
+How does it work?
+
+```
+fibonacci(5)
+       |
+   F(4) + F(3)
+    /       \
+ F(3)+F(2)  F(2)+F(1)
+```
+
+Notice something.
+
+`F(3)` gets calculated more than once. `F(2)` also gets calculated repeatedly.
+
+This is called overlapping subproblems.
+
+As `n` grows, the repeated calculations become expensive.
+
+- Time complexity: O(2ⁿ) upper bound.
+- Auxiliary space: O(n) recursion stack.
+
+### **Approach 2: Memoization (Top-Down DP)**
+
+Memoization means storing the result of a subproblem so you don't calculate it again.
+
+We use an array called `dp`.
+
+- `dp[n]` stores the Fibonacci result for `n`.
+- If the result already exists, return it.
+- Otherwise, calculate it and store it.
+
+```
+
+function fibonacci(n, dp = []) {
+    if (n === 0) return 0;
+    if (n === 1) return 1;
+
+    if (dp[n] !== undefined) {
+        return dp[n];
+    }
+
+    dp[n] = fibonacci(n - 1, dp) +
+            fibonacci(n - 2, dp);
+
+    return dp[n];
+}
+
+console.log(fibonacci(5)); // 5
+
+```
+
+Dry run for `fibonacci(5)`:
+
+1. Calculate `F(5)`.
+2. Calculate `F(4)` and `F(3)`.
+3. Calculate smaller values until reaching `F(0)` and `F(1)`.
+4. Store each calculated result in `dp`.
+5. When a previously calculated value is needed again, reuse it.
+
+Now each Fibonacci value is calculated only once.
+
+- Time complexity: O(n).
+- Auxiliary space: O(n) for the DP array and recursion stack.
+
+### **Approach 3: Tabulation (Bottom-Up DP)**
+
+Tabulation solves the smaller problems first and builds toward the final answer.
+
+Instead of recursion, we use a loop.
+
+```
+
+function fibonacci(n) {
+    if (n === 0) return 0;
+
+    const dp = new Array(n + 1);
+
+    dp[0] = 0;
+    dp[1] = 1;
+
+    for (let i = 2; i <= n; i++) {
+        dp[i] = dp[i - 1] + dp[i - 2];
+    }
+
+    return dp[n];
+}
+
+console.log(fibonacci(5)); // 5
+
+```
+
+Dry run for `n = 5`:
+
+| i | dp[i] |
+| - | ----- |
+| 0 | 0     |
+| 1 | 1     |
+| 2 | 1     |
+| 3 | 2     |
+| 4 | 3     |
+| 5 | 5     |
+
+- Time complexity: O(n).
+- Auxiliary space: O(n).
+- No recursion stack.
+
+### **Approach 4: Space Optimization**
+
+Look at the formula:
+
+```
+dp[i] = dp[i - 1] + dp[i - 2];
+```
+
+To calculate the next Fibonacci number, we only need the previous two numbers.
+
+We don't need the entire DP array.
+
+```
+
+function fibonacci(n) {
+    if (n === 0) return 0;
+
+    let prev2 = 0;
+    let prev1 = 1;
+
+    for (let i = 2; i <= n; i++) {
+        let current = prev1 + prev2;
+
+        prev2 = prev1;
+        prev1 = current;
+    }
+
+    return prev1;
+}
+
+console.log(fibonacci(5)); // 5
+
+```
+
+- Time complexity: O(n).
+- Auxiliary space: O(1).
+
+## **Compare all four approaches**
+
+| Approach           | Time              | Auxiliary space |
+| ------------------ | ----------------- | --------------- |
+| Normal recursion   | O(2ⁿ) upper bound | O(n)            |
+| Memoization        | O(n)              | O(n)            |
+| Tabulation         | O(n)              | O(n)            |
+| Space optimization | O(n)              | O(1)            |
+
+## **When should you use DP?**
+
+Look for two important properties:
+
+1. Overlapping subproblems: The same smaller problems appear repeatedly.
+2. Optimal substructure: The solution to a larger problem can be built from solutions to smaller problems.
+
+Examples:
+
+- Fibonacci
+- Climbing Stairs
+- House Robber
+- Coin Change
+- 0/1 Knapsack
+- Longest Common Subsequence
+
+Remember this basic DP workflow:
+
+1. Define what `dp[i]` represents.
+2. Find the recurrence relation.
+3. Identify the base cases.
+4. Choose memoization or tabulation.
+5. Optimize space if possible.
+
+## **Part 1 interview questions with answers**
+
+**Q1. What is Dynamic Programming?**
+
+DP solves overlapping subproblems once, stores their results, and reuses them to avoid repeated calculations.
+
+**Q2. What is memoization?**
+
+Memoization is a top-down approach. It uses recursion and stores previously calculated results.
+
+**Q3. What is tabulation?**
+
+Tabulation is a bottom-up approach. It starts with smaller problems and uses loops to build the final result.
+
+**Q4. What is the difference between recursion and DP?**
+
+Recursion breaks a problem into smaller function calls. DP adds storage and reuse when subproblems overlap.
+
+**Q5. Does every recursive problem need DP?**
+
+No. DP is useful when overlapping subproblems and optimal substructure exist. A recursive problem without these properties might not benefit from DP.
+
+# **Dynamic Programming, Part 2: Climbing Stairs**
+
+This is one of the most common beginner DP interview problems.
+
+## **Understand the problem**
+
+You are climbing a staircase with `n` steps.
+
+You can climb either:
+
+- 1 step at a time.
+- 2 steps at a time.
+
+Return the total number of distinct ways to reach the top.
+
+For example, `n = 3`.
+
+There are three possible ways:
+
+**Way 1**
+
+1
+
+1
+
+1
+
+**Way 2**
+
+1
+
+2
+
+**Way 3**
+
+2
+
+1
+
+Answer: `3`
+
+## **Find the pattern**
+
+Let's calculate the number of ways for each step.
+
+| Steps | Possible ways           | Total |
+| ----- | ----------------------- | ----- |
+| 1     | 1                       | 1     |
+| 2     | 1+1, 2                  | 2     |
+| 3     | 1+1+1, 1+2, 2+1         | 3     |
+| 4     | Combinations of 1 and 2 | 5     |
+| 5     | Combinations of 1 and 2 | 8     |
+
+Notice the pattern:
+
+```
+ways(1) = 1
+ways(2) = 2
+ways(3) = 3
+ways(4) = 5
+ways(5) = 8
+```
+
+Each result is the sum of the previous two.
+
+## **Understand the recurrence relation**
+
+Suppose you want to reach step `n`.
+
+Your final move must be one of these:
+
+- You came from step `n - 1` by taking 1 step.
+- You came from step `n - 2` by taking 2 steps.
+
+Therefore:
+
+dp[n] = dp[n-1] + dp[n-2]
+
+Base cases:
+
+dp[1]=1, dp[2]=2 
+
+This is the same pattern as Fibonacci, with different starting values.
+
+## **Approach 1: Recursion**
+
+```
+
+function climbStairs(n) {
+    if (n === 1) return 1;
+    if (n === 2) return 2;
+
+    return climbStairs(n - 1) +
+           climbStairs(n - 2);
+}
+
+console.log(climbStairs(5)); // 8
+
+```
+
+For `n = 5`:
+
+```
+climbStairs(5)
+= climbStairs(4) + climbStairs(3)
+= 5 + 3
+= 8
+```
+
+Complexity:
+
+- Time: O(2ⁿ) upper bound.
+- Auxiliary space: O(n) recursion stack.
+
+This solution repeats calculations.
+
+## **Approach 2: Memoization**
+
+Store previously calculated answers.
+
+```
+
+function climbStairs(n, dp = []) {
+    if (n === 1) return 1;
+    if (n === 2) return 2;
+
+    if (dp[n] !== undefined) {
+        return dp[n];
+    }
+
+    dp[n] = climbStairs(n - 1, dp) +
+            climbStairs(n - 2, dp);
+
+    return dp[n];
+}
+
+console.log(climbStairs(5)); // 8
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n), including the DP storage and recursion stack.
+
+## **Approach 3: Tabulation**
+
+Build the answer from step 1 to step `n`.
+
+```
+
+function climbStairs(n) {
+    if (n === 1) return 1;
+
+    const dp = new Array(n + 1);
+
+    dp[1] = 1;
+    dp[2] = 2;
+
+    for (let i = 3; i <= n; i++) {
+        dp[i] = dp[i - 1] + dp[i - 2];
+    }
+
+    return dp[n];
+}
+
+console.log(climbStairs(5)); // 8
+
+```
+
+Dry run for `n = 5`:
+
+| i | Calculation | dp[i] |
+| - | ----------- | ----- |
+| 1 | Base case   | 1     |
+| 2 | Base case   | 2     |
+| 3 | 1 + 2       | 3     |
+| 4 | 2 + 3       | 5     |
+| 5 | 3 + 5       | 8     |
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+## **Approach 4: Space Optimization**
+
+We only need the previous two values.
+
+```
+
+function climbStairs(n) {
+    if (n === 1) return 1;
+    if (n === 2) return 2;
+
+    let prev2 = 1;
+    let prev1 = 2;
+
+    for (let i = 3; i <= n; i++) {
+        let current = prev1 + prev2;
+
+        prev2 = prev1;
+        prev1 = current;
+    }
+
+    return prev1;
+}
+
+console.log(climbStairs(5)); // 8
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Important interview pattern
+
+Whenever a problem asks you to count the number of ways to reach a position, check whether the answer depends on a few previous positions. This often suggests DP.
+
+## **Interview questions with answers**
+
+**Q1. Why do we add&#x20;**`dp[n-1]`**&#x20;and&#x20;**`dp[n-2]`**?**
+
+Because the final step must come from either `n-1` or `n-2`. These are the only two allowed moves.
+
+**Q2. Why is the answer for 2 steps equal to 2?**
+
+You can take two single steps (`1+1`) or one double step (`2`).
+
+**Q3. What is the difference between Fibonacci and Climbing Stairs?**
+
+Both use the same recurrence. Their base cases differ:
+
+- Fibonacci: `F(0)=0`, `F(1)=1`.
+- Climbing Stairs: `dp[1]=1`, `dp[2]=2`.
+
+**Q4. Which approach uses the least auxiliary space?**
+
+Space-optimized DP. It uses O(1) auxiliary space.
+
+**Q5. What happens if the problem allows 1, 2, or 3 steps at a time?**
+
+The recurrence changes:
+
+dp[n]=dp[n-1]+dp[n-2]+dp[n-3]
+
+You add the ways from all three possible previous positions, while handling the base cases carefully.
+
+# **Dynamic Programming, Part 3: House Robber**
+
+This problem introduces an important DP pattern: **Take or Skip**.
+
+## **Understand the problem**
+
+You are a robber planning to rob houses along a street.
+
+Each house contains some money.
+
+There is one rule:
+
+You cannot rob two adjacent houses. If you rob neighboring houses, the police catch you.
+
+Your goal is to collect the maximum possible money.
+
+Example:
+
+```
+const money = [2, 7, 9, 3, 1];
+```
+
+Possible choices:
+
+| Houses robbed | Total          |
+| ------------- | -------------- |
+| House 1, 3, 5 | 2 + 9 + 1 = 12 |
+| House 2, 4    | 7 + 3 = 10     |
+| House 1, 4    | 2 + 3 = 5      |
+| House 2, 5    | 7 + 1 = 8      |
+
+Maximum = 12
+
+You should rob houses 1, 3, and 5.
+
+## **Understand the decision**
+
+At every house, you have two choices:
+
+1. Rob the current house.
+2. Skip the current house.
+
+Suppose you are at index `i`.
+
+If you rob the current house:
+
+- You earn `money[i]`.
+- You must skip the previous house.
+- Your total becomes `money[i] + dp[i-2]`.
+
+If you skip the current house:
+
+- You earn nothing from this house.
+- You keep the best result from the previous house.
+- Your total remains `dp[i-1]`.
+
+Therefore:
+
+dp[i]=max(dp[i-1], money[i]+dp[i-2])
+
+This is the main recurrence relation.
+
+## **Base cases**
+
+Consider the first house.
+
+```
+money = [2]
+```
+
+Maximum money = 2.
+
+For the first two houses:
+
+```
+money = [2, 7]
+```
+
+You cannot rob both. So choose the larger amount.
+
+```
+dp[0] = money[0]
+dp[1] = Math.max(money[0], money[1])
+```
+
+## **Approach 1: Recursion**
+
+```
+
+function rob(money, i = money.length - 1) {
+    if (i < 0) return 0;
+
+    const robCurrent =
+        money[i] + rob(money, i - 2);
+
+    const skipCurrent =
+        rob(money, i - 1);
+
+    return Math.max(robCurrent, skipCurrent);
+}
+
+console.log(rob([2, 7, 9, 3, 1])); // 12
+
+```
+
+How does it work?
+
+At every index, recursion explores both choices.
+
+```
+                    House 5
+                   /       \
+                Rob         Skip
+                /             \
+          House 3           House 4
+```
+
+The same subproblems get calculated repeatedly.
+
+- Time: O(2ⁿ) upper bound.
+- Auxiliary space: O(n) recursion stack.
+
+## **Approach 2: Memoization**
+
+Store the result for each index.
+
+```
+
+function rob(money) {
+    const dp = new Array(money.length).fill(-1);
+
+    function solve(i) {
+        if (i < 0) return 0;
+
+        if (dp[i] !== -1) {
+            return dp[i];
+        }
+
+        const robCurrent =
+            money[i] + solve(i - 2);
+
+        const skipCurrent =
+            solve(i - 1);
+
+        dp[i] = Math.max(robCurrent, skipCurrent);
+
+        return dp[i];
+    }
+
+    return solve(money.length - 1);
+}
+
+console.log(rob([2, 7, 9, 3, 1])); // 12
+
+```
+
+We use `-1` as the marker for an uncalculated result. This works because the standard problem assumes non-negative house values.
+
+- Time: O(n).
+- Auxiliary space: O(n) for the DP array and recursion stack.
+
+## **Approach 3: Tabulation**
+
+Now solve the problem using a loop.
+
+```
+
+function rob(money) {
+    const n = money.length;
+
+    if (n === 0) return 0;
+    if (n === 1) return money[0];
+
+    const dp = new Array(n);
+
+    dp[0] = money[0];
+
+    dp[1] = Math.max(money[0], money[1]);
+
+    for (let i = 2; i < n; i++) {
+        const robCurrent = money[i] + dp[i - 2];
+
+        const skipCurrent = dp[i - 1];
+
+        dp[i] = Math.max(robCurrent, skipCurrent);
+    }
+
+    return dp[n - 1];
+}
+
+console.log(rob([2, 7, 9, 3, 1])); // 12
+
+```
+
+### **Dry run**
+
+Input:
+
+```
+[2, 7, 9, 3, 1]
+```
+
+| Index | Money | Rob current | Skip current | dp[i] |
+| ----- | ----- | ----------- | ------------ | ----- |
+| 0     | 2     | 2           | -            | 2     |
+| 1     | 7     | 7           | 2            | 7     |
+| 2     | 9     | 11          | 7            | 11    |
+| 3     | 3     | 10          | 11           | 11    |
+| 4     | 1     | 12          | 11           | 12    |
+
+Final answer:
+
+```
+dp = [2, 7, 11, 11, 12]
+
+Maximum money = 12
+```
+
+- Time: O(n).
+- Auxiliary space: O(n).
+
+## **Approach 4: Space Optimization**
+
+Do we need the entire `dp` array?
+
+No.
+
+At each step, we only need:
+
+- `dp[i-1]`
+- `dp[i-2]`
+
+So we keep two variables.
+
+```
+
+function rob(money) {
+    let prev2 = 0;
+    let prev1 = 0;
+
+    for (let i = 0; i < money.length; i++) {
+        const robCurrent = money[i] + prev2;
+
+        const skipCurrent = prev1;
+
+        const current = Math.max(
+            robCurrent,
+            skipCurrent
+        );
+
+        prev2 = prev1;
+        prev1 = current;
+    }
+
+    return prev1;
+}
+
+console.log(rob([2, 7, 9, 3, 1])); // 12
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+This version also handles an empty array.
+
+## **How is House Robber different from Climbing Stairs?**
+
+| Climbing Stairs      | House Robber                            |
+| -------------------- | --------------------------------------- |
+| Count possible ways  | Maximize collected money                |
+| Add previous results | Choose maximum of two choices           |
+| `dp[i-1] + dp[i-2]`  | `Math.max(dp[i-1], money[i] + dp[i-2])` |
+
+The key difference is the decision.
+
+Climbing Stairs counts possibilities. House Robber chooses the most profitable possibility.
+
+## **Interview questions with answers**
+
+**Q1. Why can't we simply choose the house with the highest money?**
+
+Because choosing one house affects which neighboring houses you are allowed to rob. A locally larger amount does not always produce the maximum total.
+
+**Q2. Why do we use&#x20;**`i-2`**&#x20;when robbing the current house?**
+
+Because the immediately previous house cannot be robbed. We use the best result up to two positions earlier.
+
+**Q3. What does&#x20;**`dp[i]`**&#x20;represent?**
+
+The maximum money we can collect from houses starting at index 0 through index `i`, without robbing adjacent houses.
+
+**Q4. Why is the optimized solution O(1) space?**
+
+It stores only two previous results instead of an entire DP array.
+
+**Q5. Which DP pattern does House Robber introduce?**
+
+The Take or Skip pattern. At each position, decide whether to select the current item or leave it.
+
+# **Dynamic Programming, Part 4: Coin Change**
+
+Coin Change is a popular DP interview problem. It has two important variations.
+
+1. Find the minimum number of coins needed to make an amount.
+2. Count the number of different ways to make an amount.
+
+These sound similar, but their DP logic differs.
+
+## **Problem 1: Minimum number of coins**
+
+You are given coin denominations and a target amount.
+
+Find the minimum number of coins needed to make that amount.
+
+Example:
+
+```
+const coins = [1, 2, 5];
+const amount = 11;
+```
+
+Possible combinations:
+
+| Coins used            | Number of coins |
+| --------------------- | --------------- |
+| 5 + 5 + 1             | 3               |
+| 5 + 2 + 2 + 2         | 4               |
+| 2 + 2 + 2 + 2 + 2 + 1 | 6               |
+
+The minimum number is 3.
+
+Answer: 3
+
+If the amount cannot be formed, return `-1`.
+
+## **Understand the DP relationship**
+
+Suppose the target amount is 11.
+
+The last coin you use must be one of:
+
+- 1
+- 2
+- 5
+
+If you use coin 1, the remaining amount is 10.
+
+If you use coin 2, the remaining amount is 9.
+
+If you use coin 5, the remaining amount is 6.
+
+So:
+
+dp[amount] = 1 + min(dp[amount-coin])
+
+We calculate this for every available coin that does not exceed the current amount.
+
+### **Base case**
+
+\dp[0]=0
+
+You need zero coins to make amount zero.
+
+For amounts that cannot be formed, initialize the DP value to infinity.
+
+## **Tabulation solution**
+
+```
+
+function coinChange(coins, amount) {
+    const dp = new Array(amount + 1).fill(Infinity);
+
+    dp[0] = 0;
+
+    for (let i = 1; i <= amount; i++) {
+        for (const coin of coins) {
+            if (coin <= i && dp[i - coin] !== Infinity) {
+                dp[i] = Math.min(
+                    dp[i],
+                    1 + dp[i - coin]
+                );
+            }
+        }
+    }
+
+    return dp[amount] === Infinity ? -1 : dp[amount];
+}
+
+console.log(coinChange([1, 2, 5], 11)); // 3
+console.log(coinChange([2], 3));       // -1
+
+```
+
+### **Dry run**
+
+Input:
+
+```
+coins = [1, 2, 5]
+amount = 11
+```
+
+We build the DP array from amount 0 to amount 11.
+
+| Amount | Minimum coins | One optimal combination |
+| ------ | ------------- | ----------------------- |
+| 0      | 0             | Empty                   |
+| 1      | 1             | 1                       |
+| 2      | 1             | 2                       |
+| 3      | 2             | 2 + 1                   |
+| 4      | 2             | 2 + 2                   |
+| 5      | 1             | 5                       |
+| 6      | 2             | 5 + 1                   |
+| 7      | 2             | 5 + 2                   |
+| 8      | 3             | 5 + 2 + 1               |
+| 9      | 3             | 5 + 2 + 2               |
+| 10     | 2             | 5 + 5                   |
+| 11     | 3             | 5 + 5 + 1               |
+
+Final DP array:
+
+```
+[0, 1, 1, 2, 2, 1, 2, 2, 3, 3, 2, 3]
+```
+
+Answer: `3`
+
+### **Complexity**
+
+Let:
+
+- `A` = target amount.
+- `C` = number of coin denominations.
+
+Time complexity: O(A × C).
+
+Auxiliary space: O(A).
+
+## **Why not always use Greedy?**
+
+Consider:
+
+```
+coins = [1, 3, 4];
+amount = 6;
+```
+
+Greedy chooses the largest possible coin first:
+
+```
+4 + 1 + 1 = 3 coins
+```
+
+But the optimal solution is:
+
+```
+3 + 3 = 2 coins
+```
+
+Greedy does not always give the optimal answer.
+
+DP compares the possible choices and finds the minimum.
+
+## **Problem 2: Count the number of ways**
+
+Now the question changes.
+
+Given:
+
+```
+const coins = [1, 2, 5];
+const amount = 5;
+```
+
+Find the number of different combinations to make amount 5.
+
+Possible combinations:
+
+```
+5
+2 + 2 + 1
+2 + 1 + 1 + 1
+1 + 1 + 1 + 1 + 1
+```
+
+Answer: 4 ways
+
+Important: We count combinations, not different orders of the same combination.
+
+For example, `1 + 2 + 2` and `2 + 1 + 2` are treated as the same combination.
+
+## **Understand the recurrence**
+
+We use a one-dimensional DP array.
+
+```
+dp[amount]
+```
+
+It represents the number of combinations to make that amount using the coins processed so far.
+
+Base case:
+
+```
+dp[0] = 1;
+```
+
+Why 1?
+
+There is exactly one way to make amount zero: choose no coins.
+
+For every coin, update the possible amounts:
+
+dp[a] = dp[a] + dp[a-coin]
+
+The existing ways remain, and we add ways that include the current coin.
+
+## **Tabulation solution**
+
+```
+
+function change(amount, coins) {
+    const dp = new Array(amount + 1).fill(0);
+
+    dp[0] = 1;
+
+    for (const coin of coins) {
+        for (let a = coin; a <= amount; a++) {
+            dp[a] += dp[a - coin];
+        }
+    }
+
+    return dp[amount];
+}
+
+console.log(change(5, [1, 2, 5])); // 4
+
+```
+
+### **Dry run**
+
+Input:
+
+```
+coins = [1, 2, 5]
+amount = 5
+```
+
+Initially:
+
+```
+dp = [1, 0, 0, 0, 0, 0]
+```
+
+After processing coin 1:
+
+```
+dp = [1, 1, 1, 1, 1, 1]
+```
+
+After processing coin 2:
+
+```
+dp = [1, 1, 2, 2, 3, 3]
+```
+
+After processing coin 5:
+
+```
+dp = [1, 1, 2, 2, 3, 4]
+```
+
+Therefore:
+
+```
+dp[5] = 4
+```
+
+### **Complexity**
+
+Let `A` be the amount and `C` the number of coins.
+
+- Time: O(A × C).
+- Auxiliary space: O(A).
+
+## **Why does loop order matter?**
+
+This is an important interview concept.
+
+For counting combinations, we use:
+
+```
+for (const coin of coins) {
+    for (let a = coin; a <= amount; a++) {
+        dp[a] += dp[a - coin];
+    }
+}
+```
+
+The outer loop processes coins one by one. This avoids counting different orders as separate combinations.
+
+If we reverse the loops:
+
+```
+for (let a = 1; a <= amount; a++) {
+    for (const coin of coins) {
+        if (coin <= a) {
+            dp[a] += dp[a - coin];
+        }
+    }
+}
+```
+
+We count ordered sequences instead.
+
+For amount 5, the sequences `1+2+2`, `2+1+2`, and `2+2+1` become separate ways.
+
+This distinction appears in many DP interview problems.
+
+## **Compare both Coin Change problems**
+
+| Feature        | Minimum Coins  | Count Ways         |
+| -------------- | -------------- | ------------------ |
+| Goal           | Minimize coins | Count combinations |
+| Base case      | `dp[0] = 0`    | `dp[0] = 1`        |
+| Initialization | Infinity       | Zero               |
+| Transition     | `Math.min()`   | Addition           |
+| Time           | O(A × C)       | O(A × C)           |
+| Space          | O(A)           | O(A)               |
+
+## **Interview questions with answers**
+
+**Q1. Why do we initialize minimum coin DP with Infinity?**
+
+Because we initially assume every positive amount is impossible. We replace Infinity when we find a valid way to make the amount.
+
+**Q2. Why is&#x20;**`dp[0] = 1`**&#x20;in the counting problem?**
+
+Because there is one valid combination to make zero: select no coins. This allows combinations to build correctly from smaller amounts.
+
+**Q3. Why does Greedy fail for&#x20;**`[1, 3, 4]`**&#x20;and amount 6?**
+
+Greedy selects `4 + 1 + 1`, using three coins. DP finds `3 + 3`, using only two.
+
+**Q4. Why does loop order matter when counting combinations?**
+
+Processing coins in the outer loop avoids counting different arrangements of the same coins as separate combinations.
+
+**Q5. Can we use the same recurrence for both problems?**
+
+No. Both use smaller amounts, but their goals differ. One minimizes the number of coins. The other counts combinations.
+
+# **Dynamic Programming, Part 5: 0/1 Knapsack**
+
+The 0/1 Knapsack problem is a major DP interview problem.
+
+It teaches you how to make decisions when you have limited resources.
+
+## **Understand the problem**
+
+You have a bag with a maximum weight capacity.
+
+You are given items. Each item has:
+
+- A weight.
+- A value.
+
+Your goal is to select items to maximize the total value without exceeding the bag's capacity.
+
+You have only two choices for each item:
+
+- Take it (1).
+- Don't take it (0).
+
+You cannot take an item multiple times.
+
+### **Example**
+
+Bag capacity = 5 kg.
+
+| Item | Weight | Value |
+| ---- | ------ | ----- |
+| A    | 2 kg   | ₹30   |
+| B    | 3 kg   | ₹40   |
+| C    | 4 kg   | ₹50   |
+| D    | 5 kg   | ₹60   |
+
+Which items should you select?
+
+Possible combinations:
+
+| Selected items | Total weight | Total value |
+| -------------- | ------------ | ----------- |
+| A + B          | 5            | ₹70         |
+| A + C          | 6            | Not allowed |
+| B + C          | 7            | Not allowed |
+| D              | 5            | ₹60         |
+| A alone        | 2            | ₹30         |
+| C alone        | 4            | ₹50         |
+
+Maximum value = ₹70
+
+Choose A and B.
+
+## **Understand the DP decision**
+
+For every item, we have two choices.
+
+Suppose we are considering item `i`.
+
+**Choice 1: Don't take the item**
+
+The remaining capacity stays the same.
+
+Value:
+
+```
+dp[i - 1][capacity]
+```
+
+**Choice 2: Take the item**
+
+This is possible only when its weight is less than or equal to the remaining capacity.
+
+Value:
+
+```
+itemValue + dp[i - 1][capacity - itemWeight]
+```
+
+We select whichever gives the higher value.
+
+### **Recurrence relation**
+
+dp[i][w] = max { dp[i-1][w] 
+               { value[i-1]+dp[i-1][w-weight[i-1]]
+               
+The second choice applies only if the item's weight fits. Otherwise, we must skip it.
+
+## **What does&#x20;**`dp[i][w]`**&#x20;mean?**
+
+This is important.
+
+`dp[i][w]` represents:
+
+The maximum value achievable using the first `i` items with a bag capacity of `w`.
+
+For example:
+
+```
+dp[2][5]
+```
+
+Means:
+
+Maximum value using the first two items with capacity 5.
+
+## **Base cases**
+
+If there are no items, maximum value is zero.
+
+If the bag capacity is zero, maximum value is also zero.
+
+Therefore:
+
+```
+dp[0][w] = 0;
+dp[i][0] = 0;
+```
+
+## **Tabulation solution (2D DP)**
+
+```
+
+function knapsack(weights, values, capacity) {
+    const n = weights.length;
+
+    const dp = Array.from(
+        { length: n + 1 },
+        () => new Array(capacity + 1).fill(0)
+    );
+
+    for (let i = 1; i <= n; i++) {
+        for (let w = 1; w <= capacity; w++) {
+
+            const currentWeight = weights[i - 1];
+            const currentValue = values[i - 1];
+
+            // Option 1: Skip current item
+            const skip = dp[i - 1][w];
+
+            // Option 2: Take current item, if it fits
+            let take = 0;
+
+            if (currentWeight <= w) {
+                take = currentValue +
+                    dp[i - 1][w - currentWeight];
+            }
+
+            dp[i][w] = Math.max(skip, take);
+        }
+    }
+
+    return dp[n][capacity];
+}
+
+const weights = [2, 3, 4, 5];
+const values = [30, 40, 50, 60];
+
+console.log(knapsack(weights, values, 5)); // 70
+
+```
+
+## **Dry run**
+
+Input:
+
+```
+weights = [2, 3, 4, 5]
+values  = [30, 40, 50, 60]
+capacity = 5
+```
+
+Our DP table:
+
+| Items considered | Capacity 0 | 1 | 2  | 3  | 4  | 5  |
+| ---------------- | ---------- | - | -- | -- | -- | -- |
+| No items         | 0          | 0 | 0  | 0  | 0  | 0  |
+| A                | 0          | 0 | 30 | 30 | 30 | 30 |
+| A, B             | 0          | 0 | 30 | 40 | 40 | 70 |
+| A, B, C          | 0          | 0 | 30 | 40 | 50 | 70 |
+| A, B, C, D       | 0          | 0 | 30 | 40 | 50 | 70 |
+
+Final result:
+
+```
+dp[4][5] = 70
+```
+
+The best selection is A + B.
+
+## **Why is this called 0/1 Knapsack?**
+
+Because each item has only two possible states:
+
+- 0 = Do not select.
+- 1 = Select.
+
+You cannot select the same item repeatedly.
+
+This is different from Unbounded Knapsack, where you can select an item multiple times.
+
+## **Space optimization (1D DP)**
+
+We don't need the entire 2D table.
+
+We can use one array.
+
+But there is one important rule:
+
+**Iterate capacity from right to left.**
+
+Why?
+
+Because we must prevent the current item from being selected more than once.
+
+```
+
+function knapsack(weights, values, capacity) {
+    const dp = new Array(capacity + 1).fill(0);
+
+    for (let i = 0; i < weights.length; i++) {
+        for (let w = capacity; w >= weights[i]; w--) {
+
+            dp[w] = Math.max(
+                dp[w],
+                values[i] + dp[w - weights[i]]
+            );
+        }
+    }
+
+    return dp[capacity];
+}
+
+console.log(
+    knapsack([2, 3, 4, 5], [30, 40, 50, 60], 5)
+); // 70
+
+```
+
+### **Why iterate backwards?**
+
+Consider:
+
+```
+weights = [2];
+values = [30];
+capacity = 4;
+```
+
+If you iterate forward:
+
+```
+dp[2] = 30
+dp[3] = 30
+dp[4] = 60
+```
+
+You accidentally use the same item twice.
+
+That is not allowed in 0/1 Knapsack.
+
+When you iterate backwards, `dp[4]` uses the old `dp[2]`, which is still zero. So the item is selected only once.
+
+### **Complexity comparison**
+
+| Approach | Time     | Auxiliary space |
+| -------- | -------- | --------------- |
+| 2D DP    | O(n × W) | O(n × W)        |
+| 1D DP    | O(n × W) | O(W)            |
+
+Here, `n` is the number of items and `W` is the capacity.
+
+## **Important comparison: 0/1 vs Unbounded Knapsack**
+
+| Feature        | 0/1 Knapsack             | Unbounded Knapsack        |
+| -------------- | ------------------------ | ------------------------- |
+| Item selection | Once or never            | Multiple times            |
+| Capacity loop  | Backwards                | Forwards                  |
+| DP update      | Uses previous item state | Reuses current item state |
+| Typical use    | Unique objects           | Unlimited supplies        |
+
+The loop direction is a frequent interview question.
+
+## **Interview questions with answers**
+
+**Q1. What does&#x20;**`dp[i][w]`**&#x20;represent?**
+
+The maximum value achievable using the first `i` items with capacity `w`.
+
+**Q2. Why do we use&#x20;**`Math.max()`**?**
+
+Because we compare two choices: take the item or skip it. We want the higher total value.
+
+**Q3. Why do we iterate backwards in 1D 0/1 Knapsack?**
+
+To prevent selecting the same item multiple times.
+
+**Q4. What happens if an item's weight exceeds the remaining capacity?**
+
+We cannot take it. We use the skip option.
+
+**Q5. What is the difference between Fractional Knapsack and 0/1 Knapsack?**
+
+Fractional Knapsack allows taking part of an item and uses a greedy strategy. 0/1 Knapsack requires selecting the whole item or skipping it, and DP solves the general optimization problem.
+
+**Q6. Why is the time complexity O(n × W)?**
+
+We process `n` items and examine up to `W` capacities for each item.
+
+# **Dynamic Programming, Part 6: Longest Common Subsequence (LCS)**
+
+LCS is a frequently asked interview problem. It tests your understanding of DP on strings.
+
+## **Understand the problem**
+
+You are given two strings.
+
+Find the length of their longest common subsequence.
+
+A subsequence is a sequence of characters that appears in the same relative order, but the characters do not need to be next to each other.
+
+Example:
+
+```
+const s1 = "abcde";
+const s2 = "ace";
+```
+
+Common subsequences include:
+
+- `"a"`
+- `"ac"`
+- `"ae"`
+- `"ace"`
+
+The longest is `"ace"`.
+
+Answer: 3
+
+### **Subsequence vs substring**
+
+This distinction is important.
+
+| Subsequence                           | Substring                               |
+| ------------------------------------- | --------------------------------------- |
+| Characters need not be adjacent       | Characters must be adjacent             |
+| Relative order must remain            | Relative order must remain              |
+| `"ace"` is a subsequence of `"abcde"` | `"ace"` is not a substring of `"abcde"` |
+| `"bcd"` is also a subsequence         | `"bcd"` is a substring                  |
+
+## **Understand the DP decision**
+
+Compare the last characters of both strings.
+
+There are two possibilities.
+
+**Case 1: Characters match**
+
+Example:
+
+```
+s1 = "abc"
+s2 = "ac"
+```
+
+Last characters:
+
+```
+c == c
+```
+
+We include that matching character.
+
+dp[i][j] = 1 + dp[i-1][j-1]
+
+**Case 2: Characters don't match**
+
+Example:
+
+```
+s1 = "abc"
+s2 = "ad"
+```
+
+Last characters:
+
+```
+c != d
+```
+
+We have two choices:
+
+- Ignore the last character of `s1`.
+- Ignore the last character of `s2`.
+
+Take the larger result.
+
+dp[i][j] = max(dp[i-1][j],dp[i][j-1])
+
+## **3. Define the DP state**
+
+Let:
+
+```
+dp[i][j]
+```
+
+represent the LCS length between:
+
+- The first `i` characters of string 1.
+- The first `j` characters of string 2.
+
+Base cases:
+
+dp[0][j]=0
+
+dp[i][0]=0
+
+If either string is empty, there is no common subsequence.
+
+## **Tabulation solution**
+
+```
+
+function longestCommonSubsequence(s1, s2) {
+    const m = s1.length;
+    const n = s2.length;
+
+    const dp = Array.from(
+        { length: m + 1 },
+        () => new Array(n + 1).fill(0)
+    );
+
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+
+            if (s1[i - 1] === s2[j - 1]) {
+                dp[i][j] = 1 + dp[i - 1][j - 1];
+            } else {
+                dp[i][j] = Math.max(
+                    dp[i - 1][j],
+                    dp[i][j - 1]
+                );
+            }
+        }
+    }
+
+    return dp[m][n];
+}
+
+console.log(
+    longestCommonSubsequence("abcde", "ace")
+); // 3
+
+```
+
+## **Dry run**
+
+Input:
+
+```
+s1 = "abc"
+s2 = "ac"
+```
+
+We compare the characters and fill the DP table.
+
+Rows represent prefixes of s1. Columns represent prefixes of s2.
+
+|       | Empty | a | c |
+| ----- | ----- | - | - |
+| Empty | 0     | 0 | 0 |
+| a     | 0     | 1 | 1 |
+| b     | 0     | 1 | 1 |
+| c     | 0     | 1 | 2 |
+
+Let's understand the important cells.
+
+- `dp[1][1]`: `a === a`, so `1 + 0 = 1`.
+- `dp[2][2]`: `b !== c`, so `max(1, 1) = 1`.
+- `dp[3][2]`: `c === c`, so `1 + dp[2][1] = 2`.
+
+Final answer:
+
+```
+dp[3][2] = 2
+```
+
+The LCS is `"ac"`.
+
+## **6. Complexity**
+
+Let `m` and `n` be the lengths of the two strings.
+
+- Time complexity: O(m × n).
+- Auxiliary space: O(m × n).
+
+We calculate each DP cell once.
+
+## **Can we optimize space?**
+
+Yes.
+
+Each row depends only on:
+
+- The previous row.
+- The current row's previous column.
+
+So we can use two arrays.
+
+```
+
+function longestCommonSubsequence(s1, s2) {
+    const m = s1.length;
+    const n = s2.length;
+
+    let prev = new Array(n + 1).fill(0);
+    let curr = new Array(n + 1).fill(0);
+
+    for (let i = 1; i <= m; i++) {
+        curr[0] = 0;
+
+        for (let j = 1; j <= n; j++) {
+            if (s1[i - 1] === s2[j - 1]) {
+                curr[j] = 1 + prev[j - 1];
+            } else {
+                curr[j] = Math.max(
+                    prev[j],
+                    curr[j - 1]
+                );
+            }
+        }
+
+        [prev, curr] = [curr, prev];
+    }
+
+    return prev[n];
+}
+
+console.log(
+    longestCommonSubsequence("abcde", "ace")
+); // 3
+
+```
+
+Complexity:
+
+- Time: O(m × n).
+- Auxiliary space: O(n).
+
+This version returns the length, not the actual subsequence.
+
+## **How to find the actual LCS?**
+
+Sometimes the interviewer asks:
+
+"Return the longest common subsequence, not only its length."
+
+We can use the full DP table and trace backwards.
+
+```
+
+function getLCS(s1, s2) {
+    const m = s1.length;
+    const n = s2.length;
+
+    const dp = Array.from(
+        { length: m + 1 },
+        () => new Array(n + 1).fill(0)
+    );
+
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            if (s1[i - 1] === s2[j - 1]) {
+                dp[i][j] = 1 + dp[i - 1][j - 1];
+            } else {
+                dp[i][j] = Math.max(
+                    dp[i - 1][j],
+                    dp[i][j - 1]
+                );
+            }
+        }
+    }
+
+    let i = m;
+    let j = n;
+    let result = [];
+
+    while (i > 0 && j > 0) {
+        if (s1[i - 1] === s2[j - 1]) {
+            result.push(s1[i - 1]);
+            i--;
+            j--;
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+            i--;
+        } else {
+            j--;
+        }
+    }
+
+    return result.reverse().join("");
+}
+
+console.log(getLCS("abcde", "ace")); // "ace"
+
+```
+
+When characters match, add the character and move diagonally.
+
+When they don't match, move toward the neighboring cell with the larger DP value.
+
+If both values are equal, either direction is valid. Different choices might produce different LCS strings of the same maximum length.
+
+## **Common interview questions with answers**
+
+**Q1. What is a subsequence?**
+
+A sequence formed by deleting zero or more characters without changing the relative order of the remaining characters.
+
+**Q2. Why do we use a 2D DP array?**
+
+Because the answer depends on prefixes of two different strings. We need one dimension for each string.
+
+**Q3. Why do we use&#x20;**`i-1`**&#x20;and&#x20;**`j-1`**&#x20;to access characters?**
+
+The DP table starts at index 1 to represent prefixes. JavaScript strings start at index 0.
+
+**Q4. What happens when characters match?**
+
+We add 1 to the LCS of the two prefixes excluding those matching characters.
+
+**Q5. What happens when characters don't match?**
+
+We discard one character from either string and choose the larger LCS result.
+
+**Q6. What is the difference between LCS and Longest Common Substring?**
+
+LCS allows gaps between matching characters. A common substring must be continuous. Their DP transitions differ.
+
+## **Important patterns learned so far**
+
+| Problem         | DP decision                   |
+| --------------- | ----------------------------- |
+| Fibonacci       | Add previous two results      |
+| Climbing Stairs | Count possible previous steps |
+| House Robber    | Take or skip                  |
+| Coin Change     | Minimize or count             |
+| 0/1 Knapsack    | Take or skip under capacity   |
+| LCS             | Match or discard a character  |
+
+# **Dynamic Programming, Part 7: Longest Increasing Subsequence (LIS)**
+
+LIS is a common Google-style coding interview problem.
+
+It tests DP, arrays, binary search, and optimization.
+
+## **Understand the problem**
+
+You are given an array of numbers.
+
+Find the length of the longest strictly increasing subsequence.
+
+Example:
+
+```
+const nums = [10, 9, 2, 5, 3, 7, 101, 18];
+```
+
+One longest increasing subsequence is:
+
+```
+2 → 3 → 7 → 101
+```
+
+Another is:
+
+```
+2 → 3 → 7 → 18
+```
+
+Both have length 4.
+
+Answer: 4
+
+Remember:
+
+- The elements must remain in their original relative order.
+- They do not need to be adjacent.
+- Strictly increasing means the next number must be greater, not equal.
+
+## **Understand the DP state**
+
+We define:
+
+```
+dp[i]
+```
+
+as the length of the longest increasing subsequence ending specifically at index `i`.
+
+Example:
+
+```
+nums = [10, 9, 2, 5, 3, 7]
+```
+
+At index 5, the value is 7.
+
+The longest increasing subsequence ending at 7 is:
+
+```
+2 → 3 → 7
+```
+
+Therefore:
+
+```
+dp[5] = 3
+```
+
+## **Find the recurrence relation**
+
+For every position `i`, check all previous positions `j`.
+
+If:
+
+```
+nums[j] < nums[i]
+```
+
+we can append `nums[i]` to an increasing subsequence ending at `j`.
+
+So:
+
+dp[i] = max(dp[i], dp[j]+1)
+
+We initialize every DP value to 1 because every element forms an increasing subsequence of length 1 by itself.
+
+The final answer is:
+
+max(dp)
+
+Why not simply return `dp[n-1]`?
+
+Because the longest subsequence might end at any index.
+
+## **Approach 1: Dynamic Programming O(n²)**
+
+```
+
+function lengthOfLIS(nums) {
+    const n = nums.length;
+
+    if (n === 0) return 0;
+
+    const dp = new Array(n).fill(1);
+
+    for (let i = 1; i < n; i++) {
+        for (let j = 0; j < i; j++) {
+
+            if (nums[j] < nums[i]) {
+                dp[i] = Math.max(
+                    dp[i],
+                    dp[j] + 1
+                );
+            }
+        }
+    }
+
+    return Math.max(...dp);
+}
+
+console.log(
+    lengthOfLIS([10, 9, 2, 5, 3, 7, 101, 18])
+); // 4
+
+```
+
+## **Dry run**
+
+Let's use a smaller array:
+
+```
+nums = [3, 1, 2, 5, 4];
+```
+
+Initially:
+
+```
+dp = [1, 1, 1, 1, 1]
+```
+
+Now process each element.
+
+| Index | Number | Increasing subsequence ending here | dp[i] |
+| ----- | ------ | ---------------------------------- | ----- |
+| 0     | 3      | [3]                                | 1     |
+| 1     | 1      | [1]                                | 1     |
+| 2     | 2      | [1, 2]                             | 2     |
+| 3     | 5      | [1, 2, 5]                          | 3     |
+| 4     | 4      | [1, 2, 4]                          | 3     |
+
+Final DP array:
+
+```
+[1, 1, 2, 3, 3]
+```
+
+Therefore:
+
+```
+Maximum length = 3
+```
+
+Possible answers include `[1, 2, 5]` and `[1, 2, 4]`.
+
+### **Complexity**
+
+- Time: O(n²).
+- Auxiliary space: O(n).
+
+The outer loop processes each element. The inner loop checks all previous elements.
+
+## **Approach 2: Optimized O(n log n)**
+
+Can we improve O(n²)?
+
+Yes. We use binary search.
+
+First, create an empty array called `tails`.
+
+`tails[i]` stores the smallest possible ending value of an increasing subsequence of length `i + 1`, among the elements processed so far.
+
+This is not necessarily an actual subsequence.
+
+Example:
+
+```
+nums = [3, 1, 2, 5, 4];
+```
+
+Process each number.
+
+**Step 1: Process 3**
+
+3
+
+tails = [3]
+
+**Step 2: Process 1**
+
+1
+
+Replace 3 with 1. A smaller ending value is better.
+
+tails = [1]
+
+**Step 3: Process 2**
+
+1
+
+2
+
+2 extends the increasing sequence.
+
+tails = [1, 2]
+
+**Step 4: Process 5**
+
+1
+
+2
+
+5
+
+5 extends the sequence.
+
+tails = [1, 2, 5]
+
+**Step 5: Process 4**
+
+1
+
+2
+
+4
+
+Replace 5 with 4. The length remains 3.
+
+tails = [1, 2, 4]
+
+Final answer:
+
+```
+tails.length = 3
+```
+
+### **Why replace 5 with 4?**
+
+Both sequences have length 3:
+
+```
+[1, 2, 5]
+[1, 2, 4]
+```
+
+The second sequence has a smaller ending value.
+
+This gives us a better chance of extending the sequence with future numbers.
+
+### **The binary search rule**
+
+For each number:
+
+- If it is greater than every value in `tails`, append it.
+- Otherwise, replace the first value greater than or equal to it.
+
+That position is called the lower bound.
+
+## **Optimized JavaScript solution**
+
+```
+
+function lengthOfLIS(nums) {
+    const tails = [];
+
+    for (const num of nums) {
+        let left = 0;
+        let right = tails.length;
+
+        // Find the first position where tails[pos] >= num
+        while (left < right) {
+            const mid = Math.floor((left + right) / 2);
+
+            if (tails[mid] < num) {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+
+        tails[left] = num;
+    }
+
+    return tails.length;
+}
+
+console.log(
+    lengthOfLIS([10, 9, 2, 5, 3, 7, 101, 18])
+); // 4
+
+```
+
+Complexity:
+
+- Time: O(n log n).
+- Auxiliary space: O(n).
+
+We process `n` elements. Each binary search takes O(log n).
+
+Important
+
+The `tails` array does not necessarily contain the actual LIS. It helps us calculate its length.
+
+If an interviewer asks for the actual subsequence, we need to maintain predecessor indices and reconstruct it.
+
+## **Interview questions with answers**
+
+**Q1. What is a subsequence?**
+
+A sequence formed by deleting zero or more elements without changing the relative order of the remaining elements.
+
+**Q2. Why initialize every&#x20;**`dp[i]`**&#x20;to 1?**
+
+Every individual element forms an increasing subsequence of length 1.
+
+**Q3. Why return the maximum DP value instead of the last value?**
+
+The longest increasing subsequence might end at any position.
+
+**Q4. Why does the optimized approach replace larger values?**
+
+A smaller ending value gives us more opportunities to extend an increasing subsequence later.
+
+**Q5. Why use binary search?**
+
+The `tails` array remains sorted. Binary search finds the correct replacement position in O(log n).
+
+**Q6. What happens with duplicate values?**
+
+For a strictly increasing subsequence, duplicates do not extend its length. Using the first value greater than or equal to the current number handles this correctly.
+
+**Q7. What is the difference between the two approaches?**
+
+| Approach      | Time       | Auxiliary space |
+| ------------- | ---------- | --------------- |
+| DP            | O(n²)      | O(n)            |
+| Binary search | O(n log n) | O(n)            |
+
+## **Another important DP pattern**
+
+LIS teaches us a useful interview lesson:
+
+Sometimes you can optimize a DP solution by maintaining a smaller, useful representation of previous results.
+
+You don't always need to store the full DP table.
+
+# **Dynamic Programming, Part 8: Grid DP**
+
+Grid DP problems involve moving through a 2D matrix while following certain movement rules.
+
+We'll cover two important interview problems:
+
+1. Unique Paths. Count the number of ways to reach the destination.
+2. Minimum Path Sum. Find the path with the smallest total cost.
+
+## **Part 1: Unique Paths**
+
+### **Understand the problem**
+
+You are given a grid with `m` rows and `n` columns.
+
+You start at the top-left cell and need to reach the bottom-right cell.
+
+You can move only:
+
+- Right.
+- Down.
+
+Find the total number of unique paths.
+
+Example: 3 rows and 3 columns.
+
+## **S**
+
+## **→**
+
+## **→**
+
+## **↓**
+
+## **↘**
+
+## **↓**
+
+## **↓**
+
+## **→**
+
+## **D**
+
+S = Start, D = Destination. Arrows illustrate possible movement directions.
+
+There are 6 unique paths.
+
+Answer: 6
+
+### **Understand the DP relationship**
+
+To reach any cell, you must come from one of two directions:
+
+- The cell above.
+- The cell to the left.
+
+Therefore:
+
+dp[i][j] = dp[i-1][j] + dp[i][j-1]
+
+This means:
+
+Number of ways to reach the current cell = ways from above + ways from left.
+
+### **Base cases**
+
+You can reach every cell in the first row in only one way, by moving right.
+
+You can reach every cell in the first column in only one way, by moving down.
+
+```
+dp[0][j] = 1;
+dp[i][0] = 1;
+```
+
+### **Tabulation solution**
+
+```
+
+function uniquePaths(m, n) {
+    const dp = Array.from(
+        { length: m },
+        () => new Array(n).fill(1)
+    );
+
+    for (let i = 1; i < m; i++) {
+        for (let j = 1; j < n; j++) {
+            dp[i][j] =
+                dp[i - 1][j] + dp[i][j - 1];
+        }
+    }
+
+    return dp[m - 1][n - 1];
+}
+
+console.log(uniquePaths(3, 3)); // 6
+
+```
+
+### **Dry run**
+
+For a 3 × 3 grid:
+
+Initially:
+
+```
+1  1  1
+1  1  1
+1  1  1
+```
+
+Calculate the remaining cells.
+
+| Cell     | Calculation | Result |
+| -------- | ----------- | ------ |
+| dp[1][1] | 1 + 1       | 2      |
+| dp[1][2] | 1 + 2       | 3      |
+| dp[2][1] | 2 + 1       | 3      |
+| dp[2][2] | 3 + 3       | 6      |
+
+Final DP table:
+
+```
+1  1  1
+1  2  3
+1  3  6
+```
+
+Answer:
+
+```
+dp[2][2] = 6;
+```
+
+### **Complexity**
+
+- Time: O(m × n).
+- Auxiliary space: O(m × n).
+
+### **Space optimization**
+
+We only need the previous row and the current row.
+
+In fact, one array is enough.
+
+```
+
+function uniquePaths(m, n) {
+    const dp = new Array(n).fill(1);
+
+    for (let i = 1; i < m; i++) {
+        for (let j = 1; j < n; j++) {
+            dp[j] = dp[j] + dp[j - 1];
+        }
+    }
+
+    return dp[n - 1];
+}
+
+console.log(uniquePaths(3, 3)); // 6
+
+```
+
+Why does this work?
+
+- `dp[j]` still contains the value from above.
+- `dp[j - 1]` contains the updated value from the left.
+- Adding them gives the number of ways to reach the current cell.
+
+Complexity:
+
+- Time: O(m × n).
+- Auxiliary space: O(n).
+
+## **Part 2: Minimum Path Sum**
+
+### **Understand the problem**
+
+You are given a grid containing numbers.
+
+Start at the top-left cell and reach the bottom-right cell.
+
+You can move only right or down.
+
+Find the minimum possible sum of all values along the path, including the starting and ending cells.
+
+Example:
+
+```
+const grid = [
+    [1, 3, 1],
+    [1, 5, 1],
+    [4, 2, 1]
+];
+```
+
+Two possible paths:
+
+**Path A**
+
+## **1**
+
+## **3**
+
+## **1**
+
+## **5**
+
+## **1**
+
+## **2**
+
+## **1**
+
+Not a valid path because it would require moving up or left at some point.
+
+**Valid minimum path**
+
+## **1**
+
+## **1**
+
+## **4**
+
+## **2**
+
+## **1**
+
+# **9**
+
+1 + 1 + 4 + 2 + 1 = 9
+
+### **Understand the DP relationship**
+
+To reach a cell, you can come from:
+
+- Above.
+- Left.
+
+But unlike Unique Paths, we don't add both values.
+
+We choose the smaller previous path sum.
+
+dp[i][j] = grid[i][j] + min(dp[i-1][j],dp[i][j-1])
+
+This gives the minimum cost to reach the current cell.
+
+### **Base cases**
+
+Starting cell:
+
+```
+dp[0][0] = grid[0][0];
+```
+
+First row: You can only come from the left.
+
+```
+dp[0][j] = grid[0][j] + dp[0][j - 1];
+```
+
+First column: You can only come from above.
+
+```
+dp[i][0] = grid[i][0] + dp[i - 1][0];
+```
+
+### **Tabulation solution**
+
+```
+
+function minPathSum(grid) {
+    const m = grid.length;
+    const n = grid[0].length;
+
+    const dp = Array.from(
+        { length: m },
+        () => new Array(n).fill(0)
+    );
+
+    dp[0][0] = grid[0][0];
+
+    // First row
+    for (let j = 1; j < n; j++) {
+        dp[0][j] = grid[0][j] + dp[0][j - 1];
+    }
+
+    // First column
+    for (let i = 1; i < m; i++) {
+        dp[i][0] = grid[i][0] + dp[i - 1][0];
+    }
+
+    // Remaining cells
+    for (let i = 1; i < m; i++) {
+        for (let j = 1; j < n; j++) {
+            dp[i][j] = grid[i][j] +
+                Math.min(
+                    dp[i - 1][j],
+                    dp[i][j - 1]
+                );
+        }
+    }
+
+    return dp[m - 1][n - 1];
+}
+
+const grid = [
+    [1, 3, 1],
+    [1, 5, 1],
+    [4, 2, 1]
+];
+
+console.log(minPathSum(grid)); // 7
+
+```
+
+The correct minimum path is:
+
+```
+1 → 3 → 1 → 1 → 1
+```
+
+Total:
+
+1+3+1+1+1=7
+
+Correct answer: 7
+
+### **Dry run**
+
+Original grid:
+
+```
+1  3  1
+1  5  1
+4  2  1
+```
+
+DP table after calculations:
+
+```
+1  4  5
+2  7  6
+6  8  7
+```
+
+Explanation:
+
+- `dp[1][1] = 5 + min(4, 2) = 7`
+- `dp[1][2] = 1 + min(5, 7) = 6`
+- `dp[2][1] = 2 + min(7, 6) = 8`
+- `dp[2][2] = 1 + min(6, 8) = 7`
+
+Final answer:
+
+```
+dp[2][2] = 7;
+```
+
+### **Complexity**
+
+- Time: O(m × n).
+- Auxiliary space: O(m × n).
+
+### **Space optimization**
+
+We can solve it using one array.
+
+```
+
+function minPathSum(grid) {
+    const m = grid.length;
+    const n = grid[0].length;
+
+    const dp = new Array(n).fill(Infinity);
+
+    dp[0] = 0;
+
+    for (let i = 0; i < m; i++) {
+        for (let j = 0; j < n; j++) {
+            if (j === 0) {
+                dp[j] = dp[j] + grid[i][j];
+            } else {
+                dp[j] = grid[i][j] +
+                    Math.min(dp[j], dp[j - 1]);
+            }
+        }
+    }
+
+    return dp[n - 1];
+}
+
+console.log(minPathSum([
+    [1, 3, 1],
+    [1, 5, 1],
+    [4, 2, 1]
+])); // 7
+
+```
+
+Here:
+
+- `dp[j]` is the previous row's value from above.
+- `dp[j - 1]` is the current row's updated value from the left.
+
+Complexity:
+
+- Time: O(m × n).
+- Auxiliary space: O(n).
+
+## **Compare both problems**
+
+| Feature         | Unique Paths         | Minimum Path Sum            |
+| --------------- | -------------------- | --------------------------- |
+| Goal            | Count paths          | Minimize path cost          |
+| Transition      | Add                  | Add current cell to minimum |
+| Base case       | First row/column = 1 | Cumulative sums             |
+| Time            | O(m × n)             | O(m × n)                    |
+| Space optimized | O(n)                 | O(n)                        |
+
+## **Two more important grid DP problems**
+
+### **A. Unique Paths with Obstacles**
+
+Some grid cells contain obstacles. You cannot enter those cells.
+
+The transition is:
+
+dp[i][j] = dp[i-1][j] + dp[i][j-1] 
+
+But if the current cell is blocked:
+
+```
+dp[i][j] = 0;
+```
+
+For example:
+
+```
+const grid = [
+    [0, 0, 0],
+    [0, 1, 0],
+    [0, 0, 0]
+];
+```
+
+Here, `1` represents an obstacle.
+
+Answer: 2 paths.
+
+### **B. Triangle Minimum Path Sum**
+
+You are given a triangle of numbers.
+
+Start at the top and move to one of the two adjacent numbers in the next row.
+
+Find the minimum path sum.
+
+Example:
+
+```
+const triangle = [
+    [2],
+    [3, 4],
+    [6, 5, 7],
+    [4, 1, 8, 3]
+];
+```
+
+Minimum path:
+
+```
+2 → 3 → 5 → 1
+```
+
+Answer: 11.
+
+This is another common DP pattern.
+
+## **Interview questions with answers**
+
+**Q1. Why do we use a 2D DP array for grid problems?**
+
+Because the result for each cell depends on its position and previously calculated neighboring cells.
+
+**Q2. Why do Unique Paths and Minimum Path Sum have different transitions?**
+
+Unique Paths counts all possible ways, so we add both directions. Minimum Path Sum chooses the cheaper direction, so we take the minimum.
+
+**Q3. Why do we initialize the first row and first column separately?**
+
+Those cells have only one possible direction of entry.
+
+**Q4. Why does the one-array optimization work?**
+
+We update the array from left to right. The current position still holds the value from above, while the previous position holds the updated value from the left.
+
+**Q5. What is the time complexity for an m × n grid?**
+
+O(m × n), because we process every cell once.
+
+**Q6. What happens when a cell is blocked in Unique Paths with Obstacles?**
+
+Its DP value becomes zero because no valid path can pass through it.
+
+## **DP patterns covered so far**
+
+| Problem          | Main technique           |
+| ---------------- | ------------------------ |
+| Fibonacci        | Previous two states      |
+| Climbing Stairs  | Count choices            |
+| House Robber     | Take or skip             |
+| Coin Change      | Minimum or count         |
+| 0/1 Knapsack     | Capacity-based decisions |
+| LCS              | Compare two strings      |
+| LIS              | Increasing subsequence   |
+| Unique Paths     | Grid path counting       |
+| Minimum Path Sum | Grid optimization        |
+
+# **Dynamic Programming, Part 9: Edit Distance**
+
+We'll learn three important DP problems:
+
+1. Edit Distance.
+2. Subset Sum.
+3. Partition Equal Subset Sum.
+
+These problems appear frequently in coding interviews.
+
+## **Part 1: Edit Distance**
+
+### **Understand the problem**
+
+You are given two strings.
+
+Find the minimum number of operations required to convert the first string into the second.
+
+You are allowed three operations:
+
+- Insert a character.
+- Delete a character.
+- Replace a character.
+
+Example:
+
+```
+word1 = "horse";
+word2 = "ros";
+```
+
+One possible conversion:
+
+```
+horse
+  ↓ Replace h with r
+rorse
+  ↓ Delete first r
+orse
+  ↓ Delete e
+ors
+```
+
+This takes 3 operations, but there is a better conversion:
+
+```
+horse
+  ↓ Delete h
+orse
+  ↓ Replace r with s
+osse
+  ↓ Delete e
+oss
+```
+
+That also takes 3 operations. The minimum edit distance is 3.
+
+Answer: 3
+
+### **Understand the DP state**
+
+Define:
+
+```
+dp[i][j]
+```
+
+as the minimum operations required to convert:
+
+- The first `i` characters of `word1`.
+- Into the first `j` characters of `word2`.
+
+### **Three possible operations**
+
+Suppose the current characters are different.
+
+```
+word1 = "ca"
+word2 = "ba"
+```
+
+At the first character, `c` and `b` differ.
+
+We have three choices.
+
+**Choice 1: Insert**
+
+Insert the required character into `word1`.
+
+Cost:
+
+1+dp[i][j-1]
+
+**Choice 2: Delete**
+
+Delete the current character from `word1`.
+
+Cost:
+
+1+dp[i-1][j]
+
+**Choice 3: Replace**
+
+Replace the current character in `word1`.
+
+Cost:
+
+1 + dp[i-1][j-1] 
+
+Choose the minimum.
+
+dp[i][j] = 1 + min { dp[i][j-1]
+                   { dp[i-1][j]
+                   { dp[i-1][j-1]
+
+If the current characters match, no operation is needed:
+
+dp[i][j] = dp[i-1][j-1]
+
+### **Base cases**
+
+If the first string is empty, we must insert all characters of the second string.
+
+```
+dp[0][j] = j;
+```
+
+If the second string is empty, we must delete all characters of the first string.
+
+```
+dp[i][0] = i;
+```
+
+### **JavaScript solution**
+
+```
+
+function minDistance(word1, word2) {
+    const m = word1.length;
+    const n = word2.length;
+
+    const dp = Array.from(
+        { length: m + 1 },
+        () => new Array(n + 1).fill(0)
+    );
+
+    // Convert word1 prefix to an empty string
+    for (let i = 0; i <= m; i++) {
+        dp[i][0] = i;
+    }
+
+    // Convert empty string to word2 prefix
+    for (let j = 0; j <= n; j++) {
+        dp[0][j] = j;
+    }
+
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+
+            if (word1[i - 1] === word2[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1];
+            } else {
+                dp[i][j] = 1 + Math.min(
+                    dp[i][j - 1],     // Insert
+                    dp[i - 1][j],     // Delete
+                    dp[i - 1][j - 1]  // Replace
+                );
+            }
+        }
+    }
+
+    return dp[m][n];
+}
+
+console.log(minDistance("horse", "ros")); // 3
+
+```
+
+### **Complexity**
+
+Let `m` and `n` be the lengths of the strings.
+
+- Time: O(m × n).
+- Auxiliary space: O(m × n).
+
+We can optimize space to O(min(m,n)) using two rows because each cell depends only on the previous row and the current row's previous cell.
+
+### **Interview questions**
+
+**Q1. What are the three operations in Edit Distance?**
+
+Insert, delete, and replace.
+
+**Q2. Why do matching characters have no additional cost?**
+
+Because they already match. We reuse the result for the two shorter prefixes.
+
+**Q3. Why is the answer the minimum of three choices?**
+
+Because we want the fewest operations, and each operation represents a possible way to make progress.
+
+## **Part 2: Subset Sum**
+
+### **Understand the problem**
+
+You are given an array of positive integers and a target sum.
+
+Determine whether some subset of the array adds up to the target.
+
+Example:
+
+```
+const nums = [3, 4, 5, 2];
+const target = 9;
+```
+
+One valid subset is:
+
+```
+4 + 5 = 9
+```
+
+Answer: true
+
+Another example:
+
+```
+nums = [3, 4, 5, 2];
+target = 20;
+```
+
+No subset adds up to 20.
+
+Answer: `false`.
+
+### **Understand the decision**
+
+For every number, we have two choices:
+
+1. Include the number.
+2. Exclude the number.
+
+Suppose the current target is `t`, and the current number is `num`.
+
+If we exclude it, the remaining target stays `t`.
+
+If we include it, the remaining target becomes `t - num`.
+
+Therefore:
+
+dp[i][t] = dp[i-1][t] OR dp[i-1][t-num]
+
+The second choice is valid only if `num <= t`.
+
+Here, `OR` means at least one choice must produce a valid subset.
+
+### **Define the DP state**
+
+```
+dp[i][t]
+```
+
+means:
+
+Can we form sum `t` using the first `i` numbers?
+
+Base cases:
+
+- Sum zero is always possible by choosing an empty subset.
+- A positive sum is impossible using zero numbers.
+
+### **Tabulation solution**
+
+```
+
+function subsetSum(nums, target) {
+    const n = nums.length;
+
+    const dp = Array.from(
+        { length: n + 1 },
+        () => new Array(target + 1).fill(false)
+    );
+
+    // Sum zero is always possible
+    for (let i = 0; i <= n; i++) {
+        dp[i][0] = true;
+    }
+
+    for (let i = 1; i <= n; i++) {
+        for (let t = 1; t <= target; t++) {
+
+            // Exclude current number
+            dp[i][t] = dp[i - 1][t];
+
+            // Include current number if it fits
+            if (nums[i - 1] <= t) {
+                dp[i][t] =
+                    dp[i][t] ||
+                    dp[i - 1][t - nums[i - 1]];
+            }
+        }
+    }
+
+    return dp[n][target];
+}
+
+console.log(subsetSum([3, 4, 5, 2], 9));  // true
+console.log(subsetSum([3, 4, 5, 2], 20)); // false
+
+```
+
+### **Dry run**
+
+Input:
+
+```
+nums = [3, 4, 5];
+target = 9;
+```
+
+The DP table:
+
+| Numbers considered | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| ------------------ | - | - | - | - | - | - | - | - | - | - |
+| None               | T | F | F | F | F | F | F | F | F | F |
+| 3                  | T | F | F | T | F | F | F | F | F | F |
+| 3, 4               | T | F | F | T | T | F | F | T | F | F |
+| 3, 4, 5            | T | F | F | T | T | T | F | T | T | T |
+
+The final cell is true.
+
+Why?
+
+Because:
+
+```
+4 + 5 = 9
+```
+
+### **Complexity**
+
+Let `n` be the number of elements and `target` the target sum.
+
+- Time: O(n × target).
+- Auxiliary space: O(n × target).
+
+This is called pseudo-polynomial time because the complexity depends on the numeric target, not only on the number of input elements.
+
+### **Space optimization**
+
+We can use a one-dimensional DP array.
+
+Important rule: Iterate the target backwards.
+
+Why? Each number must be used at most once.
+
+```
+
+function subsetSum(nums, target) {
+    const dp = new Array(target + 1).fill(false);
+
+    dp[0] = true;
+
+    for (const num of nums) {
+        for (let t = target; t >= num; t--) {
+            dp[t] = dp[t] || dp[t - num];
+        }
+    }
+
+    return dp[target];
+}
+
+console.log(subsetSum([3, 4, 5, 2], 9)); // true
+
+```
+
+Complexity:
+
+- Time: O(n × target).
+- Auxiliary space: O(target).
+
+This version assumes positive integer values.
+
+### **Interview questions**
+
+**Q1. Why is&#x20;**`dp[i][0] = true`**?**
+
+Because we can always form sum zero by selecting no elements.
+
+**Q2. Why do we use OR?**
+
+Because either including or excluding the current number is enough to form the target.
+
+**Q3. Why iterate backwards in the optimized version?**
+
+To prevent the same number from being reused multiple times.
+
+**Q4. Can this solution handle negative numbers?**
+
+No. This standard DP implementation assumes positive integers. Negative numbers require a different state representation.
+
+## **Part 3: Partition Equal Subset Sum**
+
+### **Understand the problem**
+
+You are given an array of positive integers.
+
+Determine whether you can divide it into two subsets with equal sums.
+
+Example:
+
+```
+const nums = [1, 5, 11, 5];
+```
+
+Total sum:
+
+```
+1 + 5 + 11 + 5 = 22
+```
+
+Each subset must have:
+
+```
+22 / 2 = 11
+```
+
+Possible partition:
+
+```
+Subset 1: [11]
+Subset 2: [1, 5, 5]
+```
+
+Both have sum 11.
+
+Answer: true
+
+### **Find the connection to Subset Sum**
+
+Instead of directly finding two subsets, ask:
+
+Can we find one subset whose sum equals half of the total?
+
+If we find one, the remaining elements automatically form the other equal-sum subset.
+
+Therefore:
+
+target = totalSum/2 
+
+We can reuse our Subset Sum solution.
+
+### **Important condition**
+
+If the total sum is odd, equal partitioning is impossible.
+
+Example:
+
+```
+nums = [1, 2, 4]
+total = 7
+```
+
+We cannot divide 7 into two equal integer sums.
+
+Return `false`.
+
+### **JavaScript solution**
+
+```
+
+function canPartition(nums) {
+    const total = nums.reduce(
+        (sum, num) => sum + num,
+        0
+    );
+
+    if (total % 2 !== 0) {
+        return false;
+    }
+
+    const target = total / 2;
+
+    const dp = new Array(target + 1).fill(false);
+    dp[0] = true;
+
+    for (const num of nums) {
+        for (let t = target; t >= num; t--) {
+            dp[t] = dp[t] || dp[t - num];
+        }
+    }
+
+    return dp[target];
+}
+
+console.log(canPartition([1, 5, 11, 5])); // true
+console.log(canPartition([1, 2, 4]));     // false
+
+```
+
+### **Complexity**
+
+Let `n` be the number of elements and `S` the total sum.
+
+- Time: O(n × S).
+- Auxiliary space: O(S).
+
+More precisely, the DP uses O(S/2) space, which is O(S).
+
+### **Interview questions**
+
+**Q1. Why do we check whether the total sum is odd?**
+
+An odd total cannot be divided into two equal integer sums.
+
+**Q2. Why do we only search for half the total?**
+
+If one subset has half the total, the remaining elements must also have half.
+
+**Q3. Why can we reuse Subset Sum?**
+
+Partition Equal Subset Sum is a special case of Subset Sum where the target is half of the total.
+
+## **Compare the three problems**
+
+| Problem                    | Goal                          | Main DP technique       |
+| -------------------------- | ----------------------------- | ----------------------- |
+| Edit Distance              | Minimum string operations     | Insert, delete, replace |
+| Subset Sum                 | Find a subset with target sum | Include or exclude      |
+| Partition Equal Subset Sum | Split into equal sums         | Subset Sum with total/2 |
+
+## **Important DP patterns to remember**
+
+- If the problem asks for minimum operations, look for `Math.min()`.
+- If it asks whether a target sum is possible, look for Boolean DP.
+- If each item is selected once or not at all, think 0/1 DP.
+- If two strings are compared, consider a two-dimensional DP table.
+- If a problem asks for equal partitioning, calculate half the total and reduce it to Subset Sum.
+
+# **Dynamic Programming, Part 10: Advanced DP Problems**
+
+We’ll cover three important problems:
+
+1. Maximum Product Subarray
+2. Longest Palindromic Subsequence
+3. Matrix Chain Multiplication
+
+These introduce three useful DP techniques: tracking multiple states, interval DP, and optimizing decisions over ranges.
+
+## **Maximum Product Subarray**
+
+**Problem:** Given an integer array, find a contiguous subarray with the largest product. Return the product.
+
+Example:
+
+```
+const nums = [2, 3, -2, 4];
+```
+
+The maximum product is `6`, from `[2, 3]`.
+
+### **Why is this different from Maximum Subarray Sum?**
+
+For maximum sum, a negative number reduces the current sum.
+
+For maximum product, a negative number can turn a negative product into a large positive product.
+
+Example:
+
+```
+[-2, 3, -4]
+```
+
+The product of the entire array is:
+
+```
+(-2) × 3 × (-4) = 24
+```
+
+If we only track the maximum product, we might lose a useful negative product.
+
+We must track two values:
+
+- `maxProduct`: maximum product ending at the current position.
+- `minProduct`: minimum product ending at the current position.
+
+Why track the minimum?
+
+Because multiplying a very negative product by another negative number creates a large positive product.
+
+### **Approach**
+
+At every element, consider three possibilities:
+
+1. Start a new subarray with the current number.
+2. Extend the previous maximum product.
+3. Extend the previous minimum product.
+
+The recurrence is:
+
+max_i = max(nums[i], nums[i]* max_(i-1), nums[i] * min_(i-1))
+
+min_i = min(nums[i], nums[i] * max_(i-1), nums[i] * min_(i-1))
+
+### **JavaScript solution**
+
+```
+
+function maxProduct(nums) {
+    let maxProduct = nums[0];
+    let minProduct = nums[0];
+    let result = nums[0];
+
+    for (let i = 1; i < nums.length; i++) {
+        const current = nums[i];
+
+        const candidates = [
+            current,
+            current * maxProduct,
+            current * minProduct
+        ];
+
+        maxProduct = Math.max(...candidates);
+        minProduct = Math.min(...candidates);
+
+        result = Math.max(result, maxProduct);
+    }
+
+    return result;
+}
+
+console.log(maxProduct([2, 3, -2, 4])); // 6
+console.log(maxProduct([-2, 3, -4]));  // 24
+
+```
+
+### **Dry run**
+
+Input:
+
+```
+[-2, 3, -4]
+```
+
+| Current | Maximum product ending here | Minimum product ending here | Overall result |
+| ------- | --------------------------- | --------------------------- | -------------- |
+| -2      | -2                          | -2                          | -2             |
+| 3       | 3                           | -6                          | 3              |
+| -4      | 24                          | -12                         | 24             |
+
+At the final element:
+
+```
+-4 × -6 = 24
+```
+
+So the answer is `24`.
+
+### **Complexity**
+
+- Time: O(n), one traversal.
+- Auxiliary space: O(1), only a few variables.
+
+### **Interview questions and answers**
+
+**Q1. Why do we track both maximum and minimum products?**
+
+Because multiplying a negative minimum product by another negative number can produce the maximum product.
+
+**Q2. Is this a sliding-window problem?**
+
+No. A normal sliding window does not work reliably because negative numbers and zeros change the product unpredictably. We use dynamic programming with two running states.
+
+**Q3. What happens when the array contains zero?**
+
+Zero resets the product possibilities. The algorithm handles this by considering the current number alone as one of the candidates.
+
+## **Longest Palindromic Subsequence (LPS)**
+
+**Problem:** Find the length of the longest subsequence that reads the same forward and backward.
+
+Example:
+
+```
+const s = "bbbab";
+```
+
+One longest palindromic subsequence is:
+
+```
+bbbb
+```
+
+Answer: `4`.
+
+### **First, understand subsequence**
+
+A subsequence preserves character order but does not require adjacent characters.
+
+For example, in:
+
+```
+abcde
+```
+
+`ace` is a subsequence.
+
+`aec` is not, because the character order changes.
+
+A palindrome reads the same in both directions.
+
+Examples:
+
+```
+aba
+abba
+racecar
+```
+
+### **DP state**
+
+Let:
+
+```
+dp[i][j]
+```
+
+represent the length of the longest palindromic subsequence inside the substring from index `i` to index `j`.
+
+### **Recurrence**
+
+There are two cases.
+
+**Case 1: Both end characters match**
+
+If:
+
+```
+s[i] === s[j]
+```
+
+We include both characters.
+
+dp[i][j] = 2 + dp[i+1][j-1]
+
+**Case 2: End characters do not match**
+
+We have two choices:
+
+- Ignore the left character.
+- Ignore the right character.
+
+Take the better result.
+
+dp[i][j] = max(dp[i+1][j], dp[i][j-1])
+
+**Base case**
+
+A single character is always a palindrome.
+
+dp[i][i] = 1
+
+An empty substring has length zero.
+
+### **JavaScript solution**
+
+```
+
+function longestPalindromeSubseq(s) {
+    const n = s.length;
+
+    if (n === 0) return 0;
+
+    const dp = Array.from(
+        { length: n },
+        () => Array(n).fill(0)
+    );
+
+    // Every single character is a palindrome.
+    for (let i = 0; i < n; i++) {
+        dp[i][i] = 1;
+    }
+
+    // Process substrings by increasing length.
+    for (let len = 2; len <= n; len++) {
+        for (let i = 0; i <= n - len; i++) {
+            const j = i + len - 1;
+
+            if (s[i] === s[j]) {
+                dp[i][j] = 2 + (
+                    len === 2 ? 0 : dp[i + 1][j - 1]
+                );
+            } else {
+                dp[i][j] = Math.max(
+                    dp[i + 1][j],
+                    dp[i][j - 1]
+                );
+            }
+        }
+    }
+
+    return dp[0][n - 1];
+}
+
+console.log(longestPalindromeSubseq("bbbab")); // 4
+console.log(longestPalindromeSubseq("cbbd"));  // 2
+
+```
+
+### **Dry run**
+
+Input:
+
+```
+bbbab
+```
+
+The characters at the two ends match:
+
+```
+b b b a b
+↑       ↑
+```
+
+We include both outer `b` characters.
+
+Then we solve the smaller substring:
+
+```
+bbba
+```
+
+Its longest palindromic subsequence is `bbb`, length 3.
+
+Therefore:
+
+```
+2 + 3 = 5
+```
+
+Correction: the substring inside the outer characters is `bb a`, namely `"bba"`, whose longest palindromic subsequence is `"bb"` with length 2.
+
+So the correct result is:
+
+```
+2 + 2 = 4
+```
+
+### **Complexity**
+
+- Time: O(n²), we fill an n × n table.
+- Space: O(n²), for the DP table.
+
+### **Interview questions and answers**
+
+**Q1. What is the difference between longest palindromic substring and subsequence?**
+
+- Substring: characters must be adjacent.
+- Subsequence: characters must retain order, but gaps are allowed.
+
+**Q2. Why do we process increasing substring lengths?**
+
+Because `dp[i][j]` depends on smaller intervals such as `dp[i+1][j-1]`, `dp[i+1][j]`, and `dp[i][j-1]`.
+
+**Q3. What is the relationship between LPS and LCS?**
+
+LPS length can also be found by calculating the Longest Common Subsequence between the original string and its reverse.
+
+## **Matrix Chain Multiplication**
+
+This problem is about finding the most efficient order to multiply matrices.
+
+You are given multiple matrices. Matrix multiplication is associative, meaning you can change the grouping without changing the final result.
+
+However, different groupings require different numbers of multiplication operations.
+
+### **Example**
+
+Suppose we have three matrices:
+
+- A: 10 × 30
+- B: 30 × 5
+- C: 5 × 60
+
+We need to calculate:
+
+```
+A × B × C
+```
+
+There are two possible groupings.
+
+**Option 1: (A × B) × C**
+
+First multiply A and B:
+
+```
+10 × 30 × 5 = 1,500 operations
+```
+
+The result has dimensions 10 × 5.
+
+Then multiply that result by C:
+
+```
+10 × 5 × 60 = 3,000 operations
+```
+
+Total:
+
+```
+1,500 + 3,000 = 4,500
+```
+
+**Option 2: A × (B × C)**
+
+First multiply B and C:
+
+```
+30 × 5 × 60 = 9,000 operations
+```
+
+The result has dimensions 30 × 60.
+
+Then multiply A by that result:
+
+```
+10 × 30 × 60 = 18,000 operations
+```
+
+Total:
+
+```
+9,000 + 18,000 = 27,000
+```
+
+**Option 1 is better: 4,500 operations instead of 27,000.**
+
+### **DP state**
+
+Suppose the dimensions array is:
+
+```
+const p = [10, 30, 5, 60];
+```
+
+This represents:
+
+```
+A1 = 10 × 30
+A2 = 30 × 5
+A3 = 5 × 60
+```
+
+Define:
+
+```
+dp[i][j]
+```
+
+as the minimum multiplication cost needed to multiply matrices from `i` through `j`.
+
+### **Recurrence**
+
+Try every possible split position `k`.
+
+dp[i][j] =   min   (dp[i][k] + dp[k+1][j] + p[i-1]p[k]p[j])
+            i<=k<j 
+
+The three parts mean:
+
+1. Cost to multiply the left group.
+2. Cost to multiply the right group.
+3. Cost to multiply the two resulting matrices.
+
+**Base case**
+
+A single matrix requires no multiplication.
+
+dp[i][i] = 0
+
+### **JavaScript solution**
+
+```
+
+function matrixChainMultiplication(p) {
+    const n = p.length - 1;
+
+    const dp = Array.from(
+        { length: n + 1 },
+        () => Array(n + 1).fill(0)
+    );
+
+    // len is the number of matrices in the current range.
+    for (let len = 2; len <= n; len++) {
+        for (let i = 1; i <= n - len + 1; i++) {
+            const j = i + len - 1;
+
+            dp[i][j] = Infinity;
+
+            for (let k = i; k < j; k++) {
+                const cost =
+                    dp[i][k] +
+                    dp[k + 1][j] +
+                    p[i - 1] * p[k] * p[j];
+
+                dp[i][j] = Math.min(
+                    dp[i][j],
+                    cost
+                );
+            }
+        }
+    }
+
+    return dp[1][n];
+}
+
+console.log(
+    matrixChainMultiplication([10, 30, 5, 60])
+); // 4500
+
+```
+
+### **Dry run**
+
+For:
+
+```
+[10, 30, 5, 60]
+```
+
+There are three matrices.
+
+First, calculate costs for groups of two:
+
+```
+A1 × A2 = 10 × 30 × 5 = 1500
+
+A2 × A3 = 30 × 5 × 60 = 9000
+```
+
+Then calculate the group of three.
+
+Split after A1:
+
+```
+A1 × (A2 × A3)
+
+0 + 9000 + (10 × 30 × 60)
+= 27000
+```
+
+Split after A2:
+
+```
+(A1 × A2) × A3
+
+1500 + 0 + (10 × 5 × 60)
+= 4500
+```
+
+Choose the minimum:
+
+```
+min(27000, 4500) = 4500
+```
+
+### **Complexity**
+
+For n matrices:
+
+- Time: O(n³), because we consider ranges and split positions.
+- Space: O(n²), for the DP table.
+
+### **Interview questions and answers**
+
+**Q1. Why do we try every split position?**
+
+Each split creates a different multiplication order. We need to compare all possible groupings to find the minimum cost.
+
+**Q2. Why is this called interval DP?**
+
+Because each state represents a continuous range of matrices, from index `i` to index `j`.
+
+**Q3. Does the order of matrices change?**
+
+No. We only change the grouping. The original matrix order stays the same.
+
+## **Revision: Three DP patterns**
+
+| Problem                         | DP technique                     | Time  | Space |
+| ------------------------------- | -------------------------------- | ----- | ----- |
+| Maximum Product Subarray        | Track maximum and minimum states | O(n)  | O(1)  |
+| Longest Palindromic Subsequence | Interval DP                      | O(n²) | O(n²) |
+| Matrix Chain Multiplication     | Interval DP with split points    | O(n³) | O(n²) |
+
+## **What you should remember**
+
+- Maximum Product Subarray needs both maximum and minimum running products.
+- LPS compares the two ends of a substring.
+- Matrix Chain Multiplication tries every possible split.
+- Interval DP usually solves smaller ranges before larger ranges.
