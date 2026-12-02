@@ -56092,3 +56092,460 @@ No. Its complexity depends on the problem and the number of choices. Many common
 - Pruning: stop impossible branches early.
 - Optimized N-Queens: Sets for columns and diagonals.
 - Backtracking is commonly used for combinations, permutations, puzzles and constraint problems.
+
+## **Advanced Trie Problems**
+
+A Trie is useful when you need fast prefix-based searching. Now let's apply it to interview problems.
+
+We will cover:
+
+1. Word Search II
+2. Autocomplete
+3. Prefix-based search and counting
+
+### **Word Search II**
+
+Problem:
+
+You receive a character grid and a list of words. Find every word that appears in the grid.
+
+Rules:
+
+- You can move up, down, left, or right.
+- You cannot use the same cell twice in one word.
+- Each word must be formed from adjacent cells.
+
+Example:
+
+```
+const board = [
+  ["o", "a", "a", "n"],
+  ["e", "t", "a", "e"],
+  ["i", "h", "k", "r"],
+  ["i", "f", "l", "v"]
+];
+
+const words = ["oath", "pea", "eat", "rain"];
+```
+
+Expected result:
+
+```
+["oath", "eat"]
+```
+
+**Why use a Trie?**
+
+A brute-force approach searches the grid separately for every word. A Trie lets us search for many words together and stop as soon as a path is not a valid prefix.
+
+#### **Step 1: Build the Trie**
+
+Insert all words into one Trie.
+
+For the example, the Trie contains paths for `oath`, `pea`, `eat`, and `rain`.
+
+```
+(root)
+ ├── o
+ │    └── a
+ │         └── t
+ │              └── h*
+ ├── p
+ │    └── e
+ │         └── a*
+ ├── e
+ │    └── a
+ │         └── t*
+ └── r
+      └── a
+           └── i
+                └── n*
+```
+
+The `*` marks the end of a complete word.
+
+#### **Step 2: JavaScript solution**
+
+```
+class TrieNode {
+  constructor() {
+    this.children = new Map();
+    this.word = null;
+  }
+}
+
+class Trie {
+  constructor() {
+    this.root = new TrieNode();
+  }
+
+  insert(word) {
+    let current = this.root;
+
+    for (const char of word) {
+      if (!current.children.has(char)) {
+        current.children.set(char, new TrieNode());
+      }
+
+      current = current.children.get(char);
+    }
+
+    current.word = word;
+  }
+}
+
+function findWords(board, words) {
+  const trie = new Trie();
+
+  for (const word of words) {
+    trie.insert(word);
+  }
+
+  const rows = board.length;
+  const cols = board[0].length;
+  const result = [];
+
+  function dfs(row, col, node) {
+    const char = board[row][col];
+    const nextNode = node.children.get(char);
+
+    if (!nextNode) return;
+
+    // A complete word has been found.
+    if (nextNode.word !== null) {
+      result.push(nextNode.word);
+
+      // Prevent reporting the same word again.
+      nextNode.word = null;
+    }
+
+    // Mark this cell as visited.
+    board[row][col] = "#";
+
+    const directions = [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1]
+    ];
+
+    for (const [dr, dc] of directions) {
+      const newRow = row + dr;
+      const newCol = col + dc;
+
+      if (
+        newRow >= 0 &&
+        newRow < rows &&
+        newCol >= 0 &&
+        newCol < cols &&
+        board[newRow][newCol] !== "#"
+      ) {
+        dfs(newRow, newCol, nextNode);
+      }
+    }
+
+    // Restore the original character.
+    board[row][col] = char;
+
+    // Remove a Trie branch when no words remain below it.
+    if (
+      nextNode.word === null &&
+      nextNode.children.size === 0
+    ) {
+      node.children.delete(char);
+    }
+  }
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      dfs(row, col, trie.root);
+    }
+  }
+
+  return result;
+}
+
+console.log(findWords(board, words));
+// ["oath", "eat"]
+```
+
+#### **How the DFS works**
+
+Suppose the search starts at the cell containing `o`.
+
+1. The Trie has an `o` child, so we continue.
+2. We move to an adjacent `a`.
+3. The Trie has an `a` child, so we continue.
+4. We move to `t`, then `h`.
+5. The Trie marks `oath` as a complete word. We add it to the result.
+6. We restore the visited cells while returning from recursion.
+
+If a character has no matching Trie child, we stop exploring that path immediately.
+
+**Why mark the cell with&#x20;**`#`**?**
+
+It prevents the current search path from using the same cell twice. We restore the original character after exploring its neighbours.
+
+**Why delete empty Trie branches?**
+
+Once every word below a branch has been found, future searches do not need to explore that branch.
+
+#### **Complexity**
+
+Let:
+
+- `R` = number of rows.
+- `C` = number of columns.
+- `L` = maximum word length.
+- `W` = total number of characters across all words.
+
+| Operation    | Complexity                                                |
+| ------------ | --------------------------------------------------------- |
+| Build Trie   | O(W) expected                                             |
+| Grid search  | Exponential worst case, bounded by the possible DFS paths |
+| Trie storage | O(W)                                                      |
+
+A commonly used upper-bound estimate for grid exploration is \\(O(RC \cdot 4 \cdot 3^{L-1})\\), before accounting for Trie pruning. The Trie reduces unnecessary searches by rejecting invalid prefixes early.
+
+### **Autocomplete using a Trie**
+
+Problem:
+
+Build an autocomplete system.
+
+When a user enters a prefix, return all words that begin with it.
+
+Example:
+
+```
+const words = [
+  "apple",
+  "app",
+  "application",
+  "apply",
+  "banana"
+];
+```
+
+If the user enters:
+
+```
+"app"
+```
+
+Expected suggestions:
+
+```
+["app", "apple", "application", "apply"]
+```
+
+#### **JavaScript implementation**
+
+```
+class AutoCompleteTrieNode {
+  constructor() {
+    this.children = new Map();
+    this.isEnd = false;
+  }
+}
+
+class AutoCompleteTrie {
+  constructor() {
+    this.root = new AutoCompleteTrieNode();
+  }
+
+  insert(word) {
+    let current = this.root;
+
+    for (const char of word) {
+      if (!current.children.has(char)) {
+        current.children.set(
+          char,
+          new AutoCompleteTrieNode()
+        );
+      }
+
+      current = current.children.get(char);
+    }
+
+    current.isEnd = true;
+  }
+
+  searchPrefix(prefix) {
+    let current = this.root;
+
+    // First, locate the prefix.
+    for (const char of prefix) {
+      if (!current.children.has(char)) {
+        return [];
+      }
+
+      current = current.children.get(char);
+    }
+
+    const suggestions = [];
+
+    // Then collect all complete words below it.
+    function collect(node, path) {
+      if (node.isEnd) {
+        suggestions.push(path);
+      }
+
+      for (const [char, child] of node.children) {
+        collect(child, path + char);
+      }
+    }
+
+    collect(current, prefix);
+
+    return suggestions;
+  }
+}
+
+const autocomplete = new AutoCompleteTrie();
+
+for (const word of words) {
+  autocomplete.insert(word);
+}
+
+console.log(autocomplete.searchPrefix("app"));
+// ["app", "apple", "application", "apply"]
+```
+
+#### **How it works**
+
+- First, traverse the Trie using the entered prefix.
+- If the prefix does not exist, return an empty array.
+- If it exists, start DFS from the node representing the prefix.
+- Collect every complete word below that node.
+
+For a prefix of length `P` and `K` returned suggestions, the traversal takes time proportional to the Trie nodes visited plus the characters collected in the results.
+
+**Real-world applications:**
+
+- Search suggestions.
+- Product search.
+- Contact search.
+- Code editor autocomplete.
+- Search engines.
+
+### **Count words with a given prefix**
+
+Problem:
+
+Count how many inserted words begin with a particular prefix.
+
+Example:
+
+```
+const words = [
+  "apple",
+  "app",
+  "application",
+  "apply",
+  "banana"
+];
+```
+
+Expected results:
+
+```
+countPrefix("app"); // 4
+countPrefix("ap");  // 4
+countPrefix("ban"); // 1
+countPrefix("cat"); // 0
+```
+
+We can store a `prefixCount` at every Trie node.
+
+Each time we insert a word, increment the count of every node along its path.
+
+```
+class PrefixNode {
+  constructor() {
+    this.children = new Map();
+    this.prefixCount = 0;
+    this.isEnd = false;
+  }
+}
+
+class PrefixTrie {
+  constructor() {
+    this.root = new PrefixNode();
+  }
+
+  insert(word) {
+    let current = this.root;
+
+    for (const char of word) {
+      if (!current.children.has(char)) {
+        current.children.set(char, new PrefixNode());
+      }
+
+      current = current.children.get(char);
+      current.prefixCount++;
+    }
+
+    current.isEnd = true;
+  }
+
+  countPrefix(prefix) {
+    let current = this.root;
+
+    for (const char of prefix) {
+      if (!current.children.has(char)) {
+        return 0;
+      }
+
+      current = current.children.get(char);
+    }
+
+    return current.prefixCount;
+  }
+}
+
+const prefixTrie = new PrefixTrie();
+
+for (const word of words) {
+  prefixTrie.insert(word);
+}
+
+console.log(prefixTrie.countPrefix("app")); // 4
+console.log(prefixTrie.countPrefix("ban")); // 1
+console.log(prefixTrie.countPrefix("cat")); // 0
+```
+
+Time complexity:
+
+- Insert a word of length `L`: O(L) expected.
+- Count a prefix of length `P`: O(P) expected.
+- Trie space: O(W), where W is the total number of inserted characters.
+
+This implementation counts inserted words. If the same word is inserted twice, its prefix counts increase twice.
+
+### **Interview questions and answers**
+
+**Q1. Why is a Trie useful for Word Search II?**
+
+A Trie stores all target words together. During DFS, we stop immediately when a path is not a valid prefix. This avoids searching separately for every word.
+
+**Q2. Why do we mark visited cells during grid DFS?**
+
+To prevent using the same cell more than once in a single word. We restore the cell when backtracking.
+
+**Q3. What is the difference between&#x20;**`search()`**&#x20;and&#x20;**`startsWith()`**&#x20;in a Trie?**
+
+- `search("app")` checks whether `"app"` is a complete inserted word.
+- `startsWith("app")` checks whether any inserted word begins with `"app"`.
+
+**Q4. Why is a Trie useful for autocomplete?**
+
+It lets us reach a prefix directly, then explore only the words below that prefix instead of scanning the entire word list.
+
+**Q5. What is the time complexity of Trie insertion and prefix searching?**
+
+Both take O(L) expected time, where L is the length of the word or prefix.
+
+**Q6. Can a Trie store duplicate words?**
+
+The structure normally stores one terminal marker per word. If you need to track duplicate insertions, store a frequency at the terminal node.
