@@ -77472,3 +77472,6954 @@ Expected analysis uses probability. Amortized analysis studies the average cost 
 Q10. Does random pivot selection eliminate Quick Sort's worst case?
 
 No. It makes the worst case unlikely, but the worst-case complexity remains O(n²).
+
+
+# **Comprehensive DSA Assessment**
+
+# **Section 1: Complexity Analysis**
+
+## **Q1. Find the time complexity**
+
+What is the time complexity of this code?
+
+```
+function example(n) {
+  for (let i = 0; i < n; i++) {
+    console.log(i);
+  }
+
+  for (let j = 0; j < n; j++) {
+    console.log(j);
+  }
+}
+```
+
+**Answer: O(n)**
+
+Explanation:
+
+- First loop executes n times.
+- Second loop executes n times.
+- Total operations = n + n = 2n.
+
+We remove constant factors.
+
+O(2n)=O(n)
+
+Remember: Sequential loops add their complexities.
+
+## **Q2. Find the time complexity**
+
+```
+function example(n) {
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      console.log(i, j);
+    }
+  }
+}
+```
+
+**Answer: O(n²)**
+
+Explanation:
+
+- Outer loop executes n times.
+- Inner loop executes n times for every outer iteration.
+- Total operations = n × n.
+
+O(n * n)=O(n^2)
+
+## **Q3. Find the time complexity**
+
+```
+function example(n) {
+  for (let i = 1; i < n; i *= 2) {
+    console.log(i);
+  }
+}
+```
+
+**Answer: O(log n)**
+
+Explanation:
+
+The values of `i` are:
+
+```
+1
+2
+4
+8
+16
+32
+...
+```
+
+The value doubles every iteration.
+
+After k iterations:
+
+2^k ~= n
+
+Therefore:
+
+k= log_2 n
+
+Time complexity = O(log n).
+
+## **Q4. Find the time complexity**
+
+```
+function example(n) {
+  for (let i = 0; i < n; i++) {
+    for (let j = 1; j < n; j *= 2) {
+      console.log(i, j);
+    }
+  }
+}
+```
+
+**Answer: O(n log n)**
+
+Explanation:
+
+- Outer loop: O(n).
+- Inner loop: O(log n).
+
+Multiply them:
+
+O(n log n)
+
+## **Q5. Find the time complexity**
+
+```
+function example(n) {
+  if (n <= 1) return;
+
+  example(n / 2);
+  example(n / 2);
+}
+```
+
+**Answer: O(n)**
+
+Explanation:
+
+Each call creates two calls with half the input size.
+
+Recurrence:
+
+T(n)=2T(n/2)+O(1)
+
+Using the recursion tree:
+
+- Level 0: 1 call.
+- Level 1: 2 calls.
+- Level 2: 4 calls.
+- Level 3: 8 calls.
+
+The number of levels is log n.
+
+Total calls:
+
+1+2+4+...+n=O(n)
+
+Therefore, time complexity = O(n).
+
+Auxiliary recursion stack space = O(log n).
+
+## **Q6. Find the time and space complexity**
+
+```
+function example(n) {
+  const arr = [];
+
+  for (let i = 0; i < n; i++) {
+    arr.push(i);
+  }
+
+  return arr;
+}
+```
+
+**Answer:**
+
+- Time: O(n).
+- Auxiliary space: O(n).
+- Output space: O(n).
+- Total space including output: O(n).
+
+Explanation:
+
+The loop executes n times. The array stores n elements.
+
+Each push is amortized O(1).
+
+Therefore, total time is O(n).
+
+## **Q7. Explain the difference between O, Ω and Θ.**
+
+**Answer:**
+
+- Big O describes an asymptotic upper bound.
+- Big Omega describes an asymptotic lower bound.
+- Big Theta describes a tight asymptotic bound.
+
+For example:
+
+f(n)=5n^2+3n+10 
+
+Its tight bound is:
+
+Theta(n^2)
+
+It is also true that:
+
+O(n^3)
+
+But O(n³) is a looser upper bound.
+
+Important: O, Ω and Θ describe mathematical bounds. They do not automatically mean worst case, best case and average case.
+
+## **Q8. What is the difference between expected and amortized complexity?**
+
+**Answer:**
+
+Expected complexity uses probability.
+
+Example:
+
+- Randomized Quickselect has expected O(n) time.
+- Some executions can take O(n²).
+
+Amortized complexity studies the average cost across a sequence of operations.
+
+Example:
+
+- Dynamic array insertion has amortized O(1) time.
+- An occasional resize costs O(n), but many insertions average O(1) each.
+
+## **Q9. Find the complexity**
+
+```
+function example(n) {
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= i; j++) {
+      console.log(i, j);
+    }
+  }
+}
+```
+
+**Answer: O(n²)**
+
+Explanation:
+
+The inner loop runs:
+
+```
+1 + 2 + 3 + ... + n
+```
+
+Using the arithmetic sum formula:
+
+(n(n+1))/2
+
+After removing constants and lower-order terms:
+
+O(n^2)
+
+## **Q10. Find the complexity**
+
+```
+function example(n) {
+  for (let i = 0; i < n; i++) {
+    for (let j = 1; j < n; j *= 2) {
+      for (let k = 0; k < n; k++) {
+        console.log(i, j, k);
+      }
+    }
+  }
+}
+```
+
+**Answer: O(n² log n)**
+
+Explanation:
+
+- First loop: O(n).
+- Second loop: O(log n).
+- Third loop: O(n).
+
+Total:
+
+O(n * log n * n) 
+
+=O(n^2 log n)
+
+# **Section 2: Arrays and Strings**
+
+## **Q1. Find the second-largest distinct element**
+
+Given:
+
+```
+const arr = [10, 5, 20, 8, 20, 15];
+```
+
+Find the second-largest distinct element.
+
+**Answer: 15**
+
+Optimized solution:
+
+```
+
+function secondLargest(arr) {
+  let largest = -Infinity;
+  let second = -Infinity;
+
+  for (const num of arr) {
+    if (num > largest) {
+      second = largest;
+      largest = num;
+    } else if (
+      num > second &&
+      num < largest
+    ) {
+      second = num;
+    }
+  }
+
+  return second === -Infinity ? -1 : second;
+}
+
+console.log(secondLargest([10, 5, 20, 8, 20, 15]));
+// 15
+
+```
+
+Explanation:
+
+- Track the largest and second-largest distinct values.
+- When a new largest appears, move the previous largest into second place.
+- Ignore duplicates of the largest.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+Note: This version uses `-1` when no second-largest distinct element exists. In production code, returning `null` is often clearer.
+
+## **Q2. Move all zeros to the end**
+
+Given:
+
+```
+const arr = [0, 1, 0, 3, 12];
+```
+
+Expected output:
+
+```
+[1, 3, 12, 0, 0]
+```
+
+**Answer: Two Pointers**
+
+```
+
+function moveZeros(arr) {
+  let position = 0;
+
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] !== 0) {
+      [arr[position], arr[i]] =
+        [arr[i], arr[position]];
+
+      position++;
+    }
+  }
+
+  return arr;
+}
+
+console.log(moveZeros([0, 1, 0, 3, 12]));
+// [1, 3, 12, 0, 0]
+
+```
+
+Explanation:
+
+- `i` scans every element.
+- `position` tracks where the next non-zero element belongs.
+- Non-zero elements move forward.
+- Zeros remain at the end.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+- The original array is modified.
+
+## **Q3. Two Sum**
+
+Given:
+
+```
+const arr = [2, 7, 11, 15];
+const target = 9;
+```
+
+Return the indices of two numbers whose sum equals the target.
+
+Expected output:
+
+```
+[0, 1]
+```
+
+**Answer: Hash Map**
+
+```
+
+function twoSum(arr, target) {
+  const map = new Map();
+
+  for (let i = 0; i < arr.length; i++) {
+    const complement = target - arr[i];
+
+    if (map.has(complement)) {
+      return [map.get(complement), i];
+    }
+
+    map.set(arr[i], i);
+  }
+
+  return [];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));
+// [0, 1]
+
+```
+
+Explanation:
+
+For each number, calculate:
+
+complement  = target-current
+
+For the first number, 2:
+
+```
+Complement = 9 - 2 = 7
+```
+
+7 is not in the Map, so store 2.
+
+For the second number, 7:
+
+```
+Complement = 9 - 7 = 2
+```
+
+2 is already in the Map at index 0.
+
+Return `[0, 1]`.
+
+Complexity:
+
+- Expected time: O(n).
+- Auxiliary space: O(n).
+
+## **Q4. Maximum sum subarray**
+
+Given:
+
+```
+const arr = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
+```
+
+Find the maximum sum of a contiguous subarray.
+
+**Answer: 6**
+
+The subarray is:
+
+```
+[4, -1, 2, 1]
+```
+
+We use Kadane's Algorithm.
+
+```
+
+function maxSubarraySum(arr) {
+  let currentSum = arr[0];
+  let maxSum = arr[0];
+
+  for (let i = 1; i < arr.length; i++) {
+    currentSum = Math.max(
+      arr[i],
+      currentSum + arr[i]
+    );
+
+    maxSum = Math.max(maxSum, currentSum);
+  }
+
+  return maxSum;
+}
+
+console.log(
+  maxSubarraySum([-2, 1, -3, 4, -1, 2, 1, -5, 4])
+);
+// 6
+
+```
+
+Explanation:
+
+At every position, decide:
+
+- Start a new subarray at the current element.
+- Extend the previous subarray.
+
+Mathematically:
+
+currentSum = max(arr[i],currentSum+arr[i])
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+This implementation handles all-negative arrays too.
+
+## **Q5. Longest substring without repeating characters**
+
+Given:
+
+```
+const s = "abcabcbb";
+```
+
+Find the length of the longest substring containing no repeated characters.
+
+**Answer: 3**
+
+One valid substring is `"abc"`.
+
+Use Sliding Window with a Map.
+
+```
+
+function longestUniqueSubstring(s) {
+  const lastSeen = new Map();
+
+  let left = 0;
+  let maxLength = 0;
+
+  for (let right = 0; right < s.length; right++) {
+    const ch = s[right];
+
+    if (
+      lastSeen.has(ch) &&
+      lastSeen.get(ch) >= left
+    ) {
+      left = lastSeen.get(ch) + 1;
+    }
+
+    lastSeen.set(ch, right);
+
+    maxLength = Math.max(
+      maxLength,
+      right - left + 1
+    );
+  }
+
+  return maxLength;
+}
+
+console.log(longestUniqueSubstring("abcabcbb"));
+// 3
+
+```
+
+Explanation:
+
+- `left` marks the beginning of the current window.
+- `right` expands the window.
+- `lastSeen` stores each character's latest index.
+- When a duplicate appears inside the current window, move `left` past its previous occurrence.
+
+Complexity:
+
+- Expected time: O(n).
+- Auxiliary space: O(d), where d is the number of distinct characters.
+
+## **Q6. Subarray Sum Equals K**
+
+Given:
+
+```
+const arr = [1, 2, 3];
+const k = 3;
+```
+
+Count the number of contiguous subarrays whose sum equals 3.
+
+**Answer: 2**
+
+The subarrays are:
+
+```
+[1, 2]
+[3]
+```
+
+Use Prefix Sum + Hash Map.
+
+```
+
+function subarraySum(arr, k) {
+  const map = new Map();
+
+  map.set(0, 1);
+
+  let prefixSum = 0;
+  let count = 0;
+
+  for (const num of arr) {
+    prefixSum += num;
+
+    const required = prefixSum - k;
+
+    if (map.has(required)) {
+      count += map.get(required);
+    }
+
+    map.set(
+      prefixSum,
+      (map.get(prefixSum) || 0) + 1
+    );
+  }
+
+  return count;
+}
+
+console.log(subarraySum([1, 2, 3], 3));
+// 2
+
+```
+
+Explanation:
+
+If the current prefix sum is `prefixSum`, we need an earlier prefix sum equal to:
+
+prefixSum-k
+
+The Map stores how many times each prefix sum has appeared.
+
+We initialize `map.set(0, 1)` to handle subarrays starting at index 0.
+
+This algorithm works with negative numbers too.
+
+Complexity:
+
+- Expected time: O(n).
+- Auxiliary space: O(n).
+
+## **Q7. Find the missing number**
+
+An array contains distinct numbers from 0 to n, with one number missing.
+
+Given:
+
+```
+const arr = [3, 0, 1];
+```
+
+**Answer: 2**
+
+Use the sum formula.
+
+ExpectedSum=(n(n+1))/2
+
+```
+
+function missingNumber(arr) {
+  const n = arr.length;
+
+  const expected = n * (n + 1) / 2;
+
+  const actual = arr.reduce(
+    (sum, num) => sum + num,
+    0
+  );
+
+  return expected - actual;
+}
+
+console.log(missingNumber([3, 0, 1]));
+// 2
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1), excluding the input.
+
+Another solution uses XOR, avoiding arithmetic overflow in languages with fixed-width integer types.
+
+## **Q8. Find the first occurrence using Binary Search**
+
+Given a sorted array:
+
+```
+const arr = [1, 2, 2, 2, 3, 4];
+const target = 2;
+```
+
+Find the first index containing 2.
+
+**Answer: Index 1**
+
+```
+
+function firstOccurrence(arr, target) {
+  let left = 0;
+  let right = arr.length - 1;
+  let answer = -1;
+
+  while (left <= right) {
+    const mid = Math.floor(
+      left + (right - left) / 2
+    );
+
+    if (arr[mid] === target) {
+      answer = mid;
+      right = mid - 1;
+    } else if (arr[mid] < target) {
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+  }
+
+  return answer;
+}
+
+console.log(
+  firstOccurrence([1, 2, 2, 2, 3, 4], 2)
+);
+// 1
+
+```
+
+Explanation:
+
+When we find the target, we save its index and continue searching left.
+
+Complexity:
+
+- Time: O(log n).
+- Auxiliary space: O(1).
+
+## **Q9. Find the minimum in a rotated sorted array**
+
+Given:
+
+```
+const arr = [4, 5, 6, 7, 0, 1, 2];
+```
+
+**Answer: 0**
+
+Use modified Binary Search.
+
+```
+
+function findMin(arr) {
+  let left = 0;
+  let right = arr.length - 1;
+
+  while (left < right) {
+    const mid = Math.floor(
+      left + (right - left) / 2
+    );
+
+    if (arr[mid] > arr[right]) {
+      left = mid + 1;
+    } else {
+      right = mid;
+    }
+  }
+
+  return arr[left];
+}
+
+console.log(findMin([4, 5, 6, 7, 0, 1, 2]));
+// 0
+
+```
+
+Explanation:
+
+- If `arr[mid] > arr[right]`, the minimum is to the right of `mid`.
+- Otherwise, the minimum is at `mid` or to its left.
+
+Complexity:
+
+- Time: O(log n) with distinct values.
+- Auxiliary space: O(1).
+
+With duplicates, the worst case can degrade to O(n).
+
+## **Q10. Find all missing numbers using Cyclic Sort**
+
+Given an array of length n containing numbers from 1 to n. Some values are repeated, and some are missing.
+
+```
+const arr = [4, 3, 2, 7, 8, 2, 3, 1];
+```
+
+**Answer: [5, 6]**
+
+```
+
+function findDisappearedNumbers(arr) {
+  let i = 0;
+
+  while (i < arr.length) {
+    const correctIndex = arr[i] - 1;
+
+    if (
+      arr[i] >= 1 &&
+      arr[i] <= arr.length &&
+      arr[i] !== arr[correctIndex]
+    ) {
+      [arr[i], arr[correctIndex]] =
+        [arr[correctIndex], arr[i]];
+    } else {
+      i++;
+    }
+  }
+
+  const missing = [];
+
+  for (let j = 0; j < arr.length; j++) {
+    if (arr[j] !== j + 1) {
+      missing.push(j + 1);
+    }
+  }
+
+  return missing;
+}
+
+console.log(
+  findDisappearedNumbers([4, 3, 2, 7, 8, 2, 3, 1])
+);
+// [5, 6]
+
+```
+
+Explanation:
+
+Each number belongs at index `number - 1`.
+
+After placing values in their correct positions, any index whose value does not match `index + 1` represents a missing number.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1), excluding the output array.
+- The input array is modified.
+
+## **Q11. Longest Common Prefix**
+
+Given:
+
+```
+const words = ["flower", "flow", "flight"];
+```
+
+Find the longest prefix shared by every string.
+
+**Answer: "fl"**
+
+```
+
+function longestCommonPrefix(strs) {
+  if (strs.length === 0) return "";
+
+  let prefix = strs[0];
+
+  for (let i = 1; i < strs.length; i++) {
+    while (!strs[i].startsWith(prefix)) {
+      prefix = prefix.slice(0, -1);
+
+      if (prefix === "") return "";
+    }
+  }
+
+  return prefix;
+}
+
+console.log(
+  longestCommonPrefix(["flower", "flow", "flight"])
+);
+// "fl"
+
+```
+
+Explanation:
+
+Start with the first string as the candidate prefix.
+
+Shorten it until every string starts with that prefix.
+
+Complexity:
+
+- Time: O(S), where S is the total number of characters in all strings in the worst case.
+- Auxiliary space: Depends on string slicing and implementation. The prefix itself can require O(L) space, where L is its length.
+
+## **Q12. Minimum Window Substring**
+
+Given:
+
+```
+const s = "ADOBECODEBANC";
+const t = "ABC";
+```
+
+Find the smallest substring of `s` containing all characters of `t`, including their required frequencies.
+
+**Answer: "BANC"**
+
+Use Sliding Window with character frequencies.
+
+```
+
+function minWindow(s, t) {
+  if (t.length > s.length) return "";
+
+  const need = new Map();
+
+  for (const ch of t) {
+    need.set(ch, (need.get(ch) || 0) + 1);
+  }
+
+  let left = 0;
+  let missing = t.length;
+
+  let start = 0;
+  let minLength = Infinity;
+
+  for (let right = 0; right < s.length; right++) {
+    const ch = s[right];
+
+    if (need.has(ch)) {
+      if (need.get(ch) > 0) {
+        missing--;
+      }
+
+      need.set(ch, need.get(ch) - 1);
+    }
+
+    while (missing === 0) {
+      const length = right - left + 1;
+
+      if (length < minLength) {
+        minLength = length;
+        start = left;
+      }
+
+      const leftChar = s[left];
+
+      if (need.has(leftChar)) {
+        need.set(
+          leftChar,
+          need.get(leftChar) + 1
+        );
+
+        if (need.get(leftChar) > 0) {
+          missing++;
+        }
+      }
+
+      left++;
+    }
+  }
+
+  return minLength === Infinity
+    ? ""
+    : s.slice(start, start + minLength);
+}
+
+console.log(minWindow("ADOBECODEBANC", "ABC"));
+// "BANC"
+
+```
+
+Explanation:
+
+- `need` stores required character frequencies.
+- `missing` counts how many required characters are still missing, including duplicates.
+- Expand the right boundary until the window is valid.
+- Shrink the left boundary while the window remains valid.
+- Track the smallest valid window.
+
+Complexity:
+
+- Time: O(n + m), expected with Map operations.
+- Auxiliary space: O(d), where d is the number of distinct characters in `t`.
+
+## **Section 2: Important concepts to remember**
+
+| Problem                  | Best-fit pattern               |
+| ------------------------ | ------------------------------ |
+| Two Sum                  | Hash Map                       |
+| Move Zeros               | Two Pointers                   |
+| Maximum Subarray         | Kadane's Algorithm             |
+| Longest Unique Substring | Sliding Window                 |
+| Subarray Sum Equals K    | Prefix Sum + Map               |
+| First Occurrence         | Binary Search                  |
+| Rotated Array Minimum    | Modified Binary Search         |
+| Missing Numbers          | Cyclic Sort                    |
+| Minimum Window Substring | Frequency Map + Sliding Window |
+
+## **Section 3: Linked Lists, Stacks and Queues**
+
+### **1. Reverse a singly linked list**
+
+**Question:** Reverse a linked list without creating a new list.
+
+Example:
+
+`10 → 20 → 30 → 40 → null`
+
+Output:
+
+`40 → 30 → 20 → 10 → null`
+
+**Answer:**
+
+```
+function reverseList(head) {
+    let previous = null;
+    let current = head;
+
+    while (current !== null) {
+        let nextNode = current.next;
+
+        current.next = previous;
+        previous = current;
+        current = nextNode;
+    }
+
+    return previous;
+}
+```
+
+**How it works:**
+
+For each node, save its next node before changing its link.
+
+| Step    | Previous | Current | Next |
+| ------- | -------- | ------- | ---- |
+| Initial | null     | 10      | 20   |
+| 1       | 10       | 20      | 30   |
+| 2       | 20       | 30      | 40   |
+| 3       | 30       | 40      | null |
+| 4       | 40       | null    | null |
+
+The final `previous` points to the new head.
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **2. Detect a cycle in a linked list**
+
+**Question:** Determine whether a linked list contains a cycle.
+
+Example:
+
+`1 → 2 → 3 → 4 → 5`
+
+Suppose node 5 points back to node 2.
+
+**Answer: Floyd's Cycle Detection**
+
+```
+function hasCycle(head) {
+    let slow = head;
+    let fast = head;
+
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+
+        if (slow === fast) {
+            return true;
+        }
+    }
+
+    return false;
+}
+```
+
+**Explanation:**
+
+- Slow moves one node at a time.
+- Fast moves two nodes at a time.
+- If a cycle exists, fast eventually meets slow.
+- If fast reaches `null`, no cycle exists.
+
+Compare node references using `===`, not node values.
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **3. Merge two sorted linked lists**
+
+**Question:** Merge two sorted linked lists into one sorted list.
+
+Input:
+
+```
+List 1: 1 → 3 → 5
+List 2: 2 → 4 → 6
+```
+
+Output:
+
+```
+1 → 2 → 3 → 4 → 5 → 6
+```
+
+**Answer:**
+
+```
+function mergeTwoLists(list1, list2) {
+    let dummy = new ListNode(-1);
+    let current = dummy;
+
+    while (list1 !== null && list2 !== null) {
+        if (list1.val <= list2.val) {
+            current.next = list1;
+            list1 = list1.next;
+        } else {
+            current.next = list2;
+            list2 = list2.next;
+        }
+
+        current = current.next;
+    }
+
+    current.next = list1 !== null ? list1 : list2;
+
+    return dummy.next;
+}
+```
+
+Assume `ListNode` has `val` and `next` properties.
+
+**Explanation:**
+
+- Compare the current nodes of both lists.
+- Attach the smaller node to the result.
+- Move forward in the list from which the node came.
+- Attach the remaining nodes when one list ends.
+
+The dummy node simplifies handling the result's first node.
+
+- Time: O(n + m)
+- Auxiliary space: O(1), excluding the reused input nodes.
+
+### **4. Remove the Nth node from the end**
+
+**Question:** Remove the second node from the end.
+
+Input:
+
+`1 → 2 → 3 → 4 → 5`
+
+Output:
+
+`1 → 2 → 3 → 5`
+
+**Answer: Two pointers**
+
+```
+function removeNthFromEnd(head, n) {
+    let dummy = new ListNode(0);
+    dummy.next = head;
+
+    let slow = dummy;
+    let fast = dummy;
+
+    for (let i = 0; i < n; i++) {
+        fast = fast.next;
+    }
+
+    while (fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next;
+    }
+
+    slow.next = slow.next.next;
+
+    return dummy.next;
+}
+```
+
+**Explanation:**
+
+Move `fast` forward by `n` nodes first.
+
+Then move both pointers together until `fast` reaches the last node.
+
+At this point, `slow.next` is the node to remove.
+
+The dummy node handles removing the original head.
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **5. Check whether parentheses are valid**
+
+**Question:** Determine whether brackets are correctly balanced.
+
+Examples:
+
+```
+"{[()]}"  → true
+"([)]"    → false
+"((()))"  → true
+"((("     → false
+```
+
+**Answer:**
+
+```
+function isValid(s) {
+    let stack = [];
+
+    let pairs = {
+        ")": "(",
+        "}": "{",
+        "]": "["
+    };
+
+    for (let char of s) {
+        if (char === "(" || char === "{" || char === "[") {
+            stack.push(char);
+        } else {
+            if (stack.length === 0) {
+                return false;
+            }
+
+            let top = stack.pop();
+
+            if (top !== pairs[char]) {
+                return false;
+            }
+        }
+    }
+
+    return stack.length === 0;
+}
+```
+
+**Explanation:**
+
+- Push every opening bracket.
+- For a closing bracket, check the most recent opening bracket.
+- If the types do not match, return false.
+- At the end, the stack must be empty.
+
+Why use a stack? The most recently opened bracket must close first. This follows LIFO.
+
+- Time: O(n)
+- Auxiliary space: O(n)
+
+### **6. Find the Next Greater Element**
+
+**Question:** For each array element, find the first greater element to its right.
+
+Input:
+
+`[4, 5, 2, 10, 8]`
+
+Output:
+
+`[5, 10, 10, -1, -1]`
+
+**Answer: Monotonic Stack**
+
+```
+function nextGreaterElement(arr) {
+    let result = new Array(arr.length).fill(-1);
+    let stack = [];
+
+    for (let i = arr.length - 1; i >= 0; i--) {
+        while (
+            stack.length > 0 &&
+            stack[stack.length - 1] <= arr[i]
+        ) {
+            stack.pop();
+        }
+
+        if (stack.length > 0) {
+            result[i] = stack[stack.length - 1];
+        }
+
+        stack.push(arr[i]);
+    }
+
+    return result;
+}
+
+console.log(nextGreaterElement([4, 5, 2, 10, 8]));
+```
+
+**Explanation:**
+
+Traverse from right to left.
+
+For each element:
+
+1. Remove stack elements smaller than or equal to the current element.
+2. The remaining stack top is the next greater element.
+3. If the stack is empty, the answer stays `-1`.
+4. Push the current element.
+
+Each element enters and leaves the stack at most once.
+
+- Time: O(n)
+- Auxiliary space: O(n)
+
+### **7. Design a Min Stack**
+
+**Question:** Design a stack supporting:
+
+- `push(value)`
+- `pop()`
+- `top()`
+- `getMin()`
+
+Every operation must run in O(1) time.
+
+**Answer: Use two stacks**
+
+```
+class MinStack {
+    constructor() {
+        this.stack = [];
+        this.minStack = [];
+    }
+
+    push(value) {
+        this.stack.push(value);
+
+        if (
+            this.minStack.length === 0 ||
+            value <= this.getMin()
+        ) {
+            this.minStack.push(value);
+        }
+    }
+
+    pop() {
+        if (this.stack.length === 0) return;
+
+        let removed = this.stack.pop();
+
+        if (removed === this.getMin()) {
+            this.minStack.pop();
+        }
+    }
+
+    top() {
+        return this.stack[this.stack.length - 1];
+    }
+
+    getMin() {
+        return this.minStack[this.minStack.length - 1];
+    }
+}
+```
+
+**Explanation:**
+
+The main stack stores all values.
+
+The minimum stack stores the minimum value at each relevant point.
+
+Example:
+
+| Operation | Main stack | Minimum stack |
+| --------- | ---------- | ------------- |
+| push(5)   | 5          | 5             |
+| push(3)   | 5, 3       | 5, 3          |
+| push(7)   | 5, 3, 7    | 5, 3          |
+| push(2)   | 5, 3, 7, 2 | 5, 3, 2       |
+| pop()     | 5, 3, 7    | 5, 3          |
+
+The `<=` comparison preserves duplicate minimum values correctly.
+
+- Push: O(1)
+- Pop: O(1)
+- Top: O(1)
+- Get minimum: O(1)
+- Space: O(n)
+
+### **8. Implement a circular queue**
+
+**Question:** Implement a fixed-size circular queue supporting enqueue, dequeue and front operations.
+
+**Answer:**
+
+```
+class CircularQueue {
+    constructor(k) {
+        this.capacity = k;
+        this.queue = new Array(k);
+        this.frontIndex = 0;
+        this.size = 0;
+    }
+
+    enqueue(value) {
+        if (this.size === this.capacity) {
+            return false;
+        }
+
+        let rear = (
+            this.frontIndex + this.size
+        ) % this.capacity;
+
+        this.queue[rear] = value;
+        this.size++;
+
+        return true;
+    }
+
+    dequeue() {
+        if (this.size === 0) {
+            return false;
+        }
+
+        this.frontIndex = (
+            this.frontIndex + 1
+        ) % this.capacity;
+
+        this.size--;
+
+        return true;
+    }
+
+    front() {
+        if (this.size === 0) return -1;
+
+        return this.queue[this.frontIndex];
+    }
+
+    isEmpty() {
+        return this.size === 0;
+    }
+
+    isFull() {
+        return this.size === this.capacity;
+    }
+}
+```
+
+**Explanation:**
+
+A circular queue reuses freed positions.
+
+The modulo operator wraps an index back to zero when it reaches the array's end.
+
+For example, with capacity 5:
+
+`(4 + 1) % 5 = 0`
+
+The `size` variable distinguishes an empty queue from a full queue.
+
+- Enqueue: O(1)
+- Dequeue: O(1)
+- Front: O(1)
+- Space: O(k)
+
+### **9. Find the shortest path in an unweighted graph**
+
+**Question:** Find the minimum number of edges from node 0 to node 5.
+
+Graph:
+
+```
+0 ─ 1 ─ 3 ─ 5
+ \  |
+  \ 2 ─ 4 ─ 5
+```
+
+**Answer: BFS**
+
+```
+function shortestPath(graph, start, target) {
+    let queue = [start];
+    let front = 0;
+
+    let distance = new Array(graph.length).fill(-1);
+    distance[start] = 0;
+
+    while (front < queue.length) {
+        let node = queue[front++];
+
+        if (node === target) {
+            return distance[node];
+        }
+
+        for (let neighbor of graph[node]) {
+            if (distance[neighbor] === -1) {
+                distance[neighbor] = distance[node] + 1;
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    return -1;
+}
+
+let graph = [
+    [1, 2],
+    [0, 3],
+    [0, 4],
+    [1, 5],
+    [2, 5],
+    [3, 4]
+];
+
+console.log(shortestPath(graph, 0, 5));
+```
+
+Output:
+
+```
+3
+```
+
+**Explanation:**
+
+BFS explores nodes level by level.
+
+- Level 0: node 0
+- Level 1: nodes 1 and 2
+- Level 2: nodes 3 and 4
+- Level 3: node 5
+
+The first time BFS reaches the target, it has found a shortest path in an unweighted graph.
+
+- Time: O(V + E)
+- Space: O(V)
+
+Here, V is the number of vertices and E is the number of edges.
+
+### **10. Find the maximum in every sliding window**
+
+**Question:** Given an array and window size `k`, return the maximum in each window.
+
+Input:
+
+```
+arr = [1, 3, -1, -3, 5, 3, 6, 7];
+k = 3;
+```
+
+Output:
+
+```
+[3, 3, 5, 5, 6, 7]
+```
+
+**Answer: Monotonic Deque**
+
+```
+function maxSlidingWindow(arr, k) {
+    let deque = [];
+    let front = 0;
+    let result = [];
+
+    for (let i = 0; i < arr.length; i++) {
+
+        // Remove indices outside the window
+        while (
+            front < deque.length &&
+            deque[front] <= i - k
+        ) {
+            front++;
+        }
+
+        // Remove smaller elements from the back
+        while (
+            deque.length > front &&
+            arr[deque[deque.length - 1]] <= arr[i]
+        ) {
+            deque.pop();
+        }
+
+        deque.push(i);
+
+        // Record maximum once the first window is complete
+        if (i >= k - 1) {
+            result.push(arr[deque[front]]);
+        }
+    }
+
+    return result;
+}
+
+console.log(
+    maxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3)
+);
+```
+
+**Explanation:**
+
+The deque stores indices, not values.
+
+- Remove indices outside the current window.
+- Remove smaller values from the back.
+- The front always points to the largest value in the current window.
+
+Each index enters and leaves the deque at most once.
+
+- Time: O(n)
+- Auxiliary space: O(k)
+
+## **Section 4: Hashing, Maps, Sets and Heaps**
+
+### **1. Find the first non-repeating character**
+
+**Question:** Return the first character that appears exactly once.
+
+Input:
+
+```
+"swiss"
+```
+
+Output:
+
+```
+"w"
+```
+
+**Answer:**
+
+```
+function firstUniqueChar(s) {
+    let frequency = new Map();
+
+    for (let char of s) {
+        frequency.set(
+            char,
+            (frequency.get(char) || 0) + 1
+        );
+    }
+
+    for (let char of s) {
+        if (frequency.get(char) === 1) {
+            return char;
+        }
+    }
+
+    return null;
+}
+
+console.log(firstUniqueChar("swiss"));
+```
+
+**Explanation:**
+
+First pass counts every character.
+
+Second pass checks characters in their original order. The first character with frequency 1 is the answer.
+
+- Time: O(n) expected
+- Auxiliary space: O(d), where d is the number of distinct characters.
+
+### **2. Find two numbers with a given sum**
+
+**Question:** Return the indices of two numbers whose sum equals the target.
+
+Input:
+
+```
+arr = [2, 7, 11, 15];
+target = 9;
+```
+
+Output:
+
+```
+[0, 1]
+```
+
+**Answer:**
+
+```
+function twoSum(arr, target) {
+    let map = new Map();
+
+    for (let i = 0; i < arr.length; i++) {
+        let needed = target - arr[i];
+
+        if (map.has(needed)) {
+            return [map.get(needed), i];
+        }
+
+        map.set(arr[i], i);
+    }
+
+    return [];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));
+```
+
+**Explanation:**
+
+For each number, calculate the complement.
+
+For example:
+
+- Current number: 7
+- Target: 9
+- Required number: 9 - 7 = 2
+- Map already contains 2 at index 0.
+- Return `[0, 1]`.
+
+Check before inserting the current number. This prevents using the same array element twice.
+
+- Time: O(n) expected
+- Auxiliary space: O(n)
+
+### **3. Group anagrams**
+
+**Question:** Group words containing the same characters.
+
+Input:
+
+```
+["eat", "tea", "tan", "ate", "nat", "bat"]
+```
+
+Output:
+
+```
+[
+    ["eat", "tea", "ate"],
+    ["tan", "nat"],
+    ["bat"]
+]
+```
+
+**Answer:**
+
+```
+function groupAnagrams(words) {
+    let map = new Map();
+
+    for (let word of words) {
+        let key = word
+            .split("")
+            .sort()
+            .join("");
+
+        if (!map.has(key)) {
+            map.set(key, []);
+        }
+
+        map.get(key).push(word);
+    }
+
+    return [...map.values()];
+}
+
+console.log(
+    groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"])
+);
+```
+
+**Explanation:**
+
+Anagrams produce the same sorted character sequence.
+
+For example:
+
+```
+eat → aet
+tea → aet
+ate → aet
+```
+
+All three words share the key `"aet"`.
+
+- Time: O(n × k log k), where n is the number of words and k is the maximum word length.
+- Auxiliary space: O(n × k) for the groups and keys.
+
+### **4. Find the longest consecutive sequence**
+
+**Question:** Find the length of the longest sequence of consecutive numbers.
+
+Input:
+
+```
+[100, 4, 200, 1, 3, 2]
+```
+
+Output:
+
+```
+4
+```
+
+Explanation: The longest sequence is `1, 2, 3, 4`.
+
+**Answer:**
+
+```
+function longestConsecutive(nums) {
+    let set = new Set(nums);
+    let longest = 0;
+
+    for (let num of set) {
+        // Start only when there is no previous number
+        if (!set.has(num - 1)) {
+            let current = num;
+            let length = 1;
+
+            while (set.has(current + 1)) {
+                current++;
+                length++;
+            }
+
+            longest = Math.max(longest, length);
+        }
+    }
+
+    return longest;
+}
+
+console.log(
+    longestConsecutive([100, 4, 200, 1, 3, 2])
+);
+```
+
+**Explanation:**
+
+Only start counting when `num - 1` does not exist.
+
+For example, 2 and 3 are not sequence beginnings because 1 and 2 exist.
+
+This prevents repeatedly scanning the same sequence.
+
+- Time: O(n) expected
+- Auxiliary space: O(n)
+
+### **5. Find the top K frequent elements**
+
+**Question:** Return the two most frequent elements.
+
+Input:
+
+```
+nums = [1, 1, 1, 2, 2, 3];
+k = 2;
+```
+
+Output:
+
+```
+[1, 2]
+```
+
+**Answer: Using a frequency Map and Min Heap**
+
+```
+function topKFrequent(nums, k) {
+    let frequency = new Map();
+
+    for (let num of nums) {
+        frequency.set(
+            num,
+            (frequency.get(num) || 0) + 1
+        );
+    }
+
+    let heap = [];
+
+    function push(item) {
+        heap.push(item);
+        let i = heap.length - 1;
+
+        while (i > 0) {
+            let parent = Math.floor((i - 1) / 2);
+
+            if (heap[parent][1] <= heap[i][1]) break;
+
+            [heap[parent], heap[i]] =
+                [heap[i], heap[parent]];
+
+            i = parent;
+        }
+    }
+
+    function pop() {
+        if (heap.length === 0) return null;
+
+        let result = heap[0];
+        let last = heap.pop();
+
+        if (heap.length > 0) {
+            heap[0] = last;
+            let i = 0;
+
+            while (true) {
+                let left = 2 * i + 1;
+                let right = 2 * i + 2;
+                let smallest = i;
+
+                if (
+                    left < heap.length &&
+                    heap[left][1] < heap[smallest][1]
+                ) {
+                    smallest = left;
+                }
+
+                if (
+                    right < heap.length &&
+                    heap[right][1] < heap[smallest][1]
+                ) {
+                    smallest = right;
+                }
+
+                if (smallest === i) break;
+
+                [heap[i], heap[smallest]] =
+                    [heap[smallest], heap[i]];
+
+                i = smallest;
+            }
+        }
+
+        return result;
+    }
+
+    for (let item of frequency) {
+        push(item);
+
+        if (heap.length > k) {
+            pop();
+        }
+    }
+
+    return heap.map(item => item[0]);
+}
+
+console.log(
+    topKFrequent([1, 1, 1, 2, 2, 3], 2)
+);
+```
+
+**Explanation:**
+
+- Count the frequency of each number.
+- Maintain a Min Heap of at most k elements.
+- The root contains the smallest frequency among the selected elements.
+- If the heap exceeds k, remove its root.
+- At the end, the heap contains the k most frequent elements.
+
+The output order is not guaranteed.
+
+- Time: O(n + d log k), where d is the number of distinct elements.
+- Auxiliary space: O(d).
+
+### **6. Find the Kth largest element**
+
+**Question:** Find the second-largest element in the array without sorting the entire array.
+
+Input:
+
+```
+[3, 2, 1, 5, 6, 4]
+```
+
+Output:
+
+```
+5
+```
+
+**Answer: Min Heap of size k**
+
+```
+function findKthLargest(nums, k) {
+    let heap = [];
+
+    function push(value) {
+        heap.push(value);
+        let i = heap.length - 1;
+
+        while (i > 0) {
+            let parent = Math.floor((i - 1) / 2);
+
+            if (heap[parent] <= heap[i]) break;
+
+            [heap[parent], heap[i]] =
+                [heap[i], heap[parent]];
+
+            i = parent;
+        }
+    }
+
+    function removeMin() {
+        let min = heap[0];
+        let last = heap.pop();
+
+        if (heap.length > 0) {
+            heap[0] = last;
+            let i = 0;
+
+            while (true) {
+                let left = 2 * i + 1;
+                let right = 2 * i + 2;
+                let smallest = i;
+
+                if (
+                    left < heap.length &&
+                    heap[left] < heap[smallest]
+                ) {
+                    smallest = left;
+                }
+
+                if (
+                    right < heap.length &&
+                    heap[right] < heap[smallest]
+                ) {
+                    smallest = right;
+                }
+
+                if (smallest === i) break;
+
+                [heap[i], heap[smallest]] =
+                    [heap[smallest], heap[i]];
+
+                i = smallest;
+            }
+        }
+
+        return min;
+    }
+
+    for (let num of nums) {
+        push(num);
+
+        if (heap.length > k) {
+            removeMin();
+        }
+    }
+
+    return heap[0];
+}
+
+console.log(findKthLargest([3, 2, 1, 5, 6, 4], 2));
+```
+
+**Explanation:**
+
+Keep only the k largest elements in a Min Heap.
+
+Whenever the heap grows beyond k, remove its smallest element.
+
+The root then represents the Kth largest element.
+
+- Time: O(n log k)
+- Auxiliary space: O(k)
+
+This version counts duplicate values as separate positions. For example, `[5, 5, 4]` has second-largest element 5 when k = 2.
+
+### **7. Merge K sorted arrays**
+
+**Question:** Merge multiple sorted arrays into one sorted array.
+
+Input:
+
+```
+[
+    [1, 4, 7],
+    [2, 5, 8],
+    [3, 6, 9]
+]
+```
+
+Output:
+
+```
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
+**Answer: Min Heap**
+
+```
+function mergeKArrays(arrays) {
+    let heap = [];
+
+    function push(item) {
+        heap.push(item);
+        let i = heap.length - 1;
+
+        while (i > 0) {
+            let p = Math.floor((i - 1) / 2);
+
+            if (heap[p].value <= heap[i].value) break;
+
+            [heap[p], heap[i]] = [heap[i], heap[p]];
+            i = p;
+        }
+    }
+
+    function pop() {
+        let result = heap[0];
+        let last = heap.pop();
+
+        if (heap.length > 0) {
+            heap[0] = last;
+            let i = 0;
+
+            while (true) {
+                let left = 2 * i + 1;
+                let right = 2 * i + 2;
+                let smallest = i;
+
+                if (
+                    left < heap.length &&
+                    heap[left].value < heap[smallest].value
+                ) {
+                    smallest = left;
+                }
+
+                if (
+                    right < heap.length &&
+                    heap[right].value < heap[smallest].value
+                ) {
+                    smallest = right;
+                }
+
+                if (smallest === i) break;
+
+                [heap[i], heap[smallest]] =
+                    [heap[smallest], heap[i]];
+
+                i = smallest;
+            }
+        }
+
+        return result;
+    }
+
+    // Insert the first element from each array
+    for (let i = 0; i < arrays.length; i++) {
+        if (arrays[i].length > 0) {
+            push({
+                value: arrays[i][0],
+                arrayIndex: i,
+                elementIndex: 0
+            });
+        }
+    }
+
+    let result = [];
+
+    while (heap.length > 0) {
+        let smallest = pop();
+
+        result.push(smallest.value);
+
+        let nextIndex = smallest.elementIndex + 1;
+        let array = arrays[smallest.arrayIndex];
+
+        if (nextIndex < array.length) {
+            push({
+                value: array[nextIndex],
+                arrayIndex: smallest.arrayIndex,
+                elementIndex: nextIndex
+            });
+        }
+    }
+
+    return result;
+}
+
+console.log(
+    mergeKArrays([
+        [1, 4, 7],
+        [2, 5, 8],
+        [3, 6, 9]
+    ])
+);
+```
+
+**Explanation:**
+
+The heap initially stores the first element from each array.
+
+Repeatedly:
+
+1. Remove the smallest element.
+2. Add it to the result.
+3. Insert the next element from the same array.
+
+- Time: O(N log k), where N is the total number of elements.
+- Auxiliary space: O(k), excluding the output.
+
+### **8. Implement a Trie**
+
+**Question:** Build a Trie that supports inserting words, searching for complete words and checking prefixes.
+
+Example:
+
+```
+insert("apple")
+search("apple")    // true
+search("app")      // false
+startsWith("app")  // true
+```
+
+**Answer:**
+
+```
+class TrieNode {
+    constructor() {
+        this.children = new Map();
+        this.isEnd = false;
+    }
+}
+
+class Trie {
+    constructor() {
+        this.root = new TrieNode();
+    }
+
+    insert(word) {
+        let current = this.root;
+
+        for (let char of word) {
+            if (!current.children.has(char)) {
+                current.children.set(char, new TrieNode());
+            }
+
+            current = current.children.get(char);
+        }
+
+        current.isEnd = true;
+    }
+
+    search(word) {
+        let node = this.findNode(word);
+
+        return node !== null && node.isEnd;
+    }
+
+    startsWith(prefix) {
+        return this.findNode(prefix) !== null;
+    }
+
+    findNode(text) {
+        let current = this.root;
+
+        for (let char of text) {
+            if (!current.children.has(char)) {
+                return null;
+            }
+
+            current = current.children.get(char);
+        }
+
+        return current;
+    }
+}
+
+let trie = new Trie();
+
+trie.insert("apple");
+
+console.log(trie.search("apple"));    // true
+console.log(trie.search("app"));      // false
+console.log(trie.startsWith("app"));  // true
+```
+
+**Explanation:**
+
+Each Trie node stores:
+
+- A Map of character-to-child-node links.
+- A Boolean indicating whether a complete word ends there.
+
+`search()` checks both the path and the end marker.
+
+`startsWith()` only checks whether the path exists.
+
+- Insert: O(L) expected
+- Search: O(L) expected
+- Prefix search: O(L) expected
+
+L is the length of the word or prefix.
+
+### **9. Explain collision handling in a Hash Table**
+
+**Question:** What happens when two different keys produce the same hash index?
+
+**Answer: A collision occurs.**
+
+Example hash function:
+
+```
+function hash(key) {
+    return key.length % 5;
+}
+```
+
+Suppose:
+
+```
+"cat" → 3
+"dog" → 3
+```
+
+Both keys map to index 3.
+
+Two common collision-handling methods:
+
+**Separate Chaining**
+
+Store multiple entries in a bucket at the same index.
+
+```
+Index 3 → [("cat", 10), ("dog", 20)]
+```
+
+**Open Addressing**
+
+Search for another available slot.
+
+Linear probing checks the next position:
+
+```
+Index 3 → cat
+Index 4 → dog
+```
+
+Other probing methods include quadratic probing and double hashing.
+
+**Complexity:**
+
+- Average search, insertion and deletion: O(1), under a good hash distribution and controlled load factor.
+- Worst case: O(n), when many keys collide.
+
+### **10. Compare Min Heap and Max Heap**
+
+**Question:** Explain the difference and give common use cases.
+
+**Answer:**
+
+| Property          | Min Heap          | Max Heap          |
+| ----------------- | ----------------- | ----------------- |
+| Root              | Smallest value    | Largest value     |
+| Parent-child rule | Parent ≤ children | Parent ≥ children |
+| Peek              | O(1)              | O(1)              |
+| Insert            | O(log n)          | O(log n)          |
+| Remove root       | O(log n)          | O(log n)          |
+| Build heap        | O(n)              | O(n)              |
+
+**Min Heap example:**
+
+```
+       2
+      / \
+     5   3
+    / \
+   8   7
+```
+
+**Max Heap example:**
+
+```
+       9
+      / \
+     7   8
+    / \
+   2   5
+```
+
+Common applications:
+
+- Min Heap: Dijkstra's shortest path, scheduling, merging sorted arrays.
+- Max Heap: Heap Sort ascending order, finding largest elements.
+- Either heap: Priority queues and top-K problems.
+
+Remember: A heap is not a fully sorted array. It only guarantees the parent-child ordering.
+
+## **Section 5: Trees and Binary Search Trees**
+
+### **1. Find the maximum depth of a binary tree**
+
+**Question:** Find the number of nodes along the longest path from the root to a leaf.
+
+Example:
+
+```
+        1
+       / \
+      2   3
+     /
+    4
+```
+
+Output: `3`
+
+**Answer: Recursive DFS**
+
+```
+function maxDepth(root) {
+    if (root === null) {
+        return 0;
+    }
+
+    let leftDepth = maxDepth(root.left);
+    let rightDepth = maxDepth(root.right);
+
+    return 1 + Math.max(leftDepth, rightDepth);
+}
+```
+
+**Explanation:**
+
+- An empty tree has depth 0.
+- Calculate the left subtree depth.
+- Calculate the right subtree depth.
+- Add 1 for the current node.
+
+For this tree:
+
+- Node 4 has depth 1.
+- Node 2 has depth 2.
+- Node 3 has depth 1.
+- Node 1 has depth 3.
+- Time: O(n)
+- Auxiliary space: O(h), where h is the tree height.
+
+### **2. Find the diameter of a binary tree**
+
+**Question:** Find the length of the longest path between any two nodes.
+
+Example:
+
+```
+        1
+       / \
+      2   3
+     /
+    4
+   /
+  5
+```
+
+Output: `4` edges.
+
+**Answer:**
+
+```
+function diameterOfBinaryTree(root) {
+    let diameter = 0;
+
+    function height(node) {
+        if (node === null) {
+            return 0;
+        }
+
+        let left = height(node.left);
+        let right = height(node.right);
+
+        diameter = Math.max(
+            diameter,
+            left + right
+        );
+
+        return 1 + Math.max(left, right);
+    }
+
+    height(root);
+
+    return diameter;
+}
+```
+
+**Explanation:**
+
+At each node, calculate:
+
+`left subtree height + right subtree height`
+
+This gives the longest path passing through that node, measured in edges.
+
+Keep the maximum across all nodes.
+
+Important: This implementation returns diameter in edges, not nodes.
+
+- Time: O(n)
+- Auxiliary space: O(h)
+
+### **3. Check whether two binary trees are identical**
+
+**Question:** Determine whether two trees have the same structure and node values.
+
+**Answer:**
+
+```
+function isSameTree(p, q) {
+    if (p === null && q === null) {
+        return true;
+    }
+
+    if (p === null || q === null) {
+        return false;
+    }
+
+    if (p.val !== q.val) {
+        return false;
+    }
+
+    return (
+        isSameTree(p.left, q.left) &&
+        isSameTree(p.right, q.right)
+    );
+}
+```
+
+**Explanation:**
+
+For corresponding nodes:
+
+1. Both must be null, or neither can be null.
+2. Their values must match.
+3. Their left subtrees must match.
+4. Their right subtrees must match.
+
+- Time: O(n), where n is the number of nodes examined across the trees.
+- Auxiliary space: O(h) for recursion.
+
+### **4. Validate a Binary Search Tree**
+
+**Question:** Determine whether a binary tree follows BST rules.
+
+A BST requires:
+
+- Every value in the left subtree is smaller than the node.
+- Every value in the right subtree is greater than the node.
+- Both subtrees must also be valid BSTs.
+
+Example:
+
+```
+        10
+       /  \
+      5    15
+          /  \
+         12   20
+```
+
+Output: `true`
+
+**Answer:**
+
+```
+function isValidBST(root) {
+    function validate(node, min, max) {
+        if (node === null) {
+            return true;
+        }
+
+        if (node.val <= min || node.val >= max) {
+            return false;
+        }
+
+        return (
+            validate(node.left, min, node.val) &&
+            validate(node.right, node.val, max)
+        );
+    }
+
+    return validate(root, -Infinity, Infinity);
+}
+```
+
+**Explanation:**
+
+Checking only the immediate children is insufficient.
+
+For example:
+
+```
+        10
+       /  \
+      5    15
+           /
+          8
+```
+
+Node 8 is smaller than 15, but it appears in the right subtree of 10. Therefore, the tree is invalid.
+
+The min/max bounds enforce the rule across the entire subtree.
+
+- Time: O(n)
+- Auxiliary space: O(h)
+
+This version assumes duplicate values are not allowed.
+
+### **5. Find the Lowest Common Ancestor in a BST**
+
+**Question:** Find the lowest node that is an ancestor of two given nodes.
+
+Example:
+
+```
+        6
+       / \
+      2   8
+     / \ / \
+    0  4 7  9
+```
+
+For nodes 2 and 8, the answer is 6.
+
+**Answer:**
+
+```
+function lowestCommonAncestor(root, p, q) {
+    let current = root;
+
+    while (current !== null) {
+        if (
+            p.val < current.val &&
+            q.val < current.val
+        ) {
+            current = current.left;
+        } else if (
+            p.val > current.val &&
+            q.val > current.val
+        ) {
+            current = current.right;
+        } else {
+            return current;
+        }
+    }
+
+    return null;
+}
+```
+
+**Explanation:**
+
+- If both target values are smaller, move left.
+- If both are larger, move right.
+- Otherwise, the current node is where their paths split. It is the LCA.
+- Time: O(h)
+- Auxiliary space: O(1)
+
+This solution uses the BST ordering property. It assumes both target nodes exist in the tree.
+
+### **6. Find the Kth smallest element in a BST**
+
+**Question:** Find the third-smallest value.
+
+Example:
+
+```
+        5
+       / \
+      3   7
+     / \ / \
+    2  4 6  8
+```
+
+Output: `4`
+
+**Answer: Iterative inorder traversal**
+
+```
+function kthSmallest(root, k) {
+    let stack = [];
+    let current = root;
+
+    while (current !== null || stack.length > 0) {
+        while (current !== null) {
+            stack.push(current);
+            current = current.left;
+        }
+
+        current = stack.pop();
+        k--;
+
+        if (k === 0) {
+            return current.val;
+        }
+
+        current = current.right;
+    }
+
+    return null;
+}
+```
+
+**Explanation:**
+
+Inorder traversal visits a BST in ascending order.
+
+Traversal order:
+
+`2 → 3 → 4 → 5 → 6 → 7 → 8`
+
+The third visited value is 4.
+
+- Time: O(h + k), with O(n) worst case.
+- Auxiliary space: O(h)
+
+### **7. Construct a binary tree from preorder and inorder traversals**
+
+**Question:** Reconstruct the original tree.
+
+Input:
+
+```
+preorder = [3, 9, 20, 15, 7];
+inorder  = [9, 3, 15, 20, 7];
+```
+
+Output tree:
+
+```
+       3
+      / \
+     9   20
+        /  \
+       15   7
+```
+
+**Answer:**
+
+```
+function buildTree(preorder, inorder) {
+    let indexMap = new Map();
+
+    for (let i = 0; i < inorder.length; i++) {
+        indexMap.set(inorder[i], i);
+    }
+
+    let preorderIndex = 0;
+
+    function build(left, right) {
+        if (left > right) {
+            return null;
+        }
+
+        let value = preorder[preorderIndex++];
+        let root = new TreeNode(value);
+
+        let mid = indexMap.get(value);
+
+        root.left = build(left, mid - 1);
+        root.right = build(mid + 1, right);
+
+        return root;
+    }
+
+    return build(0, inorder.length - 1);
+}
+```
+
+Assume `TreeNode` is defined as:
+
+```
+class TreeNode {
+    constructor(val) {
+        this.val = val;
+        this.left = null;
+        this.right = null;
+    }
+}
+```
+
+**Explanation:**
+
+Preorder follows:
+
+`Root → Left → Right`
+
+So the first preorder value is always the root.
+
+Inorder follows:
+
+`Left → Root → Right`
+
+Find the root in inorder. Values to its left belong to the left subtree. Values to its right belong to the right subtree.
+
+Repeat recursively.
+
+- Time: O(n)
+- Auxiliary space: O(n), including the index Map and recursion stack.
+
+This method assumes unique node values and valid traversal arrays.
+
+### **8. Serialize and deserialize a binary tree**
+
+**Question:** Convert a tree into a string and reconstruct it later.
+
+Example:
+
+```
+       1
+      / \
+     2   3
+        / \
+       4   5
+```
+
+Serialized representation:
+
+```
+1,2,#,#,3,4,#,#,5,#,#
+```
+
+Here `#` represents a null node.
+
+**Answer:**
+
+```
+function serialize(root) {
+    let values = [];
+
+    function preorder(node) {
+        if (node === null) {
+            values.push("#");
+            return;
+        }
+
+        values.push(String(node.val));
+
+        preorder(node.left);
+        preorder(node.right);
+    }
+
+    preorder(root);
+
+    return values.join(",");
+}
+
+function deserialize(data) {
+    let values = data.split(",");
+    let index = 0;
+
+    function build() {
+        let value = values[index++];
+
+        if (value === "#") {
+            return null;
+        }
+
+        let node = new TreeNode(Number(value));
+
+        node.left = build();
+        node.right = build();
+
+        return node;
+    }
+
+    return build();
+}
+```
+
+**Explanation:**
+
+Serialization uses preorder traversal and records null children.
+
+Deserialization reads values in the same order:
+
+- `#` means return null.
+- Otherwise, create a node.
+- Recursively construct its left and right children.
+
+Null markers preserve the original tree structure.
+
+- Serialization: O(n)
+- Deserialization: O(n)
+- Auxiliary space: O(n), excluding the serialized output or reconstructed tree.
+
+This example assumes numeric node values.
+
+### **9. Perform Morris inorder traversal**
+
+**Question:** Traverse a binary tree in inorder using O(1) auxiliary space, without recursion or a stack.
+
+**Answer:**
+
+```
+function morrisInorder(root) {
+    let result = [];
+    let current = root;
+
+    while (current !== null) {
+        if (current.left === null) {
+            result.push(current.val);
+            current = current.right;
+        } else {
+            let predecessor = current.left;
+
+            while (
+                predecessor.right !== null &&
+                predecessor.right !== current
+            ) {
+                predecessor = predecessor.right;
+            }
+
+            if (predecessor.right === null) {
+                predecessor.right = current;
+                current = current.left;
+            } else {
+                predecessor.right = null;
+
+                result.push(current.val);
+                current = current.right;
+            }
+        }
+    }
+
+    return result;
+}
+```
+
+**Explanation:**
+
+When a node has a left child:
+
+1. Find the rightmost node in its left subtree.
+2. Temporarily connect that node back to the current node.
+3. Move left.
+4. When you return through the temporary connection, remove it.
+5. Visit the current node and move right.
+
+The temporary links allow traversal without a stack.
+
+- Time: O(n)
+- Auxiliary space: O(1), excluding the output array.
+
+The algorithm restores the tree after a complete traversal. Do not stop early without restoring temporary links.
+
+### **10. Find the maximum width of a binary tree**
+
+**Question:** Find the maximum number of positions between the leftmost and rightmost non-null nodes at any level, including gaps.
+
+Example:
+
+```
+          1
+        /   \
+       3     2
+      /       \
+     5         9
+```
+
+Output: `4`
+
+At the last level, positions are:
+
+```
+5, null, null, 9
+```
+
+So the width is 4.
+
+**Answer: BFS with position indices**
+
+```
+function widthOfBinaryTree(root) {
+    if (root === null) return 0;
+
+    let queue = [[root, 0]];
+    let front = 0;
+    let maxWidth = 0;
+
+    while (front < queue.length) {
+        let levelSize = queue.length - front;
+
+        let first = queue[front][1];
+        let last = first;
+
+        for (let i = 0; i < levelSize; i++) {
+            let [node, index] = queue[front++];
+
+            // Normalize indices to avoid unnecessary growth
+            index -= first;
+            last = index;
+
+            if (node.left !== null) {
+                queue.push([node.left, 2 * index]);
+            }
+
+            if (node.right !== null) {
+                queue.push([node.right, 2 * index + 1]);
+            }
+        }
+
+        maxWidth = Math.max(maxWidth, last + 1);
+    }
+
+    return maxWidth;
+}
+```
+
+**Explanation:**
+
+Treat the tree like a complete binary tree when assigning positions.
+
+For a node at index `i`:
+
+- Left child: `2 * i`
+- Right child: `2 * i + 1`
+
+The width is:
+
+`last position - first position + 1`
+
+Normalize each level's indices by subtracting the first index. This reduces index growth.
+
+- Time: O(n)
+- Auxiliary space: O(w), where w is the maximum number of nodes held in the queue at one level.
+
+JavaScript `Number` has a safe integer limit. For extremely deep trees, use `BigInt` indices instead.
+
+## **Section 6: Graphs and Graph Algorithms**
+
+### **1. Implement BFS traversal**
+
+**Question:** Traverse a graph using Breadth-First Search.
+
+Input graph:
+
+```
+let graph = [
+    [1, 2],
+    [0, 3, 4],
+    [0, 4],
+    [1, 5],
+    [1, 2, 5],
+    [3, 4]
+];
+```
+
+Starting node: `0`
+
+Output:
+
+```
+0 1 2 3 4 5
+```
+
+**Answer:**
+
+```
+function bfs(graph, start) {
+    let visited = new Set();
+    let queue = [start];
+    let front = 0;
+    let result = [];
+
+    visited.add(start);
+
+    while (front < queue.length) {
+        let node = queue[front++];
+        result.push(node);
+
+        for (let neighbor of graph[node]) {
+            if (!visited.has(neighbor)) {
+                visited.add(neighbor);
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    return result;
+}
+
+console.log(bfs(graph, 0));
+```
+
+**Explanation:**
+
+BFS explores the graph level by level.
+
+- Start with node 0.
+- Mark it visited.
+- Add its unvisited neighbors to the queue.
+- Process nodes in FIFO order.
+- Continue until the queue is empty.
+
+Mark nodes visited when enqueueing them. This prevents duplicate queue entries.
+
+- Time: O(V + E)
+- Space: O(V)
+
+### **2. Implement DFS traversal**
+
+**Question:** Traverse a graph using Depth-First Search.
+
+**Answer: Recursive DFS**
+
+```
+function dfs(graph, start) {
+    let visited = new Set();
+    let result = [];
+
+    function visit(node) {
+        visited.add(node);
+        result.push(node);
+
+        for (let neighbor of graph[node]) {
+            if (!visited.has(neighbor)) {
+                visit(neighbor);
+            }
+        }
+    }
+
+    visit(start);
+
+    return result;
+}
+
+console.log(dfs(graph, 0));
+```
+
+**Explanation:**
+
+DFS explores one path as deeply as possible before backtracking.
+
+It uses recursion, which relies on the call stack.
+
+The exact traversal order depends on the order of neighbors in the adjacency list.
+
+- Time: O(V + E)
+- Space: O(V), including visited nodes and recursion stack.
+
+For very deep graphs, iterative DFS avoids JavaScript call-stack overflow.
+
+### **3. Count the number of connected components**
+
+**Question:** Find how many separate connected components exist in an undirected graph.
+
+Input:
+
+```
+let graph = [
+    [1],
+    [0],
+    [3],
+    [2],
+    []
+];
+```
+
+Output: `3`
+
+Components:
+
+```
+0 — 1
+
+2 — 3
+
+4
+```
+
+**Answer:**
+
+```
+function countComponents(graph) {
+    let visited = new Set();
+    let count = 0;
+
+    function dfs(node) {
+        visited.add(node);
+
+        for (let neighbor of graph[node]) {
+            if (!visited.has(neighbor)) {
+                dfs(neighbor);
+            }
+        }
+    }
+
+    for (let i = 0; i < graph.length; i++) {
+        if (!visited.has(i)) {
+            count++;
+            dfs(i);
+        }
+    }
+
+    return count;
+}
+
+console.log(countComponents(graph));
+```
+
+**Explanation:**
+
+Start DFS from every unvisited node.
+
+Each new DFS traversal discovers exactly one connected component.
+
+- Time: O(V + E)
+- Space: O(V)
+
+### **4. Detect a cycle in an undirected graph**
+
+**Question:** Determine whether an undirected graph contains a cycle.
+
+**Answer: DFS with parent tracking**
+
+```
+function hasUndirectedCycle(graph) {
+    let visited = new Set();
+
+    function dfs(node, parent) {
+        visited.add(node);
+
+        for (let neighbor of graph[node]) {
+            if (!visited.has(neighbor)) {
+                if (dfs(neighbor, node)) {
+                    return true;
+                }
+            } else if (neighbor !== parent) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    for (let i = 0; i < graph.length; i++) {
+        if (!visited.has(i)) {
+            if (dfs(i, -1)) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+```
+
+**Explanation:**
+
+In an undirected graph, each edge appears in both directions.
+
+When DFS visits node 2 from node 1, it sees node 1 again. That is the parent, not a cycle.
+
+But if it encounters another already-visited node that is not its parent, a cycle exists.
+
+- Time: O(V + E)
+- Space: O(V)
+
+This implementation assumes a simple undirected graph without parallel edges or self-loops.
+
+### **5. Detect a cycle in a directed graph**
+
+**Question:** Determine whether a directed graph contains a cycle.
+
+**Answer: DFS with three states**
+
+```
+function hasDirectedCycle(graph) {
+    let state = new Array(graph.length).fill(0);
+
+    function dfs(node) {
+        state[node] = 1;
+
+        for (let neighbor of graph[node]) {
+            if (state[neighbor] === 1) {
+                return true;
+            }
+
+            if (state[neighbor] === 0) {
+                if (dfs(neighbor)) {
+                    return true;
+                }
+            }
+        }
+
+        state[node] = 2;
+        return false;
+    }
+
+    for (let i = 0; i < graph.length; i++) {
+        if (state[i] === 0 && dfs(i)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+```
+
+**Explanation:**
+
+Three states:
+
+| State | Meaning               |
+| ----- | --------------------- |
+| 0     | Not visited           |
+| 1     | Currently in DFS path |
+| 2     | Fully processed       |
+
+An edge to a node in state 1 points back into the current DFS path. This confirms a directed cycle.
+
+- Time: O(V + E)
+- Space: O(V)
+
+### **6. Perform topological sorting**
+
+**Question:** Arrange directed graph vertices so every directed edge `u → v` places `u` before `v`.
+
+Example:
+
+```
+5 → 2
+5 → 0
+4 → 0
+4 → 1
+2 → 3
+3 → 1
+```
+
+One valid output:
+
+```
+4 5 2 3 1 0
+```
+
+**Answer: Kahn's Algorithm**
+
+```
+function topologicalSort(graph) {
+    let n = graph.length;
+    let indegree = new Array(n).fill(0);
+
+    for (let node = 0; node < n; node++) {
+        for (let neighbor of graph[node]) {
+            indegree[neighbor]++;
+        }
+    }
+
+    let queue = [];
+    let front = 0;
+
+    for (let i = 0; i < n; i++) {
+        if (indegree[i] === 0) {
+            queue.push(i);
+        }
+    }
+
+    let result = [];
+
+    while (front < queue.length) {
+        let node = queue[front++];
+        result.push(node);
+
+        for (let neighbor of graph[node]) {
+            indegree[neighbor]--;
+
+            if (indegree[neighbor] === 0) {
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    if (result.length !== n) {
+        return null; // Graph contains a cycle
+    }
+
+    return result;
+}
+```
+
+**Explanation:**
+
+Indegree means the number of incoming edges.
+
+- Add all zero-indegree vertices to the queue.
+- Remove one vertex and add it to the result.
+- Reduce the indegree of its neighbors.
+- Add neighbors when their indegree becomes zero.
+
+If fewer than V vertices are processed, the graph contains a cycle.
+
+Topological sorting applies only to directed acyclic graphs (DAGs).
+
+- Time: O(V + E)
+- Space: O(V)
+
+### **7. Find the shortest path using Dijkstra's algorithm**
+
+**Question:** Find shortest distances from source node 0 in a weighted graph with nonnegative edge weights.
+
+Input:
+
+```
+let weightedGraph = [
+    [[1, 4], [2, 1]],
+    [[3, 1]],
+    [[1, 2], [3, 5]],
+    []
+];
+```
+
+Each entry represents `[neighbor, weight]`.
+
+Output:
+
+```
+[0, 3, 1, 4]
+```
+
+**Answer: Dijkstra with a Min Heap**
+
+```
+function dijkstra(graph, source) {
+    let n = graph.length;
+    let dist = new Array(n).fill(Infinity);
+    let heap = [];
+
+    function push(item) {
+        heap.push(item);
+        let i = heap.length - 1;
+
+        while (i > 0) {
+            let p = Math.floor((i - 1) / 2);
+
+            if (heap[p][0] <= heap[i][0]) break;
+
+            [heap[p], heap[i]] = [heap[i], heap[p]];
+            i = p;
+        }
+    }
+
+    function pop() {
+        let result = heap[0];
+        let last = heap.pop();
+
+        if (heap.length > 0) {
+            heap[0] = last;
+            let i = 0;
+
+            while (true) {
+                let left = 2 * i + 1;
+                let right = 2 * i + 2;
+                let smallest = i;
+
+                if (
+                    left < heap.length &&
+                    heap[left][0] < heap[smallest][0]
+                ) {
+                    smallest = left;
+                }
+
+                if (
+                    right < heap.length &&
+                    heap[right][0] < heap[smallest][0]
+                ) {
+                    smallest = right;
+                }
+
+                if (smallest === i) break;
+
+                [heap[i], heap[smallest]] =
+                    [heap[smallest], heap[i]];
+
+                i = smallest;
+            }
+        }
+
+        return result;
+    }
+
+    dist[source] = 0;
+    push([0, source]);
+
+    while (heap.length > 0) {
+        let [currentDistance, node] = pop();
+
+        if (currentDistance !== dist[node]) {
+            continue;
+        }
+
+        for (let [neighbor, weight] of graph[node]) {
+            let newDistance = currentDistance + weight;
+
+            if (newDistance < dist[neighbor]) {
+                dist[neighbor] = newDistance;
+                push([newDistance, neighbor]);
+            }
+        }
+    }
+
+    return dist;
+}
+
+console.log(dijkstra(weightedGraph, 0));
+```
+
+**Explanation:**
+
+Dijkstra repeatedly selects the unprocessed node with the smallest known distance.
+
+For each neighbor:
+
+`new distance = current distance + edge weight`
+
+If the new distance is smaller, update it and push the new pair into the heap.
+
+The check:
+
+```
+if (currentDistance !== dist[node]) continue;
+```
+
+skips outdated heap entries.
+
+- Time: O((V + E) log V) with an adjacency list and binary heap.
+- Space: O(V + E).
+
+Important: Dijkstra does not work correctly with negative edge weights.
+
+### **8. Find shortest paths using Bellman-Ford**
+
+**Question:** Find shortest distances when negative edge weights are allowed. Also detect reachable negative cycles.
+
+Input edges:
+
+```
+let edges = [
+    [0, 1, 4],
+    [0, 2, 5],
+    [1, 2, -2],
+    [2, 3, 3]
+];
+```
+
+**Answer:**
+
+```
+function bellmanFord(n, edges, source) {
+    let dist = new Array(n).fill(Infinity);
+    dist[source] = 0;
+
+    // Relax all edges up to n - 1 times
+    for (let i = 0; i < n - 1; i++) {
+        let changed = false;
+
+        for (let [u, v, weight] of edges) {
+            if (
+                dist[u] !== Infinity &&
+                dist[u] + weight < dist[v]
+            ) {
+                dist[v] = dist[u] + weight;
+                changed = true;
+            }
+        }
+
+        if (!changed) break;
+    }
+
+    // Check for reachable negative cycles
+    for (let [u, v, weight] of edges) {
+        if (
+            dist[u] !== Infinity &&
+            dist[u] + weight < dist[v]
+        ) {
+            return null;
+        }
+    }
+
+    return dist;
+}
+
+console.log(bellmanFord(4, edges, 0));
+```
+
+Output:
+
+```
+[0, 4, 2, 5]
+```
+
+**Explanation:**
+
+Relaxing an edge means checking whether travelling through that edge gives a shorter distance.
+
+A shortest simple path contains at most V - 1 edges.
+
+Therefore, V - 1 relaxation rounds are sufficient when no reachable negative cycle exists.
+
+A further improvement after those rounds indicates a reachable negative cycle.
+
+- Time: O(VE)
+- Auxiliary space: O(V)
+
+### **9. Find shortest paths between every pair of vertices**
+
+**Question:** Calculate the shortest distance between all pairs of vertices.
+
+**Answer: Floyd-Warshall**
+
+```
+function floydWarshall(dist) {
+    let n = dist.length;
+
+    for (let k = 0; k < n; k++) {
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+                if (
+                    dist[i][k] !== Infinity &&
+                    dist[k][j] !== Infinity
+                ) {
+                    dist[i][j] = Math.min(
+                        dist[i][j],
+                        dist[i][k] + dist[k][j]
+                    );
+                }
+            }
+        }
+    }
+
+    return dist;
+}
+
+let matrix = [
+    [0, 3, Infinity],
+    [Infinity, 0, 2],
+    [1, Infinity, 0]
+];
+
+console.log(floydWarshall(matrix));
+```
+
+Output:
+
+```
+[
+    [0, 3, 5],
+    [3, 0, 2],
+    [1, 4, 0]
+]
+```
+
+**Explanation:**
+
+Try every vertex `k` as an intermediate point between `i` and `j`.
+
+Compare:
+
+- Existing distance from i to j.
+- Distance from i to k plus distance from k to j.
+
+The smaller value becomes the new shortest distance.
+
+- Time: O(V³)
+- Auxiliary space: O(1), excluding the input matrix.
+
+A negative value on the final diagonal indicates a negative cycle.
+
+### **10. Find the Minimum Spanning Tree**
+
+**Question:** Connect all vertices with minimum total edge weight, without forming a cycle.
+
+**Answer: Kruskal's Algorithm with DSU**
+
+```
+function kruskal(n, edges) {
+    edges.sort((a, b) => a[2] - b[2]);
+
+    let parent = Array.from(
+        { length: n },
+        (_, i) => i
+    );
+
+    let size = new Array(n).fill(1);
+
+    function find(x) {
+        if (parent[x] !== x) {
+            parent[x] = find(parent[x]);
+        }
+
+        return parent[x];
+    }
+
+    function union(a, b) {
+        let rootA = find(a);
+        let rootB = find(b);
+
+        if (rootA === rootB) return false;
+
+        if (size[rootA] < size[rootB]) {
+            [rootA, rootB] = [rootB, rootA];
+        }
+
+        parent[rootB] = rootA;
+        size[rootA] += size[rootB];
+
+        return true;
+    }
+
+    let totalWeight = 0;
+    let selectedEdges = [];
+
+    for (let [u, v, weight] of edges) {
+        if (union(u, v)) {
+            totalWeight += weight;
+            selectedEdges.push([u, v, weight]);
+        }
+
+        if (selectedEdges.length === n - 1) {
+            break;
+        }
+    }
+
+    if (selectedEdges.length !== n - 1) {
+        return null; // Graph is disconnected
+    }
+
+    return {
+        totalWeight,
+        selectedEdges
+    };
+}
+
+let mstEdges = [
+    [0, 1, 10],
+    [0, 2, 6],
+    [0, 3, 5],
+    [1, 3, 15],
+    [2, 3, 4]
+];
+
+console.log(kruskal(4, mstEdges));
+```
+
+Output:
+
+```
+{
+    totalWeight: 19,
+    selectedEdges: [
+        [2, 3, 4],
+        [0, 3, 5],
+        [0, 1, 10]
+    ]
+}
+```
+
+**Explanation:**
+
+Kruskal selects edges in ascending weight order.
+
+DSU checks whether two vertices already belong to the same component.
+
+- If they belong to the same component, adding the edge creates a cycle.
+- Otherwise, merge their components and select the edge.
+
+A spanning tree for V vertices contains exactly V - 1 edges.
+
+- Time: O(E log E), dominated by sorting.
+- Auxiliary space: O(V), excluding the sorted edge list.
+
+### **11. Find the number of islands**
+
+**Question:** Count groups of connected land cells in a grid.
+
+Input:
+
+```
+let grid = [
+    ["1", "1", "0", "0"],
+    ["1", "0", "0", "1"],
+    ["0", "0", "1", "1"],
+    ["0", "0", "0", "0"]
+];
+```
+
+Output: `2`
+
+Land cells are connected horizontally or vertically.
+
+**Answer: DFS**
+
+```
+function numIslands(grid) {
+    if (grid.length === 0) return 0;
+
+    let rows = grid.length;
+    let cols = grid[0].length;
+    let count = 0;
+
+    let directions = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1]
+    ];
+
+    function dfs(r, c) {
+        grid[r][c] = "0";
+
+        for (let [dr, dc] of directions) {
+            let nr = r + dr;
+            let nc = c + dc;
+
+            if (
+                nr >= 0 &&
+                nr < rows &&
+                nc >= 0 &&
+                nc < cols &&
+                grid[nr][nc] === "1"
+            ) {
+                dfs(nr, nc);
+            }
+        }
+    }
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (grid[r][c] === "1") {
+                count++;
+                dfs(r, c);
+            }
+        }
+    }
+
+    return count;
+}
+
+console.log(numIslands(grid));
+```
+
+**Explanation:**
+
+- Scan every cell.
+- When you find unvisited land, increment the island count.
+- Run DFS to visit all connected land cells.
+- Mark visited land as water so you do not count it again.
+- Time: O(R × C)
+- Auxiliary space: O(R × C) worst case for the recursion stack.
+- The input grid is modified.
+
+For very large grids, iterative DFS or BFS avoids recursion stack overflow.
+
+### **12. Find the shortest path in a binary matrix**
+
+**Question:** Find the shortest path from the top-left to bottom-right cell.
+
+Rules:
+
+- `0` means open.
+- `1` means blocked.
+- You can move in eight directions.
+- Return the number of cells in the path.
+- Return `-1` if no path exists.
+
+**Answer: BFS**
+
+```
+function shortestPathBinaryMatrix(grid) {
+    let n = grid.length;
+
+    if (n === 0 || grid[0][0] !== 0 ||
+        grid[n - 1][n - 1] !== 0) {
+        return -1;
+    }
+
+    let directions = [
+        [-1, -1], [-1, 0], [-1, 1],
+        [0, -1],           [0, 1],
+        [1, -1],  [1, 0],  [1, 1]
+    ];
+
+    let queue = [[0, 0, 1]];
+    let front = 0;
+
+    grid[0][0] = 1;
+
+    while (front < queue.length) {
+        let [r, c, distance] = queue[front++];
+
+        if (r === n - 1 && c === n - 1) {
+            return distance;
+        }
+
+        for (let [dr, dc] of directions) {
+            let nr = r + dr;
+            let nc = c + dc;
+
+            if (
+                nr >= 0 &&
+                nr < n &&
+                nc >= 0 &&
+                nc < n &&
+                grid[nr][nc] === 0
+            ) {
+                grid[nr][nc] = 1;
+
+                queue.push([
+                    nr,
+                    nc,
+                    distance + 1
+                ]);
+            }
+        }
+    }
+
+    return -1;
+}
+```
+
+**Explanation:**
+
+BFS explores paths in increasing order of distance.
+
+Every move has equal cost, so the first time BFS reaches the destination, it has found a shortest path.
+
+The starting cell counts as one cell in the path.
+
+- Time: O(n²)
+- Auxiliary space: O(n²) worst case.
+- The input grid is modified.
+
+## **Important graph algorithm comparison**
+
+| Algorithm        | Main purpose                  | Key condition             |
+| ---------------- | ----------------------------- | ------------------------- |
+| BFS              | Unweighted shortest path      | Equal edge costs          |
+| DFS              | Traversal, components, cycles | General graph             |
+| Topological Sort | Dependency ordering           | Directed acyclic graph    |
+| Dijkstra         | Single-source shortest paths  | Nonnegative weights       |
+| Bellman-Ford     | Single-source shortest paths  | Negative edges allowed    |
+| Floyd-Warshall   | All-pairs shortest paths      | Weighted graph            |
+| Kruskal          | Minimum spanning tree         | Undirected weighted graph |
+| Prim             | Minimum spanning tree         | Undirected weighted graph |
+| DSU              | Connectivity and cycle checks | Disjoint components       |
+
+## **Section 7: Searching, Sorting and Binary Search Patterns**
+
+### **1. Implement Binary Search**
+
+**Question:** Find the index of target 7 in a sorted array.
+
+Input:
+
+```
+arr = [1, 3, 5, 7, 9, 11];
+target = 7;
+```
+
+Output: `3`
+
+**Answer:**
+
+```
+function binarySearch(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left <= right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] === target) {
+            return mid;
+        }
+
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}
+
+console.log(binarySearch([1, 3, 5, 7, 9, 11], 7));
+```
+
+**Explanation:**
+
+Binary Search works on sorted data.
+
+- If the middle value equals the target, return its index.
+- If it is smaller, search the right half.
+- If it is larger, search the left half.
+
+Each iteration halves the search range.
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+### **2. Find the first and last occurrence of a target**
+
+**Question:** Find the first and last positions of 2.
+
+Input:
+
+```
+arr = [1, 2, 2, 2, 3, 4];
+target = 2;
+```
+
+Output:
+
+```
+[1, 3]
+```
+
+**Answer:**
+
+```
+function searchRange(arr, target) {
+    function findBound(first) {
+        let left = 0;
+        let right = arr.length - 1;
+        let answer = -1;
+
+        while (left <= right) {
+            let mid = Math.floor((left + right) / 2);
+
+            if (arr[mid] === target) {
+                answer = mid;
+
+                if (first) {
+                    right = mid - 1;
+                } else {
+                    left = mid + 1;
+                }
+            } else if (arr[mid] < target) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+
+        return answer;
+    }
+
+    return [
+        findBound(true),
+        findBound(false)
+    ];
+}
+
+console.log(searchRange([1, 2, 2, 2, 3, 4], 2));
+```
+
+**Explanation:**
+
+Run Binary Search twice.
+
+- First search continues left after finding the target.
+- Second search continues right after finding the target.
+
+This finds both boundaries without scanning the duplicate elements.
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+### **3. Find the insertion position**
+
+**Question:** Find where target 5 should be inserted into a sorted array.
+
+Input:
+
+```
+arr = [1, 3, 6, 8];
+target = 5;
+```
+
+Output: `2`
+
+**Answer:**
+
+```
+function searchInsert(arr, target) {
+    let left = 0;
+    let right = arr.length;
+
+    while (left < right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid;
+        }
+    }
+
+    return left;
+}
+
+console.log(searchInsert([1, 3, 6, 8], 5));
+```
+
+**Explanation:**
+
+This finds the lower bound, the first position where the value is greater than or equal to the target.
+
+If every element is smaller, it returns `arr.length`.
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+### **4. Search in a rotated sorted array**
+
+**Question:** Search for 0.
+
+Input:
+
+```
+arr = [4, 5, 6, 7, 0, 1, 2];
+target = 0;
+```
+
+Output: `4`
+
+**Answer:**
+
+```
+function searchRotated(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left <= right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] === target) {
+            return mid;
+        }
+
+        // Left half is sorted
+        if (arr[left] <= arr[mid]) {
+            if (
+                arr[left] <= target &&
+                target < arr[mid]
+            ) {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        } else {
+            // Right half is sorted
+            if (
+                arr[mid] < target &&
+                target <= arr[right]
+            ) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+    }
+
+    return -1;
+}
+
+console.log(searchRotated([4, 5, 6, 7, 0, 1, 2], 0));
+```
+
+**Explanation:**
+
+At least one half remains sorted.
+
+Identify the sorted half, then check whether the target belongs to its range.
+
+- If it does, search that half.
+- Otherwise, search the other half.
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+This version assumes distinct elements. With duplicates, the worst-case time can become O(n).
+
+### **5. Find the minimum in a rotated sorted array**
+
+**Question:** Find the minimum element.
+
+Input:
+
+```
+[4, 5, 6, 7, 0, 1, 2]
+```
+
+Output: `0`
+
+**Answer:**
+
+```
+function findMin(arr) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left < right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] > arr[right]) {
+            left = mid + 1;
+        } else {
+            right = mid;
+        }
+    }
+
+    return arr[left];
+}
+
+console.log(findMin([4, 5, 6, 7, 0, 1, 2]));
+```
+
+**Explanation:**
+
+Compare the middle element with the rightmost element.
+
+- If middle is greater, the minimum lies to the right.
+- Otherwise, the minimum lies at middle or to its left.
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+Assumes distinct values and a nonempty array.
+
+### **6. Find a peak element**
+
+**Question:** Find an index whose value is greater than its neighboring values.
+
+Input:
+
+```
+[1, 2, 3, 1]
+```
+
+Output: `2`
+
+**Answer:**
+
+```
+function findPeakElement(arr) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left < right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] < arr[mid + 1]) {
+            left = mid + 1;
+        } else {
+            right = mid;
+        }
+    }
+
+    return left;
+}
+
+console.log(findPeakElement([1, 2, 3, 1]));
+```
+
+**Explanation:**
+
+If the next element is greater, a peak exists to the right.
+
+Otherwise, a peak exists at the middle or to the left.
+
+The algorithm finds one peak, not necessarily the global maximum.
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+Assumes a nonempty array with distinct adjacent values.
+
+### **7. Find the square root of an integer**
+
+**Question:** Return the integer square root of 27.
+
+Output: `5`
+
+**Answer:**
+
+```
+function integerSqrt(n) {
+    if (n < 2) return n;
+
+    let left = 1;
+    let right = n;
+    let answer = 0;
+
+    while (left <= right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (mid <= Math.floor(n / mid)) {
+            answer = mid;
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return answer;
+}
+
+console.log(integerSqrt(27));
+```
+
+**Explanation:**
+
+We need the largest integer `x` satisfying:
+
+x^2 <= n
+
+Instead of calculating `mid * mid`, compare `mid` with `Math.floor(n / mid)`. This avoids multiplication overflow in environments with bounded integer types.
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+### **8. Find the minimum eating speed**
+
+**Question:** Koko has banana piles `[3, 6, 7, 11]` and 8 hours. Find the minimum eating speed.
+
+Output: `4`
+
+**Answer: Binary Search on the answer**
+
+```
+function minEatingSpeed(piles, h) {
+    let left = 1;
+    let right = Math.max(...piles);
+
+    function canFinish(speed) {
+        let hours = 0;
+
+        for (let pile of piles) {
+            hours += Math.ceil(pile / speed);
+        }
+
+        return hours <= h;
+    }
+
+    while (left < right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (canFinish(mid)) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    return left;
+}
+
+console.log(minEatingSpeed([3, 6, 7, 11], 8));
+```
+
+**Explanation:**
+
+The search space is possible eating speeds.
+
+If a speed works, every faster speed also works. This is a monotonic condition.
+
+- Too slow: cannot finish.
+- Fast enough: can finish.
+
+Binary Search finds the smallest feasible speed.
+
+- Time: O(n log m), where m is the largest pile.
+- Auxiliary space: O(1).
+
+### **9. Find the minimum capacity to ship packages within D days**
+
+**Question:** Ship weights `[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]` within 5 days. Find the minimum ship capacity.
+
+Output: `15`
+
+**Answer:**
+
+```
+function shipWithinDays(weights, days) {
+    let left = Math.max(...weights);
+    let right = weights.reduce((sum, w) => sum + w, 0);
+
+    function canShip(capacity) {
+        let requiredDays = 1;
+        let currentLoad = 0;
+
+        for (let weight of weights) {
+            if (currentLoad + weight > capacity) {
+                requiredDays++;
+                currentLoad = 0;
+            }
+
+            currentLoad += weight;
+        }
+
+        return requiredDays <= days;
+    }
+
+    while (left < right) {
+        let mid = Math.floor((left + right) / 2);
+
+        if (canShip(mid)) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    return left;
+}
+
+console.log(
+    shipWithinDays([1,2,3,4,5,6,7,8,9,10], 5)
+);
+```
+
+**Explanation:**
+
+- Minimum capacity is the heaviest package.
+- Maximum capacity is the sum of all packages.
+- Check whether a capacity ships all packages within the given days.
+- If it works, try a smaller capacity.
+- Otherwise, increase capacity.
+
+Package order must remain unchanged.
+
+- Time: O(n log S), where S is the sum of weights.
+- Auxiliary space: O(1).
+
+### **10. Implement Merge Sort**
+
+**Question:** Sort an array using Divide and Conquer.
+
+Input:
+
+```
+[38, 27, 43, 3, 9, 82, 10]
+```
+
+Output:
+
+```
+[3, 9, 10, 27, 38, 43, 82]
+```
+
+**Answer:**
+
+```
+function mergeSort(arr) {
+    if (arr.length <= 1) {
+        return arr;
+    }
+
+    let mid = Math.floor(arr.length / 2);
+
+    let left = mergeSort(arr.slice(0, mid));
+    let right = mergeSort(arr.slice(mid));
+
+    return merge(left, right);
+}
+
+function merge(left, right) {
+    let result = [];
+    let i = 0;
+    let j = 0;
+
+    while (i < left.length && j < right.length) {
+        if (left[i] <= right[j]) {
+            result.push(left[i++]);
+        } else {
+            result.push(right[j++]);
+        }
+    }
+
+    while (i < left.length) {
+        result.push(left[i++]);
+    }
+
+    while (j < right.length) {
+        result.push(right[j++]);
+    }
+
+    return result;
+}
+
+console.log(
+    mergeSort([38, 27, 43, 3, 9, 82, 10])
+);
+```
+
+**Explanation:**
+
+Merge Sort has three steps:
+
+1. Divide the array into two halves.
+2. Recursively sort both halves.
+3. Merge the sorted halves.
+
+The merge step takes linear time across the elements at each recursion level.
+
+- Time: O(n log n) in all cases.
+- Auxiliary space: O(n) for this implementation.
+- Stable: Yes, because equal elements from the left half are chosen first.
+
+### **11. Implement Quick Sort**
+
+**Question:** Sort an array using partitioning around a pivot.
+
+**Answer:**
+
+```
+function quickSort(arr, low = 0, high = arr.length - 1) {
+    if (low >= high) return arr;
+
+    let pivotIndex = partition(arr, low, high);
+
+    quickSort(arr, low, pivotIndex - 1);
+    quickSort(arr, pivotIndex + 1, high);
+
+    return arr;
+}
+
+function partition(arr, low, high) {
+    let pivot = arr[high];
+    let i = low;
+
+    for (let j = low; j < high; j++) {
+        if (arr[j] <= pivot) {
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+            i++;
+        }
+    }
+
+    [arr[i], arr[high]] = [arr[high], arr[i]];
+
+    return i;
+}
+
+let values = [10, 7, 8, 9, 1, 5];
+
+console.log(quickSort(values));
+```
+
+**Explanation:**
+
+- Choose the last element as pivot.
+- Move elements smaller than or equal to the pivot to its left.
+- Place the pivot in its correct sorted position.
+- Recursively sort the left and right partitions.
+
+Complexity:
+
+| Case    | Time       |
+| ------- | ---------- |
+| Best    | O(n log n) |
+| Average | O(n log n) |
+| Worst   | O(n²)      |
+
+The worst case occurs when partitions are repeatedly highly unbalanced, such as already sorted input with this last-element pivot strategy.
+
+- Auxiliary space: O(log n) average recursion stack, O(n) worst case.
+- In-place partitioning, but not stable.
+
+### **12. Find the Kth largest element using Quickselect**
+
+**Question:** Find the second-largest element without fully sorting the array.
+
+Input:
+
+```
+[3, 2, 1, 5, 6, 4]
+```
+
+Output: `5`
+
+**Answer:**
+
+```
+function findKthLargest(nums, k) {
+    let target = nums.length - k;
+
+    function partition(left, right) {
+        let pivot = nums[right];
+        let i = left;
+
+        for (let j = left; j < right; j++) {
+            if (nums[j] <= pivot) {
+                [nums[i], nums[j]] = [nums[j], nums[i]];
+                i++;
+            }
+        }
+
+        [nums[i], nums[right]] = [nums[right], nums[i]];
+
+        return i;
+    }
+
+    let left = 0;
+    let right = nums.length - 1;
+
+    while (left <= right) {
+        let pivotIndex = partition(left, right);
+
+        if (pivotIndex === target) {
+            return nums[pivotIndex];
+        }
+
+        if (pivotIndex < target) {
+            left = pivotIndex + 1;
+        } else {
+            right = pivotIndex - 1;
+        }
+    }
+
+    return null;
+}
+
+console.log(findKthLargest([3, 2, 1, 5, 6, 4], 2));
+```
+
+**Explanation:**
+
+Quickselect uses the same partition operation as Quick Sort.
+
+But it only continues into the partition containing the target index.
+
+For the Kth largest element in ascending order:
+
+`target index = n - k`
+
+- Average time: O(n)
+- Worst-case time: O(n²)
+- Auxiliary space: O(1) for this iterative implementation.
+
+This implementation counts duplicates as separate positions and modifies the input array.
+
+## **Important comparison**
+
+| Algorithm      | Average time | Auxiliary space  |
+| -------------- | ------------ | ---------------- |
+| Linear Search  | O(n)         | O(1)             |
+| Binary Search  | O(log n)     | O(1)             |
+| Bubble Sort    | O(n²)        | O(1)             |
+| Selection Sort | O(n²)        | O(1)             |
+| Insertion Sort | O(n²)        | O(1)             |
+| Merge Sort     | O(n log n)   | O(n)             |
+| Quick Sort     | O(n log n)   | O(log n) average |
+| Heap Sort      | O(n log n)   | O(1) iterative   |
+| Quickselect    | O(n)         | O(1) iterative   |
+
+
+## **Section 8: Recursion, Backtracking, Greedy and Dynamic Programming**
+
+### **1. Generate all subsets of an array**
+
+**Question:** Generate every possible subset of `[1, 2, 3]`.
+
+Output:
+
+```
+[
+    [],
+    [1],
+    [2],
+    [1, 2],
+    [3],
+    [1, 3],
+    [2, 3],
+    [1, 2, 3]
+]
+```
+
+**Answer: Backtracking**
+
+```
+function subsets(nums) {
+    let result = [];
+    let path = [];
+
+    function backtrack(index) {
+        if (index === nums.length) {
+            result.push([...path]);
+            return;
+        }
+
+        // Exclude current element
+        backtrack(index + 1);
+
+        // Include current element
+        path.push(nums[index]);
+        backtrack(index + 1);
+        path.pop();
+    }
+
+    backtrack(0);
+    return result;
+}
+
+console.log(subsets([1, 2, 3]));
+```
+
+**Explanation:**
+
+For every element, make two choices:
+
+- Exclude it.
+- Include it.
+
+With n elements, there are 2^n possible subsets.
+
+The line `result.push([...path])` is important. It stores a copy of the current path, not the same mutable array.
+
+- Time: O(n × 2ⁿ), including copying each subset.
+- Auxiliary space: O(n), excluding the output.
+
+### **2. Generate all permutations**
+
+**Question:** Generate all permutations of `[1, 2, 3]`.
+
+There are 3! = 6 permutations.
+
+**Answer:**
+
+```
+function permute(nums) {
+    let result = [];
+    let path = [];
+    let used = new Array(nums.length).fill(false);
+
+    function backtrack() {
+        if (path.length === nums.length) {
+            result.push([...path]);
+            return;
+        }
+
+        for (let i = 0; i < nums.length; i++) {
+            if (used[i]) continue;
+
+            used[i] = true;
+            path.push(nums[i]);
+
+            backtrack();
+
+            path.pop();
+            used[i] = false;
+        }
+    }
+
+    backtrack();
+    return result;
+}
+
+console.log(permute([1, 2, 3]));
+```
+
+**Explanation:**
+
+At each position, select one unused element.
+
+After exploring that choice, undo it. This is called backtracking.
+
+- Time: O(n × n!)
+- Auxiliary space: O(n), excluding output.
+
+This version assumes distinct input values.
+
+### **3. Solve the Combination Sum problem**
+
+**Question:** Find combinations that add up to target 7.
+
+Input:
+
+```
+candidates = [2, 3, 6, 7];
+target = 7;
+```
+
+Output:
+
+```
+[
+    [2, 2, 3],
+    [7]
+]
+```
+
+**Answer:**
+
+```
+function combinationSum(candidates, target) {
+    let result = [];
+    let path = [];
+
+    function backtrack(start, remaining) {
+        if (remaining === 0) {
+            result.push([...path]);
+            return;
+        }
+
+        if (remaining < 0) return;
+
+        for (let i = start; i < candidates.length; i++) {
+            path.push(candidates[i]);
+
+            // Reuse the same candidate
+            backtrack(i, remaining - candidates[i]);
+
+            path.pop();
+        }
+    }
+
+    backtrack(0, target);
+    return result;
+}
+
+console.log(combinationSum([2, 3, 6, 7], 7));
+```
+
+**Explanation:**
+
+The `start` index prevents generating the same combination in different orders.
+
+Passing `i` instead of `i + 1` allows reuse of the current candidate.
+
+For example, `[2, 2, 3]` is valid.
+
+This solution assumes positive candidate values. Its running time depends on the number of combinations and search branches, so a single simple polynomial bound does not describe every input.
+
+### **4. Solve the N-Queens problem**
+
+**Question:** Place N queens on an N × N chessboard so no two queens attack each other.
+
+For N = 4, one valid arrangement is:
+
+```
+. Q . .
+. . . Q
+Q . . .
+. . Q .
+```
+
+**Answer:**
+
+```
+function solveNQueens(n) {
+    let result = [];
+    let board = Array.from(
+        { length: n },
+        () => Array(n).fill(".")
+    );
+
+    let columns = new Set();
+    let diagonals1 = new Set();
+    let diagonals2 = new Set();
+
+    function backtrack(row) {
+        if (row === n) {
+            result.push(board.map(r => r.join("")));
+            return;
+        }
+
+        for (let col = 0; col < n; col++) {
+            let diagonal1 = row - col;
+            let diagonal2 = row + col;
+
+            if (
+                columns.has(col) ||
+                diagonals1.has(diagonal1) ||
+                diagonals2.has(diagonal2)
+            ) {
+                continue;
+            }
+
+            board[row][col] = "Q";
+            columns.add(col);
+            diagonals1.add(diagonal1);
+            diagonals2.add(diagonal2);
+
+            backtrack(row + 1);
+
+            board[row][col] = ".";
+            columns.delete(col);
+            diagonals1.delete(diagonal1);
+            diagonals2.delete(diagonal2);
+        }
+    }
+
+    backtrack(0);
+    return result;
+}
+
+console.log(solveNQueens(4));
+```
+
+**Explanation:**
+
+Place exactly one queen per row.
+
+A position is safe if:
+
+- Its column is unused.
+- Its `row - col` diagonal is unused.
+- Its `row + col` diagonal is unused.
+
+If a placement leads to a dead end, remove it and try another column.
+
+- Time: O(n!) as a broad upper bound, with pruning.
+- Auxiliary space: O(n²) for the board and O(n) for the recursion and tracking sets, excluding output.
+
+### **5. Solve the Activity Selection problem**
+
+**Question:** Select the maximum number of non-overlapping activities.
+
+Input:
+
+```
+let activities = [
+    [1, 3],
+    [2, 4],
+    [3, 5],
+    [5, 7],
+    [6, 8]
+];
+```
+
+Each pair represents `[start, finish]`.
+
+**Answer: Greedy**
+
+```
+function activitySelection(activities) {
+    activities.sort((a, b) => a[1] - b[1]);
+
+    let selected = [];
+    let lastFinish = -Infinity;
+
+    for (let activity of activities) {
+        let [start, finish] = activity;
+
+        if (start >= lastFinish) {
+            selected.push(activity);
+            lastFinish = finish;
+        }
+    }
+
+    return selected;
+}
+
+console.log(activitySelection([
+    [1, 3],
+    [2, 4],
+    [3, 5],
+    [5, 7],
+    [6, 8]
+]));
+```
+
+Output:
+
+```
+[
+    [1, 3],
+    [3, 5],
+    [5, 7]
+]
+```
+
+**Explanation:**
+
+Always select the activity that finishes earliest among the remaining compatible activities.
+
+This leaves as much time as possible for future activities.
+
+- Time: O(n log n), due to sorting.
+- Auxiliary space: O(n) for the returned selection, excluding sorting implementation details.
+
+This version allows one activity to start exactly when the previous activity finishes.
+
+### **6. Solve the Jump Game**
+
+**Question:** Determine whether you can reach the final index.
+
+Input:
+
+```
+[2, 3, 1, 1, 4]
+```
+
+Output: `true`
+
+**Answer: Greedy**
+
+```
+function canJump(nums) {
+    let farthest = 0;
+
+    for (let i = 0; i < nums.length; i++) {
+        if (i > farthest) {
+            return false;
+        }
+
+        farthest = Math.max(
+            farthest,
+            i + nums[i]
+        );
+
+        if (farthest >= nums.length - 1) {
+            return true;
+        }
+    }
+
+    return true;
+}
+
+console.log(canJump([2, 3, 1, 1, 4]));
+```
+
+**Explanation:**
+
+Track the farthest index reachable so far.
+
+If the current index is beyond that boundary, you cannot reach it.
+
+Otherwise, update the farthest reachable position.
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **7. Fibonacci using Dynamic Programming**
+
+**Question:** Find the 10th Fibonacci number.
+
+Definition:
+
+F(n)=F(n-1)+F(n-2)
+
+With F(0)=0 and F(1)=1.
+
+Output: `55`
+
+**Answer: Bottom-up DP**
+
+```
+function fibonacci(n) {
+    if (n <= 1) return n;
+
+    let prev2 = 0;
+    let prev1 = 1;
+
+    for (let i = 2; i <= n; i++) {
+        let current = prev1 + prev2;
+
+        prev2 = prev1;
+        prev1 = current;
+    }
+
+    return prev1;
+}
+
+console.log(fibonacci(10));
+```
+
+**Explanation:**
+
+Instead of repeatedly calculating previous Fibonacci values through recursion, store the last two values.
+
+Each new value needs only those two values.
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **8. Solve the House Robber problem**
+
+**Question:** A robber cannot rob two adjacent houses. Find the maximum amount.
+
+Input:
+
+```
+[2, 7, 9, 3, 1]
+```
+
+Output: `12`
+
+**Answer:**
+
+```
+function rob(nums) {
+    let prev2 = 0;
+    let prev1 = 0;
+
+    for (let money of nums) {
+        let current = Math.max(
+            prev1,
+            prev2 + money
+        );
+
+        prev2 = prev1;
+        prev1 = current;
+    }
+
+    return prev1;
+}
+
+console.log(rob([2, 7, 9, 3, 1]));
+```
+
+**Explanation:**
+
+At each house, choose between:
+
+- Skip it and keep the previous maximum.
+- Rob it and add its value to the maximum from two positions earlier.
+
+The recurrence is:
+
+dp[i]= max(dp[i-1],dp[i-2]+nums[i])
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **9. Solve Coin Change**
+
+**Question:** Find the minimum number of coins needed to make amount 11.
+
+Input:
+
+```
+coins = [1, 2, 5];
+amount = 11;
+```
+
+Output: `3`
+
+One answer is `5 + 5 + 1`.
+
+**Answer:**
+
+```
+function coinChange(coins, amount) {
+    let dp = new Array(amount + 1).fill(Infinity);
+    dp[0] = 0;
+
+    for (let current = 1; current <= amount; current++) {
+        for (let coin of coins) {
+            if (coin <= current) {
+                dp[current] = Math.min(
+                    dp[current],
+                    dp[current - coin] + 1
+                );
+            }
+        }
+    }
+
+    return dp[amount] === Infinity
+        ? -1
+        : dp[amount];
+}
+
+console.log(coinChange([1, 2, 5], 11));
+```
+
+**Explanation:**
+
+`dp[x]` stores the minimum coins needed to make amount x.
+
+For each amount, try every coin that does not exceed it.
+
+The recurrence is:
+
+dp[x] = 1 + min(dp[x-c])
+
+for all usable coin values c.
+
+- Time: O(amount × number of coin types)
+- Auxiliary space: O(amount)
+
+### **10. Solve Longest Common Subsequence**
+
+**Question:** Find the length of the longest subsequence common to both strings.
+
+Input:
+
+```
+text1 = "abcde";
+text2 = "ace";
+```
+
+Output: `3`
+
+The subsequence is `"ace"`.
+
+**Answer:**
+
+```
+function longestCommonSubsequence(text1, text2) {
+    let m = text1.length;
+    let n = text2.length;
+
+    let dp = Array.from(
+        { length: m + 1 },
+        () => new Array(n + 1).fill(0)
+    );
+
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            if (text1[i - 1] === text2[j - 1]) {
+                dp[i][j] = 1 + dp[i - 1][j - 1];
+            } else {
+                dp[i][j] = Math.max(
+                    dp[i - 1][j],
+                    dp[i][j - 1]
+                );
+            }
+        }
+    }
+
+    return dp[m][n];
+}
+
+console.log(longestCommonSubsequence("abcde", "ace"));
+```
+
+**Explanation:**
+
+If the current characters match, add one to the result for the previous prefixes.
+
+If they differ, try:
+
+- Excluding the current character from the first string.
+- Excluding the current character from the second string.
+
+Take the larger result.
+
+- Time: O(m × n)
+- Auxiliary space: O(m × n)
+
+### **11. Solve 0/1 Knapsack**
+
+**Question:** Each item has a weight and value. Find the maximum value without exceeding capacity. Each item can be selected at most once.
+
+Input:
+
+```
+weights = [1, 3, 4, 5];
+values = [1, 4, 5, 7];
+capacity = 7;
+```
+
+Output: `9`
+
+Select items with weights 3 and 4, giving values 4 and 5.
+
+**Answer:**
+
+```
+function knapsack(weights, values, capacity) {
+    let dp = new Array(capacity + 1).fill(0);
+
+    for (let i = 0; i < weights.length; i++) {
+        for (let w = capacity; w >= weights[i]; w--) {
+            dp[w] = Math.max(
+                dp[w],
+                values[i] + dp[w - weights[i]]
+            );
+        }
+    }
+
+    return dp[capacity];
+}
+
+console.log(
+    knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)
+);
+```
+
+**Explanation:**
+
+For each item, choose between:
+
+- Not selecting it.
+- Selecting it, if its weight fits.
+
+The loop runs backwards so the current item is not reused in the same iteration.
+
+This is the key distinction between 0/1 Knapsack and unbounded Knapsack.
+
+- Time: O(n × capacity)
+- Auxiliary space: O(capacity)
+
+### **12. Solve Edit Distance**
+
+**Question:** Find the minimum number of insertions, deletions and replacements needed to convert one string into another.
+
+Input:
+
+```
+word1 = "horse";
+word2 = "ros";
+```
+
+Output: `3`
+
+**Answer:**
+
+```
+function minDistance(word1, word2) {
+    let m = word1.length;
+    let n = word2.length;
+
+    let dp = Array.from(
+        { length: m + 1 },
+        () => new Array(n + 1).fill(0)
+    );
+
+    for (let i = 0; i <= m; i++) {
+        dp[i][0] = i;
+    }
+
+    for (let j = 0; j <= n; j++) {
+        dp[0][j] = j;
+    }
+
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            if (word1[i - 1] === word2[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1];
+            } else {
+                dp[i][j] = 1 + Math.min(
+                    dp[i - 1][j],     // Delete
+                    dp[i][j - 1],     // Insert
+                    dp[i - 1][j - 1]  // Replace
+                );
+            }
+        }
+    }
+
+    return dp[m][n];
+}
+
+console.log(minDistance("horse", "ros"));
+```
+
+**Explanation:**
+
+`dp[i][j]` represents the minimum operations needed to convert the first i characters of word1 into the first j characters of word2.
+
+When characters match, no new operation is needed.
+
+When they differ, choose the cheapest of:
+
+- Delete.
+- Insert.
+- Replace.
+- Time: O(m × n)
+- Auxiliary space: O(m × n)
+
+## **Important pattern comparison**
+
+| Technique           | When to recognize it                                           |
+| ------------------- | -------------------------------------------------------------- |
+| Backtracking        | Explore choices, undo and try alternatives                     |
+| Greedy              | A locally optimal choice leads to a global optimum, with proof |
+| Dynamic Programming | Overlapping subproblems and reusable optimal states            |
+| Memoization         | Top-down recursion with cached results                         |
+| Tabulation          | Bottom-up construction of DP states                            |
+| Space optimization  | Keep only the states needed for future calculations            |
+
+## **Section 9: Bit Manipulation, Mathematics and String Algorithms**
+
+### **1. Check whether a number is a power of two**
+
+**Question:** Determine whether 16 is a power of two.
+
+Output: `true`
+
+**Answer:**
+
+```
+function isPowerOfTwo(n) {
+    return n > 0 && (n & (n - 1)) === 0;
+}
+
+console.log(isPowerOfTwo(16)); // true
+console.log(isPowerOfTwo(18)); // false
+```
+
+**Explanation:**
+
+A positive power of two has exactly one set bit.
+
+```
+8  = 1000
+7  = 0111
+8 & 7 = 0000
+```
+
+Subtracting 1 flips the set bit and all bits to its right.
+
+Therefore, a power of two satisfies:
+
+`n & (n - 1) === 0`
+
+- Time: O(1)
+- Auxiliary space: O(1)
+
+JavaScript bitwise operators convert numbers to signed 32-bit integers. This solution is suitable for positive integers within that range.
+
+### **2. Find the single number**
+
+**Question:** Every number appears twice except one. Find the unique number.
+
+Input:
+
+```
+[4, 1, 2, 1, 2]
+```
+
+Output: `4`
+
+**Answer: XOR**
+
+```
+function singleNumber(nums) {
+    let result = 0;
+
+    for (let num of nums) {
+        result ^= num;
+    }
+
+    return result;
+}
+
+console.log(singleNumber([4, 1, 2, 1, 2]));
+```
+
+**Explanation:**
+
+XOR properties:
+
+- `a ^ a = 0`
+- `a ^ 0 = a`
+- XOR is commutative and associative.
+
+So:
+
+```
+4 ^ 1 ^ 2 ^ 1 ^ 2
+
+= 4 ^ (1 ^ 1) ^ (2 ^ 2)
+
+= 4 ^ 0 ^ 0
+
+= 4
+```
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **3. Count the number of set bits**
+
+**Question:** Count the number of 1s in the binary representation of 13.
+
+Binary representation:
+
+`1101`
+
+Output: `3`
+
+**Answer: Brian Kernighan's Algorithm**
+
+```
+function countSetBits(n) {
+    let count = 0;
+
+    while (n !== 0) {
+        n = n & (n - 1);
+        count++;
+    }
+
+    return count;
+}
+
+console.log(countSetBits(13));
+```
+
+**Explanation:**
+
+Every operation `n & (n - 1)` removes the rightmost set bit.
+
+For 13:
+
+```
+1101
+1100
+1000
+0000
+```
+
+Three set bits were removed.
+
+- Time: O(number of set bits), at most O(32) for 32-bit inputs.
+- Auxiliary space: O(1).
+
+For nonnegative JavaScript 32-bit values, this works with the bitwise conversion rules.
+
+### **4. Find the missing number using XOR**
+
+**Question:** Find the missing number from the range 0 to n.
+
+Input:
+
+```
+[3, 0, 1]
+```
+
+Output: `2`
+
+**Answer:**
+
+```
+function missingNumber(nums) {
+    let result = nums.length;
+
+    for (let i = 0; i < nums.length; i++) {
+        result ^= i;
+        result ^= nums[i];
+    }
+
+    return result;
+}
+
+console.log(missingNumber([3, 0, 1]));
+```
+
+**Explanation:**
+
+XOR all numbers from 0 to n and all numbers in the array.
+
+Every present number appears twice and cancels out.
+
+Only the missing number remains.
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **5. Find the GCD of two numbers**
+
+**Question:** Find the greatest common divisor of 48 and 18.
+
+Output: `6`
+
+**Answer: Euclidean Algorithm**
+
+```
+function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+
+    while (b !== 0) {
+        let remainder = a % b;
+
+        a = b;
+        b = remainder;
+    }
+
+    return a;
+}
+
+console.log(gcd(48, 18));
+```
+
+**Explanation:**
+
+The key property is:
+
+GCD(a,b)=GCD(b,a mod b)
+
+Dry run:
+
+```
+gcd(48, 18)
+
+48 % 18 = 12
+18 % 12 = 6
+12 % 6 = 0
+
+Answer = 6
+```
+
+- Time: O(log(min(a, b)))
+- Auxiliary space: O(1)
+
+### **6. Find the LCM of two numbers**
+
+**Question:** Find the least common multiple of 12 and 18.
+
+Output: `36`
+
+**Answer:**
+
+```
+function gcd(a, b) {
+    while (b !== 0) {
+        [a, b] = [b, a % b];
+    }
+
+    return Math.abs(a);
+}
+
+function lcm(a, b) {
+    if (a === 0 || b === 0) return 0;
+
+    return Math.abs((a / gcd(a, b)) * b);
+}
+
+console.log(lcm(12, 18));
+```
+
+**Explanation:**
+
+Use the relationship:
+
+LCM(a,b) = (|a * b|) / GCD(a,b)
+
+For 12 and 18:
+
+LCM= (12 * 18) /6 = 36
+
+Dividing before multiplying reduces the risk of intermediate overflow.
+
+- Time: O(log(min(a, b)))
+- Auxiliary space: O(1)
+
+### **7. Check whether a number is prime**
+
+**Question:** Determine whether 29 is prime.
+
+Output: `true`
+
+**Answer:**
+
+```
+function isPrime(n) {
+    if (n <= 1) return false;
+
+    if (n === 2) return true;
+
+    if (n % 2 === 0) return false;
+
+    for (let i = 3; i * i <= n; i += 2) {
+        if (n % i === 0) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+console.log(isPrime(29));
+```
+
+**Explanation:**
+
+A composite number must have at least one factor no larger than its square root.
+
+We check:
+
+- 2 separately.
+- Eliminate even numbers.
+- Test odd divisors up to √n.
+- Time: O(√n)
+- Auxiliary space: O(1)
+
+### **8. Generate all prime numbers up to n**
+
+**Question:** Find all primes up to 20.
+
+Output:
+
+```
+[2, 3, 5, 7, 11, 13, 17, 19]
+```
+
+**Answer: Sieve of Eratosthenes**
+
+```
+function sieve(n) {
+    let isPrime = new Array(n + 1).fill(true);
+
+    isPrime[0] = false;
+    isPrime[1] = false;
+
+    for (let i = 2; i * i <= n; i++) {
+        if (isPrime[i]) {
+            for (let j = i * i; j <= n; j += i) {
+                isPrime[j] = false;
+            }
+        }
+    }
+
+    let result = [];
+
+    for (let i = 2; i <= n; i++) {
+        if (isPrime[i]) {
+            result.push(i);
+        }
+    }
+
+    return result;
+}
+
+console.log(sieve(20));
+```
+
+**Explanation:**
+
+Initially, mark every number as potentially prime.
+
+For each prime number, mark its multiples as composite.
+
+Start marking from `i * i` because smaller multiples have already been handled by earlier primes.
+
+- Time: O(n log log n)
+- Auxiliary space: O(n)
+
+### **9. Calculate a number raised to a power**
+
+**Question:** Calculate 2^(10) efficiently.
+
+Output: `1024`
+
+**Answer: Binary Exponentiation**
+
+```
+function fastPower(base, exponent) {
+    let result = 1;
+
+    while (exponent > 0) {
+        if (exponent % 2 === 1) {
+            result *= base;
+        }
+
+        base *= base;
+        exponent = Math.floor(exponent / 2);
+    }
+
+    return result;
+}
+
+console.log(fastPower(2, 10));
+```
+
+**Explanation:**
+
+Instead of multiplying the base repeatedly, square it and halve the exponent.
+
+For example:
+
+ 2^(10)= (2^2)^5
+
+ = (2^4)^2 * 2^2 
+
+This reduces the number of operations.
+
+- Time: O(log exponent)
+- Auxiliary space: O(1)
+
+This implementation assumes a nonnegative integer exponent and ordinary JavaScript number precision.
+
+### **10. Find the longest common prefix**
+
+**Question:** Find the longest prefix shared by all strings.
+
+Input:
+
+```
+["flower", "flow", "flight"]
+```
+
+Output:
+
+```
+"fl"
+```
+
+**Answer:**
+
+```
+function longestCommonPrefix(strs) {
+    if (strs.length === 0) return "";
+
+    let prefix = strs[0];
+
+    for (let i = 1; i < strs.length; i++) {
+        while (!strs[i].startsWith(prefix)) {
+            prefix = prefix.slice(0, -1);
+
+            if (prefix === "") {
+                return "";
+            }
+        }
+    }
+
+    return prefix;
+}
+
+console.log(
+    longestCommonPrefix(["flower", "flow", "flight"])
+);
+```
+
+**Explanation:**
+
+Start with the first word as the candidate prefix.
+
+Compare it with every other word.
+
+If a word does not start with the candidate, remove its last character and try again.
+
+- Time: O(S), where S is the total number of characters across all strings.
+- Auxiliary space: Depends on string operations and implementation. The returned prefix uses O(L) space.
+
+### **11. Find the longest palindromic substring**
+
+**Question:** Find the longest substring that reads the same forward and backward.
+
+Input:
+
+```
+"babad"
+```
+
+Output: `"bab"` or `"aba"`.
+
+**Answer: Expand Around Center**
+
+```
+function longestPalindrome(s) {
+    let start = 0;
+    let maxLength = 0;
+
+    function expand(left, right) {
+        while (
+            left >= 0 &&
+            right < s.length &&
+            s[left] === s[right]
+        ) {
+            left--;
+            right++;
+        }
+
+        return right - left - 1;
+    }
+
+    for (let i = 0; i < s.length; i++) {
+        let oddLength = expand(i, i);
+        let evenLength = expand(i, i + 1);
+
+        let length = Math.max(oddLength, evenLength);
+
+        if (length > maxLength) {
+            maxLength = length;
+            start = i - Math.floor((length - 1) / 2);
+        }
+    }
+
+    return s.substring(start, start + maxLength);
+}
+
+console.log(longestPalindrome("babad"));
+```
+
+**Explanation:**
+
+Every palindrome has a center.
+
+There are two possibilities:
+
+- Odd length: one center character, such as `"racecar"`.
+- Even length: two center characters, such as `"abba"`.
+
+Expand outward while the characters match.
+
+- Time: O(n²)
+- Auxiliary space: O(1), excluding the returned substring.
+
+Manacher's Algorithm improves this problem to O(n) time, but its implementation is more complex.
+
+### **12. Find a pattern in a string using KMP**
+
+**Question:** Find the first occurrence of pattern `"abc"` in text `"ababcabc"`.
+
+Output: `2`
+
+**Answer: Knuth-Morris-Pratt Algorithm**
+
+```
+function buildLPS(pattern) {
+    let lps = new Array(pattern.length).fill(0);
+
+    let length = 0;
+    let i = 1;
+
+    while (i < pattern.length) {
+        if (pattern[i] === pattern[length]) {
+            length++;
+            lps[i] = length;
+            i++;
+        } else if (length > 0) {
+            length = lps[length - 1];
+        } else {
+            lps[i] = 0;
+            i++;
+        }
+    }
+
+    return lps;
+}
+
+function kmpSearch(text, pattern) {
+    if (pattern.length === 0) return 0;
+
+    let lps = buildLPS(pattern);
+
+    let i = 0;
+    let j = 0;
+
+    while (i < text.length) {
+        if (text[i] === pattern[j]) {
+            i++;
+            j++;
+        }
+
+        if (j === pattern.length) {
+            return i - j;
+        } else if (
+            i < text.length &&
+            text[i] !== pattern[j]
+        ) {
+            if (j > 0) {
+                j = lps[j - 1];
+            } else {
+                i++;
+            }
+        }
+    }
+
+    return -1;
+}
+
+console.log(kmpSearch("ababcabc", "abc"));
+```
+
+**Explanation:**
+
+KMP avoids comparing characters again when a mismatch occurs.
+
+The LPS array stores the length of the longest proper prefix that is also a suffix for each pattern prefix.
+
+For example:
+
+```
+Pattern: A B A B C
+
+LPS:     0 0 1 2 0
+```
+
+When a mismatch occurs, use the LPS value to shift the pattern intelligently instead of restarting from the beginning.
+
+- LPS construction: O(m)
+- Search: O(n)
+- Total time: O(n + m)
+- Auxiliary space: O(m)
+
+## **Important comparison**
+
+| Topic              | Core technique        | Complexity            |
+| ------------------ | --------------------- | --------------------- |
+| Power of two       | Bitwise AND           | O(1)                  |
+| Single number      | XOR                   | O(n)                  |
+| Count set bits     | Brian Kernighan       | O(number of set bits) |
+| GCD                | Euclidean algorithm   | O(log n)              |
+| Prime check        | Trial division to √n  | O(√n)                 |
+| Prime generation   | Sieve                 | O(n log log n)        |
+| Fast power         | Binary exponentiation | O(log n)              |
+| Longest palindrome | Center expansion      | O(n²)                 |
+| Manacher           | Palindrome radii      | O(n)                  |
+| KMP                | LPS array             | O(n + m)              |
+
+## **Section 10: Advanced DSA, Mixed Problems and Interview Readiness**
+
+### **1. Find the Kth largest element using a Min Heap**
+
+**Question:** Find the third-largest element.
+
+Input: `[3, 2, 1, 5, 6, 4]`
+
+Output: `4`
+
+**Answer:**
+
+Keep a min heap containing only the largest `k` elements. Its root is the Kth largest.
+
+```
+class MinHeap {
+    constructor() {
+        this.heap = [];
+    }
+
+    push(value) {
+        this.heap.push(value);
+        let i = this.heap.length - 1;
+
+        while (i > 0) {
+            let parent = Math.floor((i - 1) / 2);
+
+            if (this.heap[parent] <= this.heap[i]) break;
+
+            [this.heap[parent], this.heap[i]] =
+                [this.heap[i], this.heap[parent]];
+
+            i = parent;
+        }
+    }
+
+    pop() {
+        if (this.heap.length === 0) return null;
+
+        let result = this.heap[0];
+        let last = this.heap.pop();
+
+        if (this.heap.length > 0) {
+            this.heap[0] = last;
+            this.siftDown(0);
+        }
+
+        return result;
+    }
+
+    siftDown(i) {
+        let n = this.heap.length;
+
+        while (true) {
+            let smallest = i;
+            let left = 2 * i + 1;
+            let right = 2 * i + 2;
+
+            if (
+                left < n &&
+                this.heap[left] < this.heap[smallest]
+            ) {
+                smallest = left;
+            }
+
+            if (
+                right < n &&
+                this.heap[right] < this.heap[smallest]
+            ) {
+                smallest = right;
+            }
+
+            if (smallest === i) break;
+
+            [this.heap[i], this.heap[smallest]] =
+                [this.heap[smallest], this.heap[i]];
+
+            i = smallest;
+        }
+    }
+
+    peek() {
+        return this.heap.length ? this.heap[0] : null;
+    }
+
+    size() {
+        return this.heap.length;
+    }
+}
+
+function kthLargest(nums, k) {
+    if (k < 1 || k > nums.length) {
+        throw new Error("Invalid k");
+    }
+
+    let heap = new MinHeap();
+
+    for (let num of nums) {
+        heap.push(num);
+
+        if (heap.size() > k) {
+            heap.pop();
+        }
+    }
+
+    return heap.peek();
+}
+
+console.log(kthLargest([3, 2, 1, 5, 6, 4], 3));
+```
+
+**Explanation:**
+
+For this input, the three largest values are `4, 5, 6`.
+
+The heap keeps only these three values. Its minimum is `4`.
+
+- Time: O(n log k)
+- Auxiliary space: O(k)
+
+This counts duplicate values as separate positions.
+
+### **2. Find the Top K frequent elements**
+
+**Question:** Return the two most frequent elements.
+
+Input: `[1, 1, 1, 2, 2, 3]`
+
+Output: `[1, 2]`
+
+**Answer:**
+
+```
+function topKFrequent(nums, k) {
+    let frequency = new Map();
+
+    for (let num of nums) {
+        frequency.set(
+            num,
+            (frequency.get(num) || 0) + 1
+        );
+    }
+
+    let buckets = Array.from(
+        { length: nums.length + 1 },
+        () => []
+    );
+
+    for (let [num, count] of frequency) {
+        buckets[count].push(num);
+    }
+
+    let result = [];
+
+    for (let count = buckets.length - 1; count >= 1; count--) {
+        for (let num of buckets[count]) {
+            result.push(num);
+
+            if (result.length === k) {
+                return result;
+            }
+        }
+    }
+
+    return result;
+}
+
+console.log(topKFrequent([1, 1, 1, 2, 2, 3], 2));
+```
+
+**Explanation:**
+
+- Count each number using a Map.
+- Create buckets indexed by frequency.
+- Collect elements from the highest frequency downwards.
+
+Bucket sorting avoids sorting all distinct values.
+
+- Time: O(n)
+- Auxiliary space: O(n)
+
+Ties can produce different valid result orders.
+
+### **3. Merge K sorted linked lists**
+
+**Question:** Merge several sorted linked lists into one sorted linked list.
+
+Input:
+
+```
+List 1: 1 → 4 → 5
+List 2: 1 → 3 → 4
+List 3: 2 → 6
+```
+
+Output:
+
+```
+1 → 1 → 2 → 3 → 4 → 4 → 5 → 6
+```
+
+**Answer: Divide and Conquer**
+
+```
+function mergeTwoLists(a, b) {
+    let dummy = { next: null };
+    let current = dummy;
+
+    while (a && b) {
+        if (a.val <= b.val) {
+            current.next = a;
+            a = a.next;
+        } else {
+            current.next = b;
+            b = b.next;
+        }
+
+        current = current.next;
+    }
+
+    current.next = a || b;
+
+    return dummy.next;
+}
+
+function mergeKLists(lists) {
+    if (lists.length === 0) return null;
+
+    while (lists.length > 1) {
+        let merged = [];
+
+        for (let i = 0; i < lists.length; i += 2) {
+            let first = lists[i];
+            let second = lists[i + 1] || null;
+
+            merged.push(mergeTwoLists(first, second));
+        }
+
+        lists = merged;
+    }
+
+    return lists[0];
+}
+```
+
+Each node is assumed to have `val` and `next` properties.
+
+**Explanation:**
+
+Merge lists in pairs.
+
+- First round: merge pairs.
+- Second round: merge the resulting lists.
+- Continue until one list remains.
+
+Each node participates in O(log k) merge rounds.
+
+- Time: O(N log k), where N is the total number of nodes.
+- Auxiliary space: O(1) for each merge, excluding the temporary array of list heads, which uses O(k) space.
+
+### **4. Find the shortest path in an unweighted graph**
+
+**Question:** Find the shortest distance from node 0 to node 4.
+
+Graph:
+
+```
+0 — 1 — 3 — 4
+ \       /
+   2 —
+```
+
+Edges:
+
+```
+[
+    [0, 1],
+    [0, 2],
+    [1, 3],
+    [2, 3],
+    [3, 4]
+]
+```
+
+Output: `3`
+
+**Answer: BFS**
+
+```
+function shortestPath(n, edges, source, destination) {
+    let graph = Array.from(
+        { length: n },
+        () => []
+    );
+
+    for (let [u, v] of edges) {
+        graph[u].push(v);
+        graph[v].push(u);
+    }
+
+    let distance = new Array(n).fill(-1);
+    let queue = [source];
+    let head = 0;
+
+    distance[source] = 0;
+
+    while (head < queue.length) {
+        let node = queue[head++];
+
+        if (node === destination) {
+            return distance[node];
+        }
+
+        for (let neighbor of graph[node]) {
+            if (distance[neighbor] === -1) {
+                distance[neighbor] = distance[node] + 1;
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    return -1;
+}
+
+let edges = [
+    [0, 1],
+    [0, 2],
+    [1, 3],
+    [2, 3],
+    [3, 4]
+];
+
+console.log(shortestPath(5, edges, 0, 4));
+```
+
+**Explanation:**
+
+BFS explores nodes level by level.
+
+- Level 0: node 0.
+- Level 1: nodes 1 and 2.
+- Level 2: node 3.
+- Level 3: node 4.
+
+The first time BFS reaches a node, it has found the shortest path in an unweighted graph.
+
+- Time: O(V + E)
+- Auxiliary space: O(V + E) including the adjacency list.
+
+### **5. Find the shortest path with nonnegative weights**
+
+**Question:** Find the shortest distances from node 0.
+
+Weighted edges:
+
+```
+[
+    [0, 1, 4],
+    [0, 2, 1],
+    [2, 1, 2],
+    [1, 3, 1],
+    [2, 3, 5]
+]
+```
+
+Expected distances:
+
+```
+Node 0: 0
+Node 1: 3
+Node 2: 1
+Node 3: 4
+```
+
+**Answer: Dijkstra's Algorithm**
+
+This implementation uses a simple minimum-distance scan.
+
+```
+function dijkstra(n, edges, source) {
+    let graph = Array.from(
+        { length: n },
+        () => []
+    );
+
+    for (let [u, v, weight] of edges) {
+        graph[u].push([v, weight]);
+    }
+
+    let distance = new Array(n).fill(Infinity);
+    let visited = new Array(n).fill(false);
+
+    distance[source] = 0;
+
+    for (let count = 0; count < n; count++) {
+        let node = -1;
+
+        for (let i = 0; i < n; i++) {
+            if (
+                !visited[i] &&
+                (node === -1 || distance[i] < distance[node])
+            ) {
+                node = i;
+            }
+        }
+
+        if (node === -1 || distance[node] === Infinity) {
+            break;
+        }
+
+        visited[node] = true;
+
+        for (let [neighbor, weight] of graph[node]) {
+            let newDistance = distance[node] + weight;
+
+            if (newDistance < distance[neighbor]) {
+                distance[neighbor] = newDistance;
+            }
+        }
+    }
+
+    return distance;
+}
+
+console.log(
+    dijkstra(4, [
+        [0, 1, 4],
+        [0, 2, 1],
+        [2, 1, 2],
+        [1, 3, 1],
+        [2, 3, 5]
+    ], 0)
+);
+```
+
+**Explanation:**
+
+Dijkstra repeatedly selects the unvisited node with the smallest known distance.
+
+Then it relaxes its outgoing edges.
+
+Relaxation means checking whether reaching a neighbor through the current node produces a shorter path.
+
+- Time: O(V² + E), or O(V²) for this implementation.
+- Auxiliary space: O(V + E).
+
+A heap-based implementation improves this to O((V + E) log V) with an adjacency list.
+
+Dijkstra requires nonnegative edge weights. Use Bellman-Ford when negative edges are allowed.
+
+### **6. Find the number of connected components**
+
+**Question:** Count the connected components.
+
+Input:
+
+```
+n = 5;
+edges = [[0, 1], [1, 2], [3, 4]];
+```
+
+Output: `2`
+
+**Answer: DFS**
+
+```
+function countComponents(n, edges) {
+    let graph = Array.from(
+        { length: n },
+        () => []
+    );
+
+    for (let [u, v] of edges) {
+        graph[u].push(v);
+        graph[v].push(u);
+    }
+
+    let visited = new Array(n).fill(false);
+    let count = 0;
+
+    function dfs(node) {
+        visited[node] = true;
+
+        for (let neighbor of graph[node]) {
+            if (!visited[neighbor]) {
+                dfs(neighbor);
+            }
+        }
+    }
+
+    for (let i = 0; i < n; i++) {
+        if (!visited[i]) {
+            count++;
+            dfs(i);
+        }
+    }
+
+    return count;
+}
+
+console.log(
+    countComponents(5, [[0, 1], [1, 2], [3, 4]])
+);
+```
+
+**Explanation:**
+
+Start DFS from every unvisited node.
+
+Each new DFS traversal discovers one complete connected component.
+
+- Time: O(V + E)
+- Auxiliary space: O(V + E), including graph storage and traversal state.
+
+### **7. Find the Lowest Common Ancestor in a Binary Tree**
+
+**Question:** Find the lowest common ancestor of nodes 5 and 1.
+
+Tree:
+
+```
+        3
+       / \
+      5   1
+     / \ / \
+    6  2 0  8
+```
+
+Output: Node `3`.
+
+**Answer:**
+
+```
+function lowestCommonAncestor(root, p, q) {
+    if (root === null) return null;
+
+    if (root === p || root === q) {
+        return root;
+    }
+
+    let left = lowestCommonAncestor(root.left, p, q);
+    let right = lowestCommonAncestor(root.right, p, q);
+
+    if (left && right) {
+        return root;
+    }
+
+    return left || right;
+}
+```
+
+**Explanation:**
+
+- If the current node is null, return null.
+- If it matches either target, return it.
+- Search both subtrees.
+- If both return a node, the current node is the lowest common ancestor.
+- Otherwise, return the non-null result.
+- Time: O(n)
+- Auxiliary space: O(h), where h is the tree height due to recursion.
+
+This standard version assumes both target nodes exist in the tree.
+
+### **8. Detect a cycle in a directed graph**
+
+**Question:** Determine whether the directed graph contains a cycle.
+
+Input:
+
+```
+n = 3;
+edges = [[0, 1], [1, 2], [2, 0]];
+```
+
+Output: `true`
+
+**Answer: DFS with recursion states**
+
+```
+function hasDirectedCycle(n, edges) {
+    let graph = Array.from(
+        { length: n },
+        () => []
+    );
+
+    for (let [u, v] of edges) {
+        graph[u].push(v);
+    }
+
+    // 0 = unvisited, 1 = visiting, 2 = completed
+    let state = new Array(n).fill(0);
+
+    function dfs(node) {
+        state[node] = 1;
+
+        for (let neighbor of graph[node]) {
+            if (state[neighbor] === 1) {
+                return true;
+            }
+
+            if (
+                state[neighbor] === 0 &&
+                dfs(neighbor)
+            ) {
+                return true;
+            }
+        }
+
+        state[node] = 2;
+        return false;
+    }
+
+    for (let i = 0; i < n; i++) {
+        if (state[i] === 0 && dfs(i)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+console.log(
+    hasDirectedCycle(3, [[0, 1], [1, 2], [2, 0]])
+);
+```
+
+**Explanation:**
+
+Three states help distinguish:
+
+- Unvisited nodes.
+- Nodes currently on the DFS path.
+- Fully processed nodes.
+
+An edge to a currently visiting node indicates a cycle.
+
+- Time: O(V + E)
+- Auxiliary space: O(V + E), including graph storage and recursion state.
+
+### **9. Find the maximum area of an island**
+
+**Question:** Find the largest connected group of 1s in a grid. Cells connect horizontally or vertically.
+
+Input:
+
+```
+let grid = [
+    [0, 0, 1, 0],
+    [1, 1, 1, 0],
+    [0, 1, 0, 0],
+    [0, 0, 0, 1]
+];
+```
+
+Output: `5`
+
+**Answer: DFS on a grid**
+
+```
+function maxAreaOfIsland(grid) {
+    let rows = grid.length;
+    let cols = grid[0].length;
+
+    function dfs(r, c) {
+        if (
+            r < 0 || r >= rows ||
+            c < 0 || c >= cols ||
+            grid[r][c] === 0
+        ) {
+            return 0;
+        }
+
+        grid[r][c] = 0;
+
+        return 1 +
+            dfs(r + 1, c) +
+            dfs(r - 1, c) +
+            dfs(r, c + 1) +
+            dfs(r, c - 1);
+    }
+
+    let maxArea = 0;
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (grid[r][c] === 1) {
+                maxArea = Math.max(
+                    maxArea,
+                    dfs(r, c)
+                );
+            }
+        }
+    }
+
+    return maxArea;
+}
+
+console.log(maxAreaOfIsland(grid));
+```
+
+**Explanation:**
+
+Whenever you find an unvisited land cell:
+
+1. Start DFS.
+2. Mark visited cells as water.
+3. Count all connected land cells.
+4. Update the maximum area.
+
+- Time: O(rows × columns).
+- Auxiliary space: O(rows × columns) worst-case recursion stack.
+
+This solution modifies the input grid. For large grids, iterative DFS avoids deep recursion stack problems.
+
+### **10. Implement an LRU Cache**
+
+**Question:** Design a cache with capacity 2.
+
+Operations:
+
+```
+put(1, 10)
+put(2, 20)
+get(1)
+put(3, 30)
+get(2)
+```
+
+Expected results:
+
+```
+get(1) = 10
+get(2) = -1
+```
+
+**Answer: Map with insertion order**
+
+```
+class LRUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.cache = new Map();
+    }
+
+    get(key) {
+        if (!this.cache.has(key)) {
+            return -1;
+        }
+
+        let value = this.cache.get(key);
+
+        // Refresh recently used position
+        this.cache.delete(key);
+        this.cache.set(key, value);
+
+        return value;
+    }
+
+    put(key, value) {
+        if (this.cache.has(key)) {
+            this.cache.delete(key);
+        }
+
+        this.cache.set(key, value);
+
+        if (this.cache.size > this.capacity) {
+            let oldestKey = this.cache.keys().next().value;
+            this.cache.delete(oldestKey);
+        }
+    }
+}
+
+let cache = new LRUCache(2);
+
+cache.put(1, 10);
+cache.put(2, 20);
+
+console.log(cache.get(1));
+
+cache.put(3, 30);
+
+console.log(cache.get(2));
+```
+
+**Explanation:**
+
+A Map preserves insertion order.
+
+- Recently used entries are moved to the end.
+- The first entry is the least recently used.
+- When capacity is exceeded, remove the first entry.
+
+Map operations have expected O(1) complexity.
+
+- `get`: expected O(1).
+- `put`: expected O(1).
+- Auxiliary space: O(capacity).
+
+For a classic implementation without relying on Map's insertion order, combine a Hash Map with a doubly linked list.
+
+### **11. Find the maximum sum of a circular subarray**
+
+**Question:** Find the maximum circular subarray sum.
+
+Input:
+
+```
+[5, -3, 5]
+```
+
+Output: `10`
+
+**Answer:**
+
+```
+function maxSubarraySumCircular(nums) {
+    let total = 0;
+
+    let maxEnding = 0;
+    let maxSum = -Infinity;
+
+    let minEnding = 0;
+    let minSum = Infinity;
+
+    for (let num of nums) {
+        maxEnding = Math.max(num, maxEnding + num);
+        maxSum = Math.max(maxSum, maxEnding);
+
+        minEnding = Math.min(num, minEnding + num);
+        minSum = Math.min(minSum, minEnding);
+
+        total += num;
+    }
+
+    if (maxSum < 0) {
+        return maxSum;
+    }
+
+    return Math.max(maxSum, total - minSum);
+}
+
+console.log(maxSubarraySumCircular([5, -3, 5]));
+```
+
+**Explanation:**
+
+There are two possibilities:
+
+1. The best subarray does not wrap around. Use Kadane's algorithm.
+2. The best subarray wraps around. Remove the minimum-sum subarray from the total.
+
+The answer is:
+
+max(maxSum,total- minSum)
+
+If all numbers are negative, return `maxSum`. Otherwise, the second expression would incorrectly produce zero.
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+### **12. Find the median of two sorted arrays**
+
+**Question:** Find the median of two sorted arrays.
+
+Input:
+
+```
+[1, 3]
+[2]
+```
+
+Output: `2`
+
+**Answer: Binary Search on partition**
+
+```
+function findMedianSortedArrays(nums1, nums2) {
+    if (nums1.length > nums2.length) {
+        return findMedianSortedArrays(nums2, nums1);
+    }
+
+    let m = nums1.length;
+    let n = nums2.length;
+
+    let left = 0;
+    let right = m;
+
+    while (left <= right) {
+        let partition1 = Math.floor((left + right) / 2);
+        let partition2 = Math.floor((m + n + 1) / 2) - partition1;
+
+        let maxLeft1 =
+            partition1 === 0 ? -Infinity : nums1[partition1 - 1];
+
+        let minRight1 =
+            partition1 === m ? Infinity : nums1[partition1];
+
+        let maxLeft2 =
+            partition2 === 0 ? -Infinity : nums2[partition2 - 1];
+
+        let minRight2 =
+            partition2 === n ? Infinity : nums2[partition2];
+
+        if (
+            maxLeft1 <= minRight2 &&
+            maxLeft2 <= minRight1
+        ) {
+            if ((m + n) % 2 === 1) {
+                return Math.max(maxLeft1, maxLeft2);
+            }
+
+            return (
+                Math.max(maxLeft1, maxLeft2) +
+                Math.min(minRight1, minRight2)
+            ) / 2;
+        }
+
+        if (maxLeft1 > minRight2) {
+            right = partition1 - 1;
+        } else {
+            left = partition1 + 1;
+        }
+    }
+
+    throw new Error("Input arrays must be sorted");
+}
+
+console.log(findMedianSortedArrays([1, 3], [2]));
+```
+
+**Explanation:**
+
+Binary Search is performed on the smaller array.
+
+We partition both arrays so:
+
+- The left half contains half the total elements.
+- Every left-side value is less than or equal to every right-side value.
+
+For odd total length, return the largest left-side value.
+
+For even total length, average the largest left-side and smallest right-side values.
+
+- Time: O(log(min(m, n)))
+- Auxiliary space: O(1)
