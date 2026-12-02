@@ -39997,3 +39997,1415 @@ No. It requires an ordered answer space and a monotonic feasibility condition. T
 | Usually needs sorted input | Needs monotonic feasibility             |
 | Checks `arr[mid]`          | Checks whether `mid` is valid           |
 | Returns target position    | Returns minimum or maximum valid answer |
+
+
+## **Part 9: Advanced Binary Search Problems**
+
+### **1. Find the peak element**
+
+A peak element is an element greater than its neighboring elements.
+
+For an array:
+
+```
+const arr = [1, 3, 5, 4, 2];
+```
+
+The peak is `5` at index `2`.
+
+A peak at either end only needs to be greater than its one existing neighbor.
+
+**Brute-force approach**
+
+Check every element and compare it with its neighbors.
+
+```
+function findPeakBrute(arr) {
+    for (let i = 0; i < arr.length; i++) {
+        const left = i === 0 || arr[i] > arr[i - 1];
+        const right = i === arr.length - 1 || arr[i] > arr[i + 1];
+
+        if (left && right) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+```
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+**Optimized approach: Binary Search**
+
+The important observation:
+
+- If `arr[mid] < arr[mid + 1]`, a peak exists on the right side.
+- If `arr[mid] > arr[mid + 1]`, a peak exists at mid or on the left side.
+
+```
+function findPeakElement(arr) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left < right) {
+        const mid = Math.floor(left + (right - left) / 2);
+
+        if (arr[mid] < arr[mid + 1]) {
+            left = mid + 1;
+        } else {
+            right = mid;
+        }
+    }
+
+    return left;
+}
+```
+
+Dry run:
+
+Input: `[1, 3, 5, 4, 2]`
+
+| Left | Right | Mid | Comparison | Action       |
+| ---- | ----- | --- | ---------- | ------------ |
+| 0    | 4     | 2   | 5 > 4      | Search left  |
+| 0    | 2     | 1   | 3 < 5      | Search right |
+| 2    | 2     | -   | Stop       | Return 2     |
+
+Output: `2`
+
+Complexity:
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+This implementation assumes the array is non-empty. It finds one peak, not necessarily the largest element.
+
+### **2. Find the square root of a number**
+
+**Question:** Find the integer square root of a non-negative integer without using `Math.sqrt()`.
+
+The answer must be rounded down.
+
+Example:
+
+```
+const n = 27;
+```
+
+Expected output:
+
+```
+5
+```
+
+Because:
+
+5^2 = 25 <= 27 
+
+But:
+
+6^2 = 36 > 27
+
+**Approach: Binary Search**
+
+Search for the largest integer whose square is less than or equal to n.
+
+```
+function integerSqrt(n) {
+    let left = 0;
+    let right = n;
+    let answer = 0;
+
+    while (left <= right) {
+        const mid = Math.floor(left + (right - left) / 2);
+
+        if (mid <= Math.floor(n / mid) || mid === 0) {
+            answer = mid;
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return answer;
+}
+```
+
+The condition above avoids multiplying `mid * mid`, which might exceed JavaScript's safe integer range.
+
+For ordinary interview constraints where n is a safe integer, this simpler version is also common:
+
+```
+function integerSqrt(n) {
+    let left = 0;
+    let right = n;
+    let answer = 0;
+
+    while (left <= right) {
+        const mid = Math.floor(left + (right - left) / 2);
+
+        if (mid * mid <= n) {
+            answer = mid;
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return answer;
+}
+```
+
+Dry run for 27:
+
+| Left | Right | Mid | Mid squared | Action    |
+| ---- | ----- | --- | ----------- | --------- |
+| 0    | 27    | 13  | 169         | Too large |
+| 0    | 12    | 6   | 36          | Too large |
+| 0    | 5     | 2   | 4           | Save 2    |
+| 3    | 5     | 4   | 16          | Save 4    |
+| 5    | 5     | 5   | 25          | Save 5    |
+
+Output: `5`
+
+Complexity:
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+### **3. Find the minimum in a rotated sorted array**
+
+**Question:** Find the smallest element in a rotated sorted array containing distinct values.
+
+```
+const arr = [4, 5, 6, 7, 0, 1, 2];
+```
+
+Expected output:
+
+```
+0
+```
+
+**Key observation**
+
+- If `arr[mid] > arr[right]`, the minimum must be on the right.
+- Otherwise, the minimum is at mid or on the left.
+
+```
+function findMin(arr) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left < right) {
+        const mid = Math.floor(left + (right - left) / 2);
+
+        if (arr[mid] > arr[right]) {
+            left = mid + 1;
+        } else {
+            right = mid;
+        }
+    }
+
+    return arr[left];
+}
+```
+
+Dry run:
+
+| Left | Right | Mid | Mid value | Right value | Action       |
+| ---- | ----- | --- | --------- | ----------- | ------------ |
+| 0    | 6     | 3   | 7         | 2           | Search right |
+| 4    | 6     | 5   | 1         | 2           | Search left  |
+| 4    | 5     | 4   | 0         | 1           | Search left  |
+| 4    | 4     | -   | -         | -           | Return 0     |
+
+Complexity:
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+This implementation assumes:
+
+- The array is non-empty.
+- The original array was sorted.
+- All elements are distinct.
+
+With duplicates, the worst-case complexity can become O(n).
+
+## **Quick interview revision**
+
+| Problem                  | Technique               | Time       |
+| ------------------------ | ----------------------- | ---------- |
+| Find peak element        | Binary Search           | O(log n)   |
+| Integer square root      | Binary Search on Answer | O(log n)   |
+| Minimum in rotated array | Binary Search           | O(log n)   |
+| First occurrence         | Binary Search           | O(log n)   |
+| Lower Bound              | Binary Search           | O(log n)   |
+| Minimum eating speed     | Binary Search on Answer | O(n log m) |
+
+## **Three important interview questions**
+
+**Q1. Why does peak-element binary search work without a fully sorted array?**
+
+Because comparing `arr[mid]` with `arr[mid + 1]` tells us which direction has a peak. We follow a rising or falling slope until we reach a peak.
+
+**Q2. Why does the minimum-element algorithm use&#x20;**`right = mid`**&#x20;instead of&#x20;**`right = mid - 1`**?**
+
+Because `mid` itself might be the minimum. Removing it could discard the answer.
+
+**Q3. What is the difference between finding a peak and finding the maximum element?**
+
+A peak is greater than its immediate neighbors. The maximum is the largest element in the entire array. A peak does not have to be the global maximum.
+
+## **Part 10: Sorting Algorithms**
+
+You've already learned Bubble Sort, Selection Sort, Insertion Sort, and Merge Sort. Now let's consolidate them and cover another important algorithm, Quick Sort.
+
+### **1. Sorting algorithm comparison**
+
+| Algorithm               | Best case  | Average case | Worst case | Auxiliary space            |
+| ----------------------- | ---------- | ------------ | ---------- | -------------------------- |
+| Bubble Sort (optimized) | O(n)       | O(n²)        | O(n²)      | O(1)                       |
+| Selection Sort          | O(n²)      | O(n²)        | O(n²)      | O(1)                       |
+| Insertion Sort          | O(n)       | O(n²)        | O(n²)      | O(1)                       |
+| Merge Sort              | O(n log n) | O(n log n)   | O(n log n) | O(n)                       |
+| Quick Sort              | O(n log n) | O(n log n)   | O(n²)      | O(log n) average recursion |
+
+These are standard complexity bounds for the usual implementations. Quick Sort's worst-case recursion space is O(n).
+
+### **Quick Sort**
+
+Quick Sort is a divide-and-conquer sorting algorithm.
+
+It works in three steps:
+
+1. Choose a pivot element.
+2. Partition the array so smaller elements go to the left and larger elements go to the right.
+3. Recursively sort both partitions.
+
+Example:
+
+```
+[8, 3, 1, 7, 0, 10, 2]
+```
+
+Choose the last element, `2`, as the pivot.
+
+After partitioning:
+
+```
+[1, 0]  2  [7, 8, 10, 3]
+```
+
+The elements on the left are smaller than or equal to the pivot. The elements on the right are greater.
+
+Then Quick Sort recursively sorts both sides.
+
+**JavaScript implementation**
+
+```
+function quickSort(arr) {
+    if (arr.length <= 1) {
+        return arr;
+    }
+
+    const pivot = arr[arr.length - 1];
+
+    const left = [];
+    const right = [];
+
+    for (let i = 0; i < arr.length - 1; i++) {
+        if (arr[i] <= pivot) {
+            left.push(arr[i]);
+        } else {
+            right.push(arr[i]);
+        }
+    }
+
+    return [
+        ...quickSort(left),
+        pivot,
+        ...quickSort(right)
+    ];
+}
+
+console.log(quickSort([8, 3, 1, 7, 0, 10, 2]));
+```
+
+Output:
+
+```
+[0, 1, 2, 3, 7, 8, 10]
+```
+
+This is an easy-to-understand version, but it creates additional arrays.
+
+Complexity:
+
+- Best time: O(n log n)
+- Average time: O(n log n)
+- Worst time: O(n²)
+- Auxiliary space: O(n) for this implementation, including partition arrays and recursion.
+
+An in-place Quick Sort uses partitioning with swaps and typically requires O(log n) average recursion space, but still O(n) worst-case recursion space.
+
+### **Why does Quick Sort sometimes become O(n²)?**
+
+Consider an already sorted array:
+
+```
+[1, 2, 3, 4, 5]
+```
+
+If we always choose the last element as the pivot, the partitions become:
+
+```
+[] | 5 | [1, 2, 3, 4]
+```
+
+Then:
+
+```
+[] | 4 | [1, 2, 3]
+```
+
+The algorithm keeps processing almost the entire remaining array.
+
+The work becomes:
+
+(n-1)+(n-2)+...+1
+
+Therefore:
+
+O(n^2)
+
+Randomized pivot selection helps reduce the likelihood of repeatedly getting unbalanced partitions.
+
+### **Stable vs unstable sorting**
+
+A stable sorting algorithm preserves the original relative order of elements with equal keys.
+
+Example:
+
+```
+[
+    { name: "A", score: 80 },
+    { name: "B", score: 90 },
+    { name: "C", score: 80 }
+]
+```
+
+Sort by score.
+
+A stable sort produces:
+
+```
+[
+    { name: "A", score: 80 },
+    { name: "C", score: 80 },
+    { name: "B", score: 90 }
+]
+```
+
+A and C both have score 80. A appeared first originally, so A remains before C.
+
+| Algorithm      | Stable?                            |
+| -------------- | ---------------------------------- |
+| Bubble Sort    | Yes                                |
+| Selection Sort | No, in its standard implementation |
+| Insertion Sort | Yes                                |
+| Merge Sort     | Yes, with a stable merge           |
+| Quick Sort     | Usually no                         |
+
+JavaScript's built-in `Array.prototype.sort()` is stable in modern ECMAScript implementations.
+
+### **JavaScript sort()**
+
+By default, JavaScript sorts array elements as strings.
+
+```
+const arr = [10, 2, 30, 4];
+
+arr.sort();
+
+console.log(arr);
+```
+
+Output:
+
+```
+[10, 2, 30, 4]
+```
+
+Why?
+
+Because it compares string representations.
+
+For numerical ascending order:
+
+```
+arr.sort((a, b) => a - b);
+```
+
+Output:
+
+```
+[2, 4, 10, 30]
+```
+
+For descending order:
+
+```
+arr.sort((a, b) => b - a);
+```
+
+Remember:
+
+- Negative comparator result: put `a` before `b`.
+- Positive comparator result: put `b` before `a`.
+- Zero: treat them as equal for ordering.
+
+`sort()` modifies the original array.
+
+To preserve the original:
+
+```
+const sorted = [...arr].sort((a, b) => a - b);
+```
+
+## **Sorting interview questions with answers**
+
+**Q1. Which sorting algorithm is best for nearly sorted data?**
+
+Insertion Sort is often a good choice. Its best-case time is O(n), and it performs well when elements are already close to their correct positions.
+
+**Q2. Why is Merge Sort preferred when guaranteed O(n log n) time is important?**
+
+Merge Sort guarantees O(n log n) time in all cases. Standard Quick Sort implementations have O(n²) worst-case time.
+
+**Q3. Why is Selection Sort not stable in its standard implementation?**
+
+Because swapping the minimum element with the current position can change the relative order of equal elements.
+
+**Q4. Which sorting algorithm uses divide and conquer?**
+
+Merge Sort and Quick Sort.
+
+**Q5. What is the difference between Merge Sort and Quick Sort?**
+
+- Merge Sort divides the array into halves, sorts them, then merges them.
+- Quick Sort partitions around a pivot, then sorts the partitions.
+- Merge Sort has guaranteed O(n log n) time.
+- Quick Sort has O(n log n) average time and O(n²) worst-case time.
+
+## **Searching algorithm revision**
+
+| Algorithm               | Requirement           | Time                      |
+| ----------------------- | --------------------- | ------------------------- |
+| Linear Search           | No sorting required   | O(n)                      |
+| Binary Search           | Sorted data           | O(log n)                  |
+| First occurrence        | Sorted data           | O(log n)                  |
+| Lower Bound             | Sorted data           | O(log n)                  |
+| Rotated Array Search    | Rotated sorted array  | O(log n), distinct values |
+| Binary Search on Answer | Monotonic feasibility | Depends on checking cost  |
+
+### **Common mistakes to avoid**
+
+- Using binary search on unsorted data.
+- Forgetting `left <= right` in ordinary binary search.
+- Updating `left = mid` instead of `left = mid + 1` when the search interval must shrink.
+- Using `right = mid - 1` when `mid` might still be the answer.
+- Forgetting duplicates in first and last occurrence problems.
+- Using JavaScript's default sort for numeric arrays.
+- Ignoring whether an algorithm modifies the original array.
+
+## **What you should remember**
+
+You don't need to memorize every line of code. Understand:
+
+- How each algorithm works.
+- Why it is efficient or inefficient.
+- Its best, average, and worst-case complexity.
+- Its auxiliary space requirements.
+- When to choose it over another algorithm.
+
+
+## **Part 11: Recursion in coding interviews**
+
+You've already learned recursion, call stack, base cases, recursive cases, and recursive vs iterative solutions. Now let's connect them to common interview problems.
+
+### **Factorial using recursion**
+
+Factorial of a number:
+
+n! = n * (n-1)!
+
+Example:
+
+5! = 5 * 4 * 3 * 2 * 1 = 120
+
+```
+function factorial(n) {
+    if (n === 0 || n === 1) {
+        return 1;
+    }
+
+    return n * factorial(n - 1);
+}
+
+console.log(factorial(5)); // 120
+```
+
+Dry run:
+
+```
+factorial(5)
+  5 × factorial(4)
+      4 × factorial(3)
+          3 × factorial(2)
+              2 × factorial(1)
+                  1
+```
+
+Returning:
+
+```
+1
+2 × 1 = 2
+3 × 2 = 6
+4 × 6 = 24
+5 × 24 = 120
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(n), due to the call stack.
+
+### **Fibonacci using recursion**
+
+The Fibonacci sequence:
+
+```
+0, 1, 1, 2, 3, 5, 8, 13, 21...
+```
+
+Each number is the sum of the previous two.
+
+F(n) = F(n-1) + F(n-2)
+
+```
+function fibonacci(n) {
+    if (n <= 1) {
+        return n;
+    }
+
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+console.log(fibonacci(6)); // 8
+```
+
+Why is this inefficient?
+
+It repeatedly calculates the same values.
+
+For example:
+
+```
+fib(5)
+├── fib(4)
+│   ├── fib(3)
+│   └── fib(2)
+└── fib(3)
+```
+
+`fib(3)` is calculated more than once.
+
+Complexity:
+
+- Time: O(2ⁿ) as a common upper bound. A tighter bound is Θ(φⁿ), where φ is the golden ratio.
+- Auxiliary space: O(n), due to recursion depth.
+
+**Improvement: Memoization**
+
+Memoization stores previously calculated results.
+
+```
+function fibonacci(n, memo = {}) {
+    if (n <= 1) {
+        return n;
+    }
+
+    if (memo[n] !== undefined) {
+        return memo[n];
+    }
+
+    memo[n] =
+        fibonacci(n - 1, memo) +
+        fibonacci(n - 2, memo);
+
+    return memo[n];
+}
+
+console.log(fibonacci(6)); // 8
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(n), including memoization storage and recursion stack.
+
+### **Recursion vs iteration**
+
+| Factor    | Recursion                              | Iteration                               |
+| --------- | -------------------------------------- | --------------------------------------- |
+| Execution | Function calls itself                  | Loops repeat                            |
+| Memory    | Uses call stack                        | Often O(1) auxiliary space              |
+| Code      | Often shorter for recursive structures | Often more direct for simple repetition |
+| Risk      | Stack overflow for deep recursion      | Usually avoids call-stack growth        |
+
+Example: Sum from 1 to n.
+
+Recursive:
+
+```
+function sumRecursive(n) {
+    if (n === 0) {
+        return 0;
+    }
+
+    return n + sumRecursive(n - 1);
+}
+```
+
+Iterative:
+
+```
+function sumIterative(n) {
+    let sum = 0;
+
+    for (let i = 1; i <= n; i++) {
+        sum += i;
+    }
+
+    return sum;
+}
+```
+
+Both:
+
+- Time: O(n)
+- Recursive auxiliary space: O(n)
+- Iterative auxiliary space: O(1)
+
+## **Part 12: Complexity Analysis Revision**
+
+Let's revisit the most important complexity concepts.
+
+### **Common time complexities**
+
+| Complexity | Example                                |
+| ---------- | -------------------------------------- |
+| O(1)       | Array index access                     |
+| O(log n)   | Binary Search                          |
+| O(√n)      | Trial division for primality           |
+| O(n)       | Linear Search                          |
+| O(n log n) | Merge Sort                             |
+| O(n + k)   | Process two independent collections    |
+| O(nk)      | Nested loops over n and k              |
+| O(n²)      | Compare every pair                     |
+| O(n³)      | Three nested loops                     |
+| O(2ⁿ)      | Common upper bound for naive Fibonacci |
+| O(n!)      | Generate permutations                  |
+
+### **Analyze this code**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    for (let j = 0; j < n; j++) {
+        console.log(j);
+    }
+}
+```
+
+First loop: O(n).
+
+Second loop: O(n).
+
+Total:
+
+O(n+n)=O(2n)=O(n)
+
+Sequential loops are added, not multiplied.
+
+### **Nested loops**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+            console.log(i, j);
+        }
+    }
+}
+```
+
+Outer loop: n iterations.
+
+Inner loop: n iterations for each outer iteration.
+
+Total:
+
+n * n = n^2
+
+Time: O(n²).
+
+### **Logarithmic loops**
+
+```
+function example(n) {
+    while (n > 1) {
+        n = Math.floor(n / 2);
+    }
+}
+```
+
+Dry run for n = 16:
+
+```
+16 → 8 → 4 → 2 → 1
+```
+
+The value halves every time.
+
+Time: O(log n).
+
+### **Time complexity vs space complexity**
+
+Consider:
+
+```
+function doubleArray(arr) {
+    const result = [];
+
+    for (const num of arr) {
+        result.push(num * 2);
+    }
+
+    return result;
+}
+```
+
+For n elements:
+
+- Time: O(n), because each element is processed once.
+- Auxiliary space: O(1), if we exclude the output array.
+- Output space: O(n).
+- Total additional space including output: O(n).
+
+This distinction matters in interviews.
+
+### **Big O, Omega and Theta**
+
+You must know these three definitions clearly.
+
+**Big O, O(g(n))**
+
+Describes an asymptotic upper bound.
+
+**Omega, Ω(g(n))**
+
+Describes an asymptotic lower bound.
+
+**Theta, Θ(g(n))**
+
+Describes a tight asymptotic bound. The function grows at the same asymptotic rate as g(n), up to constant factors.
+
+Example:
+
+f(n)=5n^2+3n+10
+
+Its tight bound is:
+
+Theta(n^2)
+
+It is also valid to say:
+
+- O(n³), a loose upper bound.
+- Ω(n), a loose lower bound.
+- O(n²), a tight upper bound.
+- Ω(n²), a tight lower bound.
+
+But it is not Θ(n³).
+
+Remember: Big O, Omega and Theta do not automatically mean worst case, best case and average case.
+
+## **Part 13: More JavaScript coding patterns**
+
+### **Frequency counting**
+
+**Question:** Count how many times each number appears.
+
+```
+const arr = [1, 2, 2, 3, 1, 2];
+```
+
+Solution:
+
+```
+function frequencyCount(arr) {
+    const map = new Map();
+
+    for (const num of arr) {
+        map.set(num, (map.get(num) || 0) + 1);
+    }
+
+    return map;
+}
+
+console.log([...frequencyCount(arr)]);
+```
+
+Output:
+
+```
+[
+    [1, 2],
+    [2, 3],
+    [3, 1]
+]
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(d), where d is the number of distinct values.
+
+### **Find the first non-repeating character**
+
+**Question:** Find the first character that appears only once.
+
+```
+const str = "swiss";
+```
+
+Expected output:
+
+```
+w
+```
+
+Solution:
+
+```
+function firstUniqueChar(str) {
+    const map = new Map();
+
+    for (const char of str) {
+        map.set(char, (map.get(char) || 0) + 1);
+    }
+
+    for (const char of str) {
+        if (map.get(char) === 1) {
+            return char;
+        }
+    }
+
+    return null;
+}
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(d), where d is the number of distinct characters.
+
+### **Remove duplicates**
+
+**Question:** Remove duplicate numbers while preserving their original order.
+
+```
+const arr = [1, 2, 2, 3, 1, 4];
+```
+
+Solution:
+
+```
+function removeDuplicates(arr) {
+    return [...new Set(arr)];
+}
+```
+
+Output:
+
+```
+[1, 2, 3, 4]
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Auxiliary space: O(n).
+
+## **Interview revision questions with answers**
+
+**Q1. What is the difference between O(n) and O(log n)?**
+
+O(n) grows proportionally with the input size. O(log n) grows much more slowly because the problem size is repeatedly reduced, usually by half.
+
+**Q2. Does a nested loop always mean O(n²)?**
+
+No. It depends on how many times each loop executes. For example, an outer loop running n times and an inner loop running k times has O(nk) complexity.
+
+**Q3. Does recursion always use O(n) space?**
+
+No. Space depends on maximum recursion depth. A recursion that halves its input has O(log n) stack depth. A recursion that decreases by one has O(n) depth.
+
+**Q4. What is memoization?**
+
+Memoization stores results of previously solved subproblems so the program avoids recalculating them.
+
+**Q5. Why is Map useful for frequency counting?**
+
+It stores each distinct key and its count. Typical average lookup and update operations take O(1) time.
+
+
+## **Day 1: Trees and Binary Trees**
+
+Trees are a core DSA topic in software engineering interviews. You have already encountered tree level-order traversal while learning BFS. Now let's learn trees from the basics.
+
+### **What is a tree?**
+
+A tree is a non-linear data structure made of nodes connected by edges.
+
+Unlike arrays and linked lists, trees represent hierarchical relationships.
+
+Example: a company structure.
+
+```
+          CEO
+         /   \
+      CTO     CFO
+     /   \
+  Lead   Lead
+```
+
+- Root: The topmost node, `CEO`.
+- Parent: A node with children. `CEO` is the parent of `CTO` and `CFO`.
+- Child: A node directly below another node.
+- Sibling: Nodes with the same parent. `CTO` and `CFO`.
+- Leaf: A node with no children. `CFO` and both `Lead` nodes.
+- Edge: A connection between two nodes.
+- Subtree: A node and all its descendants.
+- Depth: Number of edges from the root to a node.
+- Height: Number of edges on the longest downward path from a node to a leaf.
+
+For this example, the root has depth 0. The tree's height is 2.
+
+### **What is a binary tree?**
+
+A binary tree is a tree where each node has at most two children:
+
+- Left child
+- Right child
+
+
+A node can have:
+
+- No children.
+- Only a left child.
+- Only a right child.
+- Both children.
+
+### **Create a binary tree in JavaScript**
+
+First, define a node.
+
+```
+class Node {
+    constructor(value) {
+        this.value = value;
+        this.left = null;
+        this.right = null;
+    }
+}
+```
+
+Create nodes and connect them.
+
+```
+const root = new Node(1);
+
+root.left = new Node(2);
+root.right = new Node(3);
+
+root.left.left = new Node(4);
+root.left.right = new Node(5);
+```
+
+This creates:
+
+```
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+Here, `root` points to node `1`.
+
+`root.left` points to node `2`.
+
+`root.right` points to node `3`.
+
+Each node stores references to its left and right children.
+
+### **Types of binary trees**
+
+**Full binary tree**
+
+Every node has either zero or two children.
+
+```
+        1
+       / \
+      2   3
+         / \
+        4   5
+```
+
+**Complete binary tree**
+
+Every level is full except possibly the last. The last level fills from left to right.
+
+```
+        1
+       / \
+      2   3
+     / \  /
+    4  5 6
+```
+
+**Perfect binary tree**
+
+Every internal node has two children, and all leaves are at the same level.
+
+```
+        1
+       / \
+      2   3
+     / \ / \
+    4  5 6  7
+```
+
+**Skewed binary tree**
+
+Each node has only one child, forming a chain.
+
+```
+    1
+     \
+      2
+       \
+        3
+         \
+          4
+```
+
+A skewed tree can behave like a linked list. Its height becomes O(n).
+
+### **Tree traversal**
+
+Tree traversal means visiting every node in a specific order.
+
+There are four important traversals.
+
+1. Preorder
+2. Inorder
+3. Postorder
+4. Level Order
+
+Consider this tree:
+
+```
+        1
+       / \
+      2   3
+     / \   \
+    4   5   6
+```
+
+#### **A. Preorder: Root → Left → Right**
+
+Visit the root first, then the left subtree, then the right subtree.
+
+```
+function preorder(root) {
+    if (root === null) return;
+
+    console.log(root.value);
+
+    preorder(root.left);
+    preorder(root.right);
+}
+```
+
+Output:
+
+```
+1 2 4 5 3 6
+```
+
+Remember: Root comes first.
+
+#### **B. Inorder: Left → Root → Right**
+
+Visit the left subtree, then the root, then the right subtree.
+
+```
+function inorder(root) {
+    if (root === null) return;
+
+    inorder(root.left);
+
+    console.log(root.value);
+
+    inorder(root.right);
+}
+```
+
+Output:
+
+```
+4 2 5 1 3 6
+```
+
+Remember: Root comes in the middle.
+
+Important: Inorder traversal of a Binary Search Tree produces values in sorted order.
+
+#### **C. Postorder: Left → Right → Root**
+
+Visit the left subtree, then the right subtree, then the root.
+
+```
+function postorder(root) {
+    if (root === null) return;
+
+    postorder(root.left);
+    postorder(root.right);
+
+    console.log(root.value);
+}
+```
+
+Output:
+
+```
+4 5 2 6 3 1
+```
+
+Remember: Root comes last.
+
+#### **D. Level Order: Level by Level**
+
+Visit nodes from top to bottom, moving left to right at each level.
+
+This uses a queue.
+
+```
+function levelOrder(root) {
+    if (root === null) return;
+
+    const queue = [root];
+    let front = 0;
+
+    while (front < queue.length) {
+        const current = queue[front];
+
+        front++;
+
+        console.log(current.value);
+
+        if (current.left !== null) {
+            queue.push(current.left);
+        }
+
+        if (current.right !== null) {
+            queue.push(current.right);
+        }
+    }
+}
+```
+
+Output:
+
+```
+1 2 3 4 5 6
+```
+
+We use a `front` pointer instead of `queue.shift()`. This avoids repeatedly shifting array elements.
+
+### **Understand the recursive traversal**
+
+Let's dry-run preorder.
+
+```
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+The execution order is:
+
+1. Visit `1`.
+2. Move left to `2`.
+3. Visit `2`.
+4. Move left to `4`.
+5. Visit `4`.
+6. Node `4` has no children. Return.
+7. Move to `5`.
+8. Visit `5`. Return.
+9. Return to `1`.
+10. Move right to `3`.
+11. Visit `3`.
+
+Output: `1 2 4 5 3`
+
+The key idea is that each recursive call processes a smaller subtree.
+
+### **Time and space complexity**
+
+Let:
+
+- `n` = number of nodes.
+- `h` = height of the tree.
+
+| Traversal   | Time | Auxiliary space |
+| ----------- | ---- | --------------- |
+| Preorder    | O(n) | O(h)            |
+| Inorder     | O(n) | O(h)            |
+| Postorder   | O(n) | O(h)            |
+| Level Order | O(n) | O(w)            |
+
+`w` is the maximum number of nodes at any level.
+
+Why O(h) for recursive traversals?
+
+The recursive call stack holds calls along the current path. A balanced tree has height O(log n). A skewed tree has height O(n).
+
+### **Common tree interview questions**
+
+**Q1. What is the difference between a binary tree and a Binary Search Tree?**
+
+A binary tree allows any value arrangement.
+
+A Binary Search Tree follows an ordering rule:
+
+- Values smaller than a node go to its left.
+- Values greater than a node go to its right.
+
+**Q2. Which traversal gives sorted output in a BST?**
+
+Inorder traversal.
+
+**Q3. What is the maximum number of nodes at level L?**
+
+Assuming the root is at level 0:
+
+2^L
+
+**Q4. What is the maximum number of nodes in a binary tree of height h?**
+
+Assuming height counts edges:
+
+2^(h+1)-1
+
+**Q5. What happens when a binary tree becomes skewed?**
+
+Its height can become O(n). Operations that depend on tree height can become slower.
+
+### **Coding problem: Find the number of nodes**
+
+Problem: Given the root of a binary tree, count all its nodes.
+
+Solution:
+
+```
+function countNodes(root) {
+    if (root === null) {
+        return 0;
+    }
+
+    return 1 +
+        countNodes(root.left) +
+        countNodes(root.right);
+}
+```
+
+Dry run:
+
+```
+        1
+       / \
+      2   3
+     /
+    4
+```
+
+- Node `4` returns 1.
+- Node `2` returns 1 + 1 + 0 = 2.
+- Node `3` returns 1.
+- Node `1` returns 1 + 2 + 1 = 4.
+
+Answer: `4`
+
+Complexity:
+
+- Time: O(n), because every node is visited once.
+- Auxiliary space: O(h), due to recursion.
+
+### **Coding problem: Find the maximum value**
+
+```
+function findMaximum(root) {
+    if (root === null) {
+        return -Infinity;
+    }
+
+    const leftMax = findMaximum(root.left);
+    const rightMax = findMaximum(root.right);
+
+    return Math.max(root.value, leftMax, rightMax);
+}
+```
+
+For this tree:
+
+```
+        10
+       /  \
+      25   15
+     / \
+    5  30
+```
+
+The function compares all node values and returns `30`.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h).
+
+This works for any binary tree. It does not require BST ordering.
