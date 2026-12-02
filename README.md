@@ -49874,3 +49874,2739 @@ To prevent the same item from being selected multiple times during one iteration
 **Q5. How do you design a multidimensional DP state?**
 
 Identify every variable needed to describe the subproblem. For example, an index, remaining capacity, and transaction count may all be needed.
+
+
+# **Bit Manipulation, Part 1: Binary Numbers and Bitwise Operators**
+
+Bit Manipulation means working directly with the individual bits of a number.
+
+Computers represent numbers internally using binary digits: `0` and `1`.
+
+Bit manipulation is useful in:
+
+- Coding interviews.
+- Bitmask DP.
+- Optimizing certain operations.
+- Checking whether numbers are even or odd.
+- Finding unique elements.
+- Representing sets efficiently.
+- Permission and flag systems.
+
+Let's start from zero.
+
+## **Decimal vs Binary**
+
+You normally use the decimal number system.
+
+Decimal uses 10 digits:
+
+```
+0 1 2 3 4 5 6 7 8 9
+```
+
+Binary uses only two digits:
+
+```
+0 1
+```
+
+Each binary position represents a power of 2.
+
+Consider:
+
+```
+Binary:  1 0 1 1
+Position 3 2 1 0
+```
+
+Calculate its decimal value:
+
+(1 * 2^3)+(0 * 2^2)+(1 * 2^1)+(1 * 2^0)
+
+=8+0+2+1=11 
+
+Therefore:
+
+```
+Binary 1011 = Decimal 11
+```
+
+### **Common binary numbers**
+
+| Decimal | Binary |
+| ------- | ------ |
+| 0       | 0000   |
+| 1       | 0001   |
+| 2       | 0010   |
+| 3       | 0011   |
+| 4       | 0100   |
+| 5       | 0101   |
+| 6       | 0110   |
+| 7       | 0111   |
+| 8       | 1000   |
+| 9       | 1001   |
+| 10      | 1010   |
+| 15      | 1111   |
+
+## **Convert Decimal to Binary**
+
+To convert a decimal number into binary, repeatedly divide by 2 and record the remainders.
+
+Example: Convert 13 to binary.
+
+| Division | Quotient | Remainder |
+| -------- | -------- | --------- |
+| 13 ÷ 2   | 6        | 1         |
+| 6 ÷ 2    | 3        | 0         |
+| 3 ÷ 2    | 1        | 1         |
+| 1 ÷ 2    | 0        | 1         |
+
+Read the remainders from bottom to top:
+
+```
+13 = 1101
+```
+
+### **JavaScript conversion**
+
+```
+console.log((13).toString(2)); // "1101"
+console.log((10).toString(2)); // "1010"
+console.log((7).toString(2));  // "111"
+```
+
+Convert binary to decimal:
+
+```
+console.log(parseInt("1101", 2)); // 13
+console.log(parseInt("1010", 2)); // 10
+```
+
+## **Bitwise Operators in JavaScript**
+
+JavaScript provides several bitwise operators.
+
+The main ones are:
+
+| Operator | Name                         | Purpose                               |
+| -------- | ---------------------------- | ------------------------------------- |
+| `&`      | AND                          | Both bits must be 1                   |
+| `\\|`    | OR                           | At least one bit must be 1            |
+| `^`      | XOR                          | Bits must be different                |
+| `~`      | NOT                          | Inverts bits                          |
+| `<<`     | Left Shift                   | Shifts bits left                      |
+| `>>`     | Sign-propagating right shift | Shifts bits right, preserving sign    |
+| `>>>`    | Zero-fill right shift        | Shifts bits right, filling with zeros |
+
+JavaScript converts ordinary Number operands to 32-bit integers for these operations. We'll discuss the implications later.
+
+## **AND Operator (**`&`**)**
+
+AND returns `1` only when both bits are `1`.
+
+Truth table:
+
+| A | B | A & B |
+| - | - | ----- |
+| 0 | 0 | 0     |
+| 0 | 1 | 0     |
+| 1 | 0 | 0     |
+| 1 | 1 | 1     |
+
+Example:
+
+```
+  5 = 0101
+  3 = 0011
+      ----
+      0001
+```
+
+Therefore:
+
+```
+console.log(5 & 3); // 1
+```
+
+Why?
+
+Only the rightmost bit is `1` in both numbers.
+
+### **Common use: Check whether a number is odd or even**
+
+The last binary bit tells us whether a number is odd or even.
+
+```
+Even numbers end in 0.
+Odd numbers end in 1.
+```
+
+Therefore:
+
+```
+function isEven(n) {
+    return (n & 1) === 0;
+}
+
+console.log(isEven(10)); // true
+console.log(isEven(7));  // false
+```
+
+This works for ordinary 32-bit integer values.
+
+## **OR Operator (**`|`**)**
+
+OR returns `1` when at least one bit is `1`.
+
+Truth table:
+
+| A | B | A \| B |
+| - | - | ------ |
+| 0 | 0 | 0      |
+| 0 | 1 | 1      |
+| 1 | 0 | 1      |
+| 1 | 1 | 1      |
+
+Example:
+
+```
+  5 = 0101
+  3 = 0011
+      ----
+      0111
+```
+
+Therefore:
+
+```
+console.log(5 | 3); // 7
+```
+
+### **Common use: Set a particular bit**
+
+Suppose:
+
+```
+let num = 5; // 0101
+```
+
+We want to set bit position 1.
+
+```
+num = num | (1 << 1);
+
+console.log(num); // 7
+```
+
+Explanation:
+
+```
+num       = 0101
+1 << 1    = 0010
+              OR
+           ----
+           0111
+```
+
+The bit at position 1 becomes `1`.
+
+If it was already `1`, it stays `1`.
+
+## **XOR Operator (**`^`**)**
+
+XOR returns `1` when the two bits are different.
+
+Truth table:
+
+| A | B | A ^ B |
+| - | - | ----- |
+| 0 | 0 | 0     |
+| 0 | 1 | 1     |
+| 1 | 0 | 1     |
+| 1 | 1 | 0     |
+
+Example:
+
+```
+  5 = 0101
+  3 = 0011
+      ----
+      0110
+```
+
+Therefore:
+
+```
+console.log(5 ^ 3); // 6
+```
+
+### **Important XOR properties**
+
+These properties appear frequently in coding interviews.
+
+**Property 1: A number XOR itself is zero.**
+
+```
+console.log(5 ^ 5); // 0
+```
+
+**Property 2: XOR with zero gives the same number.**
+
+```
+console.log(5 ^ 0); // 5
+```
+
+**Property 3: XOR is reversible.**
+
+```
+const a = 5;
+const b = 3;
+
+console.log((a ^ b) ^ b); // 5
+```
+
+Why?
+
+(A XOR B) XOR B = A
+
+The two occurrences of B cancel each other.
+
+### **Common interview use: Find the unique element**
+
+**Problem:** Every number appears twice except one. Find the number that appears once.
+
+Example:
+
+```
+const arr = [2, 3, 5, 3, 2];
+```
+
+Answer: `5`.
+
+XOR all elements:
+
+```
+2 ^ 3 ^ 5 ^ 3 ^ 2
+```
+
+Rearrange:
+
+```
+(2 ^ 2) ^ (3 ^ 3) ^ 5
+```
+
+Since equal numbers XOR to zero:
+
+```
+0 ^ 0 ^ 5 = 5
+```
+
+JavaScript solution:
+
+```
+
+function findUnique(arr) {
+    let result = 0;
+
+    for (const num of arr) {
+        result ^= num;
+    }
+
+    return result;
+}
+
+console.log(findUnique([2, 3, 5, 3, 2])); // 5
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **NOT Operator (**`~`**)**
+
+NOT flips every bit.
+
+```
+0 becomes 1
+1 becomes 0
+```
+
+Example:
+
+```
+console.log(~5); // -6
+```
+
+Why does it return `-6` instead of a positive number?
+
+JavaScript uses signed 32-bit integer representation for this operation.
+
+The mathematical identity is:
+
+~n = -(n+1)
+
+Therefore:
+
+~5 =-(5+1) = -6
+
+Remember this identity for interviews.
+
+## **Left Shift (**`<<`**)**
+
+Left shift moves bits to the left.
+
+Example:
+
+```
+console.log(5 << 1); // 10
+```
+
+Binary representation:
+
+```
+5       = 0101
+5 << 1  = 1010
+```
+
+For ordinary positive integers within the safe 32-bit range:
+
+n << 1 = n * 2
+
+Another example:
+
+```
+console.log(5 << 2); // 20
+```
+
+Because:
+
+5 * 2^2 = 20
+
+### **Important expression:&#x20;**`1 << n`
+
+This creates a number with bit position n set.
+
+```
+console.log(1 << 0); // 1
+console.log(1 << 1); // 2
+console.log(1 << 2); // 4
+console.log(1 << 3); // 8
+console.log(1 << 4); // 16
+```
+
+You'll use this expression frequently in Bit Manipulation and Bitmask DP.
+
+## **9. Right Shift (**`>>`**)**
+
+Right shift moves bits to the right.
+
+Example:
+
+```
+console.log(10 >> 1); // 5
+```
+
+Binary:
+
+```
+10      = 1010
+10 >> 1 = 0101
+```
+
+For non-negative integers:
+
+n >> 1 =  [n/2]
+
+Another example:
+
+```
+console.log(20 >> 2); // 5
+```
+
+Because:
+
+20/2^2=5
+
+For negative numbers, `>>` preserves the sign bit. `>>>` instead fills with zeros, so the result is interpreted as unsigned.
+
+## **10. Quick Reference**
+
+| Expression | Result | Meaning                                      |
+| ---------- | ------ | -------------------------------------------- |
+| `5 & 3`    | 1      | AND                                          |
+| `5 \\| 3`  | 7      | OR                                           |
+| `5 ^ 3`    | 6      | XOR                                          |
+| `~5`       | -6     | NOT                                          |
+| `5 << 1`   | 10     | Multiply by 2                                |
+| `10 >> 1`  | 5      | Divide by 2, floor for non-negative integers |
+| `1 << 3`   | 8      | Set bit position 3                           |
+
+## **Important JavaScript limitation**
+
+Bitwise operators on JavaScript Number values use 32-bit integer conversion.
+
+For example:
+
+- Signed bitwise results are represented in the range -2^(31) to 2^(31)-1.
+- Shift counts are effectively reduced modulo 32.
+- `1 << 31` produces `-2147483648`.
+- `1 << 32` produces `1`, not 2^(32).
+
+For larger integer bit manipulation, JavaScript also provides `BigInt` bitwise operators.
+
+## **Interview questions and answers**
+
+**Q1. What is the result of&#x20;**`6 & 3`**?**
+
+```
+6 = 0110
+3 = 0011
+    ----
+    0010
+```
+
+Answer: `2`.
+
+**Q2. What is the result of&#x20;**`6 | 3`**?**
+
+```
+0110
+0011
+----
+0111
+```
+
+Answer: `7`.
+
+**Q3. What is the result of&#x20;**`6 ^ 3`**?**
+
+```
+0110
+0011
+----
+0101
+```
+
+Answer: `5`.
+
+**Q4. What is&#x20;**`1 << 4`**?**
+
+Answer: `16`, because it sets bit position 4.
+
+**Q5. Why does&#x20;**`~10`**&#x20;return&#x20;**`-11`**?**
+
+Because:
+
+~n = -(n+1)
+
+So:
+
+~10 = -11
+
+**Q6. Why does XOR help find a unique element?**
+
+Because duplicate values cancel each other when XORed. The remaining value is the unique number.
+
+## **Bit Manipulation Part 2: Common Bit Tricks**
+
+In this lesson, you’ll learn how to check, set, clear, and toggle individual bits. Then we’ll use these operations to solve common interview problems.
+
+### **Check whether a bit is set**
+
+Use AND (`&`) with a bitmask.
+
+```
+function isBitSet(n, i) {
+    return (n & (1 << i)) !== 0;
+}
+
+console.log(isBitSet(10, 1)); // true
+console.log(isBitSet(10, 2)); // false
+```
+
+Dry run:
+
+```
+n = 10       = 1010
+1 << 1       = 0010
+
+    1010
+AND 0010
+---------
+    0010
+```
+
+The result is not zero, so bit position 1 is set.
+
+Bit positions start at zero, from the right.
+
+```
+Binary:  1  0  1  0
+Position:3  2  1  0
+```
+
+### **Set a bit**
+
+Setting a bit means changing it to `1`, regardless of its current value.
+
+Use OR (`|`).
+
+```
+function setBit(n, i) {
+    return n | (1 << i);
+}
+
+console.log(setBit(8, 1)); // 10
+```
+
+Dry run:
+
+```
+8       = 1000
+1 << 1  = 0010
+
+    1000
+ OR 0010
+--------
+    1010 = 10
+```
+
+### **Clear a bit**
+
+Clearing a bit means changing it to `0`.
+
+Use AND (`&`) with the inverted bitmask (`~`).
+
+```
+function clearBit(n, i) {
+    return n & ~(1 << i);
+}
+
+console.log(clearBit(10, 1)); // 8
+```
+
+Dry run:
+
+```
+n          = 1010
+1 << 1     = 0010
+~(1 << 1)  = ...1101
+
+    1010
+ AND ...1101
+-----------
+    1000 = 8
+```
+
+### **Toggle a bit**
+
+Toggling means:
+
+- `0` becomes `1`.
+- `1` becomes `0`.
+
+Use XOR (`^`).
+
+```
+function toggleBit(n, i) {
+    return n ^ (1 << i);
+}
+
+console.log(toggleBit(10, 1)); // 8
+console.log(toggleBit(10, 0)); // 11
+```
+
+For `10`, binary `1010`:
+
+- Toggle position 1: `1010` becomes `1000`.
+- Toggle position 0: `1010` becomes `1011`.
+
+### **Remove the rightmost set bit**
+
+A set bit is a bit whose value is `1`.
+
+Use:
+
+```
+n & (n - 1)
+```
+
+This removes the rightmost `1` bit.
+
+Example:
+
+```
+n       = 12 = 1100
+n - 1   = 11 = 1011
+
+    1100
+ AND 1011
+---------
+    1000 = 8
+```
+
+JavaScript:
+
+```
+console.log(12 & (12 - 1)); // 8
+console.log(10 & (10 - 1)); // 8
+```
+
+This trick is useful for counting set bits.
+
+### **Isolate the rightmost set bit**
+
+Use:
+
+```
+n & -n
+```
+
+This keeps only the rightmost `1` bit.
+
+Example:
+
+```
+n  = 12 = 1100
+-n =     ...0100
+
+    1100
+ AND ...0100
+-----------
+    0100 = 4
+```
+
+JavaScript:
+
+```
+console.log(12 & -12); // 4
+console.log(10 & -10); // 2
+```
+
+### **Check whether a number is a power of 2**
+
+A positive power of 2 has exactly one set bit.
+
+Examples:
+
+```
+1  = 0001
+2  = 0010
+4  = 0100
+8  = 1000
+16 = 10000
+```
+
+Use:
+
+```
+function isPowerOfTwo(n) {
+    return n > 0 && (n & (n - 1)) === 0;
+}
+
+console.log(isPowerOfTwo(8));  // true
+console.log(isPowerOfTwo(16)); // true
+console.log(isPowerOfTwo(12)); // false
+console.log(isPowerOfTwo(0));  // false
+```
+
+Why does it work?
+
+A number with exactly one set bit becomes zero when we remove its rightmost set bit.
+
+```
+8       = 1000
+8 - 1   = 0111
+
+    1000
+ AND 0111
+---------
+    0000
+```
+
+The `n > 0` condition is important because zero also satisfies the bitwise expression, but zero is not a power of 2.
+
+### **Count the number of set bits**
+
+Example: `13` in binary is `1101`.
+
+It contains three set bits.
+
+**Method 1: Check every bit**
+
+```
+function countSetBits(n) {
+    let count = 0;
+
+    while (n > 0) {
+        if ((n & 1) === 1) {
+            count++;
+        }
+
+        n = n >> 1;
+    }
+
+    return count;
+}
+
+console.log(countSetBits(13)); // 3
+```
+
+Time complexity: O(log n), because we process each binary digit.
+
+Space complexity: O(1).
+
+**Method 2: Brian Kernighan's Algorithm**
+
+This method removes one set bit during every iteration.
+
+```
+function countSetBits(n) {
+    let count = 0;
+
+    while (n > 0) {
+        n = n & (n - 1);
+        count++;
+    }
+
+    return count;
+}
+
+console.log(countSetBits(13)); // 3
+```
+
+Dry run:
+
+```
+13 = 1101
+     1101 & 1100 = 1100
+
+12 = 1100
+     1100 & 1011 = 1000
+
+8  = 1000
+     1000 & 0111 = 0000
+```
+
+The loop runs three times. Therefore, the answer is `3`.
+
+Time complexity: O(k), where k is the number of set bits. This is often faster than checking every bit when the number contains few set bits.
+
+Space complexity: O(1).
+
+### **Important JavaScript limitation**
+
+JavaScript's normal Number bitwise operators work with signed 32-bit integers.
+
+Keep these points in mind:
+
+- The examples above assume non-negative integers within the signed 32-bit range.
+- `1 << 31` produces `-2147483648`.
+- `1 << 32` behaves like `1 << 0`, because the shift count is reduced modulo 32.
+- For larger integer bit manipulation, use `BigInt` and BigInt bitwise operators. Do not mix BigInt and Number in the same bitwise operation.
+
+### **Interview questions with answers**
+
+**Q1. How do you check whether the third bit is set?**
+
+```
+(n & (1 << 3)) !== 0
+```
+
+**Q2. How do you turn on the second bit?**
+
+```
+n | (1 << 2)
+```
+
+**Q3. How do you turn off the second bit?**
+
+```
+n & ~(1 << 2)
+```
+
+**Q4. What does&#x20;**`n & (n - 1)`**&#x20;do?**
+
+It removes the rightmost set bit.
+
+**Q5. Why is&#x20;**`n & (n - 1)`**&#x20;useful for checking powers of 2?**
+
+A positive power of 2 contains exactly one set bit. Removing it produces zero.
+
+**Q6. Which is faster for counting set bits, checking every bit or Brian Kernighan's algorithm?**
+
+Brian Kernighan's algorithm performs one iteration per set bit. It is more efficient when the number of set bits is small.
+
+### **Quick revision**
+
+\| Operation | Expression |\
+\|---|---|\
+\| Check bit | `n & (1 << i)` |\
+\| Set bit | `n | (1 << i)` |\
+\| Clear bit | `n & ~(1 << i)` |\
+\| Toggle bit | `n ^ (1 << i)` |\
+\| Remove rightmost set bit | `n & (n - 1)` |\
+\| Isolate rightmost set bit | `n & -n` |\
+\| Check power of 2 | `n > 0 && (n & (n - 1)) === 0` |\
+\| Count set bits | Brian Kernighan's algorithm |
+
+## **Bit Manipulation Part 3: Common Interview Problems**
+
+Let's apply bit manipulation to problems frequently asked in coding interviews.
+
+### **Find the number that appears once**
+
+**Problem:**
+
+An array contains numbers where every number appears twice, except one number. Find the number that appears once.
+
+Example:
+
+```
+const arr = [4, 1, 2, 1, 2];
+```
+
+Expected output:
+
+```
+4
+```
+
+**Approach: XOR**
+
+Remember these properties:
+
+- `a ^ a = 0`
+- `a ^ 0 = a`
+- XOR is commutative and associative.
+
+Therefore, duplicate numbers cancel each other.
+
+```
+function singleNumber(arr) {
+    let result = 0;
+
+    for (let num of arr) {
+        result = result ^ num;
+    }
+
+    return result;
+}
+
+console.log(singleNumber([4, 1, 2, 1, 2])); // 4
+```
+
+Dry run:
+
+```
+0 ^ 4 = 4
+4 ^ 1 = 5
+5 ^ 2 = 7
+7 ^ 1 = 6
+6 ^ 2 = 4
+```
+
+Answer: 4
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+This is a common Google-style DSA problem.
+
+### **Find two numbers that appear once**
+
+**Problem:**
+
+Every number appears twice, except two numbers. Find those two unique numbers.
+
+```
+const arr = [2, 4, 7, 9, 2, 4];
+```
+
+Expected output: `7` and `9`.
+
+**Step 1: XOR all numbers.**
+
+Duplicates cancel.
+
+```
+2 ^ 4 ^ 7 ^ 9 ^ 2 ^ 4
+= 7 ^ 9
+= 14
+```
+
+The XOR result is `14`, which is binary `1110`.
+
+**Step 2: Find the rightmost set bit.**
+
+```
+let xor = 14;
+let rightmostSetBit = xor & -xor;
+
+console.log(rightmostSetBit); // 2
+```
+
+Binary representation:
+
+```
+14 = 1110
+ 2 = 0010
+```
+
+This bit differs between the two unique numbers.
+
+**Step 3: Divide numbers into two groups.**
+
+- Group 1: Numbers with this bit set.
+- Group 2: Numbers with this bit unset.
+
+XOR each group separately.
+
+```
+function twoSingleNumbers(arr) {
+    let xor = 0;
+
+    for (let num of arr) {
+        xor ^= num;
+    }
+
+    let bit = xor & -xor;
+
+    let first = 0;
+    let second = 0;
+
+    for (let num of arr) {
+        if ((num & bit) !== 0) {
+            first ^= num;
+        } else {
+            second ^= num;
+        }
+    }
+
+    return [first, second];
+}
+
+console.log(twoSingleNumbers([2, 4, 7, 9, 2, 4]));
+// [7, 9]
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+The output order is not important.
+
+### **Find the missing number using XOR**
+
+**Problem:**
+
+An array contains distinct numbers from `0` to `n`, with one number missing.
+
+```
+const arr = [3, 0, 1];
+```
+
+Expected output: `2`.
+
+**Approach:**
+
+XOR all numbers from `0` to `n`, then XOR all array elements.
+
+Matching numbers cancel.
+
+```
+function missingNumber(arr) {
+    let result = arr.length;
+
+    for (let i = 0; i < arr.length; i++) {
+        result ^= i;
+        result ^= arr[i];
+    }
+
+    return result;
+}
+
+console.log(missingNumber([3, 0, 1])); // 2
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+This avoids the possibility of arithmetic sum overflow in languages with fixed-width integer types. JavaScript's Number arithmetic has different precision considerations.
+
+### **Check whether a number is odd or even**
+
+The last binary bit determines whether a number is odd or even.
+
+- Even number: last bit is `0`.
+- Odd number: last bit is `1`.
+
+```
+function isEven(n) {
+    return (n & 1) === 0;
+}
+
+console.log(isEven(10)); // true
+console.log(isEven(7));  // false
+```
+
+Time: O(1).
+
+### **Swap two numbers using XOR**
+
+XOR allows swapping two integer values without a temporary variable.
+
+```
+let a = 5;
+let b = 9;
+
+a = a ^ b;
+b = a ^ b;
+a = a ^ b;
+
+console.log(a); // 9
+console.log(b); // 5
+```
+
+Why does it work?
+
+Let the original values be A and B.
+
+```
+a = A ^ B
+b = (A ^ B) ^ B = A
+a = (A ^ B) ^ A = B
+```
+
+Important: This is mainly an interview trick. In real JavaScript code, use a temporary variable or destructuring:
+
+```
+[a, b] = [b, a];
+```
+
+### **Find whether a number is a power of 4**
+
+A power of 4 must satisfy two conditions:
+
+1. It must be a positive power of 2.
+2. Its single set bit must be at an even position, counting from position zero.
+
+```
+function isPowerOfFour(n) {
+    return (
+        n > 0 &&
+        (n & (n - 1)) === 0 &&
+        (n & 0x55555555) !== 0
+    );
+}
+
+console.log(isPowerOfFour(16)); // true
+console.log(isPowerOfFour(8));  // false
+console.log(isPowerOfFour(64)); // true
+```
+
+Why `0x55555555`?
+
+Its binary pattern has `1` at every even bit position:
+
+```
+0101 0101 0101 0101 ...
+```
+
+This mask helps verify that the single set bit is in an even position.
+
+This implementation assumes a positive signed 32-bit integer.
+
+### **Find the XOR of numbers from 1 to N**
+
+A useful pattern:
+
+```
+function xorFromOneToN(n) {
+    switch (n % 4) {
+        case 0: return n;
+        case 1: return 1;
+        case 2: return n + 1;
+        case 3: return 0;
+    }
+}
+
+console.log(xorFromOneToN(5)); // 1
+```
+
+The pattern repeats every four numbers:
+
+| N % 4 | XOR from 1 to N |
+| ----- | --------------- |
+| 0     | N               |
+| 1     | 1               |
+| 2     | N + 1           |
+| 3     | 0               |
+
+For example:
+
+```
+1 ^ 2 ^ 3 ^ 4 ^ 5
+= 1
+```
+
+Time: O(1).
+
+## **Interview questions with answers**
+
+**Q1. Why does XOR help find a unique number?**
+
+Because equal numbers cancel each other: `a ^ a = 0`. XOR with zero preserves the remaining number.
+
+**Q2. How do you find two unique numbers in an array where all others appear twice?**
+
+XOR all elements. Isolate one set bit in the XOR result. Divide the array based on that bit and XOR each group separately.
+
+**Q3. What is the time complexity of finding a unique number using XOR?**
+
+O(n) time and O(1) auxiliary space.
+
+**Q4. Can XOR detect whether two numbers are different?**
+
+Yes. `a ^ b` is zero when the values are equal, and nonzero when they differ.
+
+**Q5. Is XOR swapping recommended in production code?**
+
+No. Use a temporary variable or JavaScript destructuring. XOR swapping is mainly useful for understanding bitwise operations.
+
+## **What you should remember**
+
+| Problem            | Main technique           |
+| ------------------ | ------------------------ |
+| One unique number  | XOR all elements         |
+| Two unique numbers | XOR + bit grouping       |
+| Missing number     | XOR indices and values   |
+| Odd/even           | `n & 1`                  |
+| Swap values        | XOR properties           |
+| Power of 4         | Power of 2 + bitmask     |
+| XOR from 1 to N    | Pattern based on `n % 4` |
+
+Note: These examples use JavaScript's 32-bit bitwise operations. For large integer inputs, use `BigInt` with suitable BigInt versions of the operations.
+
+## **Bit Manipulation Part 4: Bitmasking and Subsets**
+
+Bitmasking is an important technique in DSA. It uses individual bits to represent whether an item is selected, present, or enabled.
+
+It is especially useful for:
+
+- Generating all subsets.
+- Tracking visited elements.
+- Solving small-state problems.
+- Dynamic programming with bitmasks.
+- Representing permissions and feature flags.
+
+### **What is a bitmask?**
+
+A bitmask is a number whose binary digits represent the state of different items.
+
+Suppose you have three elements:
+
+```
+const arr = ["A", "B", "C"];
+```
+
+We use three bits to represent whether each element is selected.
+
+```
+Bit position:  2  1  0
+Element:       C  B  A
+```
+
+For example:
+
+```
+Mask: 101
+```
+
+This means:
+
+- A is selected.
+- B is not selected.
+- C is selected.
+
+Therefore, the subset is:
+
+```
+[A, C]
+```
+
+### **Generate all subsets using bitmasks**
+
+For an array of length `n`, the total number of subsets is:
+
+2^n 
+
+Why?
+
+Each element has two choices:
+
+- Include it.
+- Exclude it.
+
+For three elements:
+
+2^3 = 8
+
+The eight subsets are:
+
+| Mask | Binary | Subset      |
+| ---- | ------ | ----------- |
+| 0    | 000    | `[]`        |
+| 1    | 001    | `[A]`       |
+| 2    | 010    | `[B]`       |
+| 3    | 011    | `[A, B]`    |
+| 4    | 100    | `[C]`       |
+| 5    | 101    | `[A, C]`    |
+| 6    | 110    | `[B, C]`    |
+| 7    | 111    | `[A, B, C]` |
+
+**JavaScript implementation**
+
+```
+function generateSubsets(arr) {
+    const n = arr.length;
+    const total = 1 << n;
+
+    const result = [];
+
+    for (let mask = 0; mask < total; mask++) {
+        const subset = [];
+
+        for (let i = 0; i < n; i++) {
+            if ((mask & (1 << i)) !== 0) {
+                subset.push(arr[i]);
+            }
+        }
+
+        result.push(subset);
+    }
+
+    return result;
+}
+
+console.log(generateSubsets(["A", "B", "C"]));
+```
+
+Output:
+
+```
+[
+  [],
+  ["A"],
+  ["B"],
+  ["A", "B"],
+  ["C"],
+  ["A", "C"],
+  ["B", "C"],
+  ["A", "B", "C"]
+]
+```
+
+**Understand the inner condition:**
+
+```
+(mask & (1 << i)) !== 0
+```
+
+It checks whether element `i` is selected in the current subset.
+
+For `mask = 5`:
+
+```
+5 = 101
+
+i = 0: 101 & 001 = 001  Selected
+i = 1: 101 & 010 = 000  Not selected
+i = 2: 101 & 100 = 100  Selected
+```
+
+So the subset is `[A, C]`.
+
+Complexity:
+
+- Time: O(n × 2ⁿ), because we examine n elements for each of the 2ⁿ masks.
+- Auxiliary space: O(n) for the current subset, excluding the output.
+- Output space: O(n × 2ⁿ) in the worst case.
+
+### **Check whether a subset exists with a given sum**
+
+Problem:
+
+Given an array, determine whether any subset has a sum equal to the target.
+
+```
+const arr = [2, 4, 6];
+const target = 6;
+```
+
+The answer is `true`, because `[2, 4]` and `[6]` both have sum 6.
+
+We can examine every subset using bitmasks.
+
+```
+function hasSubsetSum(arr, target) {
+    const n = arr.length;
+    const total = 1 << n;
+
+    for (let mask = 0; mask < total; mask++) {
+        let sum = 0;
+
+        for (let i = 0; i < n; i++) {
+            if ((mask & (1 << i)) !== 0) {
+                sum += arr[i];
+            }
+        }
+
+        if (sum === target) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+console.log(hasSubsetSum([2, 4, 6], 6)); // true
+console.log(hasSubsetSum([2, 4, 6], 5)); // false
+```
+
+Complexity:
+
+- Time: O(n × 2ⁿ).
+- Auxiliary space: O(1).
+
+This brute-force bitmask approach works well for small arrays.
+
+For larger arrays, use the Dynamic Programming subset-sum approach we studied earlier.
+
+### **Count the number of selected elements**
+
+Use the bitwise trick:
+
+```
+mask & (mask - 1)
+```
+
+Each operation removes one set bit.
+
+```
+function countSelected(mask) {
+    let count = 0;
+
+    while (mask > 0) {
+        mask = mask & (mask - 1);
+        count++;
+    }
+
+    return count;
+}
+
+console.log(countSelected(13)); // 3
+```
+
+Why 3?
+
+```
+13 = 1101
+       ↑ ↑↑
+```
+
+There are three set bits, meaning three selected elements.
+
+Time complexity: O(k), where k is the number of set bits.
+
+### **Generate subsets of a specific size**
+
+Problem:
+
+Generate only subsets containing exactly two elements.
+
+```
+function subsetsOfSizeK(arr, k) {
+    const n = arr.length;
+    const total = 1 << n;
+    const result = [];
+
+    for (let mask = 0; mask < total; mask++) {
+        if (countSelected(mask) !== k) {
+            continue;
+        }
+
+        const subset = [];
+
+        for (let i = 0; i < n; i++) {
+            if ((mask & (1 << i)) !== 0) {
+                subset.push(arr[i]);
+            }
+        }
+
+        result.push(subset);
+    }
+
+    return result;
+}
+
+function countSelected(mask) {
+    let count = 0;
+
+    while (mask > 0) {
+        mask &= mask - 1;
+        count++;
+    }
+
+    return count;
+}
+
+console.log(subsetsOfSizeK([1, 2, 3], 2));
+```
+
+Output:
+
+```
+[
+  [1, 2],
+  [1, 3],
+  [2, 3]
+]
+```
+
+### **Represent permissions using bitmasks**
+
+Bitmasking also appears in real software applications.
+
+Suppose an application has three permissions:
+
+```
+const READ = 1;    // 001
+const WRITE = 2;   // 010
+const DELETE = 4;  // 100
+```
+
+A user with READ and WRITE permissions has:
+
+```
+let permissions = READ | WRITE;
+```
+
+Binary:
+
+```
+001
+OR 010
+-----
+011
+```
+
+Check permissions:
+
+```
+function hasPermission(permissions, permission) {
+    return (permissions & permission) !== 0;
+}
+
+console.log(hasPermission(permissions, READ));   // true
+console.log(hasPermission(permissions, WRITE));  // true
+console.log(hasPermission(permissions, DELETE)); // false
+```
+
+Add a permission:
+
+```
+permissions |= DELETE;
+```
+
+Remove a permission:
+
+```
+permissions &= ~WRITE;
+```
+
+Toggle a permission:
+
+```
+permissions ^= READ;
+```
+
+This pattern is useful for feature flags, access permissions, and compact state representation.
+
+### **Important bitmask formulas**
+
+| Task                | Expression                     |
+| ------------------- | ------------------------------ |
+| Check bit i         | `mask & (1 << i)`              |
+| Set bit i           | `mask \\| (1 << i)`            |
+| Clear bit i         | `mask & ~(1 << i)`             |
+| Toggle bit i        | `mask ^ (1 << i)`              |
+| Count selected bits | `mask & (mask - 1)` repeatedly |
+| Check empty mask    | `mask === 0`                   |
+| All n bits set      | `(1 << n) - 1`                 |
+
+For the last formula, if `n = 4`:
+
+```
+1 << 4 = 10000
+10000 - 1 = 01111
+```
+
+The mask `1111` represents all four elements selected.
+
+### **JavaScript limitation**
+
+The expression `1 << n` uses signed 32-bit bitwise operations.
+
+- It is suitable for small bitmask problems.
+- Do not rely on it for large `n`.
+- For larger masks, use `BigInt`, such as `1n << BigInt(n)`.
+- BigInt and Number values cannot be mixed in bitwise operations.
+
+### **Interview questions with answers**
+
+**Q1. How many subsets does an array of length 5 have?**
+
+2^5 = 32
+
+**Q2. What does binary mask&#x20;**`1011`**&#x20;represent?**
+
+It selects the elements at positions 0, 1, and 3.
+
+**Q3. Why do we use&#x20;**`mask & (1 << i)`**?**
+
+To check whether bit position `i` is set.
+
+**Q4. What is the complexity of generating all subsets?**
+
+O(n × 2ⁿ) time because we inspect n bits for each mask.
+
+**Q5. When is bitmasking useful in interviews?**
+
+When you need to represent a small collection of selected items, visited states, or combinations efficiently.
+
+**Q6. Is bitmasking always better than a Set or array?**
+
+No. Bitmasking is compact and fast for small, fixed collections. Sets and arrays are more flexible for larger or dynamic collections.
+
+## **Bit Manipulation Part 5: Advanced Interview Problems**
+
+Let's cover some problems that combine XOR, bit positions, and bitmasking.
+
+### **Find the XOR of a range from L to R**
+
+Problem:
+
+Calculate:
+
+L XOR (L+1) XOR ... XOR R
+
+Example:
+
+```
+L = 3;
+R = 6;
+```
+
+Expected result:
+
+```
+3 ^ 4 ^ 5 ^ 6 = 6
+```
+
+**Approach: Prefix XOR**
+
+Define:
+
+X(n) = 1 XOR 2 XOR ... XOR n
+
+The pattern repeats every four numbers:
+
+| n % 4 | X(n)  |
+| ----- | ----- |
+| 0     | n     |
+| 1     | 1     |
+| 2     | n + 1 |
+| 3     | 0     |
+
+Therefore:
+
+X(L,R)=X(R) XOR X(L-1)
+
+Why?
+
+The numbers from 1 to L-1 cancel out when we XOR both prefix results.
+
+JavaScript:
+
+```
+function xorFromOneToN(n) {
+    switch (n % 4) {
+        case 0: return n;
+        case 1: return 1;
+        case 2: return n + 1;
+        case 3: return 0;
+    }
+}
+
+function rangeXOR(L, R) {
+    return xorFromOneToN(R) ^ xorFromOneToN(L - 1);
+}
+
+console.log(rangeXOR(3, 6)); // 6
+console.log(rangeXOR(2, 5)); // 1
+```
+
+Complexity:
+
+- Time: O(1)
+- Space: O(1)
+
+### **Find the XOR of all elements except the current element**
+
+Problem:
+
+Given an array, return an array where each position contains the XOR of all other elements.
+
+Example:
+
+```
+[1, 2, 3, 4]
+```
+
+Expected output:
+
+```
+[5, 6, 7, 0]
+```
+
+Why?
+
+```
+Index 0: 2 ^ 3 ^ 4 = 5
+Index 1: 1 ^ 3 ^ 4 = 6
+Index 2: 1 ^ 2 ^ 4 = 7
+Index 3: 1 ^ 2 ^ 3 = 0
+```
+
+**Approach: Total XOR**
+
+Let `total` be the XOR of every element.
+
+The XOR of all elements except `arr[i]` is:
+
+result[i] = total XOR arr[i]
+
+Because:
+
+a XOR a=0
+
+Code:
+
+```
+function xorExceptSelf(arr) {
+    let total = 0;
+
+    for (let num of arr) {
+        total ^= num;
+    }
+
+    const result = [];
+
+    for (let num of arr) {
+        result.push(total ^ num);
+    }
+
+    return result;
+}
+
+console.log(xorExceptSelf([1, 2, 3, 4]));
+// [5, 6, 7, 0]
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1), excluding the output array.
+- Output space: O(n).
+
+### **Find the missing and repeating number using XOR**
+
+Problem:
+
+An array contains numbers from 1 to n.
+
+One number is missing, and another number appears twice.
+
+```
+const arr = [1, 2, 2, 4];
+```
+
+Expected result:
+
+```
+Missing = 3
+Repeating = 2
+```
+
+**Approach: XOR partitioning**
+
+Step 1. XOR all numbers from 1 to n and all array elements.
+
+The duplicate `2` and missing `3` remain:
+
+```
+xor = 2 ^ 3 = 1
+```
+
+Step 2. Isolate a set bit.
+
+```
+let bit = xor & -xor;
+```
+
+Step 3. Divide both the array values and expected values into two groups based on this bit. XOR each group.
+
+Step 4. The two resulting candidates are the missing and repeating numbers. Check which one occurs in the array.
+
+Code:
+
+```
+function findMissingAndRepeating(arr) {
+    const n = arr.length;
+    let xor = 0;
+
+    for (let i = 1; i <= n; i++) {
+        xor ^= i;
+    }
+
+    for (let num of arr) {
+        xor ^= num;
+    }
+
+    const bit = xor & -xor;
+
+    let first = 0;
+    let second = 0;
+
+    for (let i = 1; i <= n; i++) {
+        if ((i & bit) !== 0) {
+            first ^= i;
+        } else {
+            second ^= i;
+        }
+    }
+
+    for (let num of arr) {
+        if ((num & bit) !== 0) {
+            first ^= num;
+        } else {
+            second ^= num;
+        }
+    }
+
+    const repeating = arr.includes(first) ? first : second;
+    const missing = repeating === first ? second : first;
+
+    return { missing, repeating };
+}
+
+console.log(findMissingAndRepeating([1, 2, 2, 4]));
+// { missing: 3, repeating: 2 }
+```
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1), excluding the returned object.
+
+This solution assumes the input contains exactly one missing number and one duplicated number.
+
+### **Find the maximum XOR of two numbers**
+
+Problem:
+
+Find the maximum XOR produced by any two elements.
+
+```
+const arr = [3, 10, 5, 25, 2, 8];
+```
+
+Expected result:
+
+```
+28
+```
+
+Because:
+
+```
+5  = 00101
+25 = 11001
+
+XOR 11100 = 28
+```
+
+A brute-force approach checks every pair.
+
+```
+function maximumXORBrute(arr) {
+    let max = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+            max = Math.max(max, arr[i] ^ arr[j]);
+        }
+    }
+
+    return max;
+}
+
+console.log(maximumXORBrute([3, 10, 5, 25, 2, 8]));
+// 28
+```
+
+Complexity:
+
+- Time: O(n²)
+- Space: O(1).
+
+An advanced optimized solution uses a binary trie. It processes bits from most significant to least significant and greedily tries to choose the opposite bit to maximize XOR.
+
+For non-negative 32-bit integers, here is an implementation:
+
+```
+class TrieNode {
+    constructor() {
+        this.children = [null, null];
+    }
+}
+
+function maximumXOR(arr) {
+    const root = new TrieNode();
+
+    // Insert numbers into the binary trie.
+    for (let num of arr) {
+        let node = root;
+
+        for (let i = 30; i >= 0; i--) {
+            const bit = (num >>> i) & 1;
+
+            if (!node.children[bit]) {
+                node.children[bit] = new TrieNode();
+            }
+
+            node = node.children[bit];
+        }
+    }
+
+    let answer = 0;
+
+    // Find the best XOR partner for each number.
+    for (let num of arr) {
+        let node = root;
+        let currentXOR = 0;
+
+        for (let i = 30; i >= 0; i--) {
+            const bit = (num >>> i) & 1;
+            const opposite = 1 - bit;
+
+            if (node.children[opposite]) {
+                currentXOR |= (1 << i);
+                node = node.children[opposite];
+            } else {
+                node = node.children[bit];
+            }
+        }
+
+        answer = Math.max(answer, currentXOR);
+    }
+
+    return answer;
+}
+
+console.log(maximumXOR([3, 10, 5, 25, 2, 8]));
+// 28
+```
+
+Complexity:
+
+- Time: O(31n), effectively O(n) for 31-bit non-negative inputs.
+- Space: O(31n), effectively O(n).
+
+The code uses bits 30 through 0. It assumes all numbers are non-negative signed 32-bit integers.
+
+### **Find the complement of a number**
+
+Problem:
+
+Flip every bit from the most significant set bit through the least significant bit.
+
+Example:
+
+```
+5 = 101
+```
+
+Its complement is:
+
+```
+010 = 2
+```
+
+We need a mask containing the same number of `1` bits as the binary length of the number.
+
+```
+function findComplement(n) {
+    if (n === 0) return 1;
+
+    let mask = 0;
+    let temp = n;
+
+    while (temp > 0) {
+        mask = (mask << 1) | 1;
+        temp = temp >> 1;
+    }
+
+    return n ^ mask;
+}
+
+console.log(findComplement(5));  // 2
+console.log(findComplement(10)); // 5
+```
+
+For `n = 5`:
+
+```
+Number:      101
+Mask:        111
+XOR:         010
+Answer:        2
+```
+
+Complexity:
+
+- Time: O(log n)
+- Space: O(1).
+
+### **Interview questions with answers**
+
+Q1. What is the XOR of a number with itself?
+
+Answer: Zero.
+
+```
+console.log(7 ^ 7); // 0
+```
+
+Q2. How do you calculate XOR from L to R in constant time?
+
+Answer:
+
+```
+xorFromOneToN(R) ^ xorFromOneToN(L - 1)
+```
+
+Q3. How do you find the maximum XOR of two array elements efficiently?
+
+Answer: Use a binary trie and greedily select the opposite bit at each position.
+
+Q4. Why does XOR partitioning help find two unique numbers?
+
+Answer: The XOR of the two unique numbers is nonzero. Any set bit in that result identifies a position where the two numbers differ. That bit separates them into different groups.
+
+Q5. What is the difference between XOR and OR?
+
+Answer:
+
+- XOR returns `1` when the two bits differ.
+- OR returns `1` when at least one bit is `1`.
+
+Q6. What is the complexity of the binary trie maximum XOR solution?
+
+Answer: O(31n) time and O(31n) space for 31-bit integers.
+
+## **Bit Manipulation Part 6: Final Concepts and Interview Patterns**
+
+### **Check whether a number is a power of 2**
+
+We covered this earlier. Let's understand another way to recognize the pattern.
+
+A positive power of 2 has exactly one set bit.
+
+```
+1  = 0001
+2  = 0010
+4  = 0100
+8  = 1000
+16 = 10000
+```
+
+Code:
+
+```
+function isPowerOfTwo(n) {
+    return n > 0 && (n & (n - 1)) === 0;
+}
+```
+
+Time: O(1). Space: O(1).
+
+### **Find the position of the rightmost set bit**
+
+Problem:
+
+Given a positive integer, find the position of its rightmost set bit, counting positions from 1.
+
+Example:
+
+```
+n = 12
+Binary = 1100
+```
+
+The rightmost set bit is at position 3.
+
+**Approach 1: Shift until the last bit is 1**
+
+```
+function rightmostSetBitPosition(n) {
+    if (n === 0) return 0;
+
+    let position = 1;
+
+    while ((n & 1) === 0) {
+        n = n >> 1;
+        position++;
+    }
+
+    return position;
+}
+
+console.log(rightmostSetBitPosition(12)); // 3
+console.log(rightmostSetBitPosition(10)); // 2
+```
+
+Time: O(log n). Space: O(1).
+
+**Approach 2: Isolate the bit**
+
+```
+function rightmostSetBit(n) {
+    return n & -n;
+}
+
+console.log(rightmostSetBit(12)); // 4
+```
+
+This returns the bit's value, not its position.
+
+For example:
+
+```
+12 = 1100
+          ↑
+Position = 3
+Bit value = 4
+```
+
+### **Check whether two numbers have opposite signs**
+
+For signed 32-bit integers, the sign bit is the leftmost bit.
+
+If two numbers have different signs, their XOR has its sign bit set.
+
+```
+function haveOppositeSigns(a, b) {
+    return (a ^ b) < 0;
+}
+
+console.log(haveOppositeSigns(5, -3));  // true
+console.log(haveOppositeSigns(-5, -3)); // false
+console.log(haveOppositeSigns(5, 3));   // false
+```
+
+Time: O(1). Space: O(1).
+
+This is a 32-bit bitwise trick. For general JavaScript Number values, use `Math.sign()` instead:
+
+```
+function haveOppositeSigns(a, b) {
+    return Math.sign(a) !== Math.sign(b) &&
+           a !== 0 && b !== 0;
+}
+```
+
+### **Add two numbers without using&#x20;**`+`
+
+This is a classic interview problem.
+
+We use two operations:
+
+- XOR calculates the sum without carrying.
+- AND followed by left shift calculates the carry.
+
+Consider:
+
+```
+5 = 0101
+3 = 0011
+```
+
+First, XOR:
+
+```
+  0101
+^ 0011
+------
+  0110 = 6
+```
+
+Then, calculate carry:
+
+```
+  0101
+& 0011
+------
+  0001
+
+Carry = 0001 << 1
+      = 0010
+```
+
+Now add the intermediate result and carry again.
+
+```
+  0110
+^ 0010
+------
+  0100
+
+Carry = (0110 & 0010) << 1
+      = 0100
+```
+
+Repeat:
+
+```
+  0100
+^ 0100
+------
+  0000
+
+Carry = (0100 & 0100) << 1
+      = 1000
+```
+
+Repeat:
+
+```
+  0000
+^ 1000
+------
+  1000
+
+Carry = 0
+```
+
+Final answer: 8.
+
+JavaScript implementation:
+
+```
+function addWithoutPlus(a, b) {
+    while (b !== 0) {
+        let carry = (a & b) << 1;
+
+        a = a ^ b;
+        b = carry;
+    }
+
+    return a;
+}
+
+console.log(addWithoutPlus(5, 3)); // 8
+console.log(addWithoutPlus(7, 9)); // 16
+```
+
+Complexity: O(1) for fixed-width 32-bit integers, because at most a fixed number of bit positions are processed.
+
+Important: This implementation uses JavaScript's signed 32-bit bitwise arithmetic. Its result is a signed 32-bit integer. It is not a general-purpose replacement for JavaScript's `+` operator.
+
+### **Divide two integers using bit shifting**
+
+Problem:
+
+Divide two non-negative integers without using multiplication, division, or modulo.
+
+Example:
+
+```
+dividend = 20
+divisor = 3
+
+Answer = 6
+Remainder = 2
+```
+
+**Idea:**
+
+Instead of subtracting 3 repeatedly, subtract the largest shifted multiple of 3 that fits.
+
+```
+3 << 2 = 12
+20 - 12 = 8
+
+3 << 1 = 6
+8 - 6 = 2
+
+3 << 0 = 3
+2 < 3, stop
+```
+
+The quotient is:
+
+```
+4 + 2 = 6
+```
+
+Code:
+
+```
+function divideIntegers(dividend, divisor) {
+    if (divisor === 0) {
+        throw new Error("Division by zero");
+    }
+
+    if (dividend < 0 || divisor < 0) {
+        throw new Error("Use non-negative integers");
+    }
+
+    let quotient = 0;
+    let remainder = dividend;
+
+    for (let i = 30; i >= 0; i--) {
+        if ((divisor << i) <= remainder) {
+            remainder -= divisor << i;
+            quotient += 1 << i;
+        }
+    }
+
+    return { quotient, remainder };
+}
+
+console.log(divideIntegers(20, 3));
+// { quotient: 6, remainder: 2 }
+```
+
+Time: O(32), effectively O(1) for 32-bit integers. Space: O(1).
+
+This version assumes non-negative signed 32-bit integer inputs and a positive divisor. It is an interview illustration, not a general division implementation.
+
+### **Common interview patterns**
+
+| Problem clue                          | Technique                |
+| ------------------------------------- | ------------------------ |
+| Every number appears twice except one | XOR                      |
+| Two numbers appear once               | XOR + partition          |
+| Check whether a bit is set            | AND                      |
+| Turn on a bit                         | OR                       |
+| Turn off a bit                        | AND + NOT                |
+| Flip a bit                            | XOR                      |
+| Count set bits                        | Brian Kernighan          |
+| Check power of 2                      | `n & (n - 1)`            |
+| Isolate rightmost set bit             | `n & -n`                 |
+| Generate every subset                 | Bitmask                  |
+| Find maximum pair XOR                 | Binary Trie              |
+| Add without `+`                       | XOR + carry              |
+| Divide using shifts                   | Left shift + subtraction |
+
+### **Interview questions with answers**
+
+**Q1. What does&#x20;**`n & -n`**&#x20;return?**
+
+It isolates the rightmost set bit.
+
+For example:
+
+```
+12 = 1100
+12 & -12 = 0100 = 4
+```
+
+**Q2. How do you remove the rightmost set bit?**
+
+```
+n & (n - 1)
+```
+
+**Q3. How do XOR and AND help add two numbers?**
+
+XOR calculates the sum without carry. AND identifies carry positions. Shift the carry left by one position and repeat until no carry remains.
+
+**Q4. What is the difference between bit position and bit value?**
+
+For `1100`:
+
+- Rightmost set bit position, counting from 1: 3.
+- Rightmost set bit value: 4.
+
+**Q5. Why is bit manipulation useful?**
+
+It represents multiple Boolean states compactly and supports efficient operations on individual bits.
+
+## **Bit Manipulation: Interview Revision and Coding Problems**
+
+Let's revise the topic through common interview problems. Each question includes its solution and explanation.
+
+### **Part 1. Basic coding problems**
+
+**Problem 1. Check whether a number is odd or even.**
+
+```
+function checkEvenOdd(n) {
+    return (n & 1) === 0 ? "Even" : "Odd";
+}
+
+console.log(checkEvenOdd(12)); // Even
+console.log(checkEvenOdd(7));  // Odd
+```
+
+Explanation:
+
+- Last bit `0` means even.
+- Last bit `1` means odd.
+
+Complexity: O(1) time, O(1) space.
+
+**Problem 2. Check whether the bit at position i is set.**
+
+```
+function checkBit(n, i) {
+    return (n & (1 << i)) !== 0;
+}
+
+console.log(checkBit(10, 1)); // true
+console.log(checkBit(10, 2)); // false
+```
+
+Explanation: Create a mask with one set bit at position `i`. AND checks whether the corresponding bit in `n` is set.
+
+Complexity: O(1) time, O(1) space.
+
+**Problem 3. Set, clear, and toggle a bit.**
+
+```
+function setBit(n, i) {
+    return n | (1 << i);
+}
+
+function clearBit(n, i) {
+    return n & ~(1 << i);
+}
+
+function toggleBit(n, i) {
+    return n ^ (1 << i);
+}
+
+console.log(setBit(8, 1));    // 10
+console.log(clearBit(10, 1)); // 8
+console.log(toggleBit(10, 0));// 11
+```
+
+Explanation:
+
+- OR turns the selected bit on.
+- AND with an inverted mask turns it off.
+- XOR flips it.
+
+Complexity: O(1) time and space for each operation.
+
+### **Part 2. Common interview problems**
+
+**Problem 4. Find the unique element when all other elements appear twice.**
+
+Input:
+
+```
+[5, 3, 5, 2, 3]
+```
+
+Output: `2`
+
+Solution:
+
+```
+function singleNumber(arr) {
+    let result = 0;
+
+    for (let num of arr) {
+        result ^= num;
+    }
+
+    return result;
+}
+
+console.log(singleNumber([5, 3, 5, 2, 3])); // 2
+```
+
+Explanation: Duplicate values cancel because `a ^ a = 0`.
+
+Complexity: O(n) time, O(1) auxiliary space.
+
+**Problem 5. Find two unique elements when all other elements appear twice.**
+
+Input:
+
+```
+[1, 2, 1, 3, 2, 5]
+```
+
+Output: `3` and `5`.
+
+Solution:
+
+```
+function twoUniqueNumbers(arr) {
+    let xor = 0;
+
+    for (let num of arr) {
+        xor ^= num;
+    }
+
+    const bit = xor & -xor;
+
+    let first = 0;
+    let second = 0;
+
+    for (let num of arr) {
+        if ((num & bit) !== 0) {
+            first ^= num;
+        } else {
+            second ^= num;
+        }
+    }
+
+    return [first, second];
+}
+
+console.log(twoUniqueNumbers([1, 2, 1, 3, 2, 5]));
+// [3, 5]
+```
+
+Explanation:
+
+1. XOR all values. The result is `3 ^ 5`.
+2. Find a bit where these two values differ.
+3. Separate the array into two groups based on that bit.
+4. XOR each group.
+
+Complexity: O(n) time, O(1) auxiliary space.
+
+**Problem 6. Check whether a number is a power of 2.**
+
+```
+function isPowerOfTwo(n) {
+    return n > 0 && (n & (n - 1)) === 0;
+}
+
+console.log(isPowerOfTwo(32)); // true
+console.log(isPowerOfTwo(18)); // false
+```
+
+Explanation: A positive power of 2 contains exactly one set bit. `n & (n - 1)` removes that bit.
+
+Complexity: O(1) time and space.
+
+**Problem 7. Count set bits.**
+
+Input: `13`
+
+Binary: `1101`
+
+Output: `3`
+
+Solution:
+
+```
+function countSetBits(n) {
+    let count = 0;
+
+    while (n > 0) {
+        n &= n - 1;
+        count++;
+    }
+
+    return count;
+}
+
+console.log(countSetBits(13)); // 3
+```
+
+Explanation: Every iteration removes one set bit.
+
+Complexity: O(k), where k is the number of set bits. O(1) space.
+
+**Problem 8. Generate all subsets using bitmasks.**
+
+Input:
+
+```
+[1, 2, 3]
+```
+
+Output:
+
+```
+[]
+[1]
+[2]
+[1, 2]
+[3]
+[1, 3]
+[2, 3]
+[1, 2, 3]
+```
+
+Solution:
+
+```
+function generateSubsets(arr) {
+    const n = arr.length;
+    const total = 1 << n;
+    const result = [];
+
+    for (let mask = 0; mask < total; mask++) {
+        const subset = [];
+
+        for (let i = 0; i < n; i++) {
+            if (mask & (1 << i)) {
+                subset.push(arr[i]);
+            }
+        }
+
+        result.push(subset);
+    }
+
+    return result;
+}
+
+console.log(generateSubsets([1, 2, 3]));
+```
+
+Explanation: Each bit represents whether an element is included.
+
+Complexity: O(n × 2ⁿ) time, O(n) auxiliary space excluding output.
+
+**Problem 9. Find the XOR of numbers from L to R.**
+
+Input: `L = 3`, `R = 6`
+
+Output: `2`
+
+Correction to the earlier lesson: `3 ^ 4 ^ 5 ^ 6` equals `4`, not `6` or `2`.
+
+Solution:
+
+```
+function xorFromOneToN(n) {
+    switch (n % 4) {
+        case 0: return n;
+        case 1: return 1;
+        case 2: return n + 1;
+        case 3: return 0;
+    }
+}
+
+function rangeXOR(L, R) {
+    return xorFromOneToN(R) ^ xorFromOneToN(L - 1);
+}
+
+console.log(rangeXOR(3, 6)); // 4
+```
+
+Explanation: XOR of the prefix up to R with the prefix up to L-1 cancels all earlier numbers.
+
+Complexity: O(1) time and space.
+
+### **Part 3. Important theory questions**
+
+**Q10. What is the difference between AND, OR, and XOR?**
+
+| Operator | Result is 1 when        |
+| -------- | ----------------------- |
+| AND `&`  | Both bits are 1         |
+| OR `\\|` | At least one bit is 1   |
+| XOR `^`  | Both bits are different |
+
+**Q11. What does&#x20;**`~n`**&#x20;return?**
+
+For JavaScript's 32-bit bitwise representation:
+
+```
+console.log(~5); // -6
+```
+
+Formula:
+
+~n = -(n+1)
+
+**Q12. What is the difference between&#x20;**`>>`**&#x20;and&#x20;**`>>>`**?**
+
+- `>>` preserves the sign bit.
+- `>>>` fills the left side with zeros.
+
+**Q13. What is the difference between&#x20;**`n & (n - 1)`**&#x20;and&#x20;**`n & -n`**?**
+
+- `n & (n - 1)` removes the rightmost set bit.
+- `n & -n` isolates the rightmost set bit.
+
+**Q14. What is bitmasking?**
+
+Bitmasking uses binary bits to represent multiple Boolean states in a single number.
+
+**Q15. What is the maximum number of subsets for n elements?**
+
+2^n
+
+**Q16. What is Brian Kernighan's algorithm?**
+
+It counts set bits by repeatedly applying:
+
+```
+n = n & (n - 1);
+```
+
+Each iteration removes one set bit.
+
+## **Final Bit Manipulation revision sheet**
+
+| Concept                   | Remember                       |
+| ------------------------- | ------------------------------ |
+| AND                       | `&`                            |
+| OR                        | `\\|`                          |
+| XOR                       | `^`                            |
+| NOT                       | `~`                            |
+| Left shift                | `<<`                           |
+| Right shift               | `>>`                           |
+| Zero-fill right shift     | `>>>`                          |
+| Check bit                 | `n & (1 << i)`                 |
+| Set bit                   | `n \\| (1 << i)`               |
+| Clear bit                 | `n & ~(1 << i)`                |
+| Toggle bit                | `n ^ (1 << i)`                 |
+| Remove rightmost set bit  | `n & (n - 1)`                  |
+| Isolate rightmost set bit | `n & -n`                       |
+| Power of 2                | `n > 0 && (n & (n - 1)) === 0` |
+| Count set bits            | Brian Kernighan                |
+| Unique element            | XOR                            |
+| Generate subsets          | Bitmask                        |
+| Maximum pair XOR          | Binary Trie                    |
+
+Important JavaScript reminder: These Number bitwise operations use signed 32-bit integers. For larger integer bitmasks, use BigInt and BigInt-compatible operations.
