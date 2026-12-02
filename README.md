@@ -68944,3 +68944,2853 @@ To answer many combination queries in constant time after linear preprocessing.
 | Modular inverse             | a^(p-2) mod p                            |
 | Fast modular exponentiation | `O(log exponent)`                        |
 | Precomputed nCr             | `O(1)` per query                         |
+
+# **DSA Advanced Topics, Part 24: Advanced Range Query Techniques**
+
+You have already studied Prefix Sum, Fenwick Tree, Segment Tree and Lazy Propagation.
+
+Now we'll cover three more techniques for answering range queries:
+
+1. Sparse Table.
+2. Square Root Decomposition.
+3. Mo's Algorithm.
+
+These techniques solve different types of range-query problems. Choosing the right one depends on whether the array changes and what operation you need.
+
+## **Sparse Table**
+
+A Sparse Table is a data structure for answering range queries efficiently on a static array.
+
+Static means the array does not change after preprocessing.
+
+It is useful for:
+
+- Range Minimum Query (RMQ).
+- Range Maximum Query.
+- Range GCD.
+- Other associative and idempotent operations.
+
+### **Example**
+
+```
+arr = [4, 2, 7, 1, 6, 3, 5]
+```
+
+Suppose you need the minimum value from index `1` to index `5`.
+
+```
+[4, 2, 7, 1, 6, 3, 5]
+    └─────────────┘
+
+Minimum = 1
+```
+
+If you answer many queries by scanning the range each time, every query might take `O(n)` time.
+
+A Sparse Table preprocesses the array so each minimum query takes `O(1)` time.
+
+### **Step 1: Understand the table**
+
+Define:
+
+```
+st[i][j] = minimum value in the range
+           starting at i with length 2^j
+```
+
+For example:
+
+- `st[i][0]`: minimum of one element.
+- `st[i][1]`: minimum of two elements.
+- `st[i][2]`: minimum of four elements.
+- `st[i][3]`: minimum of eight elements.
+
+The recurrence is:
+
+st[i][j] = min(st[i][j-1], st[i+2^{j-1}][j-1])
+
+We combine two adjacent ranges, each of length 2^{j-1}.
+
+### **Step 2: Build the Sparse Table**
+
+```
+
+function buildSparseTable(arr) {
+    const n = arr.length;
+
+    if (n === 0) {
+        return { st: [], log: [] };
+    }
+
+    const log = Array(n + 1).fill(0);
+
+    for (let i = 2; i <= n; i++) {
+        log[i] = log[Math.floor(i / 2)] + 1;
+    }
+
+    const levels = log[n] + 1;
+
+    const st = Array.from(
+        { length: n },
+        () => Array(levels).fill(Infinity)
+    );
+
+    // Ranges of length 1
+    for (let i = 0; i < n; i++) {
+        st[i][0] = arr[i];
+    }
+
+    // Build larger power-of-two ranges
+    for (let j = 1; j < levels; j++) {
+        const length = 2 ** j;
+        const half = length / 2;
+
+        for (let i = 0; i + length <= n; i++) {
+            st[i][j] = Math.min(
+                st[i][j - 1],
+                st[i + half][j - 1]
+            );
+        }
+    }
+
+    return { st, log };
+}
+
+```
+
+### **Step 3: Answer a range minimum query**
+
+Suppose the query is:
+
+```
+L = 1
+R = 5
+```
+
+The range length is:
+
+```
+5 - 1 + 1 = 5
+```
+
+Find:
+
+k = [log_2(5)] = 2
+
+So we use two blocks of length:
+
+2^2 = 4
+
+The first block:
+
+```
+indices 1 to 4
+```
+
+The second block:
+
+```
+indices 2 to 5
+```
+
+These blocks overlap. That's okay for minimum queries because taking the minimum twice does not change the result.
+
+RMQ(L,R) = min(st[L][k], st[R-2^k+1][k])
+
+### **Complete query function**
+
+```
+
+function rangeMinimumQuery(st, log, L, R) {
+    const length = R - L + 1;
+    const k = log[length];
+
+    return Math.min(
+        st[L][k],
+        st[R - (2 ** k) + 1][k]
+    );
+}
+
+const arr = [4, 2, 7, 1, 6, 3, 5];
+
+const { st, log } = buildSparseTable(arr);
+
+console.log(rangeMinimumQuery(st, log, 1, 5));
+// 1
+
+console.log(rangeMinimumQuery(st, log, 0, 2));
+// 2
+
+```
+
+### **Complexity**
+
+| Operation           | Complexity |
+| ------------------- | ---------- |
+| Build               | O(n log n) |
+| Range minimum query | O(1)       |
+| Space               | O(n log n) |
+
+Important: The overlapping-block trick works for idempotent operations such as minimum, maximum and GCD.
+
+It does not work for sum because overlapping elements would be counted twice. For range sums, use Prefix Sum or a suitable Fenwick/Segment Tree.
+
+## **Square Root Decomposition**
+
+Square Root Decomposition divides an array into blocks of approximately \\(\sqrt n\\) elements.
+
+It helps answer range queries and support updates without building a full Segment Tree.
+
+### **Example**
+
+```
+arr = [2, 4, 1, 7, 3, 6, 5, 8, 9]
+```
+
+Here:
+
+```
+n = 9
+Block size = √9 = 3
+```
+
+Divide the array:
+
+**Block 0**
+
+`2, 4, 1`
+
+Sum = 7
+
+**Block 1**
+
+`7, 3, 6`
+
+Sum = 16
+
+**Block 2**
+
+`5, 8, 9`
+
+Sum = 22
+
+Instead of scanning every element, store the sum of each block.
+
+### **Range sum query**
+
+Suppose you need the sum from index `1` to `7`.
+
+```
+Indices:  0  1  2 | 3  4  5 | 6  7  8
+Values:   2  4  1 | 7  3  6 | 5  8  9
+              ↑                 ↑
+```
+
+Break it into:
+
+- Index 1 and 2 individually.
+- Entire middle block, indices 3 to 5.
+- Index 6 and 7 individually.
+
+Calculation:
+
+```
+4 + 1 + 16 + 5 + 8 = 34
+```
+
+### **JavaScript implementation**
+
+```
+
+class SqrtDecomposition {
+    constructor(arr) {
+        this.arr = [...arr];
+        this.n = arr.length;
+        this.blockSize = Math.max(
+            1,
+            Math.ceil(Math.sqrt(this.n))
+        );
+
+        this.blockSum = Array(
+            Math.ceil(this.n / this.blockSize)
+        ).fill(0);
+
+        for (let i = 0; i < this.n; i++) {
+            const block = Math.floor(
+                i / this.blockSize
+            );
+
+            this.blockSum[block] += this.arr[i];
+        }
+    }
+
+    update(index, value) {
+        if (index < 0 || index >= this.n) {
+            throw new Error("Invalid index");
+        }
+
+        const block = Math.floor(
+            index / this.blockSize
+        );
+
+        const difference = value - this.arr[index];
+
+        this.arr[index] = value;
+        this.blockSum[block] += difference;
+    }
+
+    rangeSum(L, R) {
+        if (
+            L < 0 ||
+            R >= this.n ||
+            L > R
+        ) {
+            throw new Error("Invalid range");
+        }
+
+        let sum = 0;
+
+        while (
+            L <= R &&
+            L % this.blockSize !== 0
+        ) {
+            sum += this.arr[L++];
+        }
+
+        while (
+            L + this.blockSize - 1 <= R
+        ) {
+            const block = Math.floor(
+                L / this.blockSize
+            );
+
+            sum += this.blockSum[block];
+            L += this.blockSize;
+        }
+
+        while (L <= R) {
+            sum += this.arr[L++];
+        }
+
+        return sum;
+    }
+}
+
+const ds = new SqrtDecomposition([
+    2, 4, 1, 7, 3, 6, 5, 8, 9
+]);
+
+console.log(ds.rangeSum(1, 7));
+// 34
+
+ds.update(4, 10);
+
+console.log(ds.rangeSum(1, 7));
+// 41
+
+```
+
+### **Complexity**
+
+Let block size be approximately \\(\sqrt n\\).
+
+| Operation       | Complexity |
+| --------------- | ---------- |
+| Build           | O(n)       |
+| Point update    | O(1)       |
+| Range sum query | O(√n)      |
+| Space           | O(n)       |
+
+Why is the query `O(√n)`?
+
+- At most about `√n` elements at the boundaries.
+- At most about `√n` complete blocks.
+
+This is a useful middle ground between scanning the whole array and using a more complex Segment Tree.
+
+## **Mo's Algorithm**
+
+Mo's Algorithm answers many range queries offline.
+
+Offline means you receive all queries before answering them.
+
+Instead of answering each query independently, Mo's Algorithm reorders the queries to minimize how much the current range changes.
+
+It is useful when:
+
+- There are many range queries.
+- You can maintain an answer while adding or removing one element.
+- You do not need to modify the array between queries.
+
+### **Example: Count distinct elements in a range**
+
+Array:
+
+```
+arr = [1, 2, 1, 3, 2, 4, 3]
+```
+
+Queries:
+
+```
+Query 1: [0, 3]
+Query 2: [2, 5]
+Query 3: [1, 6]
+```
+
+For each query, count distinct values.
+
+Answers:
+
+| Query | Range    | Distinct values | Answer |
+| ----- | -------- | --------------- | ------ |
+| 1     | `[0, 3]` | 1, 2, 3         | 3      |
+| 2     | `[2, 5]` | 1, 3, 2, 4      | 4      |
+| 3     | `[1, 6]` | 2, 1, 3, 4      | 4      |
+
+### **Step 1: Sort the queries**
+
+Divide the array into blocks of size approximately:
+
+B = sqrt n
+
+Sort queries by:
+
+1. Their left endpoint's block.
+2. Their right endpoint within that block.
+
+A common improvement alternates the right-endpoint sort direction between blocks. This reduces unnecessary pointer movement.
+
+### **Step 2: Maintain a current range**
+
+Keep two pointers:
+
+```
+currentL
+currentR
+```
+
+Also maintain:
+
+- A frequency map.
+- The current number of distinct values.
+
+When adding a value:
+
+- If its frequency was zero, increase the distinct count.
+- Increase its frequency.
+
+When removing a value:
+
+- Decrease its frequency.
+- If its frequency becomes zero, decrease the distinct count.
+
+### **Complete JavaScript implementation**
+
+```
+
+function moDistinctQueries(arr, queries) {
+    const n = arr.length;
+
+    if (queries.length === 0) return [];
+
+    const blockSize = Math.max(
+        1,
+        Math.floor(Math.sqrt(n))
+    );
+
+    const sortedQueries = queries.map(
+        ([L, R], index) => ({
+            L,
+            R,
+            index,
+            block: Math.floor(L / blockSize)
+        })
+    );
+
+    sortedQueries.sort((a, b) => {
+        if (a.block !== b.block) {
+            return a.block - b.block;
+        }
+
+        // Alternate direction for efficiency
+        return a.block % 2 === 0
+            ? a.R - b.R
+            : b.R - a.R;
+    });
+
+    const freq = new Map();
+    const answers = Array(queries.length);
+
+    let currentL = 0;
+    let currentR = -1;
+    let distinct = 0;
+
+    function add(index) {
+        const value = arr[index];
+        const oldCount = freq.get(value) || 0;
+
+        if (oldCount === 0) {
+            distinct++;
+        }
+
+        freq.set(value, oldCount + 1);
+    }
+
+    function remove(index) {
+        const value = arr[index];
+        const oldCount = freq.get(value);
+
+        if (oldCount === 1) {
+            freq.delete(value);
+            distinct--;
+        } else {
+            freq.set(value, oldCount - 1);
+        }
+    }
+
+    for (const query of sortedQueries) {
+        const { L, R, index } = query;
+
+        while (currentL > L) {
+            add(--currentL);
+        }
+
+        while (currentR < R) {
+            add(++currentR);
+        }
+
+        while (currentL < L) {
+            remove(currentL++);
+        }
+
+        while (currentR > R) {
+            remove(currentR--);
+        }
+
+        answers[index] = distinct;
+    }
+
+    return answers;
+}
+
+const arr = [1, 2, 1, 3, 2, 4, 3];
+
+const queries = [
+    [0, 3],
+    [2, 5],
+    [1, 6]
+];
+
+console.log(moDistinctQueries(arr, queries));
+// [3, 4, 4]
+
+```
+
+### **Understand why reordering helps**
+
+Suppose you answer these queries in their original order:
+
+```
+[0, 3]
+[2, 5]
+[1, 6]
+```
+
+The current range changes several times.
+
+Mo's Algorithm sorts the queries so consecutive ranges tend to be close to each other.
+
+This reduces the total number of additions and removals.
+
+### **Complexity**
+
+Let:
+
+- `n` = array length.
+- `q` = number of queries.
+- `B` = block size, usually `√n`.
+
+For the standard ordering:
+
+- Sorting queries: `O(q log q)`.
+- Pointer movement: approximately `O((n + q)√n)`.
+- Frequency operations: expected `O(1)` each with a Map.
+
+Overall:
+
+O((n+q) sqrt n + q log q)
+
+Space:
+
+O(n+q)
+
+This assumes each add/remove operation takes expected constant time.
+
+Mo's Algorithm is most useful when the answer can be updated efficiently as the range expands or shrinks.
+
+## **Compare the three techniques**
+
+| Feature          | Sparse Table             | Square Root Decomposition  | Mo's Algorithm               |
+| ---------------- | ------------------------ | -------------------------- | ---------------------------- |
+| Array updates    | No, in standard form     | Yes                        | Not in standard form         |
+| Queries          | Online                   | Online                     | Offline                      |
+| Query complexity | O(1) for min/max/GCD     | O(√n) for sum              | Depends on maintained answer |
+| Preprocessing    | O(n log n)               | O(n)                       | Query sorting                |
+| Main strength    | Very fast static queries | Simple updates and queries | Many offline range queries   |
+
+## **Which one should you choose?**
+
+- Static array, many minimum queries: Sparse Table.
+- Array with point updates and range sums: Fenwick Tree or Segment Tree. Square Root Decomposition is another option.
+- Many offline distinct-count queries: Mo's Algorithm.
+- Range sum with no updates: Prefix Sum is usually simpler than all three.
+
+## **Interview questions with answers**
+
+**Q1. Why does Sparse Table answer minimum queries in O(1)?**
+
+It combines two overlapping power-of-two ranges. Minimum is idempotent, so duplicate coverage does not affect the answer.
+
+**Q2. Can Sparse Table efficiently handle point updates?**
+
+Not in its standard implementation. An update can invalidate many precomputed ranges. A Segment Tree is usually better for dynamic updates.
+
+**Q3. Why is Square Root Decomposition called that?**
+
+It divides the array into blocks of approximately `√n` elements, balancing the number of blocks and the amount of work within each block.
+
+**Q4. What does offline mean in Mo's Algorithm?**
+
+All queries are known before processing starts. This lets us reorder them.
+
+**Q5. Why does Mo's Algorithm maintain frequencies?**
+
+The frequency map allows us to update the distinct count efficiently when elements enter or leave the current range.
+
+**Q6. Does Mo's Algorithm support point updates?**
+
+The standard version does not. Extended versions support modifications, but they are more complicated.
+
+**Q7. When should you prefer a Segment Tree over Square Root Decomposition?**
+
+When you need faster range queries and updates, especially when both operations must take `O(log n)` time.
+
+## ** What to remember**
+
+- Sparse Table: static range queries, `O(1)` minimum queries.
+- Square Root Decomposition: block-based queries and updates, typically `O(√n)`.
+- Mo's Algorithm: offline queries, reordering reduces pointer movement.
+- Select the data structure based on the operations and constraints.
+
+# **DSA Advanced Topics, Part 25**
+
+## **Treaps, Ordered Sets, Order Statistics and Persistent Segment Trees**
+
+These are advanced data structures. They solve problems involving sorted data, ranking, kth-element queries, and access to earlier versions of data.
+
+They are lower-priority Google interview topics than arrays, trees, graphs, heaps, and dynamic programming. Learn the concepts and implementation patterns, but don't spend more time on them than the core topics.
+
+## **Treap**
+
+A Treap combines two data structures:
+
+- Binary Search Tree (BST): follows key ordering.
+- Heap: follows priority ordering.
+
+Each node stores:
+
+- `key`: the value.
+- `priority`: a randomly generated number.
+- `left` and `right`: child references.
+
+It follows two rules:
+
+1. Every left child has a smaller key, and every right child has a larger key.
+2. Each parent has a higher priority than its children. We'll use a max-heap priority rule.
+
+
+Random priorities tend to keep the tree balanced.
+
+Expected time complexity:
+
+| Operation | Expected time | Worst case |
+| --------- | ------------- | ---------- |
+| Search    | O(log n)      | O(n)       |
+| Insert    | O(log n)      | O(n)       |
+| Delete    | O(log n)      | O(n)       |
+
+### **Rotations**
+
+A rotation changes the tree structure while preserving BST key ordering.
+
+Right rotation:
+
+
+Left rotation:
+
+
+### **JavaScript implementation**
+
+```
+
+class TreapNode {
+  constructor(key) {
+    this.key = key;
+    this.priority = Math.random();
+    this.left = null;
+    this.right = null;
+  }
+}
+
+class Treap {
+  constructor() {
+    this.root = null;
+  }
+
+  rotateRight(y) {
+    const x = y.left;
+    y.left = x.right;
+    x.right = y;
+    return x;
+  }
+
+  rotateLeft(x) {
+    const y = x.right;
+    x.right = y.left;
+    y.left = x;
+    return y;
+  }
+
+  insertNode(root, key) {
+    if (!root) return new TreapNode(key);
+
+    if (key === root.key) return root;
+
+    if (key < root.key) {
+      root.left = this.insertNode(root.left, key);
+
+      if (root.left.priority > root.priority) {
+        root = this.rotateRight(root);
+      }
+    } else {
+      root.right = this.insertNode(root.right, key);
+
+      if (root.right.priority > root.priority) {
+        root = this.rotateLeft(root);
+      }
+    }
+
+    return root;
+  }
+
+  insert(key) {
+    this.root = this.insertNode(this.root, key);
+  }
+
+  searchNode(root, key) {
+    if (!root) return false;
+    if (root.key === key) return true;
+
+    if (key < root.key) {
+      return this.searchNode(root.left, key);
+    }
+
+    return this.searchNode(root.right, key);
+  }
+
+  search(key) {
+    return this.searchNode(this.root, key);
+  }
+
+  deleteNode(root, key) {
+    if (!root) return null;
+
+    if (key < root.key) {
+      root.left = this.deleteNode(root.left, key);
+    } else if (key > root.key) {
+      root.right = this.deleteNode(root.right, key);
+    } else {
+      if (!root.left) return root.right;
+      if (!root.right) return root.left;
+
+      if (root.left.priority > root.right.priority) {
+        root = this.rotateRight(root);
+        root.right = this.deleteNode(root.right, key);
+      } else {
+        root = this.rotateLeft(root);
+        root.left = this.deleteNode(root.left, key);
+      }
+    }
+
+    return root;
+  }
+
+  delete(key) {
+    this.root = this.deleteNode(this.root, key);
+  }
+
+  inorder(root = this.root, result = []) {
+    if (!root) return result;
+
+    this.inorder(root.left, result);
+    result.push(root.key);
+    this.inorder(root.right, result);
+
+    return result;
+  }
+}
+
+const treap = new Treap();
+
+[50, 30, 70, 20, 40, 60, 80].forEach(
+  value => treap.insert(value)
+);
+
+console.log(treap.search(40)); // true
+console.log(treap.search(90)); // false
+
+console.log(treap.inorder());
+// Sorted values
+
+treap.delete(30);
+
+console.log(treap.inorder());
+
+```
+
+### **How insertion works**
+
+Suppose you insert key `30`.
+
+1. Compare it with the current node's key.
+2. Follow the BST insertion rule.
+3. Assign the new node a random priority.
+4. If its priority exceeds its parent's priority, rotate.
+5. Continue until both BST and heap rules hold.
+
+The random priority helps prevent the tree from becoming consistently skewed. It does not guarantee balance for every random sequence.
+
+Note: This implementation treats keys as unique. To support duplicates, store a frequency count in each node.
+
+## **Ordered Set and Order Statistics**
+
+An ordered set stores unique values in sorted order.
+
+Example:
+
+```
+const values = [10, 30, 20, 50, 40];
+```
+
+Sorted order:
+
+```
+10, 20, 30, 40, 50
+```
+
+An ordinary JavaScript `Set` preserves insertion order, not sorted order. It does not provide efficient kth-smallest or rank queries.
+
+An order-statistic tree extends a BST with a `size` field in every node.
+
+`size` means the total number of nodes in that node's subtree, including itself.
+
+
+For example:
+
+```
+        30 (size 5)
+       /          \
+  20 (size 3)   40 (size 1)
+   /
+10 (size 1)
+```
+
+The size of a node is:
+
+```
+size(node) =
+  1 + size(node.left) + size(node.right);
+```
+
+This lets us answer two important questions.
+
+### **A. Find the kth smallest element**
+
+Suppose the sorted values are:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+The 3rd smallest value is `30`.
+
+At each node:
+
+- Let `leftSize` be the size of its left subtree.
+- If `k === leftSize + 1`, the current node is the answer.
+- If `k <= leftSize`, search left.
+- Otherwise, search right with `k - leftSize - 1`.
+
+Example:
+
+```
+          30
+         /
+        20
+       /
+      10
+```
+
+At node `30`, left subtree size is 2.
+
+For `k = 3`:
+
+```
+leftSize + 1 = 3
+```
+
+Therefore, return `30`.
+
+### **B. Find the rank of a value**
+
+Rank means the number of values strictly smaller than a given value.
+
+For:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+The rank of `40` is `3`, because three values are smaller.
+
+### **Treap extended with subtree sizes**
+
+The following is a complete ordered-set implementation using a Treap.
+
+```
+
+class OrderNode {
+  constructor(key) {
+    this.key = key;
+    this.priority = Math.random();
+    this.left = null;
+    this.right = null;
+    this.size = 1;
+  }
+}
+
+class OrderedTreap {
+  size(node) {
+    return node ? node.size : 0;
+  }
+
+  update(node) {
+    if (node) {
+      node.size =
+        1 + this.size(node.left) + this.size(node.right);
+    }
+    return node;
+  }
+
+  rotateRight(y) {
+    const x = y.left;
+    y.left = x.right;
+    x.right = y;
+
+    this.update(y);
+    this.update(x);
+
+    return x;
+  }
+
+  rotateLeft(x) {
+    const y = x.right;
+    x.right = y.left;
+    y.left = x;
+
+    this.update(x);
+    this.update(y);
+
+    return y;
+  }
+
+  insertNode(root, key) {
+    if (!root) return new OrderNode(key);
+
+    if (key === root.key) return root;
+
+    if (key < root.key) {
+      root.left = this.insertNode(root.left, key);
+
+      if (root.left.priority > root.priority) {
+        root = this.rotateRight(root);
+      }
+    } else {
+      root.right = this.insertNode(root.right, key);
+
+      if (root.right.priority > root.priority) {
+        root = this.rotateLeft(root);
+      }
+    }
+
+    return this.update(root);
+  }
+
+  constructor() {
+    this.root = null;
+  }
+
+  insert(key) {
+    this.root = this.insertNode(this.root, key);
+  }
+
+  kthSmallest(k) {
+    if (k < 1 || k > this.size(this.root)) {
+      return null;
+    }
+
+    let node = this.root;
+
+    while (node) {
+      const leftSize = this.size(node.left);
+
+      if (k === leftSize + 1) {
+        return node.key;
+      }
+
+      if (k <= leftSize) {
+        node = node.left;
+      } else {
+        k -= leftSize + 1;
+        node = node.right;
+      }
+    }
+
+    return null;
+  }
+
+  rank(key) {
+    let node = this.root;
+    let count = 0;
+
+    while (node) {
+      if (key <= node.key) {
+        node = node.left;
+      } else {
+        count += 1 + this.size(node.left);
+        node = node.right;
+      }
+    }
+
+    return count;
+  }
+}
+
+const ordered = new OrderedTreap();
+
+[30, 10, 50, 20, 40].forEach(
+  value => ordered.insert(value)
+);
+
+console.log(ordered.kthSmallest(3)); // 30
+console.log(ordered.kthSmallest(1)); // 10
+console.log(ordered.rank(40));       // 3
+console.log(ordered.rank(35));       // 3
+
+```
+
+Expected complexities:
+
+| Operation         | Expected time |
+| ----------------- | ------------- |
+| Insert            | O(log n)      |
+| Find kth smallest | O(log n)      |
+| Find rank         | O(log n)      |
+| Search            | O(log n)      |
+
+This implementation covers insertion, rank, and kth-smallest. It does not include deletion. If you add deletion, you must update subtree sizes after every structural change.
+
+## **Persistent Segment Tree**
+
+First, recall a normal Segment Tree.
+
+A normal Segment Tree supports:
+
+- Point updates.
+- Range queries.
+- O(log n) time per operation.
+
+But it modifies the existing tree when you update a value.
+
+What if you want to keep the old array version too?
+
+That's where a Persistent Segment Tree helps.
+
+### **What does persistent mean?**
+
+Persistence means keeping previous versions of a data structure after updates.
+
+Suppose the original array is:
+
+```
+Version 0: [1, 2, 3, 4]
+```
+
+Update index 1 to 10:
+
+```
+Version 1: [1, 10, 3, 4]
+```
+
+Then update index 3 to 20:
+
+```
+Version 2: [1, 10, 3, 20]
+```
+
+All three versions remain accessible.
+
+
+### **How does it work?**
+
+It uses a technique called path copying.
+
+When you update one array position:
+
+1. Create a new root.
+2. Copy only the nodes along the path to the updated leaf.
+3. Reuse all unaffected subtrees from the previous version.
+4. Return the new root.
+
+For an array of size `n`, a point update creates O(log n) new nodes.
+
+It does not copy the entire tree.
+
+### **JavaScript implementation**
+
+This example supports point updates and range-sum queries.
+
+```
+
+class PersistentNode {
+  constructor(sum, left = null, right = null) {
+    this.sum = sum;
+    this.left = left;
+    this.right = right;
+  }
+}
+
+class PersistentSegmentTree {
+  build(arr, left, right) {
+    if (left === right) {
+      return new PersistentNode(arr[left]);
+    }
+
+    const mid = Math.floor((left + right) / 2);
+
+    const leftNode = this.build(arr, left, mid);
+    const rightNode = this.build(arr, mid + 1, right);
+
+    return new PersistentNode(
+      leftNode.sum + rightNode.sum,
+      leftNode,
+      rightNode
+    );
+  }
+
+  update(node, left, right, index, value) {
+    if (left === right) {
+      return new PersistentNode(value);
+    }
+
+    const mid = Math.floor((left + right) / 2);
+
+    let newLeft = node.left;
+    let newRight = node.right;
+
+    if (index <= mid) {
+      newLeft = this.update(
+        node.left, left, mid, index, value
+      );
+    } else {
+      newRight = this.update(
+        node.right, mid + 1, right, index, value
+      );
+    }
+
+    return new PersistentNode(
+      newLeft.sum + newRight.sum,
+      newLeft,
+      newRight
+    );
+  }
+
+  query(node, left, right, queryLeft, queryRight) {
+    if (queryRight < left || right < queryLeft) {
+      return 0;
+    }
+
+    if (queryLeft <= left && right <= queryRight) {
+      return node.sum;
+    }
+
+    const mid = Math.floor((left + right) / 2);
+
+    return (
+      this.query(
+        node.left, left, mid, queryLeft, queryRight
+      ) +
+      this.query(
+        node.right, mid + 1, right,
+        queryLeft, queryRight
+      )
+    );
+  }
+}
+
+const pst = new PersistentSegmentTree();
+
+const arr = [1, 2, 3, 4];
+
+const root0 = pst.build(arr, 0, arr.length - 1);
+
+// Change index 1 from 2 to 10.
+const root1 = pst.update(
+  root0, 0, 3, 1, 10
+);
+
+// Change index 3 from 4 to 20.
+const root2 = pst.update(
+  root1, 0, 3, 3, 20
+);
+
+console.log(pst.query(root0, 0, 3, 0, 3));
+// 10, original version
+
+console.log(pst.query(root1, 0, 3, 0, 3));
+// 18
+
+console.log(pst.query(root2, 0, 3, 0, 3));
+// 34
+
+console.log(pst.query(root1, 0, 3, 1, 2));
+// 13
+
+```
+
+### **Dry run**
+
+Original version:
+
+```
+[1, 2, 3, 4]
+Total = 10
+```
+
+After the first update:
+
+```
+[1, 10, 3, 4]
+Total = 18
+```
+
+After the second update:
+
+```
+[1, 10, 3, 20]
+Total = 34
+```
+
+Notice that `root0` still represents the original array. Neither update modified its nodes.
+
+### **Complexity**
+
+| Operation          | Complexity                |
+| ------------------ | ------------------------- |
+| Build initial tree | O(n)                      |
+| Point update       | O(log n)                  |
+| Range-sum query    | O(log n)                  |
+| Initial storage    | O(n)                      |
+| Each new version   | O(log n) additional nodes |
+
+For `q` updates, total storage is O(n + q log n).
+
+The implementation assumes:
+
+- A non-empty input array.
+- Valid update indices.
+- Valid query ranges.
+- Point assignment, not range updates.
+
+## **Interview questions and answers**
+
+**Q1. What is a Treap?**
+
+A Treap combines BST ordering by key and heap ordering by random priority. It provides expected O(log n) search, insertion, and deletion.
+
+**Q2. Why does a Treap use random priorities?**
+
+Random priorities help produce a balanced tree shape in expectation. Without balancing, an ordinary BST might become a linked list.
+
+**Q3. What is an order-statistic tree?**
+
+A BST augmented with subtree sizes. It supports queries such as kth smallest and rank in expected O(log n) time when balanced.
+
+**Q4. What is the difference between rank and kth smallest?**
+
+- Rank asks how many values are smaller than a given value.
+- Kth smallest asks which value occupies a given sorted position.
+
+**Q5. Does JavaScript Set support kth-smallest in O(log n)?**
+
+No. JavaScript Set preserves insertion order. It does not maintain sorted order or subtree sizes.
+
+**Q6. What is persistence in a data structure?**
+
+It means updates create new versions while preserving access to older versions.
+
+**Q7. How does a Persistent Segment Tree save memory?**
+
+It copies only the nodes along the updated path and shares all unaffected subtrees with the previous version.
+
+**Q8. When would you use a Persistent Segment Tree?**
+
+When you need range queries against multiple historical versions, such as querying an array before and after different updates.
+
+Key concepts to retain:
+
+- Treap: BST + random heap priorities.
+- Order-statistic tree: subtree sizes enable rank and kth-smallest queries.
+- Persistent Segment Tree: preserves previous versions through path copying.
+
+# **DSA Advanced Topics, Part 26**
+
+## **Advanced Graph and Tree Applications**
+
+This lesson covers four techniques used to solve complex tree and graph problems:
+
+1. Lowest Common Ancestor (LCA) using Binary Lifting.
+2. Euler Tour and subtree queries.
+3. Heavy-Light Decomposition (HLD).
+4. DSU Rollback and Offline Dynamic Connectivity.
+
+These are advanced topics. Focus on understanding when each technique is useful and how its main operations work.
+
+## **Lowest Common Ancestor using Binary Lifting**
+
+First, understand the problem.
+
+The Lowest Common Ancestor of two nodes is the deepest node that is an ancestor of both.
+
+Consider this tree:
+
+```
+          1
+        /   \
+       2     3
+      / \   / \
+     4   5 6   7
+        /
+       8
+```
+
+Examples:
+
+- LCA(4, 5) = 2
+- LCA(4, 8) = 2
+- LCA(8, 6) = 1
+- LCA(6, 7) = 3
+
+A simple approach is to move one node upward and check its ancestors. But repeated queries can become expensive.
+
+Binary Lifting speeds this up.
+
+### **The main idea**
+
+For every node, store its ancestors at powers of two distances:
+
+- `up[v][0]`: parent of node `v`, or its 1st ancestor.
+- `up[v][1]`: 2nd ancestor.
+- `up[v][2]`: 4th ancestor.
+- `up[v][3]`: 8th ancestor.
+- And so on.
+
+The recurrence is:
+
+up[v][j] = up[up[v][j-1]][j-1]
+
+In simple terms:
+
+The 4th ancestor is the 2nd ancestor of the 2nd ancestor.
+
+### **Example**
+
+Suppose the parent chain is:
+
+```
+8 → 5 → 2 → 1
+```
+
+For node 8:
+
+```
+up[8][0] = 5
+up[8][1] = 2
+up[8][2] = null
+```
+
+This lets us jump several levels at once instead of moving one parent at a time.
+
+### **JavaScript implementation**
+
+This implementation assumes:
+
+- Nodes are numbered from `0` to `n-1`.
+- The tree is connected and undirected.
+- The root is node `0`.
+
+```
+
+class LCA {
+  constructor(n, edges, root = 0) {
+    this.n = n;
+    this.LOG = Math.ceil(Math.log2(n + 1)) + 1;
+
+    this.graph = Array.from(
+      { length: n },
+      () => []
+    );
+
+    for (const [u, v] of edges) {
+      this.graph[u].push(v);
+      this.graph[v].push(u);
+    }
+
+    this.depth = Array(n).fill(0);
+
+    this.up = Array.from(
+      { length: n },
+      () => Array(this.LOG).fill(-1)
+    );
+
+    this.build(root);
+  }
+
+  build(root) {
+    const queue = [root];
+    let front = 0;
+
+    this.up[root][0] = -1;
+
+    while (front < queue.length) {
+      const node = queue[front++];
+
+      for (const neighbor of this.graph[node]) {
+        if (neighbor === this.up[node][0]) {
+          continue;
+        }
+
+        this.up[neighbor][0] = node;
+        this.depth[neighbor] = this.depth[node] + 1;
+
+        queue.push(neighbor);
+      }
+    }
+
+    // Build ancestors at powers of two.
+    for (let j = 1; j < this.LOG; j++) {
+      for (let v = 0; v < this.n; v++) {
+        const middle = this.up[v][j - 1];
+
+        if (middle !== -1) {
+          this.up[v][j] =
+            this.up[middle][j - 1];
+        }
+      }
+    }
+  }
+
+  lift(node, distance) {
+    for (let j = 0; j < this.LOG; j++) {
+      if (distance & (1 << j)) {
+        node = this.up[node][j];
+
+        if (node === -1) return -1;
+      }
+    }
+
+    return node;
+  }
+
+  query(a, b) {
+    // Make a the deeper node.
+    if (this.depth[a] < this.depth[b]) {
+      [a, b] = [b, a];
+    }
+
+    // Bring both nodes to the same depth.
+    a = this.lift(a, this.depth[a] - this.depth[b]);
+
+    if (a === b) return a;
+
+    // Lift both nodes while their ancestors differ.
+    for (let j = this.LOG - 1; j >= 0; j--) {
+      if (this.up[a][j] !== this.up[b][j]) {
+        a = this.up[a][j];
+        b = this.up[b][j];
+      }
+    }
+
+    return this.up[a][0];
+  }
+}
+
+const edges = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [1, 4],
+  [2, 5],
+  [2, 6],
+  [4, 7]
+];
+
+const lca = new LCA(8, edges, 0);
+
+console.log(lca.query(3, 4)); // 1
+console.log(lca.query(3, 7)); // 1
+console.log(lca.query(7, 5)); // 0
+console.log(lca.query(5, 6)); // 2
+
+```
+
+### **How the query works**
+
+Find LCA of nodes 7 and 5.
+
+From the tree:
+
+```
+7 → 2 → 0
+5 → 2 → 0
+```
+
+1. Both nodes have the same depth.
+2. Their 2nd ancestors are both node 0.
+3. Their immediate parents are both node 2.
+4. Therefore, their LCA is node 2.
+
+For nodes at different depths, the algorithm first lifts the deeper node to match the other node's depth.
+
+### **Complexity**
+
+| Operation            | Complexity |
+| -------------------- | ---------- |
+| Build ancestor table | O(n log n) |
+| One LCA query        | O(log n)   |
+| Space                | O(n log n) |
+
+Use binary lifting when you need many LCA queries on the same tree.
+
+A useful extension is finding the distance between two nodes:
+
+distance(u,v)=depth[u]+depth[v]-2depth[LCA(u,v)]
+
+This formula assumes every edge has weight 1. For weighted trees, store the root-to-node distance and use the same LCA.
+
+## **Euler Tour and Subtree Queries**
+
+Euler Tour is a way to flatten a tree into an array.
+
+Why do this?
+
+A subtree is difficult to process directly as a tree. Flattening lets us use array techniques such as Prefix Sum, Fenwick Tree, and Segment Tree.
+
+Consider:
+
+```
+          1
+        /   \
+       2     3
+      / \     \
+     4   5     6
+```
+
+Perform DFS and record each node when you first enter it.
+
+One possible order:
+
+```
+[1, 2, 4, 5, 3, 6]
+```
+
+Store the entry position of every node:
+
+```
+Node:       1  2  3  4  5  6
+Entry:      0  1  4  2  3  5
+```
+
+For this DFS order, the entire subtree of a node occupies a contiguous range.
+
+For node 2:
+
+```
+Subtree: [2, 4, 5]
+Range:   [1, 3]
+```
+
+For node 3:
+
+```
+Subtree: [3, 6]
+Range:   [4, 5]
+```
+
+### **JavaScript implementation**
+
+The following code creates the flattened array and records the start and end positions of each subtree.
+
+```
+
+function eulerTour(n, edges, values, root = 0) {
+  const graph = Array.from(
+    { length: n },
+    () => []
+  );
+
+  for (const [u, v] of edges) {
+    graph[u].push(v);
+    graph[v].push(u);
+  }
+
+  const tin = Array(n).fill(0);
+  const tout = Array(n).fill(0);
+  const flat = [];
+
+  function dfs(node, parent) {
+    tin[node] = flat.length;
+    flat.push(values[node]);
+
+    for (const neighbor of graph[node]) {
+      if (neighbor !== parent) {
+        dfs(neighbor, node);
+      }
+    }
+
+    // Exclusive end position.
+    tout[node] = flat.length;
+  }
+
+  dfs(root, -1);
+
+  return { flat, tin, tout };
+}
+
+const edges = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [1, 4],
+  [2, 5]
+];
+
+const values = [10, 20, 30, 40, 50, 60];
+
+const result = eulerTour(6, edges, values);
+
+console.log(result.flat);
+console.log(result.tin);
+console.log(result.tout);
+
+```
+
+Here, `tin[node]` is the first index of the subtree, and `tout[node]` is the exclusive end index.
+
+Therefore:
+
+```
+flat.slice(tin[node], tout[node]);
+```
+
+returns the values belonging to that node's subtree.
+
+### **Subtree sum**
+
+Once flattened, subtree sum becomes an ordinary range-sum query.
+
+If you build a Prefix Sum array:
+
+```
+function buildPrefix(arr) {
+  const prefix = [0];
+
+  for (const value of arr) {
+    prefix.push(prefix[prefix.length - 1] + value);
+  }
+
+  return prefix;
+}
+
+function rangeSum(prefix, left, rightExclusive) {
+  return prefix[rightExclusive] - prefix[left];
+}
+```
+
+For a node:
+
+```
+const sum = rangeSum(
+  prefix,
+  tin[node],
+  tout[node]
+);
+```
+
+- Building the Euler Tour: O(n).
+- Building Prefix Sum: O(n).
+- Each subtree sum query: O(1).
+
+For updates, use a Fenwick Tree or Segment Tree on the flattened array.
+
+Important: The recursive DFS above is easy to understand, but a very deep tree can exceed JavaScript's call-stack limit. An iterative DFS is safer for large inputs.
+
+## **Heavy-Light Decomposition (HLD)**
+
+HLD helps answer queries along paths in a tree.
+
+For example:
+
+- Find the sum of values along the path between nodes 4 and 6.
+- Find the maximum value along a path.
+- Update the value of a node.
+- Answer many path queries efficiently.
+
+A simple approach walks from one node to another. A long path might contain O(n) nodes.
+
+HLD divides the tree into chains so path queries become a small number of array range queries.
+
+### **The main idea**
+
+For every node, identify its heaviest child.
+
+The heaviest child is the child whose subtree contains the most nodes.
+
+Connect each node to its heaviest child. These connections form heavy chains.
+
+Example:
+
+```
+          1
+        /   \
+       2     3
+      / \     \
+     4   5     6
+    /
+   7
+```
+
+The exact heavy edges depend on subtree sizes. Each node belongs to one chain.
+
+HLD assigns:
+
+- `head[node]`: first node in its chain.
+- `pos[node]`: position in the flattened array.
+- `parent[node]`: parent in the original tree.
+- `depth[node]`: depth in the original tree.
+
+A path between two nodes can then be broken into O(log n) chain segments.
+
+### **JavaScript implementation: path sum and point update**
+
+This implementation uses a Segment Tree to query the flattened values.
+
+```
+
+class SumSegmentTree {
+  constructor(arr) {
+    this.n = arr.length;
+    this.tree = Array(4 * this.n).fill(0);
+
+    this.build(arr, 1, 0, this.n - 1);
+  }
+
+  build(arr, node, left, right) {
+    if (left === right) {
+      this.tree[node] = arr[left];
+      return;
+    }
+
+    const mid = Math.floor((left + right) / 2);
+
+    this.build(arr, node * 2, left, mid);
+    this.build(arr, node * 2 + 1, mid + 1, right);
+
+    this.tree[node] =
+      this.tree[node * 2] +
+      this.tree[node * 2 + 1];
+  }
+
+  update(index, value) {
+    this.updateNode(1, 0, this.n - 1, index, value);
+  }
+
+  updateNode(node, left, right, index, value) {
+    if (left === right) {
+      this.tree[node] = value;
+      return;
+    }
+
+    const mid = Math.floor((left + right) / 2);
+
+    if (index <= mid) {
+      this.updateNode(node * 2, left, mid, index, value);
+    } else {
+      this.updateNode(node * 2 + 1, mid + 1, right, index, value);
+    }
+
+    this.tree[node] =
+      this.tree[node * 2] +
+      this.tree[node * 2 + 1];
+  }
+
+  query(queryLeft, queryRight) {
+    return this.queryNode(
+      1, 0, this.n - 1, queryLeft, queryRight
+    );
+  }
+
+  queryNode(node, left, right, ql, qr) {
+    if (qr < left || right < ql) return 0;
+
+    if (ql <= left && right <= qr) {
+      return this.tree[node];
+    }
+
+    const mid = Math.floor((left + right) / 2);
+
+    return (
+      this.queryNode(node * 2, left, mid, ql, qr) +
+      this.queryNode(node * 2 + 1, mid + 1, right, ql, qr)
+    );
+  }
+}
+
+class HeavyLightDecomposition {
+  constructor(n, edges, values, root = 0) {
+    this.n = n;
+    this.graph = Array.from({ length: n }, () => []);
+
+    for (const [u, v] of edges) {
+      this.graph[u].push(v);
+      this.graph[v].push(u);
+    }
+
+    this.parent = Array(n).fill(-1);
+    this.depth = Array(n).fill(0);
+    this.subtreeSize = Array(n).fill(0);
+    this.heavy = Array(n).fill(-1);
+    this.head = Array(n).fill(0);
+    this.pos = Array(n).fill(0);
+
+    this.currentPosition = 0;
+
+    this.buildSizes(root, -1);
+    this.decompose(root, root);
+
+    const flat = Array(n).fill(0);
+
+    for (let node = 0; node < n; node++) {
+      flat[this.pos[node]] = values[node];
+    }
+
+    this.segmentTree = new SumSegmentTree(flat);
+  }
+
+  buildSizes(node, parent) {
+    this.parent[node] = parent;
+    this.subtreeSize[node] = 1;
+
+    let largestSize = 0;
+
+    for (const child of this.graph[node]) {
+      if (child === parent) continue;
+
+      this.depth[child] = this.depth[node] + 1;
+
+      this.buildSizes(child, node);
+
+      this.subtreeSize[node] += this.subtreeSize[child];
+
+      if (this.subtreeSize[child] > largestSize) {
+        largestSize = this.subtreeSize[child];
+        this.heavy[node] = child;
+      }
+    }
+  }
+
+  decompose(node, chainHead) {
+    this.head[node] = chainHead;
+    this.pos[node] = this.currentPosition++;
+
+    // Continue the current chain through the heavy child.
+    if (this.heavy[node] !== -1) {
+      this.decompose(this.heavy[node], chainHead);
+    }
+
+    // Start new chains for light children.
+    for (const child of this.graph[node]) {
+      if (
+        child !== this.parent[node] &&
+        child !== this.heavy[node]
+      ) {
+        this.decompose(child, child);
+      }
+    }
+  }
+
+  updateNode(node, value) {
+    this.segmentTree.update(this.pos[node], value);
+  }
+
+  pathSum(a, b) {
+    let answer = 0;
+
+    while (this.head[a] !== this.head[b]) {
+      // Move the deeper chain upward.
+      if (
+        this.depth[this.head[a]] <
+        this.depth[this.head[b]]
+      ) {
+        [a, b] = [b, a];
+      }
+
+      answer += this.segmentTree.query(
+        this.pos[this.head[a]],
+        this.pos[a]
+      );
+
+      a = this.parent[this.head[a]];
+    }
+
+    // Both nodes are now on the same chain.
+    if (this.depth[a] > this.depth[b]) {
+      [a, b] = [b, a];
+    }
+
+    answer += this.segmentTree.query(
+      this.pos[a],
+      this.pos[b]
+    );
+
+    return answer;
+  }
+}
+
+const edges = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [1, 4],
+  [2, 5]
+];
+
+const values = [10, 20, 30, 40, 50, 60];
+
+const hld = new HeavyLightDecomposition(
+  6, edges, values, 0
+);
+
+console.log(hld.pathSum(3, 5));
+// Path: 3 → 1 → 0 → 2 → 5
+// Sum: 40 + 20 + 10 + 30 + 60 = 160
+
+hld.updateNode(1, 100);
+
+console.log(hld.pathSum(3, 5));
+// 40 + 100 + 10 + 30 + 60 = 240
+
+```
+
+### **Why is HLD efficient?**
+
+Every time we move from one chain to another, we move through a light edge.
+
+A light child has a subtree no larger than half the size of its parent's subtree. Therefore, a root-to-node path crosses at most O(log n) light edges.
+
+Each chain segment requires one Segment Tree query.
+
+- Building HLD: O(n).
+- Building Segment Tree: O(n).
+- Point update: O(log n).
+- Path sum query: O(log² n).
+- Space: O(n).
+
+The recursive implementation assumes a tree and uses O(n) recursion depth in the worst case. For very deep trees, use iterative construction.
+
+HLD is useful when a problem asks for many path queries or updates on a tree.
+
+## **DSU Rollback**
+
+You already learned Disjoint Set Union (DSU), also called Union-Find.
+
+Normal DSU supports:
+
+- `find(x)`: find the representative of a component.
+- `union(a,b)`: merge two components.
+- Connected-component checks.
+
+With path compression and union by size, operations are nearly O(1) amortized.
+
+But there is one limitation.
+
+Normal DSU does not easily undo a previous union.
+
+DSU Rollback solves this by recording changes so we can reverse them.
+
+### **Example**
+
+Initially:
+
+```
+{1} {2} {3} {4}
+```
+
+After `union(1, 2)`:
+
+```
+{1, 2} {3} {4}
+```
+
+After `union(2, 3)`:
+
+```
+{1, 2, 3} {4}
+```
+
+Now suppose we want to undo the second union.
+
+We return to:
+
+```
+{1, 2} {3} {4}
+```
+
+The key idea:
+
+Before changing the DSU, save the information needed to reverse that change.
+
+### **Important difference from normal DSU**
+
+For rollback, we usually avoid path compression.
+
+Why?
+
+Path compression changes several parent pointers during a single `find()` operation. We would need to record and restore every one of those changes.
+
+Instead, use union by size. It keeps the tree shallow enough for efficient operations.
+
+### **JavaScript implementation**
+
+```
+
+class RollbackDSU {
+  constructor(n) {
+    this.parent = Array.from(
+      { length: n },
+      (_, i) => i
+    );
+
+    this.size = Array(n).fill(1);
+    this.history = [];
+    this.components = n;
+  }
+
+  find(x) {
+    // No path compression.
+    while (this.parent[x] !== x) {
+      x = this.parent[x];
+    }
+
+    return x;
+  }
+
+  union(a, b) {
+    let rootA = this.find(a);
+    let rootB = this.find(b);
+
+    if (rootA === rootB) {
+      this.history.push(null);
+      return false;
+    }
+
+    // Attach smaller component to larger component.
+    if (this.size[rootA] < this.size[rootB]) {
+      [rootA, rootB] = [rootB, rootA];
+    }
+
+    // Save the change before applying it.
+    this.history.push({
+      child: rootB,
+      parent: rootA,
+      oldParentSize: this.size[rootA]
+    });
+
+    this.parent[rootB] = rootA;
+    this.size[rootA] += this.size[rootB];
+    this.components--;
+
+    return true;
+  }
+
+  connected(a, b) {
+    return this.find(a) === this.find(b);
+  }
+
+  snapshot() {
+    return this.history.length;
+  }
+
+  rollback(snapshot) {
+    while (this.history.length > snapshot) {
+      const change = this.history.pop();
+
+      if (change === null) continue;
+
+      this.parent[change.child] = change.child;
+
+      this.size[change.parent] =
+        change.oldParentSize;
+
+      this.components++;
+    }
+  }
+}
+
+const dsu = new RollbackDSU(4);
+
+const initial = dsu.snapshot();
+
+dsu.union(0, 1);
+dsu.union(1, 2);
+
+console.log(dsu.connected(0, 2)); // true
+console.log(dsu.components);     // 2
+
+dsu.rollback(initial);
+
+console.log(dsu.connected(0, 2)); // false
+console.log(dsu.components);     // 4
+
+```
+
+### **How snapshot and rollback work**
+
+A snapshot records the current history length.
+
+```
+const point = dsu.snapshot();
+```
+
+After several unions, rollback restores the state at that point:
+
+```
+dsu.rollback(point);
+```
+
+This is useful when exploring multiple possible graph states.
+
+### **Complexity**
+
+With union by size and no path compression:
+
+- `find`: O(log n).
+- `union`: O(log n).
+- `snapshot`: O(1).
+- Undo one successful union: O(1).
+- Rollback k recorded operations: O(k).
+
+The history uses O(number of union operations) space.
+
+## **Offline Dynamic Connectivity**
+
+This is a practical application of DSU Rollback.
+
+Imagine a graph whose edges change over time.
+
+Operations might look like:
+
+```
+Time 0: Add edge 0-1
+Time 1: Add edge 1-2
+Time 2: Is 0 connected to 2?
+Time 3: Remove edge 1-2
+Time 4: Is 0 connected to 2?
+```
+
+Expected answers:
+
+```
+Time 2: true
+Time 4: false
+```
+
+A normal DSU handles additions well, but removing an edge is difficult.
+
+We can solve this offline using:
+
+- Segment Tree over time.
+- DSU Rollback.
+
+### **How the technique works**
+
+First, convert every edge into an active time interval.
+
+For the example:
+
+```
+Edge 0-1: active during [0, 4]
+Edge 1-2: active during [1, 2]
+```
+
+Then:
+
+1. Build a Segment Tree over the timeline.
+2. Place each edge in the tree nodes covering its active interval.
+3. Traverse the Segment Tree using DFS.
+4. At each node, take a DSU snapshot.
+5. Apply the edges stored at that node.
+6. At a leaf, answer the connectivity query for that time.
+7. Roll back to the snapshot before returning.
+
+This allows each branch of the time tree to have its own temporary graph state.
+
+### **Example structure**
+
+```
+              Timeline [0, 7]
+             /               \
+          [0, 3]             [4, 7]
+          /   \              /   \
+       [0,1] [2,3]        [4,5] [6,7]
+```
+
+The exact edge placement depends on each edge's active interval.
+
+The important idea is that an edge is added only to the time ranges where it exists.
+
+### **Complexity**
+
+For q timeline operations and n vertices:
+
+- Each edge interval is stored in O(log q) Segment Tree nodes.
+- Each stored edge causes a DSU union.
+- Each query is answered at a leaf.
+- Rollback restores the previous DSU state.
+
+With union by size and no path compression, a typical bound is O((q + m log q) log n), where m is the number of edge-active intervals. Space is O(n + q + m log q).
+
+This is an advanced technique. Understand the workflow before trying to memorize an implementation.
+
+## **Choosing the right technique**
+
+| Problem requirement                            | Suitable technique                    |
+| ---------------------------------------------- | ------------------------------------- |
+| Many ancestor queries                          | Binary Lifting                        |
+| Subtree sum queries                            | Euler Tour + Prefix Sum               |
+| Subtree updates and queries                    | Euler Tour + Fenwick/Segment Tree     |
+| Many path queries on a tree                    | Heavy-Light Decomposition             |
+| Undo previous DSU unions                       | DSU Rollback                          |
+| Connectivity while edges are added and removed | Segment Tree over time + DSU Rollback |
+| Many static range minimum queries              | Sparse Table                          |
+| Many range updates and queries                 | Lazy Segment Tree                     |
+
+## **Interview questions and answers**
+
+**Q1. What is the Lowest Common Ancestor?**
+
+The deepest node that is an ancestor of both given nodes.
+
+**Q2. Why is Binary Lifting useful?**
+
+It precomputes ancestors at powers-of-two distances. This reduces each LCA query to O(log n) after O(n log n) preprocessing.
+
+**Q3. Why does an Euler Tour help with subtree queries?**
+
+A DFS entry-order flattening makes every subtree a contiguous array range. We can then use Prefix Sum, Fenwick Tree, or Segment Tree.
+
+**Q4. What is Heavy-Light Decomposition?**
+
+It divides a tree into heavy chains. A path query becomes a collection of range queries over those chains.
+
+**Q5. Why does DSU Rollback avoid path compression?**
+
+Path compression modifies multiple parent pointers. Reversing all those changes requires extra history. Union by size alone keeps the tree shallow and makes rollback simpler.
+
+**Q6. What is a snapshot in DSU Rollback?**
+
+It records the current history-stack length. Rolling back to that length undoes all later changes.
+
+**Q7. Can ordinary DSU efficiently handle edge deletion?**
+
+No. Ordinary DSU handles merging components, but it does not support splitting them when an edge is removed. Offline dynamic connectivity uses rollback to handle this situation.
+
+**Q8. What is the difference between Binary Lifting and HLD?**
+
+- Binary Lifting handles ancestor jumps and LCA queries.
+- HLD handles queries and updates along tree paths, usually with a Segment Tree.
+
+## **Part 26 revision**
+
+Remember these four patterns:
+
+1. Binary Lifting: jump to ancestors quickly.
+2. Euler Tour: convert subtrees into array ranges.
+3. HLD: convert tree paths into chain ranges.
+4. DSU Rollback: undo connectivity changes.
+
+# **DSA Advanced Topics, Part 27**
+
+## **Pattern Recognition, Edge Cases and Google Interview Problem-Solving Strategy**
+
+You have learned many algorithms and data structures. The next skill is recognizing which technique a problem requires, explaining your approach, writing correct code, and analyzing complexity.
+
+## **How to recognize the right DSA pattern**
+
+Interview problems often describe a familiar pattern without naming it.
+
+Use the clues in the problem statement.
+
+| Problem clue                                        | Pattern to consider                 |
+| --------------------------------------------------- | ----------------------------------- |
+| Find a pair with a target sum                       | Hash Map, Two Pointers              |
+| Sorted array, find a target                         | Binary Search                       |
+| Contiguous subarray or substring                    | Sliding Window, Prefix Sum          |
+| Maximum/minimum sum of a subarray                   | Kadane's Algorithm                  |
+| Count subarrays with a target sum                   | Prefix Sum + Hash Map               |
+| Longest or shortest valid substring                 | Sliding Window                      |
+| Find duplicates or frequencies                      | Map, Set                            |
+| Next greater or smaller element                     | Monotonic Stack                     |
+| Previous or next smaller boundary                   | Monotonic Stack                     |
+| Top K largest or smallest                           | Heap, Quickselect                   |
+| Kth smallest in a sorted structure                  | Binary Search, Order Statistic Tree |
+| Merge overlapping ranges                            | Sorting + Intervals                 |
+| Search in a sorted answer range                     | Binary Search on Answer             |
+| Generate every possible combination                 | Backtracking                        |
+| Find the shortest path in an unweighted graph       | BFS                                 |
+| Find shortest path with nonnegative edge weights    | Dijkstra                            |
+| Negative edge weights                               | Bellman-Ford                        |
+| Connect all vertices with minimum total edge weight | MST                                 |
+| Count connected components                          | DFS, BFS, DSU                       |
+| Detect a cycle in a directed graph                  | DFS states, Topological Sort        |
+| Find strongly connected components                  | Kosaraju, Tarjan                    |
+| Tree ancestor queries                               | Binary Lifting                      |
+| Subtree range queries                               | Euler Tour                          |
+| Tree path queries                                   | Heavy-Light Decomposition           |
+| Repeated overlapping subproblems                    | Dynamic Programming                 |
+| Choose the best local decision                      | Greedy, after proving correctness   |
+| Range updates and range queries                     | Fenwick Tree, Segment Tree          |
+| Match patterns in strings                           | KMP, Rabin-Karp, Z Algorithm        |
+
+These are clues, not strict rules. One problem often combines multiple patterns.
+
+## **How to choose between similar techniques**
+
+Some interview problems look almost identical but require different approaches.
+
+### **A. Sliding Window vs Prefix Sum**
+
+Consider:
+
+Find the number of subarrays whose sum equals K.
+
+Example:
+
+```
+const arr = [1, 2, 1, 2, 1];
+const k = 3;
+```
+
+Expected answer: 4.
+
+Possible subarrays:
+
+```
+[1, 2]
+[2, 1]
+[1, 2]
+[2, 1]
+```
+
+For positive values only, a sliding window can sometimes solve related problems.
+
+But if negative values are allowed, shrinking a window when the sum becomes too large is not reliable.
+
+Use Prefix Sum + Map for the general problem.
+
+```
+
+function countSubarraysWithSumK(arr, k) {
+  const frequency = new Map([[0, 1]]);
+
+  let prefixSum = 0;
+  let count = 0;
+
+  for (const num of arr) {
+    prefixSum += num;
+
+    const needed = prefixSum - k;
+
+    count += frequency.get(needed) || 0;
+
+    frequency.set(
+      prefixSum,
+      (frequency.get(prefixSum) || 0) + 1
+    );
+  }
+
+  return count;
+}
+
+console.log(countSubarraysWithSumK([1, 2, 1, 2, 1], 3));
+// 4
+
+```
+
+Complexity:
+
+- Time: O(n) expected.
+- Space: O(n).
+
+### **B. BFS vs DFS vs Dijkstra**
+
+Consider finding a path between two graph nodes.
+
+| Graph condition            | Best starting point           |
+| -------------------------- | ----------------------------- |
+| Unweighted graph           | BFS                           |
+| All edge weights equal     | BFS                           |
+| Nonnegative weighted edges | Dijkstra                      |
+| Negative edge weights      | Bellman-Ford                  |
+| All-pairs shortest paths   | Floyd-Warshall                |
+| DAG with weighted edges    | Topological Sort + Relaxation |
+
+Do not use BFS for arbitrary weighted shortest paths.
+
+Example:
+
+```
+A → B = 10
+A → C = 2
+C → B = 1
+```
+
+BFS sees a path with one edge from A to B.
+
+But the cheapest path is:
+
+```
+A → C → B
+Cost = 2 + 1 = 3
+```
+
+Dijkstra finds the correct weighted shortest path.
+
+### **C. Greedy vs Dynamic Programming**
+
+Consider Coin Change:
+
+```
+const coins = [1, 3, 4];
+const amount = 6;
+```
+
+Greedy selects:
+
+```
+4 + 1 + 1 = 3 coins
+```
+
+DP finds:
+
+```
+3 + 3 = 2 coins
+```
+
+Greedy makes the locally largest choice. DP explores the optimal combination of subproblems.
+
+Do not assume greedy works because it looks reasonable. You need a proof of the greedy-choice property.
+
+### **D. Heap vs Sorting vs Quickselect**
+
+Suppose you need the kth largest value.
+
+```
+const arr = [7, 2, 9, 4, 1, 8];
+const k = 2;
+```
+
+Answer: `8`.
+
+Options:
+
+| Approach           | Time         | When useful                         |
+| ------------------ | ------------ | ----------------------------------- |
+| Full sorting       | O(n log n)   | Simple solution, need sorted output |
+| Min Heap of size K | O(n log k)   | Streaming data, repeated top-K      |
+| Quickselect        | O(n) average | One kth-element query               |
+
+For one kth-largest query, Quickselect is often efficient. For continuous updates or top-K retrieval, a heap is useful.
+
+## **The 7-step interview problem-solving method**
+
+Use this process for every coding problem.
+
+1. **Understand the problem**
+
+   Identify the input, expected output, and exact requirement.
+2. **Clarify constraints**
+
+   Ask about array size, negative numbers, duplicates, sorted input, and empty input when relevant.
+3. **Work through an example**
+
+   Use a small example. Trace the expected result manually.
+4. **Explain brute force**
+
+   Start with a correct simple approach. State its time and space complexity.
+5. **Find the optimization**
+
+   Look for a suitable data structure or algorithmic pattern.
+6. **Write and test code**
+
+   Explain important variables and test normal and edge cases.
+7. **Analyze complexity**
+
+   Explain time complexity and auxiliary space. Mention important assumptions.
+
+## **4. Edge cases you must check**
+
+Many candidates understand the algorithm but lose correctness through overlooked cases.
+
+Use this checklist.
+
+### **Arrays and strings**
+
+- Empty input.
+- One element.
+- Two elements.
+- Duplicate values.
+- All values identical.
+- Negative numbers.
+- Zero values.
+- Already sorted.
+- Reverse sorted.
+- Target missing.
+- Target at first or last position.
+- Very large input.
+- Unicode characters when working with strings.
+
+Example:
+
+```
+const arr = [-5, -2, -8, -1];
+```
+
+If asked for the maximum subarray sum, the answer is `-1`.
+
+Do not initialize Kadane's algorithm with zero. Doing so would incorrectly return zero for this non-empty all-negative array.
+
+### **Linked lists**
+
+- Empty list.
+- Single node.
+- Two nodes.
+- Target at head.
+- Target at tail.
+- Target absent.
+- Duplicate values.
+- Cyclic list, if cycles are allowed.
+
+### **Trees**
+
+- Empty tree.
+- Single-node tree.
+- Completely skewed tree.
+- Balanced tree.
+- Missing left or right child.
+- Target at root.
+- Target absent, if the problem allows it.
+
+### **Graphs**
+
+- No vertices or edges.
+- Disconnected graph.
+- Self-loop.
+- Parallel edges.
+- Cycle.
+- Multiple shortest paths.
+- Negative weights.
+- Unreachable destination.
+
+### **Dynamic Programming**
+
+- Smallest valid input.
+- Base cases.
+- Impossible target.
+- All-negative values where applicable.
+- Zero-valued elements.
+- Repeated states.
+- Large constraints and memory usage.
+
+## **How to write cleaner JavaScript during interviews**
+
+Use code that is easy to explain and debug.
+
+### **Prefer meaningful variable names**
+
+Less clear:
+
+```
+let s = 0;
+let l = 0;
+let r = 0;
+```
+
+Clearer:
+
+```
+let windowSum = 0;
+let left = 0;
+let right = 0;
+```
+
+Short names such as `i`, `j`, `k`, `l`, and `r` are fine in loops when their meaning is obvious.
+
+### **Avoid unnecessary array creation**
+
+Less efficient:
+
+```
+const result = arr.filter(num => num !== 0);
+```
+
+This creates another array.
+
+If the problem requires in-place modification, use two pointers instead.
+
+### **Choose the correct data structure**
+
+- Map for key-value relationships.
+- Set for uniqueness and membership checks.
+- Stack for last-in-first-out processing.
+- Queue for first-in-first-out processing.
+- Heap for repeatedly retrieving minimum or maximum.
+- Trie for prefix-based string searches.
+
+### **Handle JavaScript-specific issues**
+
+1. Numeric sorting needs a comparator:
+
+```
+arr.sort((a, b) => a - b);
+```
+
+2. `sort()` changes the original array.
+3. `shift()` and `unshift()` are O(n) operations.
+4. `Number` has safe integer limits. Use `BigInt` when exact larger integers are required.
+5. JavaScript bitwise operators convert Number operands to signed 32-bit integers.
+6. Deep recursion can exceed the JavaScript call-stack limit. Consider iterative DFS or another approach for very deep inputs.
+
+## **Practice: identify the pattern and see the solution**
+
+These examples test whether you can connect problem descriptions to the techniques you've studied.
+
+### **Question 1**
+
+You receive a sorted array. Find the first position where a number is greater than or equal to the target.
+
+**Answer: Lower Bound using Binary Search.**
+
+```
+
+function lowerBound(arr, target) {
+  let left = 0;
+  let right = arr.length;
+
+  while (left < right) {
+    const mid = Math.floor((left + right) / 2);
+
+    if (arr[mid] >= target) {
+      right = mid;
+    } else {
+      left = mid + 1;
+    }
+  }
+
+  return left;
+}
+
+console.log(lowerBound([1, 2, 2, 2, 5, 8], 2));
+// 1
+
+console.log(lowerBound([1, 2, 5, 8], 4));
+// 2
+
+```
+
+Complexity: O(log n) time, O(1) auxiliary space.
+
+### **Question 2**
+
+Find the length of the longest substring without repeating characters.
+
+**Answer: Sliding Window + Set.**
+
+```
+
+function longestUniqueSubstring(s) {
+  const seen = new Set();
+
+  let left = 0;
+  let maximumLength = 0;
+
+  for (let right = 0; right < s.length; right++) {
+    while (seen.has(s[right])) {
+      seen.delete(s[left]);
+      left++;
+    }
+
+    seen.add(s[right]);
+
+    maximumLength = Math.max(
+      maximumLength,
+      right - left + 1
+    );
+  }
+
+  return maximumLength;
+}
+
+console.log(longestUniqueSubstring("abcabcbb"));
+// 3
+
+```
+
+Complexity: O(n) expected time, O(d) space, where d is the number of distinct characters encountered.
+
+### **Question 3**
+
+Find the minimum number of meeting rooms required for all meetings.
+
+**Answer: Sorting + Sweep Line.**
+
+```
+
+function minMeetingRooms(intervals) {
+  const events = [];
+
+  for (const [start, end] of intervals) {
+    events.push([start, 1]);
+    events.push([end, -1]);
+  }
+
+  // Half-open intervals [start, end).
+  // Process departures before arrivals at equal times.
+  events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+  let active = 0;
+  let maximum = 0;
+
+  for (const [time, change] of events) {
+    active += change;
+    maximum = Math.max(maximum, active);
+  }
+
+  return maximum;
+}
+
+console.log(
+  minMeetingRooms([[0, 30], [5, 10], [15, 20]])
+);
+// 2
+
+```
+
+Complexity: O(n log n) time, O(n) space.
+
+### **Question 4**
+
+Given a binary tree, return the maximum number of nodes at any depth.
+
+**Answer: Level Order Traversal using BFS.**
+
+```
+
+function maximumWidth(root) {
+  if (!root) return 0;
+
+  const queue = [root];
+  let front = 0;
+  let maximum = 0;
+
+  while (front < queue.length) {
+    const levelSize = queue.length - front;
+
+    maximum = Math.max(maximum, levelSize);
+
+    for (let i = 0; i < levelSize; i++) {
+      const node = queue[front++];
+
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+  }
+
+  return maximum;
+}
+
+```
+
+Complexity: O(n) time, O(w) queue space, where w is the maximum width of the tree.
+
+### **Question 5**
+
+Find the minimum number of operations to transform one string into another. Allowed operations are insertion, deletion, and replacement.
+
+**Answer: Dynamic Programming, Edit Distance.**
+
+State:
+
+```
+dp[i][j] = minimum operations
+to convert first i characters into first j characters.
+```
+
+Recurrence when characters differ:
+
+```
+1 + min(
+  insertion,
+  deletion,
+  replacement
+)
+```
+
+Complexity: O(mn) time and O(mn) space for the full table.
+
+You studied the complete implementation in DP Part 9.
+
+## **What interviewers evaluate**
+
+| Area                  | What you should demonstrate                     |
+| --------------------- | ----------------------------------------------- |
+| Problem understanding | Correct interpretation and useful clarification |
+| Algorithm selection   | Suitable data structure and approach            |
+| Optimization          | Improvement over brute force                    |
+| Correctness           | Handles normal and edge cases                   |
+| Coding                | Clear, executable code                          |
+| Complexity            | Accurate time and space analysis                |
+| Communication         | Explain your reasoning while solving            |
+
+A correct brute-force solution is a good starting point. But you should also explain how you would optimize it when constraints demand better performance.
