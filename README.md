@@ -71794,3 +71794,3512 @@ You studied the complete implementation in DP Part 9.
 | Communication         | Explain your reasoning while solving            |
 
 A correct brute-force solution is a good starting point. But you should also explain how you would optimize it when constraints demand better performance.
+
+
+## **Cyclic Sort and Its Interview Patterns**
+
+Cyclic Sort is useful when an array contains numbers from a known range, often `1` to `n` or `0` to `n`.
+
+The goal is to place every number at its correct index.
+
+## **Understand the pattern**
+
+Suppose you have:
+
+```
+const arr = [3, 1, 5, 4, 2];
+```
+
+Every number belongs to the range `1` to `5`.
+
+The correct position of a number is:
+
+correctIndex = number - 1
+
+So:
+
+| Number | Correct index |
+| ------ | ------------- |
+| 1      | 0             |
+| 2      | 1             |
+| 3      | 2             |
+| 4      | 3             |
+| 5      | 4             |
+
+After sorting:
+
+```
+Before: [3, 1, 5, 4, 2]
+After:  [1, 2, 3, 4, 5]
+```
+
+Instead of comparing and shifting elements like traditional sorting, we directly move each number to its correct position.
+
+## **How Cyclic Sort works**
+
+Use this logic:
+
+1. Start at index `i = 0`.
+2. Calculate the correct index of `arr[i]`.
+3. If the number is already in its correct position, move to the next index.
+4. Otherwise, swap it with the number at its correct index.
+5. Repeat until the current position is correct.
+
+### **JavaScript implementation**
+
+```
+
+function cyclicSort(arr) {
+  let i = 0;
+
+  while (i < arr.length) {
+    const correctIndex = arr[i] - 1;
+
+    if (arr[i] === arr[correctIndex]) {
+      i++;
+    } else {
+      [arr[i], arr[correctIndex]] =
+        [arr[correctIndex], arr[i]];
+    }
+  }
+
+  return arr;
+}
+
+console.log(cyclicSort([3, 1, 5, 4, 2]));
+// [1, 2, 3, 4, 5]
+
+```
+
+This basic version assumes the array contains each integer from `1` to `n` exactly once.
+
+### **Dry run**
+
+Input:
+
+```
+[3, 1, 5, 4, 2]
+```
+
+Initially, `i = 0`.
+
+| Step | Current array | Action                          |
+| ---- | ------------- | ------------------------------- |
+| 1    | `[3,1,5,4,2]` | 3 belongs at index 2, swap      |
+| 2    | `[5,1,3,4,2]` | 5 belongs at index 4, swap      |
+| 3    | `[2,1,3,4,5]` | 2 belongs at index 1, swap      |
+| 4    | `[1,2,3,4,5]` | 1 is correct, move ahead        |
+| 5    | `[1,2,3,4,5]` | Remaining positions are correct |
+
+Result:
+
+```
+[1, 2, 3, 4, 5]
+```
+
+Notice that we did not move to the next index immediately after a swap. The replacement number might also be in the wrong position.
+
+## **Complexity analysis**
+
+- Time: O(n).
+- Auxiliary space: O(1).
+- The algorithm modifies the original array.
+
+Why O(n)?
+
+Every swap places at least one number into its correct position. Once placed, that position is not disturbed again because every number is unique.
+
+## **Common interview problems using Cyclic Sort**
+
+### **Problem 1: Find the Missing Number**
+
+You receive `n` distinct numbers from the range `0` to `n`. One number is missing.
+
+Example:
+
+```
+const arr = [3, 0, 1];
+```
+
+Expected answer:
+
+```
+2
+```
+
+First, place each number at its matching index. For values from `0` to `n-1`, the correct index equals the value itself.
+
+```
+
+function missingNumber(arr) {
+  let i = 0;
+
+  while (i < arr.length) {
+    const correctIndex = arr[i];
+
+    if (
+      arr[i] < arr.length &&
+      arr[i] !== arr[correctIndex]
+    ) {
+      [arr[i], arr[correctIndex]] =
+        [arr[correctIndex], arr[i]];
+    } else {
+      i++;
+    }
+  }
+
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] !== i) {
+      return i;
+    }
+  }
+
+  return arr.length;
+}
+
+console.log(missingNumber([3, 0, 1]));
+// 2
+
+```
+
+Why the condition?
+
+```
+arr[i] < arr.length
+```
+
+The number `n` is valid, but it has no index in the array. We leave it where it is.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+### **Problem 2: Find All Missing Numbers**
+
+The array contains `n` numbers, each between `1` and `n`. Some values are missing and others appear twice.
+
+Example:
+
+```
+const arr = [4, 3, 2, 7, 8, 2, 3, 1];
+```
+
+Expected answer:
+
+```
+[5, 6]
+```
+
+First, place every number at its correct index when possible.
+
+Then inspect the array. If index `i` does not contain `i + 1`, that value is missing.
+
+```
+
+function findDisappearedNumbers(arr) {
+  let i = 0;
+
+  while (i < arr.length) {
+    const correctIndex = arr[i] - 1;
+
+    if (arr[i] !== arr[correctIndex]) {
+      [arr[i], arr[correctIndex]] =
+        [arr[correctIndex], arr[i]];
+    } else {
+      i++;
+    }
+  }
+
+  const missing = [];
+
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] !== i + 1) {
+      missing.push(i + 1);
+    }
+  }
+
+  return missing;
+}
+
+console.log(
+  findDisappearedNumbers([4, 3, 2, 7, 8, 2, 3, 1])
+);
+// [5, 6]
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1), excluding the output array.
+- The input array is modified.
+
+### **Problem 3: Find the Duplicate Number**
+
+You receive `n + 1` integers, each between `1` and `n`. At least one number appears more than once.
+
+Example:
+
+```
+const arr = [1, 3, 4, 2, 2];
+```
+
+Expected answer:
+
+```
+2
+```
+
+We can use a Cyclic Sort-style placement approach.
+
+```
+
+function findDuplicate(arr) {
+  let i = 0;
+
+  while (i < arr.length) {
+    if (arr[i] === i + 1) {
+      i++;
+      continue;
+    }
+
+    const correctIndex = arr[i] - 1;
+
+    if (arr[i] === arr[correctIndex]) {
+      return arr[i];
+    }
+
+    [arr[i], arr[correctIndex]] =
+      [arr[correctIndex], arr[i]];
+  }
+
+  return -1;
+}
+
+console.log(findDuplicate([1, 3, 4, 2, 2]));
+// 2
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+- The input array is modified.
+
+Note: Some versions of this problem prohibit modifying the array. In that case, use Floyd's Cycle Detection algorithm, which takes O(n) time and O(1) space.
+
+### **Problem 4: Find the First Missing Positive**
+
+This is a common harder interview problem.
+
+Given an unsorted integer array, find the smallest missing positive integer.
+
+Example:
+
+```
+const arr = [3, 4, -1, 1];
+```
+
+Expected answer:
+
+```
+2
+```
+
+The answer must be positive.
+
+Key observation:
+
+For an array of length `n`, the answer must be between `1` and `n + 1`.
+
+Place each valid positive number in its correct index:
+
+```
+1 → index 0
+2 → index 1
+3 → index 2
+...
+n → index n-1
+```
+
+Ignore zero, negative numbers and numbers greater than `n`.
+
+```
+
+function firstMissingPositive(arr) {
+  let i = 0;
+
+  while (i < arr.length) {
+    const correctIndex = arr[i] - 1;
+
+    if (
+      arr[i] > 0 &&
+      arr[i] <= arr.length &&
+      arr[i] !== arr[correctIndex]
+    ) {
+      [arr[i], arr[correctIndex]] =
+        [arr[correctIndex], arr[i]];
+    } else {
+      i++;
+    }
+  }
+
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] !== i + 1) {
+      return i + 1;
+    }
+  }
+
+  return arr.length + 1;
+}
+
+console.log(firstMissingPositive([3, 4, -1, 1]));
+// 2
+
+console.log(firstMissingPositive([1, 2, 0]));
+// 3
+
+console.log(firstMissingPositive([7, 8, 9, 11]));
+// 1
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **When should you recognize Cyclic Sort?**
+
+Look for these clues:
+
+- Array values fall within a known range.
+- Values are expected to correspond to array indices.
+- Find missing numbers.
+- Find duplicates.
+- Find the first missing positive.
+- The problem asks for O(n) time and O(1) auxiliary space.
+
+Cyclic Sort is not a general-purpose sorting algorithm. It works because the input values have a specific relationship with their correct positions.
+
+## **Interview questions and answers**
+
+**Q1. What is the main idea of Cyclic Sort?**
+
+Place each value at its correct index by swapping it directly into position.
+
+**Q2. Why don't we increment&#x20;**`i`**&#x20;immediately after every swap?**
+
+The replacement value at index `i` might still be misplaced. We must check it before moving forward.
+
+**Q3. What is its time complexity?**
+
+O(n). Each successful swap places a value into its correct position.
+
+**Q4. Does Cyclic Sort require extra space?**
+
+No. It modifies the original array and uses O(1) auxiliary space, excluding any returned output.
+
+**Q5. Can it handle duplicates?**
+
+Yes, with a duplicate-aware condition. We must avoid repeatedly swapping equal values, which would create an infinite loop.
+
+**Q6. Is Cyclic Sort suitable for arbitrary numbers?**
+
+No. It is most useful when values belong to a known, constrained integer range.
+
+
+## **Manacher's Algorithm**
+
+Manacher's Algorithm finds the longest palindromic substring in O(n) time.
+
+First, understand why we need it.
+
+## **What is a palindrome?**
+
+A palindrome reads the same forward and backward.
+
+Examples:
+
+```
+"aba"    → palindrome
+"abba"   → palindrome
+"racecar" → palindrome
+"abc"    → not a palindrome
+```
+
+A substring must contain consecutive characters.
+
+For example:
+
+```
+String: "babad"
+
+Palindromic substrings:
+"bab"
+"aba"
+"b"
+"a"
+"d"
+```
+
+The longest palindromic substring has length 3.
+
+Both `"bab"` and `"aba"` are valid answers.
+
+## **Understand the brute-force approach**
+
+One approach:
+
+1. Generate every possible substring.
+2. Check whether each substring is a palindrome.
+3. Keep the longest one.
+
+There are O(n²) substrings.
+
+Checking each substring takes O(n).
+
+Therefore:
+
+- Time: O(n³).
+- Auxiliary space: O(1), excluding substring creation and output.
+
+This is too slow for large strings.
+
+## **Expand Around Center**
+
+A better approach is to expand outward from each possible palindrome center.
+
+Consider:
+
+```
+String: "babad"
+```
+
+Palindromes have two possible center types.
+
+**Odd-length palindrome**
+
+```
+b a b
+  ↑
+center
+```
+
+Start with one character.
+
+Expand left and right while the characters match.
+
+**Even-length palindrome**
+
+```
+a b b a
+  ↑ ↑
+center
+```
+
+Start with two adjacent characters.
+
+Expand outward while they match.
+
+Every palindrome has one of these two center types.
+
+### **JavaScript implementation**
+
+```
+
+function longestPalindrome(s) {
+  let bestStart = 0;
+  let bestLength = 0;
+
+  function expand(left, right) {
+    while (
+      left >= 0 &&
+      right < s.length &&
+      s[left] === s[right]
+    ) {
+      left--;
+      right++;
+    }
+
+    // The last expansion failed.
+    const start = left + 1;
+    const length = right - left - 1;
+
+    if (length > bestLength) {
+      bestStart = start;
+      bestLength = length;
+    }
+  }
+
+  for (let i = 0; i < s.length; i++) {
+    // Odd-length center.
+    expand(i, i);
+
+    // Even-length center.
+    expand(i, i + 1);
+  }
+
+  return s.substring(
+    bestStart,
+    bestStart + bestLength
+  );
+}
+
+console.log(longestPalindrome("babad"));
+// "bab" or "aba"
+
+console.log(longestPalindrome("cbbd"));
+// "bb"
+
+```
+
+### **Complexity**
+
+- Time: O(n²) worst case.
+- Auxiliary space: O(1), excluding the returned substring.
+
+This is a common interview solution and is often sufficient.
+
+But we can optimize it further.
+
+## **Manacher's Algorithm**
+
+Manacher's Algorithm avoids repeating palindrome comparisons.
+
+Its main idea is to use information from a palindrome we've already discovered.
+
+We maintain:
+
+- `center`: center of the rightmost palindrome found so far.
+- `right`: right boundary of that palindrome.
+- `p[i]`: palindrome radius at position `i` in the transformed string.
+
+### **Step 1: Transform the string**
+
+Odd and even palindromes are easier to process if every character has a separator between it.
+
+Original:
+
+```
+abba
+```
+
+Transformed:
+
+```
+#a#b#b#a#
+```
+
+Why?
+
+- Odd palindrome `aba` becomes `#a#b#a#`.
+- Even palindrome `abba` becomes `#a#b#b#a#`.
+
+Now every palindrome has an odd-length center.
+
+For implementation, we also add boundary markers:
+
+```
+^#a#b#b#a#$
+```
+
+The markers prevent expansion beyond the string boundaries.
+
+### **Step 2: Maintain the radius array**
+
+Suppose we already found a palindrome centered at position `center`, extending to `right`.
+
+For a new position `i` inside that boundary, its mirror position is:
+
+mirror = 2 * center - i
+
+We already know the radius at the mirror position.
+
+So we initialize:
+
+p[i] = min(right-i,p[mirror])
+
+Then we expand beyond the known radius while characters match.
+
+If the new palindrome extends farther right, update `center` and `right`.
+
+### **Step 3: Complete JavaScript implementation**
+
+```
+
+function manacher(s) {
+  if (s.length === 0) return "";
+
+  // Transform the string.
+  const t = "^#" + s.split("").join("#") + "#$";
+
+  const p = Array(t.length).fill(0);
+
+  let center = 0;
+  let right = 0;
+
+  let bestCenter = 0;
+  let bestRadius = 0;
+
+  for (let i = 1; i < t.length - 1; i++) {
+    const mirror = 2 * center - i;
+
+    // Reuse previously calculated information.
+    if (i < right) {
+      p[i] = Math.min(
+        right - i,
+        p[mirror]
+      );
+    }
+
+    // Expand around the current center.
+    while (
+      t[i + 1 + p[i]] ===
+      t[i - 1 - p[i]]
+    ) {
+      p[i]++;
+    }
+
+    // Update the rightmost palindrome.
+    if (i + p[i] > right) {
+      center = i;
+      right = i + p[i];
+    }
+
+    // Record the longest palindrome.
+    if (p[i] > bestRadius) {
+      bestRadius = p[i];
+      bestCenter = i;
+    }
+  }
+
+  // Convert transformed-string position to original position.
+  const start = Math.floor(
+    (bestCenter - bestRadius) / 2
+  );
+
+  return s.substring(start, start + bestRadius);
+}
+
+console.log(manacher("babad"));
+// "bab" or "aba"
+
+console.log(manacher("cbbd"));
+// "bb"
+
+console.log(manacher("abba"));
+// "abba"
+
+console.log(manacher("racecar"));
+// "racecar"
+
+console.log(manacher("a"));
+// "a"
+
+console.log(manacher(""));
+// ""
+
+```
+
+### **Step 4: Understand the output calculation**
+
+For:
+
+```
+Original:    a b b a
+Transformed: ^ # a # b # b # a # $
+```
+
+The longest palindrome in the transformed string has:
+
+```
+bestCenter = 5
+bestRadius = 4
+```
+
+The original starting index is:
+
+start = (5-4)/2 = 0 
+
+The original palindrome length is 4.
+
+Therefore:
+
+```
+s.substring(0, 4);
+```
+
+returns:
+
+```
+"abba"
+```
+
+## **Why is Manacher's Algorithm O(n)?**
+
+The transformed string has length approximately `2n + 3`.
+
+The algorithm does not repeatedly expand from scratch at every position.
+
+It uses previously calculated palindrome radii through the mirror position.
+
+Most importantly, the right boundary only moves forward. It never moves backward.
+
+Therefore, the total number of successful expansion steps across the algorithm is linear.
+
+Complexity:
+
+| Measurement        | Complexity |
+| ------------------ | ---------- |
+| Transformation     | O(n)       |
+| Radius calculation | O(n)       |
+| Total time         | O(n)       |
+| Auxiliary space    | O(n)       |
+
+## **Compare the three approaches**
+
+| Approach             | Time  | Auxiliary space |
+| -------------------- | ----- | --------------- |
+| Brute force          | O(n³) | O(1)\*          |
+| Expand Around Center | O(n²) | O(1)            |
+| Manacher's Algorithm | O(n)  | O(n)            |
+
+\*Excludes temporary substring allocations and returned output.
+
+## **Important interview distinction**
+
+Do not confuse these two problems.
+
+**Longest Palindromic Substring**
+
+- Characters must be consecutive.
+- Expand Around Center or Manacher's Algorithm.
+- Manacher solves it in O(n).
+
+**Longest Palindromic Subsequence**
+
+- Characters must preserve order but need not be consecutive.
+- Dynamic Programming.
+- Standard solution takes O(n²) time.
+
+Example:
+
+```
+String: "bbbab"
+
+Longest palindromic substring: "bbb"
+Length: 3
+
+Longest palindromic subsequence: "bbbb"
+Length: 4
+```
+
+## **Interview questions and answers**
+
+**Q1. What problem does Manacher's Algorithm solve?**
+
+It finds the longest palindromic substring in linear time.
+
+**Q2. Why do we insert separators between characters?**
+
+To handle odd-length and even-length palindromes using the same expansion logic.
+
+**Q3. What is the mirror position?**
+
+For a current center `i` and known palindrome center `center`, the mirror is `2 * center - i`.
+
+**Q4. What does the radius array store?**
+
+The number of characters the palindrome extends outward from each center in the transformed string.
+
+**Q5. What is the time complexity?**
+
+O(n).
+
+**Q6. Is Manacher's Algorithm necessary for every longest-palindrome problem?**
+
+No. Expand Around Center is simpler and often sufficient. Use Manacher when linear time is required.
+
+**Q7. Does Manacher find the longest palindromic subsequence?**
+
+No. It finds a contiguous substring. Use DP for the subsequence problem.
+
+## **Morris Tree Traversal**
+
+Morris Traversal lets you traverse a binary tree without recursion or a stack.
+
+Its key advantage:
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+Let's understand why this matters.
+
+## **First, revise normal tree traversal**
+
+Consider this binary tree:
+
+```
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+Inorder traversal follows:
+
+Left → Root → Right
+
+Output:
+
+```
+4 2 5 1 3
+```
+
+A recursive implementation:
+
+```
+function inorder(root) {
+  if (root === null) return;
+
+  inorder(root.left);
+  console.log(root.value);
+  inorder(root.right);
+}
+```
+
+The problem is that recursion uses the call stack.
+
+- Time: O(n)
+- Auxiliary space: O(h), where h is tree height.
+- Worst case for a skewed tree: O(n).
+
+An iterative traversal uses an explicit stack, which also takes O(h) space.
+
+Morris Traversal avoids both.
+
+## **Core idea behind Morris Traversal**
+
+A binary tree has unused `right` pointers in its leaf nodes.
+
+Morris Traversal temporarily modifies these pointers to create links back to earlier nodes.
+
+These temporary links are called threads.
+
+After visiting a node, the algorithm removes the thread and restores the original tree.
+
+**Example tree**
+
+```
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+For node `1`:
+
+1. Find its inorder predecessor.
+2. The predecessor is the rightmost node in its left subtree.
+3. Here, the predecessor is `5`.
+4. Temporarily set `5.right = 1`.
+5. Move to the left child, node `2`.
+
+When the algorithm returns to node `1`, it removes the temporary link.
+
+This is how Morris Traversal avoids using a stack.
+
+## **Morris Inorder Traversal**
+
+Remember the inorder rule:
+
+Left → Root → Right
+
+There are two situations.
+
+**Case 1: Current node has no left child**
+
+- Visit the current node.
+- Move to its right child.
+
+**Case 2: Current node has a left child**
+
+Find the rightmost node in the left subtree.
+
+There are two possibilities:
+
+- If its right pointer is `null`, create a temporary thread to the current node and move left.
+- If its right pointer already points to the current node, remove the thread, visit the current node and move right.
+
+### **JavaScript implementation**
+
+```
+
+function morrisInorder(root) {
+  const result = [];
+  let current = root;
+
+  while (current !== null) {
+
+    // Case 1: No left child.
+    if (current.left === null) {
+      result.push(current.value);
+      current = current.right;
+    }
+
+    // Case 2: Left child exists.
+    else {
+      let predecessor = current.left;
+
+      // Find the rightmost node in left subtree.
+      while (
+        predecessor.right !== null &&
+        predecessor.right !== current
+      ) {
+        predecessor = predecessor.right;
+      }
+
+      // Create a temporary thread.
+      if (predecessor.right === null) {
+        predecessor.right = current;
+        current = current.left;
+      }
+
+      // Thread already exists. Remove it.
+      else {
+        predecessor.right = null;
+
+        result.push(current.value);
+        current = current.right;
+      }
+    }
+  }
+
+  return result;
+}
+
+```
+
+### **Dry run**
+
+Using the same tree:
+
+```
+        1
+       / \
+      2   3
+     / \
+    4   5
+```
+
+| Step | Current node | Action                        |
+| ---- | ------------ | ----------------------------- |
+| 1    | 1            | Create thread from 5 to 1     |
+| 2    | 2            | Create thread from 4 to 2     |
+| 3    | 4            | Visit 4                       |
+| 4    | 2            | Remove thread from 4, visit 2 |
+| 5    | 5            | Visit 5                       |
+| 6    | 1            | Remove thread from 5, visit 1 |
+| 7    | 3            | Visit 3                       |
+
+Output:
+
+```
+[4, 2, 5, 1, 3]
+```
+
+Notice that every temporary thread gets removed.
+
+The original tree is restored.
+
+## **Morris Preorder Traversal**
+
+Preorder follows:
+
+Root → Left → Right
+
+The algorithm is almost identical.
+
+The only difference is when we visit a node.
+
+- If the current node has no left child, visit it and move right.
+- If the current node has a left child and no thread exists, visit it before creating the thread.
+- If the thread already exists, remove it and move right without visiting again.
+
+### **JavaScript implementation**
+
+```
+
+function morrisPreorder(root) {
+  const result = [];
+  let current = root;
+
+  while (current !== null) {
+
+    if (current.left === null) {
+      result.push(current.value);
+      current = current.right;
+    }
+
+    else {
+      let predecessor = current.left;
+
+      while (
+        predecessor.right !== null &&
+        predecessor.right !== current
+      ) {
+        predecessor = predecessor.right;
+      }
+
+      if (predecessor.right === null) {
+
+        // Visit before moving left.
+        result.push(current.value);
+
+        predecessor.right = current;
+        current = current.left;
+      }
+
+      else {
+        predecessor.right = null;
+        current = current.right;
+      }
+    }
+  }
+
+  return result;
+}
+
+```
+
+Output for our example:
+
+```
+[1, 2, 4, 5, 3]
+```
+
+## **Test both implementations**
+
+Here is a simple tree node class and test:
+
+```
+
+class TreeNode {
+  constructor(value) {
+    this.value = value;
+    this.left = null;
+    this.right = null;
+  }
+}
+
+const root = new TreeNode(1);
+
+root.left = new TreeNode(2);
+root.right = new TreeNode(3);
+
+root.left.left = new TreeNode(4);
+root.left.right = new TreeNode(5);
+
+console.log(morrisInorder(root));
+// [4, 2, 5, 1, 3]
+
+console.log(morrisPreorder(root));
+// [1, 2, 4, 5, 3]
+
+```
+
+You can also run an ordinary recursive traversal after Morris Traversal to verify that the tree structure was restored.
+
+## **Complexity analysis**
+
+| Measurement     | Complexity |
+| --------------- | ---------- |
+| Time            | O(n)       |
+| Auxiliary space | O(1)       |
+| Output array    | O(n)       |
+
+Why is time O(n) even though we search for predecessors?
+
+A predecessor search might inspect several nodes. But each temporary thread is created once and removed once. Across the complete traversal, the total pointer traversal remains O(n).
+
+Important: O(1) auxiliary space excludes the output array. If you store all visited values in `result`, that array takes O(n) space.
+
+## **Limitations and precautions**
+
+- Morris Traversal temporarily modifies the tree.
+- Every temporary thread must be removed.
+- Do not stop traversal early without restoring outstanding threads.
+- Avoid concurrent operations on the same tree during traversal.
+- If the tree must remain untouched at every intermediate step, use a stack-based traversal instead.
+
+## **Interview questions and answers**
+
+**Q1. What is Morris Traversal?**
+
+A binary tree traversal technique that uses temporary threaded links instead of recursion or a stack.
+
+**Q2. What is a predecessor in Morris Inorder Traversal?**
+
+The rightmost node in the current node's left subtree. It is the current node's inorder predecessor.
+
+**Q3. Why do we create a temporary link?**
+
+To return to the current node after completing its left subtree without using a stack.
+
+**Q4. What is the space complexity?**
+
+O(1) auxiliary space, excluding the output.
+
+**Q5. Does Morris Traversal modify the original tree permanently?**
+
+No. It temporarily changes pointers and restores them during traversal.
+
+**Q6. What is the difference between Morris Inorder and Morris Preorder?**
+
+The position of the visit:
+
+- Inorder visits the current node after removing its temporary thread.
+- Preorder visits the current node when creating its temporary thread.
+
+**Q7. Does Morris Traversal work on a skewed binary tree?**
+
+Yes. It handles skewed trees and still takes O(n) time and O(1) auxiliary space.
+
+
+## **AVL Trees**
+
+An AVL Tree is a self-balancing Binary Search Tree (BST).
+
+Its purpose is to keep the tree balanced so searching, insertion and deletion remain efficient.
+
+## **Why do we need an AVL Tree?**
+
+First, remember the BST property:
+
+- Values smaller than a node go to its left.
+- Values greater than a node go to its right.
+
+Consider inserting these values:
+
+```
+10, 20, 30, 40, 50
+```
+
+A normal BST might become:
+
+```
+10
+  \
+   20
+     \
+      30
+        \
+         40
+           \
+            50
+```
+
+This is a skewed tree.
+
+Searching for `50` requires checking five nodes.
+
+Time complexity becomes O(n).
+
+An AVL Tree automatically balances itself:
+
+```
+        30
+       /  \
+     20    40
+    /        \
+   10         50
+```
+
+Now its height is much smaller.
+
+Search, insertion and deletion take O(log n).
+
+## **What makes an AVL Tree balanced?**
+
+AVL Trees use a property called the Balance Factor.
+
+The formula is:
+
+BF(node)=height(left)-height(right) 
+
+For every node in a valid AVL Tree:
+
+BF in {-1,0,1}
+
+This means:
+
+- `-1`: Right subtree is one level taller.
+- `0`: Both subtrees have equal height.
+- `1`: Left subtree is one level taller.
+
+If the balance factor becomes less than -1 or greater than 1, the tree needs rebalancing.
+
+### **Example**
+
+```
+       30
+      /  \
+    20    40
+   /
+  10
+```
+
+Using height measured in nodes:
+
+| Node | Left height | Right height | Balance factor |
+| ---- | ----------- | ------------ | -------------- |
+| 10   | 0           | 0            | 0              |
+| 20   | 1           | 0            | 1              |
+| 40   | 0           | 0            | 0              |
+| 30   | 2           | 1            | 1              |
+
+Every node has a valid balance factor.
+
+## **Four AVL rotations**
+
+When insertion or deletion makes a node unbalanced, AVL Trees use rotations.
+
+There are four cases:
+
+1. LL: Left-Left
+2. RR: Right-Right
+3. LR: Left-Right
+4. RL: Right-Left
+
+Let's understand each.
+
+### **Case 1: LL Rotation**
+
+Insert:
+
+```
+30, 20, 10
+```
+
+Before balancing:
+
+```
+       30
+      /
+    20
+   /
+ 10
+```
+
+Node `30` becomes left-heavy.
+
+Perform a right rotation at `30`.
+
+After rotation:
+
+```
+      20
+     /  \
+   10    30
+```
+
+### **Case 2: RR Rotation**
+
+Insert:
+
+```
+10, 20, 30
+```
+
+Before balancing:
+
+```
+10
+  \
+   20
+     \
+      30
+```
+
+Node `10` becomes right-heavy.
+
+Perform a left rotation at `10`.
+
+After rotation:
+
+```
+      20
+     /  \
+   10    30
+```
+
+### **Case 3: LR Rotation**
+
+Insert:
+
+```
+30, 10, 20
+```
+
+Before balancing:
+
+```
+      30
+     /
+   10
+     \
+      20
+```
+
+This requires two rotations.
+
+Step 1: Left rotation at `10`.
+
+```
+      30
+     /
+    20
+   /
+ 10
+```
+
+Step 2: Right rotation at `30`.
+
+```
+      20
+     /  \
+   10    30
+```
+
+### **Case 4: RL Rotation**
+
+Insert:
+
+```
+10, 30, 20
+```
+
+Before balancing:
+
+```
+10
+  \
+   30
+  /
+ 20
+```
+
+This also requires two rotations.
+
+Step 1: Right rotation at `30`.
+
+```
+10
+  \
+   20
+     \
+      30
+```
+
+Step 2: Left rotation at `10`.
+
+```
+      20
+     /  \
+   10    30
+```
+
+## **How do we identify the rotation?**
+
+Use the balance factor of the unbalanced node and the direction of insertion.
+
+| Condition                                      | Rotation            |
+| ---------------------------------------------- | ------------------- |
+| BF greater than 1, left child BF ≥ 0           | LL, right rotation  |
+| BF less than -1, right child BF ≤ 0            | RR, left rotation   |
+| BF greater than 1, left child BF less than 0   | LR, left then right |
+| BF less than -1, right child BF greater than 0 | RL, right then left |
+
+For insertion, these conditions identify the four cases.
+
+For deletion, child balance factors of zero are possible. That is why the `≥ 0` and `≤ 0` conditions matter.
+
+## **Implement an AVL Tree in JavaScript**
+
+We will build it step by step.
+
+### **Step 1: Create the Node class**
+
+Each node stores:
+
+- Value
+- Left child
+- Right child
+- Height
+
+```
+
+class AVLNode {
+  constructor(value) {
+    this.value = value;
+    this.left = null;
+    this.right = null;
+    this.height = 1;
+  }
+}
+
+```
+
+We use height `1` for a leaf node and `0` for a missing child.
+
+### **Step 2: Create helper functions**
+
+```
+
+function getHeight(node) {
+  return node === null ? 0 : node.height;
+}
+
+function getBalance(node) {
+  if (node === null) return 0;
+
+  return getHeight(node.left) -
+         getHeight(node.right);
+}
+
+function updateHeight(node) {
+  node.height =
+    1 + Math.max(
+      getHeight(node.left),
+      getHeight(node.right)
+    );
+}
+
+```
+
+Example:
+
+```
+       20
+      /  \
+    10    30
+```
+
+- Height of `10` = 1.
+- Height of `30` = 1.
+- Height of `20` = 2.
+- Balance factor of `20` = 1 - 1 = 0.
+
+### **Step 3: Implement right rotation**
+
+Consider:
+
+```
+        y
+       /
+      x
+       \
+        T2
+```
+
+After right rotation:
+
+```
+        x
+       / \
+      T1  y
+         /
+        T2
+```
+
+We must preserve the connection to `T2`.
+
+```
+
+function rightRotate(y) {
+  const x = y.left;
+  const T2 = x.right;
+
+  // Perform rotation.
+  x.right = y;
+  y.left = T2;
+
+  // Update heights.
+  updateHeight(y);
+  updateHeight(x);
+
+  return x;
+}
+
+```
+
+Notice that we return `x`.
+
+Why?
+
+Because `x` becomes the new root of this subtree.
+
+### **Step 4: Implement left rotation**
+
+```
+
+function leftRotate(x) {
+  const y = x.right;
+  const T2 = y.left;
+
+  // Perform rotation.
+  y.left = x;
+  x.right = T2;
+
+  // Update heights.
+  updateHeight(x);
+  updateHeight(y);
+
+  return y;
+}
+
+```
+
+### **Step 5: Implement insertion and rebalancing**
+
+This is the main part.
+
+```
+
+function insert(root, value) {
+
+  // Normal BST insertion.
+  if (root === null) {
+    return new AVLNode(value);
+  }
+
+  if (value < root.value) {
+    root.left = insert(root.left, value);
+  }
+
+  else if (value > root.value) {
+    root.right = insert(root.right, value);
+  }
+
+  else {
+    return root; // Ignore duplicates.
+  }
+
+  // Update height.
+  updateHeight(root);
+
+  // Calculate balance factor.
+  const balance = getBalance(root);
+
+  // LL Case.
+  if (balance > 1 && value < root.left.value) {
+    return rightRotate(root);
+  }
+
+  // RR Case.
+  if (balance < -1 && value > root.right.value) {
+    return leftRotate(root);
+  }
+
+  // LR Case.
+  if (balance > 1 && value > root.left.value) {
+    root.left = leftRotate(root.left);
+    return rightRotate(root);
+  }
+
+  // RL Case.
+  if (balance < -1 && value < root.right.value) {
+    root.right = rightRotate(root.right);
+    return leftRotate(root);
+  }
+
+  return root;
+}
+
+```
+
+Let's understand what happens after insertion.
+
+1. Insert the value using normal BST rules.
+2. Return toward the root through recursion.
+3. Update each node's height.
+4. Calculate its balance factor.
+5. Apply the required rotation if unbalanced.
+6. Return the new subtree root.
+
+### **Step 6: Implement searching**
+
+Searching is the same as in an ordinary BST.
+
+```
+
+function search(root, value) {
+  if (root === null) return false;
+
+  if (root.value === value) {
+    return true;
+  }
+
+  if (value < root.value) {
+    return search(root.left, value);
+  }
+
+  return search(root.right, value);
+}
+
+```
+
+### **Step 7: Inorder traversal**
+
+```
+
+function inorder(root) {
+  if (root === null) return;
+
+  inorder(root.left);
+  console.log(root.value);
+  inorder(root.right);
+}
+
+```
+
+Inorder traversal produces values in sorted order.
+
+### **Step 8: Test the AVL Tree**
+
+```
+
+let root = null;
+
+root = insert(root, 30);
+root = insert(root, 20);
+root = insert(root, 10);
+root = insert(root, 40);
+root = insert(root, 50);
+root = insert(root, 25);
+
+inorder(root);
+// 10, 20, 25, 30, 40, 50
+
+console.log(search(root, 25));
+// true
+
+console.log(search(root, 100));
+// false
+
+```
+
+The tree balances itself after every insertion.
+
+## **AVL Tree deletion**
+
+Deletion has two parts:
+
+1. Perform normal BST deletion.
+2. Update heights and rebalance while returning toward the root.
+
+Normal BST deletion has three cases:
+
+- Leaf node: remove it.
+- One child: replace it with its child.
+- Two children: replace its value with its inorder successor, then delete that successor.
+
+After deletion, calculate the balance factor.
+
+Unlike insertion, the rotation decision depends on the balance factor of the child, not on the deleted value.
+
+### **Complete deletion implementation**
+
+```
+
+function minValueNode(node) {
+  let current = node;
+
+  while (current.left !== null) {
+    current = current.left;
+  }
+
+  return current;
+}
+
+function deleteNode(root, value) {
+  if (root === null) return null;
+
+  // Normal BST deletion.
+  if (value < root.value) {
+    root.left = deleteNode(root.left, value);
+  }
+
+  else if (value > root.value) {
+    root.right = deleteNode(root.right, value);
+  }
+
+  else {
+    // Node has zero or one child.
+    if (root.left === null) {
+      return root.right;
+    }
+
+    if (root.right === null) {
+      return root.left;
+    }
+
+    // Node has two children.
+    const successor = minValueNode(root.right);
+
+    root.value = successor.value;
+
+    root.right = deleteNode(
+      root.right,
+      successor.value
+    );
+  }
+
+  // Update height.
+  updateHeight(root);
+
+  const balance = getBalance(root);
+
+  // LL Case.
+  if (balance > 1 && getBalance(root.left) >= 0) {
+    return rightRotate(root);
+  }
+
+  // LR Case.
+  if (balance > 1 && getBalance(root.left) < 0) {
+    root.left = leftRotate(root.left);
+    return rightRotate(root);
+  }
+
+  // RR Case.
+  if (balance < -1 && getBalance(root.right) <= 0) {
+    return leftRotate(root);
+  }
+
+  // RL Case.
+  if (balance < -1 && getBalance(root.right) > 0) {
+    root.right = rightRotate(root.right);
+    return leftRotate(root);
+  }
+
+  return root;
+}
+
+```
+
+Test:
+
+```
+root = deleteNode(root, 40);
+inorder(root);
+```
+
+The remaining values stay in sorted order, and the tree stays balanced.
+
+## **Complexity analysis**
+
+| Operation         | AVL Tree |
+| ----------------- | -------- |
+| Search            | O(log n) |
+| Insert            | O(log n) |
+| Delete            | O(log n) |
+| Minimum/Maximum   | O(log n) |
+| Inorder traversal | O(n)     |
+| Space for tree    | O(n)     |
+
+Recursive insertion and deletion use O(log n) call-stack space because AVL height is logarithmic.
+
+## **AVL Tree vs normal BST**
+
+| Feature        | Normal BST                   | AVL Tree            |
+| -------------- | ---------------------------- | ------------------- |
+| Self-balancing | No                           | Yes                 |
+| Search         | Average O(log n), worst O(n) | O(log n) worst case |
+| Insert         | Average O(log n), worst O(n) | O(log n) worst case |
+| Delete         | Average O(log n), worst O(n) | O(log n) worst case |
+| Rotations      | No                           | Yes                 |
+
+## **AVL Tree vs Red-Black Tree**
+
+| Feature       | AVL Tree                | Red-Black Tree                        |
+| ------------- | ----------------------- | ------------------------------------- |
+| Balancing     | More strictly balanced  | Less strictly balanced                |
+| Search        | Often faster            | Often slightly slower                 |
+| Insert/delete | More rotations possible | Usually fewer rotations               |
+| Height        | Tighter bound           | Less restrictive bound                |
+| Typical use   | Search-heavy workloads  | General-purpose ordered maps and sets |
+
+Both provide O(log n) worst-case search, insertion and deletion.
+
+## **Interview questions and answers**
+
+**Q1. What is an AVL Tree?**
+
+A self-balancing Binary Search Tree where every node has a balance factor of -1, 0 or 1.
+
+**Q2. What is the balance factor?**
+
+Height of the left subtree minus height of the right subtree.
+
+**Q3. What are the four rotation cases?**
+
+LL, RR, LR and RL.
+
+**Q4. Which rotation fixes LL imbalance?**
+
+Right rotation.
+
+**Q5. Which rotation fixes RR imbalance?**
+
+Left rotation.
+
+**Q6. Why do we update heights after rotations?**
+
+Because pointer changes alter subtree heights. Incorrect heights lead to incorrect future balance calculations.
+
+**Q7. Why does AVL search take O(log n)?**
+
+The balancing property keeps the tree height logarithmic.
+
+**Q8. Can an AVL Tree contain duplicate values?**
+
+Yes, but the implementation must define a consistent duplicate-handling policy. Our implementation ignores duplicates.
+
+**Q9. Is every balanced BST an AVL Tree?**
+
+No. AVL Trees follow a specific balance-factor rule at every node.
+
+**Q10. What is the difference between AVL and Red-Black Trees?**
+
+AVL Trees maintain stricter height balance. Red-Black Trees use color rules and allow more flexibility, often reducing rebalancing work during updates.
+
+
+## **Red-Black Trees**
+
+A Red-Black Tree is a self-balancing Binary Search Tree.
+
+Like an AVL Tree, it keeps its height under control so search, insertion and deletion take O(log n) time.
+
+The difference is how it maintains balance.
+
+- AVL Trees use balance factors and heights.
+- Red-Black Trees use node colors and specific balancing rules.
+
+## **Why do we need a Red-Black Tree?**
+
+Consider inserting sorted values into a normal BST:
+
+```
+10
+  \
+   20
+     \
+      30
+        \
+         40
+```
+
+The tree becomes skewed.
+
+Searching can take O(n).
+
+A Red-Black Tree uses rotations and recoloring to maintain a balanced structure.
+
+Each node has one of two colors:
+
+- Red
+- Black
+
+These colors follow specific rules.
+
+## **Five Red-Black Tree properties**
+
+These are essential for interviews.
+
+**Property 1: Every node is either red or black.**
+
+**Property 2: The root is always black.**
+
+**Property 3: Every NIL leaf is black.**
+
+NIL means a missing child. We treat missing children as special black leaves.
+
+**Property 4: A red node cannot have a red child.**
+
+A red node's children must be black.
+
+This prevents two consecutive red nodes.
+
+**Property 5: Every path from a node to its descendant NIL leaves has the same number of black nodes.**
+
+This count is called the black height.
+
+### **Example**
+
+```
+              20(B)
+             /     \
+          10(R)    30(R)
+          /  \      /  \
+        NIL NIL   NIL  NIL
+```
+
+Here:
+
+- Root is black.
+- Red nodes have black NIL children.
+- Every root-to-NIL path has the same number of black nodes.
+
+`B` means black and `R` means red.
+
+## **How does a Red-Black Tree maintain balance?**
+
+It uses two operations:
+
+1. Recoloring.
+2. Rotations.
+
+Recoloring changes a node's color.
+
+Rotations change the tree structure without breaking the BST ordering.
+
+Let's understand insertion first.
+
+## **Red-Black Tree insertion**
+
+The normal BST insertion process is followed.
+
+The newly inserted node is initially colored red.
+
+Why red?
+
+Adding a red node does not increase the black-node count along paths from the root. This helps preserve Property 5.
+
+However, it might create a red parent with a red child.
+
+We fix this using different cases.
+
+### **Case 1: New node is the root**
+
+Insert:
+
+```
+10
+```
+
+The new node is initially red.
+
+But the root must be black.
+
+Change its color:
+
+```
+10(B)
+```
+
+### **Case 2: Parent is black**
+
+Insert:
+
+```
+10, 20
+```
+
+Tree:
+
+```
+10(B)
+   \
+   20(R)
+```
+
+No violation occurs.
+
+The parent is black, so the red-child rule is satisfied.
+
+No rotation or recoloring is needed.
+
+### **Case 3: Parent is red and uncle is red**
+
+Insert:
+
+```
+10, 5, 15, 2
+```
+
+Before fixing:
+
+```
+        10(B)
+       /    \
+     5(R)   15(R)
+     /
+   2(R)
+```
+
+Problem:
+
+- Parent `5` is red.
+- New node `2` is red.
+
+The uncle is `15`, which is also red.
+
+Solution: Recolor.
+
+1. Parent becomes black.
+2. Uncle becomes black.
+3. Grandparent becomes red.
+4. If the grandparent is the root, change it back to black.
+
+Result:
+
+```
+        10(B)
+       /    \
+     5(B)   15(B)
+     /
+   2(R)
+```
+
+No rotation is needed.
+
+### **Case 4: Parent is red and uncle is black, LL case**
+
+Insert:
+
+```
+30, 20, 10
+```
+
+Before fixing:
+
+```
+       30(B)
+       /
+     20(R)
+     /
+   10(R)
+```
+
+The parent is red and the uncle is black.
+
+This is an LL configuration.
+
+Solution:
+
+1. Right rotate at `30`.
+2. Recolor the new subtree root black.
+3. Recolor the old grandparent red.
+
+Result:
+
+```
+       20(B)
+      /    \
+    10(R)  30(R)
+```
+
+### **Case 5: Parent is red and uncle is black, RR case**
+
+Insert:
+
+```
+10, 20, 30
+```
+
+Before fixing:
+
+```
+10(B)
+   \
+   20(R)
+      \
+      30(R)
+```
+
+Solution:
+
+1. Left rotate at `10`.
+2. Make `20` black.
+3. Make `10` red.
+
+Result:
+
+```
+       20(B)
+      /    \
+    10(R)  30(R)
+```
+
+### **Case 6: LR case**
+
+Insert:
+
+```
+30, 10, 20
+```
+
+Before fixing:
+
+```
+       30(B)
+       /
+     10(R)
+        \
+        20(R)
+```
+
+Solution:
+
+1. Left rotate at `10`.
+2. Right rotate at `30`.
+3. Make `20` black.
+4. Make `30` red.
+
+Result:
+
+```
+       20(B)
+      /    \
+    10(R)  30(R)
+```
+
+### **Case 7: RL case**
+
+Insert:
+
+```
+10, 30, 20
+```
+
+Before fixing:
+
+```
+10(B)
+   \
+   30(R)
+   /
+ 20(R)
+```
+
+Solution:
+
+1. Right rotate at `30`.
+2. Left rotate at `10`.
+3. Make `20` black.
+4. Make `10` red.
+
+Result:
+
+```
+       20(B)
+      /    \
+    10(R)  30(R)
+```
+
+## **Important insertion summary**
+
+| Situation                   | Action                                |
+| --------------------------- | ------------------------------------- |
+| New node is root            | Make it black                         |
+| Parent is black             | No fix needed                         |
+| Parent red, uncle red       | Recolor parent, uncle and grandparent |
+| Parent red, uncle black, LL | Right rotation                        |
+| Parent red, uncle black, RR | Left rotation                         |
+| Parent red, uncle black, LR | Left then right rotation              |
+| Parent red, uncle black, RL | Right then left rotation              |
+
+For the rotation cases, recoloring is also required.
+
+In the general implementation, the fix-up algorithm handles both left and right mirrored versions of these cases.
+
+## **JavaScript implementation**
+
+A complete Red-Black Tree implementation requires parent pointers and special NIL sentinel nodes.
+
+We will use one shared black NIL node. This simplifies handling missing children during deletion.
+
+### **Step 1: Node class**
+
+```
+
+const RED = "RED";
+const BLACK = "BLACK";
+
+class RBNode {
+  constructor(value) {
+    this.value = value;
+    this.color = RED;
+
+    this.left = null;
+    this.right = null;
+    this.parent = null;
+  }
+}
+
+```
+
+### **Step 2: Tree initialization**
+
+```
+
+class RedBlackTree {
+  constructor() {
+    this.NIL = new RBNode(null);
+    this.NIL.color = BLACK;
+
+    this.NIL.left = this.NIL;
+    this.NIL.right = this.NIL;
+    this.NIL.parent = this.NIL;
+
+    this.root = this.NIL;
+  }
+}
+
+```
+
+Every missing child points to `NIL`.
+
+This means we don't need to check for JavaScript `null` during normal tree operations.
+
+### **Step 3: Left rotation**
+
+```
+
+leftRotate(x) {
+  const y = x.right;
+
+  x.right = y.left;
+
+  if (y.left !== this.NIL) {
+    y.left.parent = x;
+  }
+
+  y.parent = x.parent;
+
+  if (x.parent === this.NIL) {
+    this.root = y;
+  }
+
+  else if (x === x.parent.left) {
+    x.parent.left = y;
+  }
+
+  else {
+    x.parent.right = y;
+  }
+
+  y.left = x;
+  x.parent = y;
+}
+
+```
+
+### **Step 4: Right rotation**
+
+```
+
+rightRotate(y) {
+  const x = y.left;
+
+  y.left = x.right;
+
+  if (x.right !== this.NIL) {
+    x.right.parent = y;
+  }
+
+  x.parent = y.parent;
+
+  if (y.parent === this.NIL) {
+    this.root = x;
+  }
+
+  else if (y === y.parent.right) {
+    y.parent.right = x;
+  }
+
+  else {
+    y.parent.left = x;
+  }
+
+  x.right = y;
+  y.parent = x;
+}
+
+```
+
+These rotations update parent pointers and the root reference.
+
+### **Step 5: Insertion**
+
+```
+
+insert(value) {
+  const node = new RBNode(value);
+
+  node.left = this.NIL;
+  node.right = this.NIL;
+  node.parent = this.NIL;
+
+  let parent = this.NIL;
+  let current = this.root;
+
+  // Find the insertion position.
+  while (current !== this.NIL) {
+    parent = current;
+
+    if (value < current.value) {
+      current = current.left;
+    }
+
+    else if (value > current.value) {
+      current = current.right;
+    }
+
+    else {
+      return; // Ignore duplicates.
+    }
+  }
+
+  node.parent = parent;
+
+  if (parent === this.NIL) {
+    this.root = node;
+  }
+
+  else if (value < parent.value) {
+    parent.left = node;
+  }
+
+  else {
+    parent.right = node;
+  }
+
+  node.color = RED;
+
+  this.insertFix(node);
+}
+
+```
+
+### **Step 6: Insertion fix-up**
+
+This handles the red-parent violation.
+
+```
+
+insertFix(z) {
+  while (z.parent.color === RED) {
+
+    if (z.parent === z.parent.parent.left) {
+      const uncle = z.parent.parent.right;
+
+      // Case 1: Uncle is red.
+      if (uncle.color === RED) {
+        z.parent.color = BLACK;
+        uncle.color = BLACK;
+        z.parent.parent.color = RED;
+
+        z = z.parent.parent;
+      }
+
+      else {
+        // Case 2: LR configuration.
+        if (z === z.parent.right) {
+          z = z.parent;
+          this.leftRotate(z);
+        }
+
+        // Case 3: LL configuration.
+        z.parent.color = BLACK;
+        z.parent.parent.color = RED;
+
+        this.rightRotate(z.parent.parent);
+      }
+    }
+
+    else {
+      // Mirror image of the above cases.
+      const uncle = z.parent.parent.left;
+
+      // Case 1: Uncle is red.
+      if (uncle.color === RED) {
+        z.parent.color = BLACK;
+        uncle.color = BLACK;
+        z.parent.parent.color = RED;
+
+        z = z.parent.parent;
+      }
+
+      else {
+        // Case 2: RL configuration.
+        if (z === z.parent.left) {
+          z = z.parent;
+          this.rightRotate(z);
+        }
+
+        // Case 3: RR configuration.
+        z.parent.color = BLACK;
+        z.parent.parent.color = RED;
+
+        this.leftRotate(z.parent.parent);
+      }
+    }
+  }
+
+  this.root.color = BLACK;
+}
+
+```
+
+The `while` loop continues because recoloring can move a violation higher in the tree.
+
+The root is always made black at the end.
+
+### **Step 7: Search**
+
+```
+
+search(value) {
+  let current = this.root;
+
+  while (current !== this.NIL) {
+    if (value === current.value) {
+      return true;
+    }
+
+    if (value < current.value) {
+      current = current.left;
+    }
+
+    else {
+      current = current.right;
+    }
+  }
+
+  return false;
+}
+
+```
+
+### **Step 8: Inorder traversal**
+
+```
+
+inorder(node = this.root, result = []) {
+  if (node === this.NIL) {
+    return result;
+  }
+
+  this.inorder(node.left, result);
+
+  result.push({
+    value: node.value,
+    color: node.color
+  });
+
+  this.inorder(node.right, result);
+
+  return result;
+}
+
+```
+
+### **Step 9: Test insertion and searching**
+
+```
+
+const tree = new RedBlackTree();
+
+tree.insert(30);
+tree.insert(20);
+tree.insert(10);
+tree.insert(40);
+tree.insert(50);
+tree.insert(25);
+
+console.log(tree.inorder());
+
+console.log(tree.search(25));
+// true
+
+console.log(tree.search(100));
+// false
+
+```
+
+The inorder result remains sorted. The fix-up logic preserves the Red-Black Tree properties.
+
+## **Red-Black Tree deletion**
+
+Deletion is more complicated than insertion.
+
+Why?
+
+Removing a black node might reduce the black height along some paths.
+
+This creates a black-height violation, often explained as a double-black condition.
+
+The deletion algorithm uses:
+
+- Normal BST deletion.
+- Transplanting nodes.
+- Successor replacement for nodes with two children.
+- Recoloring and rotations to restore the properties.
+
+The full fix-up has four cases and their mirror images:
+
+1. Sibling is red.
+2. Sibling is black, and both sibling children are black.
+3. Sibling is black, near child is red, far child is black.
+4. Sibling is black, and far child is red.
+
+For this lesson, understand the logic first. Here is the complete implementation to add inside the `RedBlackTree` class.
+
+```
+
+minimum(node) {
+  while (node.left !== this.NIL) {
+    node = node.left;
+  }
+
+  return node;
+}
+
+transplant(u, v) {
+  if (u.parent === this.NIL) {
+    this.root = v;
+  }
+
+  else if (u === u.parent.left) {
+    u.parent.left = v;
+  }
+
+  else {
+    u.parent.right = v;
+  }
+
+  v.parent = u.parent;
+}
+
+delete(value) {
+  let z = this.root;
+
+  // Find the node.
+  while (
+    z !== this.NIL &&
+    z.value !== value
+  ) {
+    if (value < z.value) {
+      z = z.left;
+    } else {
+      z = z.right;
+    }
+  }
+
+  if (z === this.NIL) return;
+
+  let y = z;
+  let originalColor = y.color;
+  let x;
+
+  if (z.left === this.NIL) {
+    x = z.right;
+    this.transplant(z, z.right);
+  }
+
+  else if (z.right === this.NIL) {
+    x = z.left;
+    this.transplant(z, z.left);
+  }
+
+  else {
+    y = this.minimum(z.right);
+    originalColor = y.color;
+    x = y.right;
+
+    if (y.parent === z) {
+      x.parent = y;
+    }
+
+    else {
+      this.transplant(y, y.right);
+
+      y.right = z.right;
+      y.right.parent = y;
+    }
+
+    this.transplant(z, y);
+
+    y.left = z.left;
+    y.left.parent = y;
+
+    y.color = z.color;
+  }
+
+  if (originalColor === BLACK) {
+    this.deleteFix(x);
+  }
+}
+
+deleteFix(x) {
+  while (
+    x !== this.root &&
+    x.color === BLACK
+  ) {
+
+    if (x === x.parent.left) {
+      let w = x.parent.right;
+
+      // Case 1: Red sibling.
+      if (w.color === RED) {
+        w.color = BLACK;
+        x.parent.color = RED;
+
+        this.leftRotate(x.parent);
+        w = x.parent.right;
+      }
+
+      // Case 2: Black sibling, both children black.
+      if (
+        w.left.color === BLACK &&
+        w.right.color === BLACK
+      ) {
+        w.color = RED;
+        x = x.parent;
+      }
+
+      else {
+        // Case 3: Far child black.
+        if (w.right.color === BLACK) {
+          w.left.color = BLACK;
+          w.color = RED;
+
+          this.rightRotate(w);
+          w = x.parent.right;
+        }
+
+        // Case 4: Far child red.
+        w.color = x.parent.color;
+        x.parent.color = BLACK;
+        w.right.color = BLACK;
+
+        this.leftRotate(x.parent);
+        x = this.root;
+      }
+    }
+
+    else {
+      // Mirror cases.
+      let w = x.parent.left;
+
+      // Case 1.
+      if (w.color === RED) {
+        w.color = BLACK;
+        x.parent.color = RED;
+
+        this.rightRotate(x.parent);
+        w = x.parent.left;
+      }
+
+      // Case 2.
+      if (
+        w.right.color === BLACK &&
+        w.left.color === BLACK
+      ) {
+        w.color = RED;
+        x = x.parent;
+      }
+
+      else {
+        // Case 3.
+        if (w.left.color === BLACK) {
+          w.right.color = BLACK;
+          w.color = RED;
+
+          this.leftRotate(w);
+          w = x.parent.left;
+        }
+
+        // Case 4.
+        w.color = x.parent.color;
+        x.parent.color = BLACK;
+        w.left.color = BLACK;
+
+        this.rightRotate(x.parent);
+        x = this.root;
+      }
+    }
+  }
+
+  x.color = BLACK;
+}
+
+```
+
+This implementation assumes unique numeric keys and uses the shared NIL sentinel. The sentinel's parent is updated during deletion so fix-up can navigate upward.
+
+One important implementation detail: the shared NIL node must remain black. The code above recolors a sibling red in Case 2. In a valid nonempty deletion-fix configuration, that sibling is a real node. If you adapt this implementation, preserve the sentinel's black color and test all deletion cases.
+
+## **Complexity analysis**
+
+| Operation         | Complexity |
+| ----------------- | ---------- |
+| Search            | O(log n)   |
+| Insert            | O(log n)   |
+| Delete            | O(log n)   |
+| Minimum/Maximum   | O(log n)   |
+| Inorder traversal | O(n)       |
+| Storage           | O(n)       |
+
+## **AVL vs Red-Black Tree**
+
+| Feature            | AVL                     | Red-Black             |
+| ------------------ | ----------------------- | --------------------- |
+| Balancing method   | Height difference       | Color properties      |
+| Search             | O(log n)                | O(log n)              |
+| Insert             | O(log n)                | O(log n)              |
+| Delete             | O(log n)                | O(log n)              |
+| Balance strictness | Stricter                | Less strict           |
+| Rebalancing        | More rotations possible | Often fewer rotations |
+
+Examples of real-world use:
+
+- Java `TreeMap` and `TreeSet` use Red-Black Trees.
+- C++ `std::map` and `std::set` are commonly implemented using Red-Black Trees.
+- JavaScript's built-in `Map` is not a Red-Black Tree.
+
+## **Interview questions and answers**
+
+**Q1. Why are newly inserted Red-Black Tree nodes red?**
+
+Adding a red node does not change the black height of existing paths.
+
+**Q2. Can a red node have a red parent?**
+
+No. This violates the Red-Black Tree properties.
+
+**Q3. What is black height?**
+
+The number of black nodes on a path from a node to a descendant NIL leaf, following the tree's counting convention consistently.
+
+**Q4. Why must the root be black?**
+
+It is one of the Red-Black Tree invariants and helps maintain the balancing rules.
+
+**Q5. What is the purpose of recoloring?**
+
+To fix color violations while preserving equal black height.
+
+**Q6. What happens when a black node is deleted?**
+
+Some paths might lose one black node. Deletion fix-up restores the black-height property.
+
+**Q7. Why is Red-Black Tree height O(log n)?**
+
+Its color rules ensure the longest root-to-leaf path is at most twice the shortest such path. This bounds its height logarithmically.
+
+**Q8. Which is more strictly balanced, AVL or Red-Black?**
+
+AVL.
+
+**Q9. Which data structure is preferred for frequent searches and relatively fewer updates?**
+
+AVL Trees are often a good choice because of their stricter balance.
+
+**Q10. Does JavaScript Map use a Red-Black Tree?**
+
+No. The ECMAScript specification requires average access time to be sublinear, but does not mandate a particular implementation.
+
+
+## **Advanced Dynamic Programming Optimizations**
+
+Now we'll cover three advanced optimizations that reduce the time complexity of certain DP problems.
+
+1. Monotonic Queue Optimization
+2. Divide and Conquer DP Optimization
+3. Knuth Optimization
+
+These techniques do not apply to every DP problem. Each requires specific properties in the recurrence.
+
+# **Monotonic Queue Optimization**
+
+## **The problem**
+
+Suppose you have an array:
+
+```
+const arr = [4, 2, 12, 3, 8, 7, 9];
+```
+
+You need to find the maximum value in every window of size `k = 3`.
+
+The windows are:
+
+```
+[4, 2, 12] → 12
+[2, 12, 3] → 12
+[12, 3, 8] → 12
+[3, 8, 7] → 8
+[8, 7, 9] → 9
+```
+
+Answer:
+
+```
+[12, 12, 12, 8, 9]
+```
+
+A brute-force solution examines every window independently.
+
+- Number of windows: O(n)
+- Work per window: O(k)
+- Total time: O(nk)
+
+We can optimize this to O(n).
+
+## **What is a monotonic deque?**
+
+A deque is a double-ended queue.
+
+You can insert and remove elements from both ends.
+
+A monotonic deque maintains elements in a particular order.
+
+For maximum-window problems, we maintain decreasing values.
+
+Example:
+
+```
+Front → 12 → 8 → 7 → Back
+```
+
+The largest value stays at the front.
+
+When a new value arrives, remove smaller values from the back because they cannot become the maximum while the newer, larger value remains inside the window.
+
+We store indices rather than values so we know when an element leaves the window.
+
+## **JavaScript implementation**
+
+```
+
+function maxSlidingWindow(nums, k) {
+  const deque = [];
+  const result = [];
+
+  for (let i = 0; i < nums.length; i++) {
+
+    // Remove indices outside the current window.
+    while (
+      deque.length > 0 &&
+      deque[0] <= i - k
+    ) {
+      deque.shift();
+    }
+
+    // Remove smaller values from the back.
+    while (
+      deque.length > 0 &&
+      nums[deque[deque.length - 1]] <= nums[i]
+    ) {
+      deque.pop();
+    }
+
+    // Add the current index.
+    deque.push(i);
+
+    // A complete window is available.
+    if (i >= k - 1) {
+      result.push(nums[deque[0]]);
+    }
+  }
+
+  return result;
+}
+
+console.log(
+  maxSlidingWindow([4, 2, 12, 3, 8, 7, 9], 3)
+);
+
+// [12, 12, 12, 8, 9]
+
+```
+
+For production-quality complexity, note that JavaScript `shift()` moves array elements and takes O(n) in the worst case. Use a head pointer or a proper deque implementation to guarantee the intended O(n) total time.
+
+Here is the improved version:
+
+```
+
+function maxSlidingWindow(nums, k) {
+  const deque = [];
+  let head = 0;
+  const result = [];
+
+  for (let i = 0; i < nums.length; i++) {
+
+    // Remove expired indices.
+    while (
+      head < deque.length &&
+      deque[head] <= i - k
+    ) {
+      head++;
+    }
+
+    // Remove smaller or equal values.
+    while (
+      deque.length > head &&
+      nums[deque[deque.length - 1]] <= nums[i]
+    ) {
+      deque.pop();
+    }
+
+    deque.push(i);
+
+    if (i >= k - 1) {
+      result.push(nums[deque[head]]);
+    }
+  }
+
+  return result;
+}
+
+```
+
+The head pointer avoids repeatedly shifting the array.
+
+Each index enters the deque once and leaves at most once.
+
+Therefore:
+
+- Time: O(n)
+- Auxiliary space: O(k), excluding output.
+
+## **How is this used in DP?**
+
+Consider this recurrence:
+
+dp[i]=cost[i]+        min         dp[j] 
+                {j\in[i-k,i-1]}
+Meaning:
+
+To calculate `dp[i]`, we need the minimum DP value among the previous `k` positions.
+
+A straightforward approach checks up to `k` previous states.
+
+Total time: O(nk).
+
+Instead, maintain a monotonically increasing deque of DP indices.
+
+The smallest DP value stays at the front.
+
+### **JavaScript implementation**
+
+```
+
+function optimizedDP(cost, k) {
+  const n = cost.length;
+  const dp = Array(n).fill(0);
+
+  const deque = [];
+  let head = 0;
+
+  for (let i = 0; i < n; i++) {
+
+    // Remove indices outside the allowed range.
+    while (
+      head < deque.length &&
+      deque[head] < i - k
+    ) {
+      head++;
+    }
+
+    const bestPrevious =
+      head < deque.length
+        ? dp[deque[head]]
+        : 0;
+
+    dp[i] = cost[i] + bestPrevious;
+
+    // Maintain increasing DP values.
+    while (
+      deque.length > head &&
+      dp[deque[deque.length - 1]] >= dp[i]
+    ) {
+      deque.pop();
+    }
+
+    deque.push(i);
+  }
+
+  return dp;
+}
+
+console.log(
+  optimizedDP([5, 2, 4, 1, 3], 2)
+);
+
+```
+
+The recurrence is optimized from O(nk) to O(n).
+
+The exact initialization and valid predecessor range depend on the problem. This example permits a zero-cost starting option, which is why the initial best value is zero.
+
+### **When should you recognize this pattern?**
+
+Look for:
+
+- DP recurrence needs the minimum or maximum of a moving range.
+- The range has a fixed or bounded width.
+- Previous states enter and expire in order.
+
+Typical applications include:
+
+- Sliding Window Maximum.
+- Minimum Cost Jumping with a maximum jump distance.
+- Bounded-range DP transitions.
+- Some optimization problems involving moving minimums or maximums.
+
+# **Divide and Conquer DP Optimization**
+
+## **Understand the problem**
+
+Suppose you need to divide an array into `k` groups.
+
+Each group has a cost.
+
+Your goal is to minimize the total cost.
+
+Define:
+
+dp[g][i]
+
+as the minimum cost of dividing the first `i` elements into `g` groups.
+
+The recurrence is:
+
+dp[g][i] = min ( dp[g-1][j]+cost(j+1,i))
+          {j\<i}
+Here:
+
+- `g` is the number of groups.
+- `i` is the number of processed elements.
+- `j` is the previous partition boundary.
+- `cost(j+1,i)` is the cost of the final group.
+
+A direct implementation checks every possible `j`.
+
+For each group, that takes O(n²).
+
+For `k` groups:
+
+O(kn^2)
+
+This is expensive.
+
+## **The key optimization**
+
+Divide and Conquer DP optimization works when the optimal partition positions are monotonic.
+
+Let:
+
+opt[g][i]
+
+be the partition position that produces the minimum DP value.
+
+The required property is:
+
+opt[g][i] <= opt[g][i+1]
+
+This means the best partition position never moves backward as `i` increases.
+
+When this property holds, we do not need to search every possible partition position for every state.
+
+We can use divide and conquer.
+
+## **Understand the search reduction**
+
+Suppose we need to calculate DP values for indices 1 through 8.
+
+Instead of calculating them from left to right while searching all possible partition positions, calculate the middle index first.
+
+```
+Indices: 1 2 3 4 5 6 7 8
+
+               4
+             /   \
+            2     6
+           / \   / \
+          1   3 5   7
+                     \
+                      8
+```
+
+Assume the best partition for index 4 is position 2.
+
+Because optimal positions are monotonic:
+
+- For indices to the left, search only positions up to 2.
+- For indices to the right, search positions from 2 onward.
+
+This reduces repeated work.
+
+## **JavaScript implementation**
+
+This is a generic template. It assumes you have a valid `cost(j + 1, mid)` function and the monotonicity condition holds.
+
+```
+
+function divideAndConquerDP(n, k, cost) {
+  const INF = Infinity;
+
+  let previous = Array(n + 1).fill(INF);
+  let current = Array(n + 1).fill(INF);
+
+  previous[0] = 0;
+
+  function compute(
+    left,
+    right,
+    optLeft,
+    optRight
+  ) {
+    if (left > right) return;
+
+    const mid = Math.floor((left + right) / 2);
+
+    let bestValue = INF;
+    let bestPosition = -1;
+
+    const end = Math.min(mid - 1, optRight);
+
+    for (
+      let j = optLeft;
+      j <= end;
+      j++
+    ) {
+      const candidate =
+        previous[j] + cost(j + 1, mid);
+
+      if (candidate < bestValue) {
+        bestValue = candidate;
+        bestPosition = j;
+      }
+    }
+
+    current[mid] = bestValue;
+
+    // Left half.
+    compute(
+      left,
+      mid - 1,
+      optLeft,
+      bestPosition
+    );
+
+    // Right half.
+    compute(
+      mid + 1,
+      right,
+      bestPosition,
+      optRight
+    );
+  }
+
+  for (let group = 1; group <= k; group++) {
+    current.fill(INF);
+
+    compute(1, n, 0, n - 1);
+
+    [previous, current] = [current, previous];
+  }
+
+  return previous[n];
+}
+
+```
+
+The template assumes:
+
+- Valid groups use nonempty segments.
+- The cost function satisfies the required monotonicity of optimal partition positions.
+- Invalid states are excluded by the transition bounds.
+- The first group can start at position zero.
+
+### **Complexity**
+
+Under the standard monotonicity assumptions:
+
+- Direct DP: O(kn²).
+- Divide and Conquer DP: O(kn log n).
+- Space: O(n) for the two DP rows, plus O(log n) recursion depth.
+
+## **When should you recognize this pattern?**
+
+Look for:
+
+- DP with a partition point.
+- Multiple groups or segments.
+- A recurrence that searches for the best previous boundary.
+- A provable monotonicity property in optimal partition positions.
+
+Important: Do not assume monotonicity simply because the recurrence looks like a partition DP. You must establish the condition for the given cost function.
+
+# **Knuth Optimization**
+
+Knuth Optimization is another technique for reducing DP time.
+
+It applies to certain interval DP problems.
+
+A classic example is optimal merging of files.
+
+## **Understand the problem**
+
+Suppose you have four files with sizes:
+
+```
+[10, 20, 30, 40]
+```
+
+You need to merge them into one file.
+
+When merging two files, the cost equals their combined size.
+
+You can only merge adjacent groups.
+
+Your goal is to minimize the total merging cost.
+
+### **One possible merging order**
+
+Merge 10 and 20:
+
+```
+Cost = 30
+```
+
+Remaining groups:
+
+```
+[30, 30, 40]
+```
+
+Merge 30 and 30:
+
+```
+Cost = 60
+```
+
+Remaining:
+
+```
+[60, 40]
+```
+
+Merge 60 and 40:
+
+```
+Cost = 100
+```
+
+Total:
+
+30+60+100 = 190
+
+But different merging orders produce different total costs.
+
+We need the minimum.
+
+## **Interval DP recurrence**
+
+Define:
+
+dp[i][j]
+
+as the minimum cost to merge files from index `i` through `j`.
+
+Base case:
+
+dp[i][i]=0
+
+If we split the interval at position `k`:
+
+dp[i][j] =  min   (dp[i][k]+dp[k+1][j]) + sum(i,j)
+          {i<=k<j}
+Here, `sum(i,j)` is the total size of files in the interval.
+
+Without optimization:
+
+- There are O(n²) intervals.
+- Each interval checks O(n) split points.
+
+Total time:
+
+O(n^3)
+
+## **3.3 The Knuth Optimization property**
+
+Knuth Optimization applies when the interval cost satisfies specific conditions, including the quadrangle inequality and monotonicity conditions.
+
+Under these conditions:
+
+opt[i][j-1] <= opt[i][j] <= opt[i+1][j] 
+
+This means the optimal split point for an interval lies between the optimal split points of its two neighboring intervals.
+
+Instead of searching every possible split point, we search only that smaller range.
+
+The time complexity becomes:
+
+O(n^2)
+
+## **JavaScript implementation**
+
+```
+
+function optimalMerge(files) {
+  const n = files.length;
+
+  if (n === 0) return 0;
+
+  const prefix = Array(n + 1).fill(0);
+
+  for (let i = 0; i < n; i++) {
+    prefix[i + 1] = prefix[i] + files[i];
+  }
+
+  function rangeSum(i, j) {
+    return prefix[j + 1] - prefix[i];
+  }
+
+  const dp = Array.from(
+    { length: n },
+    () => Array(n).fill(0)
+  );
+
+  const opt = Array.from(
+    { length: n },
+    () => Array(n).fill(0)
+  );
+
+  // Base cases.
+  for (let i = 0; i < n; i++) {
+    opt[i][i] = i;
+  }
+
+  // Process intervals by increasing length.
+  for (let len = 2; len <= n; len++) {
+
+    for (let i = 0; i + len <= n; i++) {
+      const j = i + len - 1;
+
+      dp[i][j] = Infinity;
+
+      const left = opt[i][j - 1];
+      const right = Math.min(
+        j - 1,
+        opt[i + 1][j]
+      );
+
+      for (let k = left; k <= right; k++) {
+
+        const candidate =
+          dp[i][k] +
+          dp[k + 1][j] +
+          rangeSum(i, j);
+
+        if (candidate < dp[i][j]) {
+          dp[i][j] = candidate;
+          opt[i][j] = k;
+        }
+      }
+    }
+  }
+
+  return dp[0][n - 1];
+}
+
+console.log(optimalMerge([10, 20, 30, 40]));
+// 190
+
+```
+
+The algorithm stores the best split position in `opt`.
+
+For each interval, it checks only the range permitted by the neighboring optimal split positions.
+
+### **Complexity**
+
+| Measurement | Complexity |
+| ----------- | ---------- |
+| Prefix sums | O(n)       |
+| DP states   | O(n²)      |
+| Total time  | O(n²)      |
+| Space       | O(n²)      |
+
+The implementation assumes nonnegative file sizes and the standard optimal-merge interval cost, which satisfies the conditions needed for Knuth Optimization.
+
+## **When should you recognize Knuth Optimization?**
+
+Look for:
+
+- Interval DP.
+- A recurrence that tries every split point.
+- A cost function satisfying the required quadrangle inequality and monotonicity properties.
+- Optimal split positions that remain bounded by neighboring intervals.
+
+Typical examples include:
+
+- Optimal binary search tree.
+- Certain optimal merging problems.
+- Certain interval partitioning problems.
+
+Do not apply it to every interval DP problem.
+
+# **Compare the three optimizations**
+
+| Technique             | Typical starting complexity | Optimized complexity | Main condition                            |
+| --------------------- | --------------------------- | -------------------- | ----------------------------------------- |
+| Monotonic Queue       | O(nk)                       | O(n)                 | Sliding minimum/maximum range             |
+| Divide and Conquer DP | O(kn²)                      | O(kn log n)          | Monotonic optimal partition positions     |
+| Knuth Optimization    | O(n³)                       | O(n²)                | Quadrangle inequality and monotone optima |
+
+## **Interview questions and answers**
+
+**Q1. What is a monotonic deque?**
+
+A double-ended queue that maintains elements in increasing or decreasing order.
+
+**Q2. Why do sliding-window maximum algorithms store indices instead of values?**
+
+Indices let us identify when an element falls outside the current window.
+
+**Q3. Why does the optimized sliding-window algorithm take O(n)?**
+
+Every index enters the deque once and leaves at most once.
+
+**Q4. What is Divide and Conquer DP Optimization?**
+
+A technique that reduces partition DP transitions by exploiting monotonicity in optimal partition positions.
+
+**Q5. What does monotonicity of optimal positions mean?**
+
+As the target index increases, its optimal partition position does not move backward.
+
+**Q6. What is Knuth Optimization?**
+
+A technique for reducing certain interval DP problems from O(n³) to O(n²) by restricting the range of candidate split points.
+
+**Q7. Can you use Knuth Optimization for every interval DP problem?**
+
+No. The recurrence and cost function must satisfy specific mathematical conditions.
+
+**Q8. What is the main difference between Divide and Conquer DP and Knuth Optimization?**
+
+Divide and Conquer DP commonly exploits monotonicity of the best partition position across target states. Knuth Optimization uses a stronger neighboring-interval bound for certain interval DP recurrences.
+
