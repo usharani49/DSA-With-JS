@@ -49403,3 +49403,474 @@ Normal DP often tracks quantities such as an index, amount, or position. Bitmask
 **Q5. Why does TSP need both a mask and a current city?**
 
 The mask tells us which cities we have visited. The current city tells us where we are. Both are necessary to calculate the next travel cost.
+
+# **Dynamic Programming, Part 14: State Machine DP and Space Optimization**
+
+This lesson connects several DP concepts you've already learned.
+
+We'll cover:
+
+1. State Machine DP.
+2. DP with multiple dimensions.
+3. Space optimization.
+4. How to identify the right DP pattern in interviews.
+
+## **State Machine DP**
+
+A state machine represents a problem using a set of possible states and transitions between them.
+
+In DP, each state stores the best result achievable under a particular condition.
+
+You've already used this idea in stock problems.
+
+For example, in Stock with Cooldown, we had:
+
+- `hold`: Holding a stock.
+- `sold`: Sold a stock today.
+- `rest`: Not holding a stock and resting.
+
+Each state had different possible transitions.
+
+Let's study another example.
+
+### **Problem: Maximum Profit with Transaction Fee**
+
+You are given stock prices and a transaction fee.
+
+Rules:
+
+- You can buy and sell multiple times.
+- You can hold only one stock at a time.
+- Every completed transaction charges a fee.
+- Find the maximum profit.
+
+Example:
+
+```
+const prices = [1, 3, 2, 8, 4, 9];
+const fee = 2;
+```
+
+An optimal transaction:
+
+- Buy at 1.
+- Sell at 8.
+- Profit = 8 - 1 - 2 = 5.
+
+Another transaction:
+
+- Buy at 4.
+- Sell at 9.
+- Profit = 9 - 4 - 2 = 3.
+
+Total profit = `8`.
+
+### **Define two states**
+
+`hold` means the maximum profit when holding a stock.
+
+`cash` means the maximum profit when not holding a stock.
+
+Initially:
+
+```
+hold = -prices[0]
+cash = 0
+```
+
+Why is `hold` negative?
+
+Because buying a stock costs money.
+
+### **State transitions**
+
+To hold a stock today, either:
+
+- Continue holding yesterday.
+- Buy today using yesterday's cash.
+
+newHold = max(hold, cash-price)
+
+To have cash today, either:
+
+- Continue without holding.
+- Sell the stock today and pay the transaction fee.
+
+newCash = max(cash, hold+price-fee)
+
+### **JavaScript solution**
+
+```
+
+function maxProfitWithFee(prices, fee) {
+    let hold = -prices[0];
+    let cash = 0;
+
+    for (let i = 1; i < prices.length; i++) {
+        const price = prices[i];
+
+        const newHold = Math.max(
+            hold,
+            cash - price
+        );
+
+        const newCash = Math.max(
+            cash,
+            hold + price - fee
+        );
+
+        hold = newHold;
+        cash = newCash;
+    }
+
+    return cash;
+}
+
+console.log(
+    maxProfitWithFee([1, 3, 2, 8, 4, 9], 2)
+); // 8
+
+```
+
+### **Complexity**
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+### **Interview questions and answers**
+
+**Q1. Why do we use two states?**
+
+Because the available actions depend on whether we currently hold a stock.
+
+**Q2. Why do we calculate&#x20;**`newHold`**&#x20;and&#x20;**`newCash`**&#x20;separately?**
+
+Both transitions must use the previous day's state values. Updating one state too early can affect the calculation of the other.
+
+**Q3. Where should the transaction fee be deducted?**
+
+Either when buying or when selling, provided you deduct it exactly once per completed transaction. This implementation deducts it when selling.
+
+## **DP with Multiple Dimensions**
+
+Some problems require more than one changing variable to describe a state.
+
+For example:
+
+- Current array index.
+- Remaining capacity.
+- Number of transactions completed.
+
+In these cases, we use multidimensional DP.
+
+You have already seen this in 0/1 Knapsack and LCS.
+
+Let's study another example.
+
+### **Problem: Maximum Profit with at Most K Stock Transactions**
+
+You receive:
+
+```
+const prices = [3, 2, 6, 5, 0, 3];
+const k = 2;
+```
+
+You can complete at most two transactions.
+
+The maximum profit is:
+
+```
+Buy at 2, sell at 6 = 4
+Buy at 0, sell at 3 = 3
+
+Total = 7
+```
+
+### **Define the states**
+
+Let:
+
+```
+dp[day][transactions][holding]
+```
+
+represent the maximum profit up to a particular day.
+
+Here:
+
+- `day` is the current day.
+- `transactions` is the number of completed sells.
+- `holding` is either 0 or 1.
+
+For simplicity, we'll use a space-optimized version.
+
+Define:
+
+- `buy[t]`: Best profit after buying a stock when we have completed t transactions.
+- `sell[t]`: Best profit after selling a stock, completing transaction t.
+
+Initially:
+
+```
+buy[t] = -Infinity
+sell[t] = 0
+```
+
+For every price:
+
+buy[t] = max(buy[t], sell[t-1]-price)
+
+sell[t] = max(sell[t], buy[t]+price)
+
+The buying transition uses the profit after t-1 completed transactions. Selling completes transaction t.
+
+### **JavaScript solution**
+
+```
+
+function maxProfitKTransactions(k, prices) {
+    const n = prices.length;
+
+    if (n === 0 || k === 0) return 0;
+
+    // If k is large enough, transactions are effectively unlimited.
+    if (k >= Math.floor(n / 2)) {
+        let profit = 0;
+
+        for (let i = 1; i < n; i++) {
+            profit += Math.max(
+                0,
+                prices[i] - prices[i - 1]
+            );
+        }
+
+        return profit;
+    }
+
+    const buy = Array(k + 1).fill(-Infinity);
+    const sell = Array(k + 1).fill(0);
+
+    for (const price of prices) {
+        for (let t = 1; t <= k; t++) {
+            buy[t] = Math.max(
+                buy[t],
+                sell[t - 1] - price
+            );
+
+            sell[t] = Math.max(
+                sell[t],
+                buy[t] + price
+            );
+        }
+    }
+
+    return sell[k];
+}
+
+console.log(
+    maxProfitKTransactions(2, [3, 2, 6, 5, 0, 3])
+); // 7
+
+```
+
+### **Complexity**
+
+For n days and at most k transactions:
+
+- Time: O(nk).
+- Space: O(k).
+
+The unlimited-transactions shortcut works because at most \\(\lfloor n/2 \rfloor\\) complete buy-sell pairs are possible.
+
+## **Space Optimization in DP**
+
+Many DP solutions use a large two-dimensional array. But sometimes, the current state only depends on one or two previous states.
+
+If so, we don't need to keep the entire table.
+
+Let's revisit LCS.
+
+### **Original LCS approach**
+
+You learned:
+
+dp[i][j]
+
+stores the LCS length for the first i characters of one string and first j characters of another.
+
+The transition:
+
+If characters match:
+
+dp[i][j] = 1 + dp[i-1][j-1] 
+
+Otherwise:
+
+dp[i][j]= max(dp[i-1][j],dp[i][j-1])
+
+The complete table uses:
+
+- Time: O(mn).
+- Space: O(mn).
+
+But notice something.
+
+To calculate the current row, we only need:
+
+- Previous row.
+- Current row's previous value.
+
+We don't need every older row.
+
+### **Optimized LCS solution**
+
+```
+
+function lcsOptimized(text1, text2) {
+    const m = text1.length;
+    const n = text2.length;
+
+    let prev = Array(n + 1).fill(0);
+
+    for (let i = 1; i <= m; i++) {
+        const curr = Array(n + 1).fill(0);
+
+        for (let j = 1; j <= n; j++) {
+            if (text1[i - 1] === text2[j - 1]) {
+                curr[j] = 1 + prev[j - 1];
+            } else {
+                curr[j] = Math.max(
+                    prev[j],
+                    curr[j - 1]
+                );
+            }
+        }
+
+        prev = curr;
+    }
+
+    return prev[n];
+}
+
+console.log(lcsOptimized("abcde", "ace")); // 3
+
+```
+
+### **Complexity comparison**
+
+| Approach      | Time  | Space |
+| ------------- | ----- | ----- |
+| Full DP table | O(mn) | O(mn) |
+| Two-row DP    | O(mn) | O(n)  |
+
+The time complexity remains the same. We reduce memory usage.
+
+## **One-dimensional DP optimization**
+
+You have already seen this in 0/1 Knapsack.
+
+Let's understand why the loop direction matters.
+
+Suppose:
+
+```
+const weights = [2];
+const values = [10];
+const capacity = 4;
+```
+
+There is only one item. You are allowed to select it once.
+
+### **Incorrect: Ascending capacity**
+
+```
+for (let w = 2; w <= capacity; w++) {
+    dp[w] = Math.max(
+        dp[w],
+        dp[w - 2] + 10
+    );
+}
+```
+
+This produces:
+
+```
+dp[2] = 10
+dp[3] = 10
+dp[4] = 20
+```
+
+It incorrectly selects the same item twice.
+
+### **Correct: Descending capacity**
+
+```
+for (let w = capacity; w >= 2; w--) {
+    dp[w] = Math.max(
+        dp[w],
+        dp[w - 2] + 10
+    );
+}
+```
+
+Now:
+
+```
+dp[2] = 10
+dp[3] = 10
+dp[4] = 10
+```
+
+The item is used at most once.
+
+### **Remember this rule**
+
+| Problem            | Capacity iteration |
+| ------------------ | ------------------ |
+| 0/1 Knapsack       | Descending         |
+| Unbounded Knapsack | Ascending          |
+
+Why?
+
+- Descending prevents the current item from being reused in the same iteration.
+- Ascending allows the current item to contribute repeatedly.
+
+## **How to recognize a DP problem in interviews**
+
+Look for these signals:
+
+| Signal                          | Possible DP pattern     |
+| ------------------------------- | ----------------------- |
+| Count the number of ways        | Counting DP             |
+| Find minimum or maximum cost    | Optimization DP         |
+| Select or skip items            | Knapsack / House Robber |
+| Compare two strings             | LCS / Edit Distance     |
+| Move through a grid             | Grid DP                 |
+| Solve smaller ranges            | Interval DP             |
+| Visit subsets of items          | Bitmask DP              |
+| Parent depends on child results | Tree DP                 |
+| Different conditions or modes   | State Machine DP        |
+| Previous results repeat         | Memoization             |
+
+## **Interview questions and answers**
+
+**Q1. What is State Machine DP?**
+
+It represents a problem using states such as holding, not holding, bought, sold, or completed a certain number of transactions. Each state has transitions to other states.
+
+**Q2. When should you optimize DP space?**
+
+When the current state depends only on a limited number of previous states, such as the previous row or previous two values.
+
+**Q3. Does space optimization change time complexity?**
+
+Usually not. It reduces memory usage while preserving the same transitions.
+
+**Q4. Why does 0/1 Knapsack use descending iteration?**
+
+To prevent the same item from being selected multiple times during one iteration.
+
+**Q5. How do you design a multidimensional DP state?**
+
+Identify every variable needed to describe the subproblem. For example, an index, remaining capacity, and transaction count may all be needed.
