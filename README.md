@@ -48907,3 +48907,499 @@ O(n), because each node is processed once and each node performs constant-time c
 | Maximum Path Sum        | Extendable gain + global maximum | O(n) |
 | House Robber III        | Rob + skip                       | O(n) |
 | Maximum Independent Set | Include + exclude                | O(n) |
+
+# **Dynamic Programming, Part 13: Bitmask DP**
+
+Bitmask DP is an advanced technique used when a problem involves selecting, visiting, or assigning a subset of items.
+
+Common applications include:
+
+- Travelling Salesperson Problem (TSP).
+- Assigning jobs to people.
+- Visiting every city exactly once.
+- Finding the minimum cost of selecting a group of tasks.
+- Counting arrangements of a small set of elements.
+
+Before writing DP code, let's understand bit manipulation.
+
+## **What is a bitmask?**
+
+A bit is a binary digit. It can be either `0` or `1`.
+
+For example:
+
+```
+Decimal: 5
+Binary:  101
+```
+
+Each bit represents whether an item is selected.
+
+Suppose we have four tasks:
+
+```
+Task:  A  B  C  D
+Bit:   0  0  0  0
+```
+
+A bitmask of:
+
+```
+1010
+```
+
+means:
+
+- A: Not selected.
+- B: Selected.
+- C: Not selected.
+- D: Selected.
+
+Bits are conventionally read from right to left when mapping them to indices: bit 0 represents A, bit 1 represents B, and so on.
+
+### **Common bit operations**
+
+Assume:
+
+```
+let mask = 5; // Binary 0101
+```
+
+**Check whether an item is selected**
+
+```
+const isSelected = (mask & (1 << 2)) !== 0;
+
+console.log(isSelected); // true
+```
+
+**Add an item**
+
+```
+mask = mask | (1 << 1);
+
+console.log(mask); // 7, binary 0111
+```
+
+**Remove an item**
+
+```
+mask = mask & ~(1 << 2);
+
+console.log(mask); // 3, binary 0011
+```
+
+**Toggle an item**
+
+```
+mask = mask ^ (1 << 0);
+
+console.log(mask); // 2, binary 0010
+```
+
+**Count selected items**
+
+For small masks, we can check every bit:
+
+```
+function countSetBits(mask) {
+    let count = 0;
+
+    while (mask > 0) {
+        count += mask & 1;
+        mask >>= 1;
+    }
+
+    return count;
+}
+
+console.log(countSetBits(13)); // 3
+```
+
+Here, `13` is `1101`, which contains three set bits.
+
+## **Bitmask DP: Assign tasks to people**
+
+**Problem:** You have three people and three tasks.
+
+Each person has a different cost for completing each task.
+
+You must assign exactly one task to each person. Each task must be assigned to exactly one person.
+
+Find the minimum total cost.
+
+Example:
+
+```
+const cost = [
+    [9, 2, 7],
+    [6, 4, 3],
+    [5, 8, 1]
+];
+```
+
+The rows represent people. The columns represent tasks.
+
+| Person   | Task A | Task B | Task C |
+| -------- | ------ | ------ | ------ |
+| Person 1 | 9      | 2      | 7      |
+| Person 2 | 6      | 4      | 3      |
+| Person 3 | 5      | 8      | 1      |
+
+One optimal assignment:
+
+- Person 1 → Task B, cost 2.
+- Person 2 → Task A, cost 6.
+- Person 3 → Task C, cost 1.
+
+Total:
+
+2+6+1=9
+
+### **Step 1: Define the DP state**
+
+We need to remember which tasks have already been assigned.
+
+Use a bitmask:
+
+```
+000 = No tasks assigned
+001 = Task A assigned
+010 = Task B assigned
+100 = Task C assigned
+```
+
+Define:
+
+```
+dp[mask] = minimum cost to assign the first
+           numberOfSetBits(mask) people
+           using the selected tasks
+```
+
+For three tasks, there are:
+
+2^3=8
+
+possible masks.
+
+### **Step 2: Determine the current person**
+
+The number of selected tasks tells us how many people we have already assigned.
+
+```
+const person = countSetBits(mask);
+```
+
+For example:
+
+```
+mask = 101
+
+Selected tasks = 2
+Already assigned people = 2
+Next person = Person 3 (index 2)
+```
+
+### **Step 3: Try every unassigned task**
+
+If a task is not selected, assign it to the current person.
+
+The transition is:
+
+dp[newMask] = min(dp[newMask], dp[mask]+cost[person][task])
+
+### **JavaScript solution**
+
+```
+
+function minimumAssignmentCost(cost) {
+    const n = cost.length;
+    const totalMasks = 1 << n;
+
+    const dp = Array(totalMasks).fill(Infinity);
+
+    dp[0] = 0;
+
+    for (let mask = 0; mask < totalMasks; mask++) {
+        const person = countSetBits(mask);
+
+        if (person === n) continue;
+
+        for (let task = 0; task < n; task++) {
+            const bit = 1 << task;
+
+            // Skip already assigned tasks.
+            if ((mask & bit) !== 0) continue;
+
+            const newMask = mask | bit;
+
+            dp[newMask] = Math.min(
+                dp[newMask],
+                dp[mask] + cost[person][task]
+            );
+        }
+    }
+
+    return dp[totalMasks - 1];
+}
+
+function countSetBits(mask) {
+    let count = 0;
+
+    while (mask > 0) {
+        count += mask & 1;
+        mask >>= 1;
+    }
+
+    return count;
+}
+
+const cost = [
+    [9, 2, 7],
+    [6, 4, 3],
+    [5, 8, 1]
+];
+
+console.log(minimumAssignmentCost(cost)); // 9
+
+```
+
+### **Dry run**
+
+Initially:
+
+```
+mask = 000
+dp[000] = 0
+```
+
+Person 1 gets three possible choices:
+
+| Assignment | New mask | Cost |
+| ---------- | -------- | ---- |
+| Task A     | 001      | 9    |
+| Task B     | 010      | 2    |
+| Task C     | 100      | 7    |
+
+Now consider:
+
+```
+mask = 010
+```
+
+Person 1 has already received Task B.
+
+Person 2 can choose:
+
+- Task A: `2 + 6 = 8`, new mask `011`.
+- Task C: `2 + 3 = 5`, new mask `110`.
+
+Continue until all three tasks are assigned.
+
+The final mask is:
+
+```
+111
+```
+
+Its minimum cost is:
+
+```
+9
+```
+
+### **Complexity**
+
+Let n be the number of people and tasks.
+
+- Number of masks: 2^n.
+- For each mask, try n tasks.
+- Time: O(n × 2ⁿ).
+- Space: O(2ⁿ).
+
+This is much better than checking all n! assignments for sufficiently large n, though it still grows exponentially.
+
+## **Travelling Salesperson Problem (TSP)**
+
+**Problem:** A salesperson must:
+
+1. Start from a city.
+2. Visit every other city exactly once.
+3. Return to the starting city.
+4. Minimize total travel cost.
+
+Example cost matrix:
+
+```
+const graph = [
+    [0, 10, 15, 20],
+    [10, 0, 35, 25],
+    [15, 35, 0, 30],
+    [20, 25, 30, 0]
+];
+```
+
+Each matrix entry represents the travel cost between two cities.
+
+We start from city `0`.
+
+### **DP state**
+
+Define:
+
+```
+dp[mask][city]
+```
+
+as the minimum cost to:
+
+- Start at city 0.
+- Visit all cities represented by `mask`.
+- Finish at `city`.
+
+For example:
+
+```
+mask = 1011
+city = 3
+```
+
+means cities 0, 1 and 3 have been visited, and the salesperson is currently at city 3.
+
+### **Base case**
+
+Initially, only city 0 is visited.
+
+```
+dp[0001][0] = 0
+```
+
+All other states start at infinity.
+
+### **Transition**
+
+Suppose we are currently at city `u`.
+
+We want to travel to an unvisited city `v`.
+
+dp[mask U {v}][v] = min( dp[mask U {v}][v], dp[mask][u]+ graph[u][v] )
+
+After visiting all cities, return to city 0.
+
+### **JavaScript solution**
+
+```
+
+function travellingSalesperson(graph) {
+    const n = graph.length;
+    const totalMasks = 1 << n;
+
+    const dp = Array.from(
+        { length: totalMasks },
+        () => Array(n).fill(Infinity)
+    );
+
+    // Start at city 0.
+    dp[1][0] = 0;
+
+    for (let mask = 1; mask < totalMasks; mask++) {
+        for (let u = 0; u < n; u++) {
+            if ((mask & (1 << u)) === 0) continue;
+            if (dp[mask][u] === Infinity) continue;
+
+            for (let v = 0; v < n; v++) {
+                // Skip cities already visited.
+                if ((mask & (1 << v)) !== 0) continue;
+
+                const newMask = mask | (1 << v);
+
+                dp[newMask][v] = Math.min(
+                    dp[newMask][v],
+                    dp[mask][u] + graph[u][v]
+                );
+            }
+        }
+    }
+
+    const fullMask = totalMasks - 1;
+    let answer = Infinity;
+
+    // Return to the starting city.
+    for (let city = 1; city < n; city++) {
+        answer = Math.min(
+            answer,
+            dp[fullMask][city] + graph[city][0]
+        );
+    }
+
+    return answer;
+}
+
+const graph = [
+    [0, 10, 15, 20],
+    [10, 0, 35, 25],
+    [15, 35, 0, 30],
+    [20, 25, 30, 0]
+];
+
+console.log(travellingSalesperson(graph)); // 80
+
+```
+
+One optimal route:
+
+```
+City 0 → City 1 → City 3 → City 2 → City 0
+```
+
+Total cost:
+
+```
+10 + 25 + 30 + 15 = 80
+```
+
+### **Complexity**
+
+- Time: O(n² × 2ⁿ).
+- Space: O(n × 2ⁿ).
+
+This solution is practical for relatively small n, not hundreds of cities.
+
+## **Important Bitmask DP concepts**
+
+\| Concept | Meaning |\
+\|---|---|\
+\| `1 << n` | Creates a bit representing position n |\
+\| `1 << n` total masks | Number of subsets for n items |\
+\| `mask & bit` | Check whether an item is selected |\
+\| `mask | bit` | Add an item |\
+\| `mask ^ bit` | Toggle an item |\
+\| `countSetBits(mask)` | Count selected items |\
+\| `fullMask` | All items selected, `(1 << n) - 1` |
+
+### **Common interview questions and answers**
+
+**Q1. Why do we use bitmasks instead of arrays or Sets?**
+
+A bitmask stores the selected/unselected status of many items in a single integer. For small n, checking and updating membership is efficient.
+
+**Q2. Why are there&#x20;**2^n**&#x20;masks?**
+
+Each of the n items has two choices: selected or not selected.
+
+Therefore:
+
+2 * 2 * ... * 2 = 2^n 
+
+**Q3. Is Bitmask DP suitable for large inputs?**
+
+Usually not. Its state space grows exponentially. It is most useful when n is small, often around 15 to 20, depending on memory and transition costs.
+
+**Q4. What is the difference between normal DP and Bitmask DP?**
+
+Normal DP often tracks quantities such as an index, amount, or position. Bitmask DP additionally tracks which elements of a small set have already been selected or visited.
+
+**Q5. Why does TSP need both a mask and a current city?**
+
+The mask tells us which cities we have visited. The current city tells us where we are. Both are necessary to calculate the next travel cost.
