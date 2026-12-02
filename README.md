@@ -56549,3 +56549,6450 @@ Both take O(L) expected time, where L is the length of the word or prefix.
 **Q6. Can a Trie store duplicate words?**
 
 The structure normally stores one terminal marker per word. If you need to track duplicate insertions, store a frequency at the terminal node.
+
+
+# **DSA Advanced Topics, Part 1: Mathematical Algorithms**
+
+Mathematical algorithms are useful in coding interviews, especially for problems involving divisibility, prime numbers, large powers, number theory and optimization.
+
+Today's lesson covers:
+
+1. GCD (Greatest Common Divisor)
+2. Euclidean Algorithm
+3. LCM (Least Common Multiple)
+4. Extended Euclidean Algorithm
+
+## **GCD: Greatest Common Divisor**
+
+GCD is the largest positive integer that divides two numbers without leaving a remainder.
+
+Example:
+
+```
+12 = 1, 2, 3, 4, 6, 12
+18 = 1, 2, 3, 6, 9, 18
+```
+
+Common divisors:
+
+```
+1, 2, 3, 6
+```
+
+The largest common divisor is 6.
+
+Therefore:
+
+```
+GCD(12, 18) = 6
+```
+
+### **Approach 1: Brute Force**
+
+Check every number from 1 up to the smaller input.
+
+```
+function gcd(a, b) {
+  let result = 1;
+
+  for (let i = 1; i <= Math.min(a, b); i++) {
+    if (a % i === 0 && b % i === 0) {
+      result = i;
+    }
+  }
+
+  return result;
+}
+
+console.log(gcd(12, 18)); // 6
+```
+
+Complexity:
+
+- Time: O(min(a, b))
+- Auxiliary space: O(1)
+
+This works, but we have a faster algorithm.
+
+## **Euclidean Algorithm**
+
+The Euclidean Algorithm calculates GCD using repeated remainders.
+
+The key mathematical property is:
+
+GCD(a,b)=GCD(b,a mod b)
+
+When the second number becomes zero, the first number is the GCD.
+
+### **Example: GCD(48, 18)**
+
+Let's calculate it step by step.
+
+```
+48 % 18 = 12
+
+18 % 12 = 6
+
+12 % 6 = 0
+```
+
+The second number is now zero.
+
+Therefore:
+
+```
+GCD(48, 18) = 6
+```
+
+### **JavaScript implementation**
+
+```
+function gcd(a, b) {
+  while (b !== 0) {
+    let remainder = a % b;
+
+    a = b;
+    b = remainder;
+  }
+
+  return a;
+}
+
+console.log(gcd(48, 18)); // 6
+console.log(gcd(12, 18)); // 6
+console.log(gcd(7, 9));   // 1
+```
+
+### **Dry run**
+
+For `gcd(48, 18)`:
+
+| Iteration | a  | b  | a % b |
+| --------- | -- | -- | ----- |
+| 1         | 48 | 18 | 12    |
+| 2         | 18 | 12 | 6     |
+| 3         | 12 | 6  | 0     |
+
+When `b === 0`, return `a`, which is 6.
+
+### **Recursive implementation**
+
+```
+function gcd(a, b) {
+  if (b === 0) {
+    return a;
+  }
+
+  return gcd(b, a % b);
+}
+
+console.log(gcd(48, 18)); // 6
+```
+
+Complexity:
+
+| Version             | Time             | Auxiliary space  |
+| ------------------- | ---------------- | ---------------- |
+| Brute force         | O(min(a,b))      | O(1)             |
+| Iterative Euclidean | O(log(min(a,b))) | O(1)             |
+| Recursive Euclidean | O(log(min(a,b))) | O(log(min(a,b))) |
+
+The Euclidean Algorithm is much faster for large numbers.
+
+## **LCM: Least Common Multiple**
+
+LCM is the smallest positive number divisible by both given numbers.
+
+Example:
+
+```
+12 multiples: 12, 24, 36, 48, 60...
+18 multiples: 18, 36, 54, 72...
+```
+
+The smallest common multiple is 36.
+
+Therefore:
+
+```
+LCM(12, 18) = 36
+```
+
+### **Important formula**
+
+LCM(a,b) = (|a * b|) / GCD(a,b)
+
+JavaScript implementation:
+
+```
+function gcd(a, b) {
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+
+  return Math.abs(a);
+}
+
+function lcm(a, b) {
+  if (a === 0 || b === 0) {
+    return 0;
+  }
+
+  return Math.abs((a / gcd(a, b)) * b);
+}
+
+console.log(lcm(12, 18)); // 36
+console.log(lcm(4, 6));   // 12
+```
+
+We divide before multiplying to reduce the risk of exceeding JavaScript's safe integer range.
+
+Complexity: O(log(min(a,b))) time and O(1) auxiliary space.
+
+## **Extended Euclidean Algorithm**
+
+This is an extension of the normal Euclidean Algorithm.
+
+It finds three integers:
+
+x, y, g
+
+Such that:
+
+ax+by=g
+
+Where:
+
+g = GCD(a,b)
+
+This equation is called Bézout's identity.
+
+### **Example**
+
+For:
+
+```
+a = 30
+b = 18
+GCD = 6
+```
+
+One possible solution is:
+
+```
+30(-1) + 18(2) = 6
+
+-30 + 36 = 6
+```
+
+Therefore:
+
+```
+x = -1
+y = 2
+g = 6
+```
+
+### **JavaScript implementation**
+
+```
+function extendedGCD(a, b) {
+  if (b === 0) {
+    return {
+      gcd: a,
+      x: 1,
+      y: 0
+    };
+  }
+
+  const result = extendedGCD(b, a % b);
+
+  const x = result.y;
+  const y = result.x - Math.floor(a / b) * result.y;
+
+  return {
+    gcd: result.gcd,
+    x,
+    y
+  };
+}
+
+console.log(extendedGCD(30, 18));
+```
+
+Output:
+
+```
+{
+  gcd: 6,
+  x: -1,
+  y: 2
+}
+```
+
+### **Why is this useful?**
+
+- Modular arithmetic.
+- Finding modular multiplicative inverses.
+- Solving certain linear Diophantine equations.
+- Cryptography and number theory problems.
+
+For modular inverse, an inverse of `a` modulo `m` exists only when:
+
+GCD(a,m)=1
+
+We will use this concept when studying modular arithmetic.
+
+## **Interview questions with answers**
+
+**Q1. What is the difference between GCD and LCM?**
+
+GCD is the largest number that divides both numbers. LCM is the smallest positive number divisible by both.
+
+**Q2. Why is the Euclidean Algorithm faster than brute force?**
+
+It reduces the problem size using remainders instead of checking every possible divisor. Its time complexity is logarithmic.
+
+**Q3. When does the Euclidean Algorithm stop?**
+
+When the second number becomes zero. The first number is then the GCD.
+
+**Q4. What is the relationship between GCD and LCM?**
+
+For positive integers:
+
+GCD(a,b) * LCM(a,b) = a * b
+
+**Q5. What is Bézout's identity?**
+
+For integers `a` and `b`, there exist integers `x` and `y` such that:
+
+ax+by=GCD(a,b)
+
+**Q6. When does a modular multiplicative inverse exist?**
+
+When the number and modulus are coprime, meaning their GCD is 1.
+
+## **Coding interview problems**
+
+### **Problem 1: Find GCD of an array**
+
+Input:
+
+```
+[12, 18, 24]
+```
+
+Expected output:
+
+```
+6
+```
+
+Solution:
+
+```
+function gcd(a, b) {
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+
+  return Math.abs(a);
+}
+
+function gcdArray(arr) {
+  let result = arr[0];
+
+  for (let i = 1; i < arr.length; i++) {
+    result = gcd(result, arr[i]);
+  }
+
+  return result;
+}
+
+console.log(gcdArray([12, 18, 24])); // 6
+```
+
+Time complexity: O(n log M), where M is the largest input value.
+
+### **Problem 2: Find GCD of strings**
+
+Input:
+
+```
+"ABCABC"
+"ABC"
+```
+
+Output:
+
+```
+"ABC"
+```
+
+The idea is to find the largest string that divides both strings by repetition.
+
+```
+function gcd(a, b) {
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+
+  return a;
+}
+
+function gcdOfStrings(str1, str2) {
+  if (str1 + str2 !== str2 + str1) {
+    return "";
+  }
+
+  const length = gcd(str1.length, str2.length);
+
+  return str1.slice(0, length);
+}
+
+console.log(gcdOfStrings("ABCABC", "ABC"));
+// "ABC"
+
+console.log(gcdOfStrings("ABABAB", "ABAB"));
+// "AB"
+```
+
+Why does the concatenation check work?
+
+If both strings are made by repeating the same base string, concatenating them in either order produces the same result.
+
+# **DSA Advanced Topics, Part 2: Prime Numbers and Sieve of Eratosthenes**
+
+Prime-number problems appear in coding interviews involving number theory, divisibility, optimization and mathematical algorithms.
+
+Today we will cover:
+
+1. Prime and composite numbers.
+2. Checking whether a number is prime.
+3. Optimized prime checking.
+4. Sieve of Eratosthenes.
+5. Prime factorization.
+6. Interview coding problems.
+
+## **Prime numbers**
+
+A prime number is a positive integer greater than 1 that has exactly two positive factors:
+
+- 1
+- The number itself.
+
+Examples:
+
+```
+2  → 1, 2
+3  → 1, 3
+5  → 1, 5
+7  → 1, 7
+11 → 1, 11
+```
+
+A composite number has more than two positive factors.
+
+Examples:
+
+```
+4  → 1, 2, 4
+6  → 1, 2, 3, 6
+8  → 1, 2, 4, 8
+9  → 1, 3, 9
+```
+
+Important points:
+
+- 1 is neither prime nor composite.
+- 2 is the smallest prime number.
+- 2 is the only even prime number.
+- Negative numbers are not prime.
+
+## **Check whether a number is prime**
+
+Problem: Determine whether a number is prime.
+
+Example:
+
+```
+const n = 17;
+```
+
+Expected output:
+
+```
+true
+```
+
+### **Approach 1: Brute Force**
+
+Check whether any number from 2 to `n - 1` divides `n`.
+
+```
+function isPrime(n) {
+  if (n <= 1) {
+    return false;
+  }
+
+  for (let i = 2; i < n; i++) {
+    if (n % i === 0) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+console.log(isPrime(17)); // true
+console.log(isPrime(18)); // false
+console.log(isPrime(1));  // false
+```
+
+Dry run for `n = 18`:
+
+| i | 18 % i | Result                  |
+| - | ------ | ----------------------- |
+| 2 | 0      | Divisible, return false |
+
+Complexity:
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+We can optimize this.
+
+## **Optimized prime checking using square root**
+
+The important observation:
+
+If a number `n` is composite, at least one of its factors must be less than or equal to \\(\sqrt n\\).
+
+Why?
+
+Consider:
+
+n=a * b
+
+If both `a` and `b` were greater than sqrt n, their product would be greater than `n`.
+
+Therefore, checking divisors only up to sqrt n is sufficient.
+
+### **Example: Is 36 prime?**
+
+sqrt(36) = 6
+
+We only need to check:
+
+```
+2, 3, 4, 5, 6
+```
+
+Since 36 is divisible by 2, it is not prime.
+
+### **JavaScript implementation**
+
+```
+function isPrime(n) {
+  if (n <= 1) {
+    return false;
+  }
+
+  for (let i = 2; i * i <= n; i++) {
+    if (n % i === 0) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+console.log(isPrime(17)); // true
+console.log(isPrime(36)); // false
+console.log(isPrime(97)); // true
+```
+
+Complexity:
+
+- Time: O(√n)
+- Auxiliary space: O(1)
+
+This is the standard approach for checking whether one number is prime.
+
+## **Sieve of Eratosthenes**
+
+Problem:
+
+Find all prime numbers from 1 to `n`.
+
+Example:
+
+```
+const n = 20;
+```
+
+Expected output:
+
+```
+[2, 3, 5, 7, 11, 13, 17, 19]
+```
+
+Checking every number independently with `isPrime()` works, but the Sieve of Eratosthenes is faster when you need many primes up to a limit.
+
+### **How does it work?**
+
+Start by assuming every number from 2 to `n` is prime.
+
+Then:
+
+1. Start with 2.
+2. Mark all multiples of 2 as composite.
+3. Move to 3.
+4. Mark all multiples of 3 as composite.
+5. Continue with the next unmarked number.
+6. Stop when the current number exceeds \\(\sqrt n\\).
+
+The remaining unmarked numbers are prime.
+
+### **Dry run: Find primes up to 20**
+
+Initially:
+
+```
+2  3  4  5  6  7  8  9  10
+11 12 13 14 15 16 17 18 19 20
+```
+
+After processing 2, mark multiples of 2:
+
+```
+2  3  X  5  X  7  X  9  X
+11 X  13 X  15 X  17 X  19 X
+```
+
+After processing 3, mark multiples of 3:
+
+```
+2  3  X  5  X  7  X  X  X
+11 X  13 X  X  X  17 X  19 X
+```
+
+Now the next unmarked number is 5.
+
+Since:
+
+5^2>20
+
+We stop.
+
+The remaining unmarked numbers are:
+
+```
+2, 3, 5, 7, 11, 13, 17, 19
+```
+
+### **JavaScript implementation**
+
+```
+function sieveOfEratosthenes(n) {
+  if (n < 2) {
+    return [];
+  }
+
+  const isPrime = new Array(n + 1).fill(true);
+
+  isPrime[0] = false;
+  isPrime[1] = false;
+
+  for (let i = 2; i * i <= n; i++) {
+    if (isPrime[i]) {
+      for (let j = i * i; j <= n; j += i) {
+        isPrime[j] = false;
+      }
+    }
+  }
+
+  const result = [];
+
+  for (let i = 2; i <= n; i++) {
+    if (isPrime[i]) {
+      result.push(i);
+    }
+  }
+
+  return result;
+}
+
+console.log(sieveOfEratosthenes(20));
+// [2, 3, 5, 7, 11, 13, 17, 19]
+```
+
+### **Why does the inner loop start at&#x20;**`i * i`**?**
+
+For example, when processing 5:
+
+```
+5 × 2 = 10
+5 × 3 = 15
+5 × 4 = 20
+5 × 5 = 25
+```
+
+The multiples 10, 15 and 20 were already marked when processing 2 or 3.
+
+So we start at:
+
+```
+j = i * i;
+```
+
+This avoids unnecessary work.
+
+### **Complexity**
+
+| Operation                 | Complexity     |
+| ------------------------- | -------------- |
+| Marking composite numbers | O(n log log n) |
+| Collecting primes         | O(n)           |
+| Total time                | O(n log log n) |
+| Auxiliary space           | O(n)           |
+
+This is much faster than checking every number separately for large ranges.
+
+## **Prime factorization**
+
+Prime factorization means expressing a number as a product of prime numbers.
+
+Example:
+
+60 = 2*2*3*5
+
+Therefore, the prime factors of 60 are:
+
+```
+2, 2, 3, 5
+```
+
+### **Brute-force approach**
+
+Keep dividing the number by the smallest possible divisor.
+
+```
+function primeFactors(n) {
+  const factors = [];
+
+  for (let i = 2; i <= n; i++) {
+    while (n % i === 0) {
+      factors.push(i);
+      n = n / i;
+    }
+  }
+
+  return factors;
+}
+
+console.log(primeFactors(60));
+// [2, 2, 3, 5]
+```
+
+This is easy to understand, but we can optimize it.
+
+### **Optimized approach**
+
+We only need to check divisors up to the square root of the remaining number.
+
+```
+function primeFactors(n) {
+  const factors = [];
+
+  while (n % 2 === 0 && n > 1) {
+    factors.push(2);
+    n = n / 2;
+  }
+
+  for (let i = 3; i * i <= n; i += 2) {
+    while (n % i === 0) {
+      factors.push(i);
+      n = n / i;
+    }
+  }
+
+  if (n > 1) {
+    factors.push(n);
+  }
+
+  return factors;
+}
+
+console.log(primeFactors(60));
+// [2, 2, 3, 5]
+
+console.log(primeFactors(84));
+// [2, 2, 3, 7]
+
+console.log(primeFactors(97));
+// [97]
+```
+
+### **Dry run: 84**
+
+```
+84 ÷ 2 = 42
+42 ÷ 2 = 21
+21 ÷ 3 = 7
+7 is remaining and prime
+```
+
+Result:
+
+```
+[2, 2, 3, 7]
+```
+
+Complexity:
+
+- Time: O(√n) trial divisions, plus output construction.
+- Auxiliary space: O(1), excluding the output array.
+
+## **Interview coding problems**
+
+### **Problem 1: Count primes less than n**
+
+Input:
+
+```
+n = 10;
+```
+
+Output:
+
+```
+4
+```
+
+The primes less than 10 are 2, 3, 5 and 7.
+
+Solution:
+
+```
+function countPrimes(n) {
+  if (n <= 2) {
+    return 0;
+  }
+
+  const prime = new Array(n).fill(true);
+
+  prime[0] = false;
+  prime[1] = false;
+
+  for (let i = 2; i * i < n; i++) {
+    if (prime[i]) {
+      for (let j = i * i; j < n; j += i) {
+        prime[j] = false;
+      }
+    }
+  }
+
+  let count = 0;
+
+  for (let i = 2; i < n; i++) {
+    if (prime[i]) {
+      count++;
+    }
+  }
+
+  return count;
+}
+
+console.log(countPrimes(10)); // 4
+```
+
+Time: O(n log log n).
+
+Space: O(n).
+
+Notice that this problem asks for primes strictly less than `n`, not less than or equal to `n`.
+
+### **Problem 2: Find all prime factors of a number**
+
+Input:
+
+```
+n = 100;
+```
+
+Output:
+
+```
+[2, 2, 5, 5]
+```
+
+Use the optimized prime factorization function above.
+
+### **Problem 3: Find the smallest prime factor of each number**
+
+For example:
+
+```
+Number:              2  3  4  5  6  7  8  9  10
+Smallest prime factor:2  3  2  5  2  7  2  3  2
+```
+
+We can precompute these values with a modified Sieve.
+
+```
+function smallestPrimeFactors(n) {
+  const spf = Array.from(
+    { length: n + 1 },
+    (_, i) => i
+  );
+
+  for (let i = 2; i * i <= n; i++) {
+    if (spf[i] === i) {
+      for (let j = i * i; j <= n; j += i) {
+        if (spf[j] === j) {
+          spf[j] = i;
+        }
+      }
+    }
+  }
+
+  return spf;
+}
+
+const spf = smallestPrimeFactors(10);
+
+console.log(spf.slice(2));
+// [2, 3, 2, 5, 2, 7, 2, 3, 2]
+```
+
+This preprocessing takes O(n log log n) time and O(n) space. Afterward, you can factorize a number by repeatedly looking up its smallest prime factor.
+
+## **Interview questions and answers**
+
+**Q1. Is 1 a prime number?**
+
+No. A prime number must have exactly two distinct positive factors. The number 1 has only one.
+
+**Q2. Why do we check divisors only up to √n?**
+
+Factors occur in pairs. If both factors were greater than √n, their product would exceed n. Therefore, a composite number has at least one factor no greater than √n.
+
+**Q3. Why is the Sieve faster than checking each number independently?**
+
+It marks multiples together. It avoids repeating divisor checks for every individual number.
+
+**Q4. Why does the Sieve start marking at i × i?**
+
+Smaller multiples of `i` have already been marked by smaller prime factors.
+
+**Q5. What is the difference between prime checking and prime factorization?**
+
+- Prime checking determines whether a number is prime.
+- Prime factorization expresses a number as a product of prime factors.
+
+**Q6. When should you use the Sieve?**
+
+When you need to find many prime numbers up to a known limit. For checking one number, the square-root approach is usually simpler.
+
+**Q7. What is the difference between Sieve and Smallest Prime Factor (SPF) preprocessing?**
+
+The ordinary Sieve identifies which numbers are prime. SPF preprocessing also stores the smallest prime divisor of each number, making repeated factorization efficient.
+
+## **Complexity revision**
+
+| Algorithm                     | Time            | Auxiliary space        |
+| ----------------------------- | --------------- | ---------------------- |
+| Brute-force prime check       | O(n)            | O(1)                   |
+| Optimized prime check         | O(√n)           | O(1)                   |
+| Sieve of Eratosthenes         | O(n log log n)  | O(n)                   |
+| Prime factorization           | O(√n)           | O(1), excluding output |
+| GCD using Euclidean Algorithm | O(log min(a,b)) | O(1) iterative         |
+| LCM using GCD                 | O(log min(a,b)) | O(1) iterative         |
+
+## **DSA Advanced Topics, Part 3: Fast Exponentiation and Modular Arithmetic**
+
+### **Calculate powers using a loop**
+
+Suppose you need to calculate:
+
+2^5=32
+
+A simple approach is repeated multiplication.
+
+```
+function power(base, exponent) {
+  let result = 1;
+
+  for (let i = 0; i < exponent; i++) {
+    result *= base;
+  }
+
+  return result;
+}
+
+console.log(power(2, 5)); // 32
+```
+
+Time complexity: O(n), where n is the exponent.
+
+Auxiliary space: O(1).
+
+This works, but it becomes slow when the exponent is large.
+
+### **Fast Exponentiation (Binary Exponentiation)**
+
+Binary exponentiation calculates powers in O(log n) time.
+
+The main idea is to repeatedly square the base and divide the exponent by 2.
+
+Consider:
+
+2^(10)
+
+Instead of multiplying 2 ten times:
+
+2^(10) = (2^2)^5
+
+And:
+
+2^(10) = 2^8 * 2^2
+
+We repeatedly square the base and use the exponent's binary representation.
+
+**Three rules:**
+
+1. If the exponent is odd, multiply the result by the current base.
+2. Square the base.
+3. Divide the exponent by 2 using floor division.
+
+### **JavaScript implementation**
+
+```
+function fastPower(base, exponent) {
+  let result = 1;
+
+  while (exponent > 0) {
+    if (exponent % 2 === 1) {
+      result *= base;
+    }
+
+    base *= base;
+    exponent = Math.floor(exponent / 2);
+  }
+
+  return result;
+}
+
+console.log(fastPower(2, 10)); // 1024
+console.log(fastPower(3, 4));  // 81
+console.log(fastPower(5, 3));  // 125
+```
+
+### **Dry run:&#x20;**`fastPower(2, 10)`
+
+| Step  | Base  | Exponent | Result |
+| ----- | ----- | -------- | ------ |
+| Start | 2     | 10       | 1      |
+| 1     | 4     | 5        | 1      |
+| 2     | 16    | 2        | 4      |
+| 3     | 256   | 1        | 4      |
+| 4     | 65536 | 0        | 1024   |
+
+Final answer: 1024.
+
+Why did the result change at step 2?
+
+Because the exponent was 5, an odd number.
+
+We multiplied:
+
+4*1 = 4
+
+The algorithm takes logarithmic time because the exponent is halved in every iteration.
+
+Important interview pattern
+
+- Time: O(log n)
+- Auxiliary space: O(1)
+
+### **Recursive implementation**
+
+```
+function fastPower(base, exponent) {
+  if (exponent === 0) {
+    return 1;
+  }
+
+  const half = fastPower(base, Math.floor(exponent / 2));
+
+  if (exponent % 2 === 0) {
+    return half * half;
+  }
+
+  return base * half * half;
+}
+
+console.log(fastPower(2, 10)); // 1024
+```
+
+- Time: O(log n)
+- Auxiliary space: O(log n) due to recursion.
+
+Both versions assume a non-negative integer exponent and results within JavaScript's safe numeric range.
+
+### **Modular Arithmetic**
+
+Modular arithmetic works with remainders.
+
+The expression:
+
+17 mod 5 = 2
+
+means 17 divided by 5 leaves remainder 2.
+
+In JavaScript:
+
+```
+console.log(17 % 5); // 2
+console.log(20 % 6); // 2
+console.log(15 % 5); // 0
+```
+
+You will often see interview problems asking:
+
+"Return the answer modulo 1,000,000,007."
+
+This means:
+
+```
+const MOD = 1000000007;
+```
+
+Return the remainder after dividing the answer by MOD.
+
+### **Why do problems use modulo?**
+
+Some mathematical results become extremely large.
+
+For example:
+
+100^(1000)
+
+This number is too large for JavaScript's ordinary `Number` type.
+
+Modulo keeps the intermediate values manageable.
+
+### **Important modular rules**
+
+For integers:
+
+(a+b) mod m = ((a mod m)+(b mod m)) mod m 
+
+(a * b) mod m = ((a mod m)* (b mod m)) mod m
+
+For example:
+
+(17+13) mod 5
+
+30 mod 5 = 0
+
+Using modular reduction first:
+
+(2+3) mod 5 = 0
+
+Same answer.
+
+### **Important warning about division**
+
+Multiplication, addition and subtraction work naturally with modular reduction.
+
+Division does not.
+
+For division, you generally need a modular multiplicative inverse, provided one exists.
+
+We will cover that below.
+
+### **Modular Exponentiation**
+
+Problem:
+
+Calculate:
+
+2^(10) mod 1000
+
+We already know:
+
+2^(10)=1024
+
+Therefore:
+
+1024 mod 1000 = 24
+
+For a large exponent, we should combine binary exponentiation with modulo.
+
+### **JavaScript implementation**
+
+```
+function modPower(base, exponent, mod) {
+  let result = 1;
+
+  base %= mod;
+
+  while (exponent > 0) {
+    if (exponent % 2 === 1) {
+      result = (result * base) % mod;
+    }
+
+    base = (base * base) % mod;
+    exponent = Math.floor(exponent / 2);
+  }
+
+  return result;
+}
+
+console.log(modPower(2, 10, 1000)); // 24
+console.log(modPower(3, 4, 5));     // 1
+```
+
+Complexity:
+
+- Time: O(log exponent)
+- Auxiliary space: O(1)
+
+For the second example:
+
+3^4 = 81
+
+81 mod 5 = 1
+
+**JavaScript precision warning:** The multiplication in this implementation must remain within the safe integer range for exact `Number` arithmetic. For arbitrary large moduli, use `BigInt` or a safe modular multiplication technique.
+
+### **Modular Multiplicative Inverse**
+
+This is an important concept in number theory and competitive programming.
+
+A modular inverse of `a` modulo `m` is a number `x` satisfying:
+
+(a * x) mod m = 1
+
+Example:
+
+Find the modular inverse of 3 modulo 7.
+
+Try:
+
+3*5 = 15
+
+15 mod 7 = 1
+
+Therefore:
+
+3^(-1) mod 7 = 5
+
+### **When does an inverse exist?**
+
+A modular inverse exists if and only if:
+
+GCD(a,m)=1
+
+This means `a` and `m` must be coprime.
+
+For example:
+
+- Inverse of 3 modulo 7 exists because GCD(3,7) = 1.
+- Inverse of 4 modulo 8 does not exist because GCD(4,8) = 4.
+
+### **Finding the inverse using Extended Euclidean Algorithm**
+
+Recall Bézout's identity:
+
+ax+my = GCD(a,m)
+
+When the GCD is 1:
+
+ax + my = 1
+
+Taking both sides modulo `m`:
+
+ax mod m = 1
+
+Therefore, `x` is the modular inverse.
+
+JavaScript implementation:
+
+```
+function extendedGCD(a, b) {
+  if (b === 0) {
+    return { gcd: a, x: 1, y: 0 };
+  }
+
+  const result = extendedGCD(b, a % b);
+
+  return {
+    gcd: result.gcd,
+    x: result.y,
+    y: result.x - Math.floor(a / b) * result.y
+  };
+}
+
+function modInverse(a, mod) {
+  const result = extendedGCD(a, mod);
+
+  if (result.gcd !== 1) {
+    return null;
+  }
+
+  return ((result.x % mod) + mod) % mod;
+}
+
+console.log(modInverse(3, 7)); // 5
+console.log(modInverse(4, 8)); // null
+```
+
+Time complexity: O(log m).
+
+### **Fast Exponentiation with BigInt**
+
+JavaScript `Number` has a safe integer limit:
+
+2^(53)-1 
+
+For larger exact integer calculations, use `BigInt`.
+
+```
+function bigIntModPower(base, exponent, mod) {
+  base = BigInt(base);
+  exponent = BigInt(exponent);
+  mod = BigInt(mod);
+
+  let result = 1n;
+  base %= mod;
+
+  while (exponent > 0n) {
+    if (exponent % 2n === 1n) {
+      result = (result * base) % mod;
+    }
+
+    base = (base * base) % mod;
+    exponent /= 2n;
+  }
+
+  return result;
+}
+
+console.log(
+  bigIntModPower(2n, 100n, 1000000007n).toString()
+);
+```
+
+BigInt operations are exact, but their runtime depends on the size of the integers. The O(log exponent) count describes the number of exponentiation iterations, not the full bit-operation cost.
+
+## **Interview questions and answers**
+
+**Q1. Why is binary exponentiation faster than repeated multiplication?**
+
+Repeated multiplication performs O(n) multiplications. Binary exponentiation halves the exponent each iteration, requiring O(log n) iterations.
+
+**Q2. What happens when the exponent is odd?**
+
+We multiply the current result by the current base before squaring the base and reducing the exponent.
+
+**Q3. Why do we use modulo in programming problems?**
+
+To keep large results manageable and return answers within a specified range.
+
+**Q4. Can we divide directly under modulo?**
+
+No. Modular division requires multiplying by a modular inverse, when the inverse exists.
+
+**Q5. When does a modular inverse exist?**
+
+When GCD(a, m) = 1.
+
+**Q6. What is the difference between normal exponentiation and modular exponentiation?**
+
+Normal exponentiation calculates the complete power. Modular exponentiation calculates the remainder while performing exponentiation, avoiding the need to construct the full result.
+
+**Q7. Why use BigInt in JavaScript?**
+
+To represent and calculate integers beyond the safe integer range of `Number` without losing integer precision.
+
+## **Coding interview applications**
+
+These are common ways the concepts appear in problems.
+
+| Problem                          | Technique                    |
+| -------------------------------- | ---------------------------- |
+| Calculate \\(a^b\\) efficiently  | Binary Exponentiation        |
+| Calculate \\(a^b \bmod m\\)      | Modular Exponentiation       |
+| Find modular inverse             | Extended GCD                 |
+| Calculate large combinations     | Modular Arithmetic + Inverse |
+| Calculate powers in cryptography | Modular Exponentiation       |
+
+### **One important combination example**
+
+Suppose a problem asks you to calculate:
+
+10/3 mod 7
+
+You cannot directly divide 10 by 3.
+
+Instead:
+
+10 mod 7 = 3
+
+The inverse of 3 modulo 7 is 5.
+
+Therefore:
+
+3 * 5 mod  7 = 1 
+
+The answer is 1.
+
+# **DSA Advanced Topics, Part 4: Quickselect and Advanced Heap Problems**
+
+These problems are common in coding interviews because they test whether you know how to avoid sorting an entire array when you only need a few elements.
+
+We will cover:
+
+1. Kth largest element using sorting.
+2. Kth largest using a Min Heap.
+3. Quickselect algorithm.
+4. Kth smallest element.
+5. Top K frequent elements.
+6. Merge K sorted arrays using a Min Heap.
+
+## **Kth Largest Element**
+
+Problem:
+
+Given an unsorted array, find the Kth largest element.
+
+Example:
+
+```
+const nums = [3, 2, 1, 5, 6, 4];
+const k = 2;
+```
+
+Sorted in descending order:
+
+```
+6, 5, 4, 3, 2, 1
+```
+
+The second-largest element is 5.
+
+Expected output:
+
+```
+5
+```
+
+Important: Kth largest means the Kth element in sorted order. It does not mean the Kth distinct element.
+
+### **Approach 1: Sorting**
+
+```
+function findKthLargest(nums, k) {
+  nums.sort((a, b) => b - a);
+
+  return nums[k - 1];
+}
+
+console.log(findKthLargest([3, 2, 1, 5, 6, 4], 2));
+// 5
+```
+
+Why `k - 1`?
+
+Arrays use zero-based indexing.
+
+- First largest: index 0.
+- Second largest: index 1.
+- Third largest: index 2.
+
+Complexity:
+
+- Time: O(n log n).
+- Auxiliary space: depends on the sorting implementation. The returned array is not a separate copy here.
+
+This solution works, but we can improve it.
+
+## **Kth Largest Using a Min Heap**
+
+First, remember the difference:
+
+- Min Heap: smallest element at the root.
+- Max Heap: largest element at the root.
+
+We need the Kth largest element.
+
+The trick is to maintain a Min Heap containing only the K largest elements seen so far.
+
+### **Example**
+
+```
+Array = [3, 2, 1, 5, 6, 4]
+K = 2
+```
+
+We maintain a heap of maximum size 2.
+
+| Number | Heap contents | Explanation               |
+| ------ | ------------- | ------------------------- |
+| 3      | [3]           | Insert 3                  |
+| 2      | [2, 3]        | Insert 2                  |
+| 1      | [2, 3]        | Remove 1, it is too small |
+| 5      | [3, 5]        | Remove 2                  |
+| 6      | [5, 6]        | Remove 3                  |
+| 4      | [5, 6]        | Remove 4                  |
+
+Final heap:
+
+```
+    5
+   /
+  6
+```
+
+The root is 5.
+
+Why?
+
+The heap contains the two largest elements, 5 and 6. The smaller of these two is the second-largest element overall.
+
+### **Min Heap implementation**
+
+Let's implement a reusable Min Heap.
+
+```
+class MinHeap {
+  constructor() {
+    this.heap = [];
+  }
+
+  size() {
+    return this.heap.length;
+  }
+
+  peek() {
+    return this.heap[0];
+  }
+
+  swap(i, j) {
+    [this.heap[i], this.heap[j]] =
+      [this.heap[j], this.heap[i]];
+  }
+
+  push(value) {
+    this.heap.push(value);
+
+    let index = this.heap.length - 1;
+
+    while (index > 0) {
+      const parent = Math.floor((index - 1) / 2);
+
+      if (this.heap[parent] <= this.heap[index]) {
+        break;
+      }
+
+      this.swap(parent, index);
+      index = parent;
+    }
+  }
+
+  pop() {
+    if (this.heap.length === 0) {
+      return undefined;
+    }
+
+    if (this.heap.length === 1) {
+      return this.heap.pop();
+    }
+
+    const min = this.heap[0];
+
+    this.heap[0] = this.heap.pop();
+
+    let index = 0;
+
+    while (true) {
+      const left = 2 * index + 1;
+      const right = 2 * index + 2;
+
+      let smallest = index;
+
+      if (
+        left < this.heap.length &&
+        this.heap[left] < this.heap[smallest]
+      ) {
+        smallest = left;
+      }
+
+      if (
+        right < this.heap.length &&
+        this.heap[right] < this.heap[smallest]
+      ) {
+        smallest = right;
+      }
+
+      if (smallest === index) {
+        break;
+      }
+
+      this.swap(index, smallest);
+      index = smallest;
+    }
+
+    return min;
+  }
+}
+```
+
+### **Kth largest implementation**
+
+```
+function findKthLargest(nums, k) {
+  const heap = new MinHeap();
+
+  for (const num of nums) {
+    heap.push(num);
+
+    if (heap.size() > k) {
+      heap.pop();
+    }
+  }
+
+  return heap.peek();
+}
+
+console.log(findKthLargest([3, 2, 1, 5, 6, 4], 2));
+// 5
+```
+
+### **Complexity**
+
+Let `n` be the array length.
+
+- Each insertion takes O(log k) while the heap contains at most k elements.
+- Each removal takes O(log k).
+- We process n elements.
+
+Total time: O(n log k).
+
+Auxiliary space: O(k).
+
+This is useful when k is much smaller than n.
+
+## **Quickselect Algorithm**
+
+Quickselect finds the Kth smallest or largest element without sorting the entire array.
+
+It uses the partitioning idea from Quick Sort.
+
+### **First understand partitioning**
+
+Suppose:
+
+```
+const nums = [3, 2, 1, 5, 6, 4];
+```
+
+Choose the last element as the pivot.
+
+```
+Pivot = 4
+```
+
+Partition the array so:
+
+- Elements smaller than or equal to 4 move to the left.
+- Elements greater than 4 move to the right.
+- The pivot reaches its correct sorted position.
+
+One possible partition result:
+
+```
+[3, 2, 1, 4, 6, 5]
+          ^
+        Pivot
+```
+
+The pivot is now at index 3.
+
+This means:
+
+- Index 3 is the pivot's final sorted position.
+- Every element to its left is less than or equal to it.
+- Every element to its right is greater than it.
+
+We do not need to sort both sides.
+
+We only continue searching in the side containing our target index.
+
+### **How do we find the Kth largest?**
+
+For an array of length n:
+
+Target index = n-k
+
+For six elements and K = 2:
+
+6-2 = 4
+
+We need the element at sorted index 4? Be careful: that index is for the Kth smallest if using ascending order.
+
+For Kth largest using ascending partitioning, the correct index is:
+
+(n-k)
+
+For this example:
+
+```
+Ascending order: 1, 2, 3, 4, 5, 6
+Indices:          0  1  2  3  4  5
+```
+
+The second-largest element is at index 4, which is 5.
+
+### **JavaScript implementation**
+
+```
+function quickSelect(nums, target) {
+  let left = 0;
+  let right = nums.length - 1;
+
+  while (left <= right) {
+    const pivot = nums[right];
+
+    let smaller = left;
+
+    for (let i = left; i < right; i++) {
+      if (nums[i] <= pivot) {
+        [nums[i], nums[smaller]] =
+          [nums[smaller], nums[i]];
+
+        smaller++;
+      }
+    }
+
+    [nums[smaller], nums[right]] =
+      [nums[right], nums[smaller]];
+
+    if (smaller === target) {
+      return nums[smaller];
+    }
+
+    if (smaller < target) {
+      left = smaller + 1;
+    } else {
+      right = smaller - 1;
+    }
+  }
+
+  return undefined;
+}
+
+function findKthLargest(nums, k) {
+  const target = nums.length - k;
+
+  return quickSelect(nums, target);
+}
+
+console.log(
+  findKthLargest([3, 2, 1, 5, 6, 4], 2)
+);
+// 5
+```
+
+This implementation modifies the original array.
+
+### **Dry run**
+
+Input:
+
+```
+[3, 2, 1, 5, 6, 4]
+Target index = 4
+```
+
+First partition, pivot 4:
+
+```
+[3, 2, 1, 4, 6, 5]
+          ^
+      Pivot index 3
+```
+
+Our target is index 4.
+
+Since:
+
+```
+3 < 4
+```
+
+We search only the right side.
+
+```
+[6, 5]
+```
+
+Second partition, pivot 5:
+
+```
+[3, 2, 1, 4, 5, 6]
+             ^
+       Pivot index 4
+```
+
+Target index is 4.
+
+We found the answer:
+
+```
+5
+```
+
+### **Complexity**
+
+| Case    | Time  |
+| ------- | ----- |
+| Best    | O(n)  |
+| Average | O(n)  |
+| Worst   | O(n²) |
+
+Auxiliary space: O(1) for this iterative implementation.
+
+Why can the worst case become O(n²)?
+
+If the pivot repeatedly produces highly unbalanced partitions, we process almost the entire remaining array each time.
+
+Randomized pivot selection reduces the likelihood of repeatedly poor partitions. It does not remove the theoretical O(n²) worst case.
+
+### **Min Heap vs Quickselect**
+
+| Feature        | Min Heap   | Quickselect              |
+| -------------- | ---------- | ------------------------ |
+| Average time   | O(n log k) | O(n)                     |
+| Worst time     | O(n log k) | O(n²)                    |
+| Extra space    | O(k)       | O(1) iterative           |
+| Modifies input | No         | Yes                      |
+| Useful when    | k is small | Need one order statistic |
+
+## **Kth Smallest Element**
+
+This is almost the same problem.
+
+Example:
+
+```
+const nums = [7, 10, 4, 3, 20, 15];
+const k = 3;
+```
+
+Sorted ascending:
+
+```
+3, 4, 7, 10, 15, 20
+```
+
+Third smallest = 7.
+
+Using Quickselect:
+
+```
+function findKthSmallest(nums, k) {
+  return quickSelect(nums, k - 1);
+}
+
+console.log(
+  findKthSmallest([7, 10, 4, 3, 20, 15], 3)
+);
+// 7
+```
+
+The target index is `k - 1` because we use ascending order.
+
+## **Top K Frequent Elements**
+
+Problem:
+
+Given an array, return the K most frequent elements.
+
+Example:
+
+```
+const nums = [1, 1, 1, 2, 2, 3];
+const k = 2;
+```
+
+Frequency:
+
+```
+1 → 3 times
+2 → 2 times
+3 → 1 time
+```
+
+Expected output:
+
+```
+[1, 2]
+```
+
+### **Approach 1: Map + Sorting**
+
+First, count frequencies.
+
+Then sort the elements by frequency.
+
+```
+function topKFrequent(nums, k) {
+  const frequency = new Map();
+
+  for (const num of nums) {
+    frequency.set(
+      num,
+      (frequency.get(num) || 0) + 1
+    );
+  }
+
+  const entries = [...frequency.entries()];
+
+  entries.sort((a, b) => b[1] - a[1]);
+
+  return entries.slice(0, k).map(entry => entry[0]);
+}
+
+console.log(
+  topKFrequent([1, 1, 1, 2, 2, 3], 2)
+);
+// [1, 2]
+```
+
+Let:
+
+- n = total elements.
+- d = number of distinct elements.
+
+Complexity:
+
+- Frequency counting: O(n) expected.
+- Sorting: O(d log d).
+- Total: O(n + d log d).
+- Space: O(d).
+
+We can improve the sorting step with a Min Heap.
+
+### **Approach 2: Map + Min Heap**
+
+Maintain a heap containing only the K most frequent elements.
+
+The heap compares frequencies.
+
+The root contains the smallest frequency among the current K elements.
+
+If a new element has a higher frequency, remove the root and insert the new element.
+
+```
+class FrequencyMinHeap {
+  constructor() {
+    this.heap = [];
+  }
+
+  size() {
+    return this.heap.length;
+  }
+
+  swap(i, j) {
+    [this.heap[i], this.heap[j]] =
+      [this.heap[j], this.heap[i]];
+  }
+
+  push(item) {
+    this.heap.push(item);
+
+    let index = this.heap.length - 1;
+
+    while (index > 0) {
+      const parent = Math.floor((index - 1) / 2);
+
+      if (this.heap[parent][1] <= this.heap[index][1]) {
+        break;
+      }
+
+      this.swap(parent, index);
+      index = parent;
+    }
+  }
+
+  pop() {
+    if (this.heap.length === 0) {
+      return undefined;
+    }
+
+    if (this.heap.length === 1) {
+      return this.heap.pop();
+    }
+
+    const min = this.heap[0];
+
+    this.heap[0] = this.heap.pop();
+
+    let index = 0;
+
+    while (true) {
+      const left = 2 * index + 1;
+      const right = 2 * index + 2;
+
+      let smallest = index;
+
+      if (
+        left < this.heap.length &&
+        this.heap[left][1] < this.heap[smallest][1]
+      ) {
+        smallest = left;
+      }
+
+      if (
+        right < this.heap.length &&
+        this.heap[right][1] < this.heap[smallest][1]
+      ) {
+        smallest = right;
+      }
+
+      if (smallest === index) break;
+
+      this.swap(index, smallest);
+      index = smallest;
+    }
+
+    return min;
+  }
+}
+
+function topKFrequent(nums, k) {
+  const frequency = new Map();
+
+  for (const num of nums) {
+    frequency.set(num, (frequency.get(num) || 0) + 1);
+  }
+
+  const heap = new FrequencyMinHeap();
+
+  for (const entry of frequency.entries()) {
+    heap.push(entry);
+
+    if (heap.size() > k) {
+      heap.pop();
+    }
+  }
+
+  return heap.heap.map(entry => entry[0]);
+}
+
+console.log(
+  topKFrequent([1, 1, 1, 2, 2, 3], 2)
+);
+// [1, 2]
+```
+
+Complexity:
+
+- Frequency counting: O(n) expected.
+- Heap operations: O(d log k).
+- Total: O(n + d log k).
+- Space: O(d + k), including the frequency map and heap.
+
+If multiple elements tie at the cutoff frequency, more than one valid output order or choice might be accepted depending on the problem's requirements.
+
+## **Merge K Sorted Arrays Using a Min Heap**
+
+This is an important heap application.
+
+Problem:
+
+You receive K arrays. Every array is already sorted.
+
+Merge them into one sorted array.
+
+Example:
+
+```
+const arrays = [
+  [1, 4, 7],
+  [2, 5, 8],
+  [3, 6, 9]
+];
+```
+
+Expected output:
+
+```
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
+### **Approach 1: Combine and sort**
+
+```
+function mergeKArrays(arrays) {
+  return arrays
+    .flat()
+    .sort((a, b) => a - b);
+}
+
+console.log(
+  mergeKArrays([
+    [1, 4, 7],
+    [2, 5, 8],
+    [3, 6, 9]
+  ])
+);
+```
+
+Let N be the total number of elements.
+
+Complexity:
+
+- Flattening: O(N).
+- Sorting: O(N log N).
+- Total: O(N log N).
+
+But the arrays are already sorted. We should use that information.
+
+### **Approach 2: Min Heap**
+
+The idea:
+
+1. Insert the first element of every array into a Min Heap.
+2. Remove the smallest element.
+3. Add it to the result.
+4. Insert the next element from the same array.
+5. Repeat until the heap becomes empty.
+
+Each heap entry stores:
+
+```
+{
+  value: 1,
+  arrayIndex: 0,
+  elementIndex: 0
+}
+```
+
+This tells us where the element came from.
+
+### **Complete JavaScript implementation**
+
+```
+class ArrayMinHeap {
+  constructor() {
+    this.heap = [];
+  }
+
+  size() {
+    return this.heap.length;
+  }
+
+  swap(i, j) {
+    [this.heap[i], this.heap[j]] =
+      [this.heap[j], this.heap[i]];
+  }
+
+  push(item) {
+    this.heap.push(item);
+
+    let index = this.heap.length - 1;
+
+    while (index > 0) {
+      const parent = Math.floor((index - 1) / 2);
+
+      if (
+        this.heap[parent].value <= this.heap[index].value
+      ) {
+        break;
+      }
+
+      this.swap(parent, index);
+      index = parent;
+    }
+  }
+
+  pop() {
+    if (this.heap.length === 0) {
+      return undefined;
+    }
+
+    if (this.heap.length === 1) {
+      return this.heap.pop();
+    }
+
+    const min = this.heap[0];
+
+    this.heap[0] = this.heap.pop();
+
+    let index = 0;
+
+    while (true) {
+      const left = 2 * index + 1;
+      const right = 2 * index + 2;
+
+      let smallest = index;
+
+      if (
+        left < this.heap.length &&
+        this.heap[left].value <
+          this.heap[smallest].value
+      ) {
+        smallest = left;
+      }
+
+      if (
+        right < this.heap.length &&
+        this.heap[right].value <
+          this.heap[smallest].value
+      ) {
+        smallest = right;
+      }
+
+      if (smallest === index) break;
+
+      this.swap(index, smallest);
+      index = smallest;
+    }
+
+    return min;
+  }
+}
+
+function mergeKArrays(arrays) {
+  const heap = new ArrayMinHeap();
+  const result = [];
+
+  // Insert the first element of each non-empty array.
+  for (let i = 0; i < arrays.length; i++) {
+    if (arrays[i].length > 0) {
+      heap.push({
+        value: arrays[i][0],
+        arrayIndex: i,
+        elementIndex: 0
+      });
+    }
+  }
+
+  while (heap.size() > 0) {
+    const current = heap.pop();
+
+    result.push(current.value);
+
+    const nextIndex = current.elementIndex + 1;
+    const array = arrays[current.arrayIndex];
+
+    if (nextIndex < array.length) {
+      heap.push({
+        value: array[nextIndex],
+        arrayIndex: current.arrayIndex,
+        elementIndex: nextIndex
+      });
+    }
+  }
+
+  return result;
+}
+
+console.log(
+  mergeKArrays([
+    [1, 4, 7],
+    [2, 5, 8],
+    [3, 6, 9]
+  ])
+);
+// [1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
+### **Dry run**
+
+Input:
+
+```
+A = [1, 4, 7]
+B = [2, 5, 8]
+C = [3, 6, 9]
+```
+
+Initial heap:
+
+```
+1, 2, 3
+```
+
+Remove 1. Insert the next element from A, which is 4.
+
+```
+2, 3, 4
+```
+
+Remove 2. Insert 5 from B.
+
+```
+3, 4, 5
+```
+
+Remove 3. Insert 6 from C.
+
+```
+4, 5, 6
+```
+
+Continue until all elements are processed.
+
+Final result:
+
+```
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
+### **Complexity**
+
+Let:
+
+- K = number of arrays.
+- N = total number of elements.
+
+At most K elements are stored in the heap at once.
+
+- Initial heap insertion: O(K log K) using repeated insertion.
+- N removals: O(N log K).
+- At most N insertions: O(N log K).
+
+Total:
+
+O(K log K + N log K)
+
+Since N is at least K when all K arrays are non-empty, this simplifies to:
+
+O(N log K)}
+
+Space:
+
+- Heap: O(K).
+- Output: O(N).
+- Auxiliary space excluding output: O(K).
+
+## **Interview questions and answers**
+
+**Q1. Why use a Min Heap for Kth largest instead of a Max Heap?**
+
+A Min Heap of size K keeps only the K largest elements. Its root is the smallest among those K elements, which is exactly the Kth largest overall.
+
+**Q2. What is Quickselect?**
+
+Quickselect is a selection algorithm based on partitioning. It finds the required sorted position without sorting the entire array.
+
+**Q3. What is the average time complexity of Quickselect?**
+
+O(n). Its worst-case time complexity is O(n²).
+
+**Q4. What is the difference between Quick Sort and Quickselect?**
+
+- Quick Sort recursively sorts both partitions.
+- Quickselect continues only in the partition containing the target position.
+
+**Q5. Why use a Min Heap for Top K Frequent Elements?**
+
+It maintains only the K highest-frequency elements. When the heap exceeds K, we remove the least frequent one.
+
+**Q6. Why use a Min Heap to merge K sorted arrays?**
+
+The heap tracks the smallest available element from every array. Removing the minimum and inserting the next element from its source array maintains sorted order.
+
+**Q7. What is the complexity of merging K sorted arrays using a Min Heap?**
+
+O(N log K) time and O(K) auxiliary space, excluding the output array.
+
+**Q8. Does Quickselect modify the original array?**
+
+Yes. The partitioning process swaps elements in place. Create a copy first if the original array must remain unchanged.
+
+## **Important complexity revision**
+
+| Problem               | Best approach | Time           | Auxiliary space |
+| --------------------- | ------------- | -------------- | --------------- |
+| Kth largest           | Min Heap      | O(n log k)     | O(k)            |
+| Kth largest           | Quickselect   | O(n) average   | O(1)            |
+| Kth smallest          | Quickselect   | O(n) average   | O(1)            |
+| Top K frequent        | Min Heap      | O(n + d log k) | O(d + k)        |
+| Merge K sorted arrays | Min Heap      | O(N log K)     | O(K)            |
+
+# **DSA Advanced Topics, Part 5: String Matching Algorithms**
+
+String matching means finding a smaller string called the pattern inside a larger string called the text.
+
+Example:
+
+```
+const text = "ababcabcabababd";
+const pattern = "ababd";
+```
+
+We want to find the starting index where `pattern` occurs in `text`.
+
+Three important algorithms:
+
+1. KMP (Knuth-Morris-Pratt)
+2. Rabin-Karp
+3. Z Algorithm
+
+First, understand the basic approach. Then we will improve it.
+
+## **Brute-force pattern matching**
+
+Check whether the pattern matches the text at every possible starting position.
+
+```
+function searchPattern(text, pattern) {
+    const result = [];
+
+    for (let i = 0; i <= text.length - pattern.length; i++) {
+        let j = 0;
+
+        while (
+            j < pattern.length &&
+            text[i + j] === pattern[j]
+        ) {
+            j++;
+        }
+
+        if (j === pattern.length) {
+            result.push(i);
+        }
+    }
+
+    return result;
+}
+
+console.log(searchPattern("ababcabcabababd", "ababd"));
+// [10]
+```
+
+How it works:
+
+- Start at text index `0`.
+- Compare characters one by one.
+- If a mismatch occurs, shift the pattern one position.
+- Repeat until the text ends.
+
+Complexity:
+
+- Time: O(n × m), where `n` is text length and `m` is pattern length.
+- Auxiliary space: O(1), excluding the result array.
+
+The problem is repeated comparisons. KMP avoids many of them.
+
+## **KMP Algorithm**
+
+KMP stands for Knuth-Morris-Pratt.
+
+Its main idea:
+
+When a mismatch occurs, do not restart the pattern from index `0` immediately. Use information from the characters already matched.
+
+KMP uses an array called LPS.
+
+### **What is LPS?**
+
+LPS means Longest Proper Prefix which is also a Suffix.
+
+Let's break this down.
+
+For a string:
+
+```
+ABAB
+```
+
+Prefixes:
+
+```
+A
+AB
+ABA
+```
+
+Suffixes:
+
+```
+B
+AB
+BAB
+```
+
+The longest matching prefix and suffix is:
+
+```
+AB
+```
+
+Therefore:
+
+```
+LPS = 2
+```
+
+A proper prefix cannot be the entire string.
+
+### **Build the LPS array**
+
+Consider:
+
+```
+Pattern = ABABC
+```
+
+Calculate LPS for every prefix ending at each index.
+
+| Index | Prefix | LPS value | Reason                               |
+| ----- | ------ | --------- | ------------------------------------ |
+| 0     | A      | 0         | No proper prefix and suffix          |
+| 1     | AB     | 0         | No match                             |
+| 2     | ABA    | 1         | A matches A                          |
+| 3     | ABAB   | 2         | AB matches AB                        |
+| 4     | ABABC  | 0         | No matching proper prefix and suffix |
+
+Result:
+
+```
+[0, 0, 1, 2, 0]
+```
+
+### **JavaScript code to build LPS**
+
+```
+function buildLPS(pattern) {
+    const lps = new Array(pattern.length).fill(0);
+
+    let length = 0;
+    let i = 1;
+
+    while (i < pattern.length) {
+        if (pattern[i] === pattern[length]) {
+            length++;
+            lps[i] = length;
+            i++;
+        } else {
+            if (length !== 0) {
+                length = lps[length - 1];
+            } else {
+                lps[i] = 0;
+                i++;
+            }
+        }
+    }
+
+    return lps;
+}
+
+console.log(buildLPS("ABABC"));
+// [0, 0, 1, 2, 0]
+```
+
+Understand the two variables:
+
+- `i` is the position currently being processed.
+- `length` is the length of the matching prefix and suffix found so far.
+
+When characters match:
+
+- Increase `length`.
+- Store it in `lps[i]`.
+- Move to the next position.
+
+When characters mismatch:
+
+- If `length > 0`, fall back to `lps[length - 1]`.
+- Otherwise, store zero and move forward.
+
+Notice something important: when a mismatch occurs and `length > 0`, we do not increment `i`. We try a shorter prefix at the same position.
+
+### **KMP search implementation**
+
+```
+function KMP(text, pattern) {
+    const result = [];
+
+    if (pattern.length === 0) {
+        return result;
+    }
+
+    const lps = buildLPS(pattern);
+
+    let i = 0; // Text pointer
+    let j = 0; // Pattern pointer
+
+    while (i < text.length) {
+        if (text[i] === pattern[j]) {
+            i++;
+            j++;
+        }
+
+        if (j === pattern.length) {
+            result.push(i - j);
+            j = lps[j - 1];
+        } else if (
+            i < text.length &&
+            text[i] !== pattern[j]
+        ) {
+            if (j !== 0) {
+                j = lps[j - 1];
+            } else {
+                i++;
+            }
+        }
+    }
+
+    return result;
+}
+
+console.log(KMP("ababcabcabababd", "ababd"));
+// [10]
+```
+
+### **KMP dry run**
+
+```
+Text:    ababcabcabababd
+Pattern: ababd
+```
+
+LPS:
+
+```
+Pattern: a b a b d
+LPS:     0 0 1 2 0
+```
+
+The first comparisons:
+
+| Text index | Text char | Pattern char | Result   |
+| ---------- | --------- | ------------ | -------- |
+| 0          | a         | a            | Match    |
+| 1          | b         | b            | Match    |
+| 2          | a         | a            | Match    |
+| 3          | b         | b            | Match    |
+| 4          | c         | d            | Mismatch |
+
+At this point, four characters matched.
+
+A brute-force algorithm would restart the pattern from its beginning at the next text position.
+
+KMP instead uses:
+
+```
+j = lps[j - 1];
+```
+
+Here:
+
+```
+j = lps[3];
+// 2
+```
+
+So KMP keeps the two characters that are already known to match. It does not move the text pointer backward.
+
+It continues comparing until it finds the complete pattern at index `10`.
+
+KMP complexity
+
+- Building LPS: O(m)
+- Searching: O(n)
+- Total time: O(n + m)
+- Auxiliary space: O(m) for the LPS array.
+
+### **When should you use KMP?**
+
+Use KMP when:
+
+- You need efficient pattern searching.
+- The pattern contains repeated prefixes and suffixes.
+- You want guaranteed O(n + m) matching time.
+
+## **Rabin-Karp Algorithm**
+
+Rabin-Karp uses hashing to search for a pattern.
+
+Instead of comparing every character immediately, it:
+
+1. Calculates the hash of the pattern.
+2. Calculates the hash of a text window of the same length.
+3. Compares the hashes.
+4. If hashes match, verifies the actual characters.
+
+### **Understand the idea**
+
+Suppose:
+
+```
+Text:    abcdef
+Pattern: cd
+```
+
+The pattern length is 2.
+
+Rabin-Karp checks windows:
+
+```
+ab
+bc
+cd
+de
+ef
+```
+
+It calculates a hash for each window and compares it with the pattern hash.
+
+When hashes match, it checks the actual characters to confirm the match.
+
+Why verify characters?
+
+Because two different strings can have the same hash. This is called a hash collision.
+
+### **Rolling hash**
+
+Recalculating every window's hash from scratch would be expensive.
+
+Rabin-Karp uses a rolling hash to update the hash when the window moves one position.
+
+For a base `d` and modulus `q`, the hash of a string is calculated using its character values.
+
+When the window moves:
+
+```
+Old window: abc
+New window: bcd
+```
+
+We:
+
+- Remove the contribution of `a`.
+- Shift the remaining hash by one position.
+- Add `d`.
+
+This avoids rebuilding the hash from scratch.
+
+### **JavaScript implementation**
+
+This implementation uses a prime modulus and verifies every hash match.
+
+```
+function rabinKarp(text, pattern) {
+    const result = [];
+
+    const n = text.length;
+    const m = pattern.length;
+
+    if (m === 0 || m > n) {
+        return result;
+    }
+
+    const base = 256;
+    const mod = 1000000007;
+
+    let patternHash = 0;
+    let windowHash = 0;
+    let highestPower = 1;
+
+    // Calculate base^(m-1) % mod
+    for (let i = 0; i < m - 1; i++) {
+        highestPower = (highestPower * base) % mod;
+    }
+
+    // Calculate initial hashes
+    for (let i = 0; i < m; i++) {
+        patternHash =
+            (patternHash * base + pattern.charCodeAt(i)) % mod;
+
+        windowHash =
+            (windowHash * base + text.charCodeAt(i)) % mod;
+    }
+
+    for (let i = 0; i <= n - m; i++) {
+        // Verify characters if hashes match
+        if (patternHash === windowHash) {
+            let matched = true;
+
+            for (let j = 0; j < m; j++) {
+                if (text[i + j] !== pattern[j]) {
+                    matched = false;
+                    break;
+                }
+            }
+
+            if (matched) {
+                result.push(i);
+            }
+        }
+
+        // Calculate the next window hash
+        if (i < n - m) {
+            windowHash =
+                (windowHash -
+                    text.charCodeAt(i) * highestPower) % mod;
+
+            if (windowHash < 0) {
+                windowHash += mod;
+            }
+
+            windowHash =
+                (windowHash * base +
+                    text.charCodeAt(i + m)) % mod;
+        }
+    }
+
+    return result;
+}
+
+console.log(rabinKarp("ababcabcabababd", "ababd"));
+// [10]
+```
+
+### **Complexity**
+
+- Average time: O(n + m), assuming few hash collisions and efficient verification.
+- Worst-case time: O(n × m), if many windows have matching hashes but different characters.
+- Auxiliary space: O(1), excluding the result array.
+
+### **KMP vs Rabin-Karp**
+
+| Feature           | KMP                   | Rabin-Karp                         |
+| ----------------- | --------------------- | ---------------------------------- |
+| Main technique    | LPS array             | Rolling hash                       |
+| Matching          | Character comparisons | Hash comparison, then verification |
+| Worst-case time   | O(n + m)              | O(n × m)                           |
+| Auxiliary space   | O(m)                  | O(1)                               |
+| Multiple patterns | Less convenient       | Useful with hashing                |
+
+Rabin-Karp is useful when searching for multiple patterns of the same length because you can compare their hashes against each text window.
+
+## **Z Algorithm**
+
+The Z Algorithm is another linear-time string matching algorithm.
+
+It uses an array called the Z array.
+
+### **What is a Z array?**
+
+For a string `S`, `Z[i]` represents the length of the longest substring starting at index `i` that matches the prefix of `S`.
+
+Example:
+
+```
+S = a a b a a b c
+```
+
+At index `3`, the substring is:
+
+```
+a a b c
+```
+
+The prefix is:
+
+```
+a a b a a b c
+```
+
+The first three characters match:
+
+```
+a a b
+```
+
+So:
+
+```
+Z[3] = 3
+```
+
+By convention:
+
+```
+Z[0] = 0
+```
+
+### **Use Z Algorithm for pattern matching**
+
+Combine the pattern and text:
+
+```
+Pattern + separator + Text
+```
+
+Example:
+
+```
+Pattern = aba
+Text    = abacaba
+```
+
+Combined string:
+
+```
+aba$abacaba
+```
+
+Here `$` is a separator assumed not to appear in either input.
+
+Now calculate the Z array.
+
+Whenever a Z value is at least the pattern length, the pattern occurs at that position.
+
+### **JavaScript implementation**
+
+First, build the Z array.
+
+```
+function buildZArray(s) {
+    const n = s.length;
+    const z = new Array(n).fill(0);
+
+    let left = 0;
+    let right = 0;
+
+    for (let i = 1; i < n; i++) {
+        if (i <= right) {
+            z[i] = Math.min(
+                right - i + 1,
+                z[i - left]
+            );
+        }
+
+        while (
+            i + z[i] < n &&
+            s[z[i]] === s[i + z[i]]
+        ) {
+            z[i]++;
+        }
+
+        if (i + z[i] - 1 > right) {
+            left = i;
+            right = i + z[i] - 1;
+        }
+    }
+
+    return z;
+}
+```
+
+Understand these variables:
+
+- `left`: beginning of the current matching window.
+- `right`: end of the current matching window.
+- The window represents a substring matching the prefix of the combined string.
+
+The algorithm reuses previously calculated Z values when the current index falls inside the existing window.
+
+### **Pattern searching using Z**
+
+```
+function zSearch(text, pattern) {
+    const result = [];
+
+    if (pattern.length === 0) {
+        return result;
+    }
+
+    const combined = pattern + "$" + text;
+    const z = buildZArray(combined);
+
+    const m = pattern.length;
+
+    for (let i = m + 1; i < combined.length; i++) {
+        if (z[i] >= m) {
+            result.push(i - m - 1);
+        }
+    }
+
+    return result;
+}
+
+console.log(zSearch("abacaba", "aba"));
+// [0, 4]
+```
+
+### **Dry run**
+
+```
+Pattern: aba
+Text:    abacaba
+
+Combined: aba$abacaba
+```
+
+The pattern starts at combined-string index `4`.
+
+The pattern length is `3`.
+
+At combined index `4`:
+
+```
+Substring: abacaba
+Prefix:    aba
+```
+
+The first three characters match, so:
+
+```
+Z[4] = 3
+```
+
+Therefore, the pattern occurs in the original text at:
+
+```
+4 - 3 - 1 = 0
+```
+
+At combined index `8`, another match of length 3 occurs:
+
+```
+8 - 3 - 1 = 4
+```
+
+Final answer:
+
+```
+[0, 4]
+```
+
+Z Algorithm complexity
+
+- Building the Z array: O(n + m)
+- Searching for matches: O(n + m)
+- Total time: O(n + m)
+- Auxiliary space: O(n + m) for the combined string and Z array.
+
+The separator must not occur in the pattern or text. For arbitrary Unicode input, use a separator that is guaranteed not to appear, or implement the combined sequence using distinct token values.
+
+## **Interview questions with answers**
+
+**Q1. What problem does KMP solve?**
+
+KMP searches for a pattern inside a text without repeating unnecessary character comparisons. It uses the LPS array to decide where to continue after a mismatch.
+
+**Q2. What does LPS represent?**
+
+Longest Proper Prefix which is also a Suffix. It tells KMP how far the pattern pointer should fall back after a mismatch.
+
+**Q3. Why doesn't KMP move the text pointer backward?**
+
+Because the LPS array identifies a prefix that already matches the suffix of the characters compared so far. KMP reuses that information.
+
+**Q4. What is a hash collision in Rabin-Karp?**
+
+Two different strings produce the same hash value. Rabin-Karp verifies actual characters when hashes match to avoid reporting false matches.
+
+**Q5. Why is Rabin-Karp useful for multiple patterns?**
+
+You can calculate hashes for multiple patterns and compare them against each rolling text-window hash. This reduces repeated character comparisons.
+
+**Q6. What does&#x20;**`Z[i]`**&#x20;represent?**
+
+The length of the longest substring starting at index `i` that matches the prefix of the complete string.
+
+**Q7. What is the time complexity of KMP, Rabin-Karp and Z Algorithm?**
+
+- KMP: O(n + m) guaranteed.
+- Rabin-Karp: O(n + m) average, O(n × m) worst case.
+- Z Algorithm: O(n + m) guaranteed.
+
+**Q8. Which algorithm should you choose?**
+
+- KMP for guaranteed efficient single-pattern searching.
+- Rabin-Karp for hash-based matching and multiple patterns.
+- Z Algorithm for linear-time prefix matching and pattern searching.
+
+## **What you should remember**
+
+| Algorithm   | Key concept                 | Time complexity  |
+| ----------- | --------------------------- | ---------------- |
+| Brute Force | Try every starting position | O(n × m)         |
+| KMP         | LPS array                   | O(n + m)         |
+| Rabin-Karp  | Rolling hash                | O(n + m) average |
+| Z Algorithm | Z array                     | O(n + m)         |
+
+# **DSA Advanced Topics, Part 6: Advanced Graph Algorithms**
+
+We have already covered BFS, DFS, cycle detection, topological sorting, Dijkstra, Bellman-Ford, and Floyd-Warshall.
+
+Now we will study four important graph problems:
+
+1. Strongly Connected Components (SCC)
+2. Bridges in a graph
+3. Articulation Points
+4. Shortest Path in a Directed Acyclic Graph (DAG)
+
+These algorithms use DFS heavily.
+
+## **Strongly Connected Components**
+
+First, understand the difference between connected components and strongly connected components.
+
+### **Connected components in an undirected graph**
+
+A connected component is a group of vertices where every vertex is reachable from every other vertex.
+
+Example:
+
+```
+0 ----- 1       3 ----- 4
+        |               |
+        2               5
+```
+
+There are two connected components:
+
+```
+Component 1: 0, 1, 2
+Component 2: 3, 4, 5
+```
+
+### **Strongly Connected Components in a directed graph**
+
+In a directed graph, an SCC is a maximal group of vertices where every vertex is reachable from every other vertex by following the arrow directions.
+
+Example:
+
+```
+0 → 1
+↑   ↓
+2 ←
+```
+
+You can travel:
+
+- 0 → 1
+- 1 → 2
+- 2 → 0
+
+Every vertex reaches every other vertex.
+
+Therefore:
+
+```
+SCC = {0, 1, 2}
+```
+
+Consider another graph:
+
+```
+0 → 1 → 2
+↑   ↓   ↓
+└── 3 ←─┘
+```
+
+The exact SCCs depend on the directed edges. The key rule is mutual reachability, not simply being connected by some path in one direction.
+
+### **Why do we need SCC algorithms?**
+
+They help identify:
+
+- Mutually dependent services.
+- Groups of mutually reachable webpages or states.
+- Cycles and dependency structures.
+- Strongly connected regions in directed networks.
+
+Two famous algorithms are:
+
+- Kosaraju's Algorithm
+- Tarjan's Algorithm
+
+## **Kosaraju's Algorithm**
+
+Kosaraju finds all SCCs using two DFS passes.
+
+The three steps are:
+
+1. Run DFS on the original graph and record vertices in finishing order.
+2. Reverse every directed edge.
+3. Process vertices in reverse finishing order, running DFS on the reversed graph.
+
+Each DFS in step 3 identifies one SCC.
+
+### **Understand the finishing order**
+
+A vertex is added to the stack only after DFS has finished exploring all its reachable unvisited neighbors.
+
+This is called finishing time.
+
+Example:
+
+```
+0 → 1 → 2
+    ↑   |
+    └───┘
+
+3 → 4
+```
+
+For a graph with several SCCs, finishing order helps us choose a safe starting point after reversing the edges.
+
+### **JavaScript implementation**
+
+The following implementation uses an adjacency list.
+
+```
+function kosaraju(V, graph) {
+    const visited = new Array(V).fill(false);
+    const stack = [];
+
+    // Step 1: DFS and finishing order
+    function dfs1(node) {
+        visited[node] = true;
+
+        for (const neighbor of graph[node]) {
+            if (!visited[neighbor]) {
+                dfs1(neighbor);
+            }
+        }
+
+        stack.push(node);
+    }
+
+    for (let i = 0; i < V; i++) {
+        if (!visited[i]) {
+            dfs1(i);
+        }
+    }
+
+    // Step 2: Reverse the graph
+    const reversed = Array.from(
+        { length: V },
+        () => []
+    );
+
+    for (let node = 0; node < V; node++) {
+        for (const neighbor of graph[node]) {
+            reversed[neighbor].push(node);
+        }
+    }
+
+    // Step 3: DFS on reversed graph
+    visited.fill(false);
+
+    const components = [];
+
+    function dfs2(node, component) {
+        visited[node] = true;
+        component.push(node);
+
+        for (const neighbor of reversed[node]) {
+            if (!visited[neighbor]) {
+                dfs2(neighbor, component);
+            }
+        }
+    }
+
+    while (stack.length > 0) {
+        const node = stack.pop();
+
+        if (!visited[node]) {
+            const component = [];
+            dfs2(node, component);
+            components.push(component);
+        }
+    }
+
+    return components;
+}
+```
+
+### **Dry run**
+
+Consider this directed graph:
+
+```
+0 → 1
+↑   ↓
+2 ←─┘
+
+3 → 4
+↑   ↓
+└───┘
+```
+
+Edges:
+
+```
+const graph = [
+    [1],       // 0 → 1
+    [2],       // 1 → 2
+    [0],       // 2 → 0
+    [4],       // 3 → 4
+    [3]        // 4 → 3
+];
+```
+
+First DFS pass:
+
+- Visit 0, then 1, then 2.
+- Finish 2, then 1, then 0.
+- Visit 3, then 4.
+- Finish 4, then 3.
+
+One possible stack, from bottom to top:
+
+```
+[2, 1, 0, 4, 3]
+```
+
+Reverse every edge:
+
+```
+0 → 2
+1 → 0
+2 → 1
+
+3 → 4
+4 → 3
+```
+
+Pop the stack:
+
+- Start at 3. DFS visits 3 and 4. SCC = `{3, 4}`.
+- Start at 0. DFS visits 0, 2 and 1. SCC = `{0, 1, 2}`.
+
+Result:
+
+```
+[[3, 4], [0, 2, 1]]
+```
+
+The order inside components and the order of components can vary. The groups are what matter.
+
+### **Complexity**
+
+- First DFS: O(V + E)
+- Reverse graph construction: O(V + E)
+- Second DFS: O(V + E)
+- Total time: O(V + E)
+- Space: O(V + E), including the reversed graph, visited array, and stack.
+
+## **Tarjan's Algorithm for SCC**
+
+Tarjan also finds Strongly Connected Components using DFS.
+
+Unlike Kosaraju, it uses one DFS traversal and does not need to reverse the graph.
+
+It maintains three important pieces of information:
+
+- `discovery[node]`: The time when DFS first visits the node.
+- `low[node]`: The earliest discovery time reachable from this node through DFS tree edges and eligible back edges.
+- `onStack[node]`: Whether the node is currently in the active DFS stack.
+
+### **Understand the low value**
+
+Suppose DFS visits:
+
+```
+0 → 1 → 2
+↑       |
+└───────┘
+```
+
+The discovery times are:
+
+```
+discovery[0] = 0
+discovery[1] = 1
+discovery[2] = 2
+```
+
+Node 2 has an edge back to node 0.
+
+Therefore:
+
+```
+low[2] = 0
+```
+
+This tells us the DFS region containing node 2 can reach an earlier active node.
+
+If:
+
+```
+low[node] === discovery[node]
+```
+
+the node is the root of an SCC. Pop nodes from the stack until this node is removed. Those popped nodes form one SCC.
+
+### **JavaScript implementation**
+
+```
+function tarjanSCC(V, graph) {
+    const discovery = new Array(V).fill(-1);
+    const low = new Array(V).fill(0);
+    const onStack = new Array(V).fill(false);
+
+    const stack = [];
+    const components = [];
+
+    let time = 0;
+
+    function dfs(node) {
+        discovery[node] = time;
+        low[node] = time;
+        time++;
+
+        stack.push(node);
+        onStack[node] = true;
+
+        for (const neighbor of graph[node]) {
+            if (discovery[neighbor] === -1) {
+                dfs(neighbor);
+
+                low[node] = Math.min(
+                    low[node],
+                    low[neighbor]
+                );
+            } else if (onStack[neighbor]) {
+                low[node] = Math.min(
+                    low[node],
+                    discovery[neighbor]
+                );
+            }
+        }
+
+        // Root of an SCC
+        if (low[node] === discovery[node]) {
+            const component = [];
+            let current;
+
+            do {
+                current = stack.pop();
+                onStack[current] = false;
+                component.push(current);
+            } while (current !== node);
+
+            components.push(component);
+        }
+    }
+
+    for (let i = 0; i < V; i++) {
+        if (discovery[i] === -1) {
+            dfs(i);
+        }
+    }
+
+    return components;
+}
+
+const graph = [
+    [1],
+    [2],
+    [0],
+    [4],
+    [3]
+];
+
+console.log(tarjanSCC(5, graph));
+// SCCs: [0, 1, 2] and [3, 4]
+```
+
+### **Important distinction in the update rules**
+
+When visiting an unvisited neighbor:
+
+```
+low[node] = Math.min(low[node], low[neighbor]);
+```
+
+When encountering a neighbor already in the active stack:
+
+```
+low[node] = Math.min(
+    low[node],
+    discovery[neighbor]
+);
+```
+
+We use `discovery[neighbor]` in the second case because the edge points to an already discovered active vertex, not a new DFS subtree.
+
+An edge to a vertex that has already left the stack does not help connect the current SCC.
+
+### **Kosaraju vs Tarjan**
+
+| Feature          | Kosaraju        | Tarjan            |
+| ---------------- | --------------- | ----------------- |
+| DFS passes       | Two             | One               |
+| Reversed graph   | Required        | Not required      |
+| Main information | Finishing order | Discovery and low |
+| Time             | O(V + E)        | O(V + E)          |
+| Space            | O(V + E)        | O(V + E)          |
+
+Both are important interview algorithms. Understand the logic of both rather than memorizing only the code.
+
+## **Bridges in an Undirected Graph**
+
+A bridge is an edge whose removal increases the number of connected components.
+
+Example:
+
+```
+0 ----- 1 ----- 3
+        |
+        2
+```
+
+Consider removing edge:
+
+```
+1 ----- 3
+```
+
+Vertex 3 becomes disconnected from the other vertices.
+
+Therefore, edge `(1, 3)` is a bridge.
+
+But removing an edge inside a cycle does not disconnect the graph.
+
+Example:
+
+```
+0 ----- 1
+|       |
+|       |
+3 ----- 2
+```
+
+Removing any one edge still leaves another path between its endpoints.
+
+### **How do we find bridges?**
+
+Use DFS with two arrays:
+
+- `discovery[node]`
+- `low[node]`
+
+For a DFS tree edge from `node` to `neighbor`, the edge is a bridge if:
+
+low[neighbor] > discovery[node]
+
+Why?
+
+If `low[neighbor]` is greater than `discovery[node]`, the neighbor's DFS subtree has no back edge that reaches `node` or an ancestor of `node`.
+
+Therefore, removing the tree edge disconnects that subtree.
+
+### **JavaScript implementation**
+
+```
+function findBridges(V, graph) {
+    const discovery = new Array(V).fill(-1);
+    const low = new Array(V).fill(0);
+
+    const bridges = [];
+    let time = 0;
+
+    function dfs(node, parent) {
+        discovery[node] = time;
+        low[node] = time;
+        time++;
+
+        for (const neighbor of graph[node]) {
+            if (neighbor === parent) {
+                continue;
+            }
+
+            if (discovery[neighbor] === -1) {
+                dfs(neighbor, node);
+
+                low[node] = Math.min(
+                    low[node],
+                    low[neighbor]
+                );
+
+                if (low[neighbor] > discovery[node]) {
+                    bridges.push([node, neighbor]);
+                }
+            } else {
+                low[node] = Math.min(
+                    low[node],
+                    discovery[neighbor]
+                );
+            }
+        }
+    }
+
+    for (let i = 0; i < V; i++) {
+        if (discovery[i] === -1) {
+            dfs(i, -1);
+        }
+    }
+
+    return bridges;
+}
+```
+
+Example:
+
+```
+const graph = [
+    [1, 3],
+    [0, 2],
+    [1, 3, 4],
+    [0, 2],
+    [2]
+];
+
+console.log(findBridges(5, graph));
+// [[2, 4]]
+```
+
+The graph contains a cycle:
+
+```
+0 - 1
+|   |
+3 - 2 - 4
+```
+
+The edges inside the cycle are not bridges. Edge `(2, 4)` is a bridge.
+
+### **Complexity**
+
+- Time: O(V + E)
+- Auxiliary space: O(V), excluding the graph and returned bridges.
+
+This implementation assumes an undirected graph without parallel edges. With parallel edges, track the parent edge ID rather than skipping every edge to the parent vertex.
+
+## **Articulation Points**
+
+An articulation point is a vertex whose removal increases the number of connected components.
+
+Example:
+
+```
+0 ----- 1 ----- 3
+        |
+        2
+```
+
+Remove vertex `1`:
+
+```
+0       3
+        |
+        2
+```
+
+The graph becomes three separate components.
+
+Therefore, vertex `1` is an articulation point.
+
+### **How do we identify one?**
+
+Again, use DFS discovery times and low values.
+
+For a non-root DFS vertex `u`, it is an articulation point if it has a child `v` satisfying:
+
+low[v] >= discovery[u]
+
+Why use `>=` instead of `>`?
+
+- Bridge condition: `low[v] > discovery[u]`.
+- Articulation condition: `low[v] >= discovery[u]`.
+
+If the child's subtree can reach `u` itself, it still cannot reach an ancestor of `u` without passing through `u`.
+
+So removing `u` disconnects that subtree.
+
+### **Special rule for the DFS root**
+
+The root is an articulation point if it has more than one DFS child.
+
+Why?
+
+Each DFS child represents a separate branch. If there are multiple such branches, removing the root separates them.
+
+### **JavaScript implementation**
+
+```
+function findArticulationPoints(V, graph) {
+    const discovery = new Array(V).fill(-1);
+    const low = new Array(V).fill(0);
+    const isArticulation = new Array(V).fill(false);
+
+    let time = 0;
+
+    function dfs(node, parent) {
+        discovery[node] = time;
+        low[node] = time;
+        time++;
+
+        let children = 0;
+
+        for (const neighbor of graph[node]) {
+            if (neighbor === parent) {
+                continue;
+            }
+
+            if (discovery[neighbor] === -1) {
+                children++;
+
+                dfs(neighbor, node);
+
+                low[node] = Math.min(
+                    low[node],
+                    low[neighbor]
+                );
+
+                if (
+                    parent !== -1 &&
+                    low[neighbor] >= discovery[node]
+                ) {
+                    isArticulation[node] = true;
+                }
+            } else {
+                low[node] = Math.min(
+                    low[node],
+                    discovery[neighbor]
+                );
+            }
+        }
+
+        // Special condition for DFS root
+        if (parent === -1 && children > 1) {
+            isArticulation[node] = true;
+        }
+    }
+
+    for (let i = 0; i < V; i++) {
+        if (discovery[i] === -1) {
+            dfs(i, -1);
+        }
+    }
+
+    return isArticulation
+        .map((value, index) => value ? index : -1)
+        .filter(index => index !== -1);
+}
+```
+
+Example:
+
+```
+const graph = [
+    [1],
+    [0, 2, 3],
+    [1],
+    [1]
+];
+
+console.log(findArticulationPoints(4, graph));
+// [1]
+```
+
+### **Complexity**
+
+- Time: O(V + E)
+- Auxiliary space: O(V), excluding the graph and result.
+
+### **Bridges vs Articulation Points**
+
+| Feature                 | Bridge                        | Articulation Point            |
+| ----------------------- | ----------------------------- | ----------------------------- |
+| What is removed?        | Edge                          | Vertex                        |
+| What gets disconnected? | Connected components increase | Connected components increase |
+| Condition               | `low[v] > discovery[u]`       | `low[v] >= discovery[u]`      |
+| Root special rule       | No                            | More than one DFS child       |
+
+Remember these two conditions. They are frequently tested together.
+
+## **Shortest Path in a Directed Acyclic Graph (DAG)**
+
+A DAG is a Directed Acyclic Graph.
+
+It has:
+
+- Directed edges.
+- No directed cycles.
+
+We can find shortest paths in a DAG using topological sorting and edge relaxation.
+
+Unlike Dijkstra, this method also supports negative edge weights.
+
+### **Example**
+
+```
+        2
+    0 -----> 1
+    |        |
+  1 |      3 |
+    ↓        ↓
+    2 -----> 3
+       4
+```
+
+Edges:
+
+```
+const edges = [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 3, 3],
+    [2, 3, 4]
+];
+```
+
+Find the shortest distance from vertex `0` to every other vertex.
+
+Possible paths to vertex 3:
+
+```
+0 → 1 → 3 = 2 + 3 = 5
+
+0 → 2 → 3 = 1 + 4 = 5
+```
+
+Shortest distance is 5.
+
+### **Step 1: Topological sorting**
+
+A topological ordering places every vertex before its outgoing neighbors.
+
+One valid ordering:
+
+```
+0, 1, 2, 3
+```
+
+Another valid ordering is:
+
+```
+0, 2, 1, 3
+```
+
+Both are valid.
+
+### **Step 2: Initialize distances**
+
+```
+dist = [0, Infinity, Infinity, Infinity];
+```
+
+The source distance is zero. All other vertices start at infinity.
+
+### **Step 3: Relax edges in topological order**
+
+Relaxation means checking whether travelling through the current vertex produces a shorter distance.
+
+Formula:
+
+dist[v] = min(dist[v], dist[u] + weight)
+
+For our example:
+
+Initial:
+
+```
+[0, Infinity, Infinity, Infinity]
+```
+
+Process vertex 0:
+
+```
+0 → 1 = 0 + 2 = 2
+0 → 2 = 0 + 1 = 1
+```
+
+Distances:
+
+```
+[0, 2, 1, Infinity]
+```
+
+Process vertex 1:
+
+```
+1 → 3 = 2 + 3 = 5
+```
+
+Distances:
+
+```
+[0, 2, 1, 5]
+```
+
+Process vertex 2:
+
+```
+2 → 3 = 1 + 4 = 5
+```
+
+The distance is already 5, so it does not change.
+
+Final:
+
+```
+[0, 2, 1, 5]
+```
+
+### **JavaScript implementation**
+
+```
+function shortestPathDAG(V, edges, source) {
+    const graph = Array.from(
+        { length: V },
+        () => []
+    );
+
+    for (const [u, v, weight] of edges) {
+        graph[u].push([v, weight]);
+    }
+
+    const visited = new Array(V).fill(false);
+    const stack = [];
+
+    // Step 1: Topological sorting
+    function dfs(node) {
+        visited[node] = true;
+
+        for (const [neighbor] of graph[node]) {
+            if (!visited[neighbor]) {
+                dfs(neighbor);
+            }
+        }
+
+        stack.push(node);
+    }
+
+    for (let i = 0; i < V; i++) {
+        if (!visited[i]) {
+            dfs(i);
+        }
+    }
+
+    // Step 2: Initialize distances
+    const dist = new Array(V).fill(Infinity);
+    dist[source] = 0;
+
+    // Step 3: Process topological order
+    while (stack.length > 0) {
+        const node = stack.pop();
+
+        if (dist[node] === Infinity) {
+            continue;
+        }
+
+        for (const [neighbor, weight] of graph[node]) {
+            const newDistance = dist[node] + weight;
+
+            if (newDistance < dist[neighbor]) {
+                dist[neighbor] = newDistance;
+            }
+        }
+    }
+
+    return dist;
+}
+
+const edges = [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 3, 3],
+    [2, 3, 4]
+];
+
+console.log(shortestPathDAG(4, edges, 0));
+// [0, 2, 1, 5]
+```
+
+This implementation assumes the input is a DAG. It does not validate whether cycles exist.
+
+### **Complexity**
+
+- Building adjacency list: O(V + E)
+- Topological sorting: O(V + E)
+- Relaxing edges: O(V + E)
+- Total time: O(V + E)
+- Space: O(V + E)
+
+### **Compare shortest-path algorithms**
+
+| Algorithm         | Handles negative edges? | Handles negative cycles?          | Time                         |
+| ----------------- | ----------------------- | --------------------------------- | ---------------------------- |
+| BFS               | No weighted edges       | Not applicable                    | O(V + E)                     |
+| Dijkstra          | No                      | Not applicable                    | O((V + E) log V) with a heap |
+| Bellman-Ford      | Yes                     | Detects reachable negative cycles | O(VE)                        |
+| Floyd-Warshall    | Yes                     | Detects negative cycles           | O(V³)                        |
+| DAG shortest path | Yes                     | DAG has no directed cycles        | O(V + E)                     |
+
+Important interview point: Dijkstra does not work correctly with arbitrary negative edge weights. DAG shortest path does, because topological ordering guarantees that every vertex is processed after its incoming predecessors.
+
+## **Interview questions with answers**
+
+**Q1. What is a strongly connected component?**
+
+A maximal group of vertices in a directed graph where every vertex can reach every other vertex.
+
+**Q2. What is the difference between Kosaraju and Tarjan?**
+
+- Kosaraju uses two DFS passes and a reversed graph.
+- Tarjan uses one DFS pass, discovery times, low values, and an active stack.
+
+Both run in O(V + E).
+
+**Q3. What is a bridge?**
+
+An edge whose removal increases the number of connected components in an undirected graph.
+
+**Q4. What is an articulation point?**
+
+A vertex whose removal increases the number of connected components.
+
+**Q5. Why does the bridge condition use&#x20;**`>`**&#x20;but articulation uses&#x20;**`>=`**?**
+
+For a bridge, the child must not be able to reach the parent or an ancestor.
+
+For an articulation point, reaching the parent itself is insufficient. The child must have a route to an ancestor of the parent to avoid depending on that parent.
+
+**Q6. Why does the DFS root have a separate articulation condition?**
+
+The root has no parent. It is an articulation point only when it has more than one DFS child.
+
+**Q7. Can DAG shortest path handle negative weights?**
+
+Yes. It processes vertices in topological order and relaxes each edge. Negative edge weights are allowed.
+
+**Q8. Can Dijkstra handle negative weights?**
+
+No, not in general. Its greedy assumption relies on nonnegative edge weights.
+
+**Q9. What is the time complexity of finding bridges?**
+
+O(V + E), using DFS and adjacency lists.
+
+**Q10. What is the time complexity of finding SCCs?**
+
+O(V + E), using either Kosaraju or Tarjan.
+
+## **Revision sheet**
+
+| Topic              | Main technique                | Key condition             |
+| ------------------ | ----------------------------- | ------------------------- |
+| Kosaraju SCC       | Two DFS passes                | Reverse graph             |
+| Tarjan SCC         | One DFS + stack               | `low[u] === discovery[u]` |
+| Bridge             | DFS + low values              | `low[v] > discovery[u]`   |
+| Articulation Point | DFS + low values              | `low[v] >= discovery[u]`  |
+| DAG Shortest Path  | Topological sort + relaxation | No directed cycles        |
+
+# **DSA Advanced Topics, Part 7: Segment Tree with Lazy Propagation**
+
+In the previous Segment Tree lesson, we covered:
+
+- Building a Segment Tree.
+- Point updates.
+- Range sum queries.
+- O(log n) updates and queries.
+
+But there is a problem.
+
+Suppose you have an array:
+
+```
+const arr = [1, 2, 3, 4, 5];
+```
+
+You need to perform these operations:
+
+1. Add 10 to every element from index 1 to index 4.
+2. Find the sum from index 1 to index 3.
+3. Add 5 to every element from index 0 to index 2.
+4. Find the sum from index 0 to index 4.
+
+Updating every element individually takes O(n) time per update.
+
+Lazy Propagation solves this problem.
+
+## **What is Lazy Propagation?**
+
+Lazy Propagation is an optimization technique used with Segment Trees.
+
+It allows us to perform range updates without immediately updating every affected child node.
+
+Instead, we:
+
+- Update the current node's stored information.
+- Record a pending update in a lazy array.
+- Pass that pending update to children only when we need to access them.
+
+Think of it as postponing work until it becomes necessary.
+
+**Without Lazy Propagation**
+
+Updating indices 1 through 4:
+
+```
+Index:  0  1  2  3  4
+Value:  1  2  3  4  5
+            ↓  ↓  ↓  ↓
+Update:    +10 +10 +10 +10
+```
+
+Each affected element needs an update.
+
+**With Lazy Propagation**
+
+The Segment Tree stores the range sum and records a pending update for an entire segment.
+
+We avoid visiting every individual element.
+
+## **Understand the two arrays**
+
+A lazy Segment Tree usually maintains:
+
+```
+const tree = [];
+const lazy = [];
+```
+
+`tree` stores the segment information, such as the sum of a range.
+
+`lazy` stores updates that still need to be passed down to children.
+
+For example, suppose a node represents:
+
+```
+Range: [1, 4]
+Values: [2, 3, 4, 5]
+Sum: 14
+```
+
+We add 10 to every element.
+
+There are four elements, so the new sum is:
+
+14 + (4 * 10) = 54
+
+We update the node:
+
+```
+tree[node] = 54;
+```
+
+And record:
+
+```
+lazy[node] = 10;
+```
+
+This means its children still need to receive an addition of 10.
+
+The node already has the correct sum. The pending update is only for its descendants.
+
+## **Three important operations**
+
+We need three functions:
+
+1. `build()` creates the Segment Tree.
+2. `updateRange()` adds a value to a range.
+3. `queryRange()` finds the sum of a range.
+
+We also need a helper:
+
+`pushDown()` passes pending updates to the children.
+
+### **Operation 1: Build the tree**
+
+Consider:
+
+```
+const arr = [1, 2, 3, 4];
+```
+
+The tree represents these ranges:
+
+```
+                 [0,3] = 10
+                /          \
+          [0,1] = 3       [2,3] = 7
+           /   \           /   \
+         [0]   [1]       [2]   [3]
+          1     2         3     4
+```
+
+JavaScript implementation:
+
+```
+function build(node, start, end) {
+    if (start === end) {
+        tree[node] = arr[start];
+        return;
+    }
+
+    const mid = Math.floor((start + end) / 2);
+
+    build(node * 2, start, mid);
+    build(node * 2 + 1, mid + 1, end);
+
+    tree[node] =
+        tree[node * 2] + tree[node * 2 + 1];
+}
+```
+
+The parent stores the sum of its children.
+
+Build complexity: O(n).
+
+### **Operation 2: Push down pending updates**
+
+This is the heart of Lazy Propagation.
+
+```
+function pushDown(node, start, end) {
+    if (lazy[node] === 0 || start === end) {
+        return;
+    }
+
+    const mid = Math.floor((start + end) / 2);
+    const pending = lazy[node];
+
+    const leftChild = node * 2;
+    const rightChild = node * 2 + 1;
+
+    // Apply update to left child
+    tree[leftChild] +=
+        (mid - start + 1) * pending;
+
+    lazy[leftChild] += pending;
+
+    // Apply update to right child
+    tree[rightChild] +=
+        (end - mid) * pending;
+
+    lazy[rightChild] += pending;
+
+    // Clear the parent's pending update
+    lazy[node] = 0;
+}
+```
+
+Understand the formula:
+
+New Sum = Old Sum + ( Segment Length * Update Value )
+
+Why do we multiply by segment length?
+
+Because every element in that segment receives the same addition.
+
+Example:
+
+```
+Segment: [2, 3, 4]
+Update:  +5 +5 +5
+
+Old sum = 9
+New sum = 9 + (3 × 5)
+        = 24
+```
+
+The pending update is then passed to the children.
+
+### **Operation 3: Range update**
+
+Suppose:
+
+```
+Array = [1, 2, 3, 4]
+Update range = [1, 3]
+Add value = 5
+```
+
+We have three possible situations.
+
+**Case 1: No overlap**
+
+The current segment is completely outside the requested range.
+
+Do nothing.
+
+**Case 2: Complete overlap**
+
+The current segment is completely inside the requested range.
+
+Update its sum directly and record the pending update.
+
+**Case 3: Partial overlap**
+
+The current segment partly overlaps the requested range.
+
+Push down pending updates, recursively update both children, and recalculate the parent sum.
+
+JavaScript implementation:
+
+```
+function updateRange(
+    node,
+    start,
+    end,
+    left,
+    right,
+    value
+) {
+    // No overlap
+    if (right < start || end < left) {
+        return;
+    }
+
+    // Complete overlap
+    if (left <= start && end <= right) {
+        tree[node] +=
+            (end - start + 1) * value;
+
+        lazy[node] += value;
+        return;
+    }
+
+    // Partial overlap
+    pushDown(node, start, end);
+
+    const mid = Math.floor((start + end) / 2);
+
+    updateRange(
+        node * 2,
+        start,
+        mid,
+        left,
+        right,
+        value
+    );
+
+    updateRange(
+        node * 2 + 1,
+        mid + 1,
+        end,
+        left,
+        right,
+        value
+    );
+
+    tree[node] =
+        tree[node * 2] + tree[node * 2 + 1];
+}
+```
+
+Notice this line:
+
+```
+lazy[node] += value;
+```
+
+We use `+=` because multiple pending updates might accumulate on the same node.
+
+For example:
+
+```
+First update:  +5
+Second update: +3
+
+Pending update = +8
+```
+
+### **Operation 4: Range sum query**
+
+We also need to handle three situations.
+
+- No overlap: return 0.
+- Complete overlap: return the stored sum.
+- Partial overlap: push pending updates and query both children.
+
+Why return zero for no overlap?
+
+Because zero is the identity value for addition.
+
+```
+function queryRange(
+    node,
+    start,
+    end,
+    left,
+    right
+) {
+    // No overlap
+    if (right < start || end < left) {
+        return 0;
+    }
+
+    // Complete overlap
+    if (left <= start && end <= right) {
+        return tree[node];
+    }
+
+    // Partial overlap
+    pushDown(node, start, end);
+
+    const mid = Math.floor((start + end) / 2);
+
+    const leftSum = queryRange(
+        node * 2,
+        start,
+        mid,
+        left,
+        right
+    );
+
+    const rightSum = queryRange(
+        node * 2 + 1,
+        mid + 1,
+        end,
+        left,
+        right
+    );
+
+    return leftSum + rightSum;
+}
+```
+
+Notice that we do not need to recalculate the parent after a query. Pushing down preserves the total sum already stored in the parent.
+
+## **Complete JavaScript implementation**
+
+Here is the full implementation in one class.
+
+```
+
+class LazySegmentTree {
+    constructor(arr) {
+        this.n = arr.length;
+        this.tree = new Array(4 * this.n).fill(0);
+        this.lazy = new Array(4 * this.n).fill(0);
+
+        if (this.n > 0) {
+            this.build(1, 0, this.n - 1, arr);
+        }
+    }
+
+    build(node, start, end, arr) {
+        if (start === end) {
+            this.tree[node] = arr[start];
+            return;
+        }
+
+        const mid = Math.floor((start + end) / 2);
+
+        this.build(node * 2, start, mid, arr);
+        this.build(node * 2 + 1, mid + 1, end, arr);
+
+        this.tree[node] =
+            this.tree[node * 2] +
+            this.tree[node * 2 + 1];
+    }
+
+    pushDown(node, start, end) {
+        if (this.lazy[node] === 0 || start === end) {
+            return;
+        }
+
+        const mid = Math.floor((start + end) / 2);
+        const pending = this.lazy[node];
+
+        const leftChild = node * 2;
+        const rightChild = node * 2 + 1;
+
+        this.tree[leftChild] +=
+            (mid - start + 1) * pending;
+
+        this.lazy[leftChild] += pending;
+
+        this.tree[rightChild] +=
+            (end - mid) * pending;
+
+        this.lazy[rightChild] += pending;
+
+        this.lazy[node] = 0;
+    }
+
+    updateRange(node, start, end, left, right, value) {
+        if (right < start || end < left) {
+            return;
+        }
+
+        if (left <= start && end <= right) {
+            this.tree[node] +=
+                (end - start + 1) * value;
+
+            this.lazy[node] += value;
+            return;
+        }
+
+        this.pushDown(node, start, end);
+
+        const mid = Math.floor((start + end) / 2);
+
+        this.updateRange(
+            node * 2, start, mid, left, right, value
+        );
+
+        this.updateRange(
+            node * 2 + 1, mid + 1, end, left, right, value
+        );
+
+        this.tree[node] =
+            this.tree[node * 2] +
+            this.tree[node * 2 + 1];
+    }
+
+    queryRange(node, start, end, left, right) {
+        if (right < start || end < left) {
+            return 0;
+        }
+
+        if (left <= start && end <= right) {
+            return this.tree[node];
+        }
+
+        this.pushDown(node, start, end);
+
+        const mid = Math.floor((start + end) / 2);
+
+        const leftSum = this.queryRange(
+            node * 2, start, mid, left, right
+        );
+
+        const rightSum = this.queryRange(
+            node * 2 + 1, mid + 1, end, left, right
+        );
+
+        return leftSum + rightSum;
+    }
+
+    update(left, right, value) {
+        if (
+            this.n === 0 ||
+            left < 0 ||
+            right >= this.n ||
+            left > right
+        ) {
+            return;
+        }
+
+        this.updateRange(
+            1, 0, this.n - 1, left, right, value
+        );
+    }
+
+    query(left, right) {
+        if (
+            this.n === 0 ||
+            left < 0 ||
+            right >= this.n ||
+            left > right
+        ) {
+            return null;
+        }
+
+        return this.queryRange(
+            1, 0, this.n - 1, left, right
+        );
+    }
+}
+
+// Example
+const arr = [1, 2, 3, 4, 5];
+
+const seg = new LazySegmentTree(arr);
+
+console.log(seg.query(1, 3));
+// 9
+
+seg.update(1, 4, 10);
+
+console.log(seg.query(1, 3));
+// 39
+
+seg.update(0, 2, 5);
+
+console.log(seg.query(0, 4));
+// 70
+
+```
+
+## **Complete dry run**
+
+Initial array:
+
+```
+[1, 2, 3, 4, 5]
+```
+
+Initial sum:
+
+```
+1 + 2 + 3 + 4 + 5 = 15
+```
+
+Operation 1:
+
+```
+seg.update(1, 4, 10);
+```
+
+Add 10 to indices 1 through 4.
+
+New logical array:
+
+```
+[1, 12, 13, 14, 15]
+```
+
+Notice that Lazy Propagation does not need to update every leaf immediately.
+
+Operation 2:
+
+```
+seg.query(1, 3);
+```
+
+Calculate:
+
+```
+12 + 13 + 14 = 39
+```
+
+Output:
+
+```
+39
+```
+
+Operation 3:
+
+```
+seg.update(0, 2, 5);
+```
+
+Add 5 to indices 0 through 2.
+
+New logical array:
+
+```
+[6, 17, 18, 14, 15]
+```
+
+Operation 4:
+
+```
+seg.query(0, 4);
+```
+
+Calculate:
+
+```
+6 + 17 + 18 + 14 + 15 = 70
+```
+
+Output:
+
+```
+70
+```
+
+The original `arr` is not modified. The Segment Tree maintains its own representation of the updated values.
+
+## **Complexity analysis**
+
+| Operation       | Without Lazy Propagation | With Lazy Propagation |
+| --------------- | ------------------------ | --------------------- |
+| Build           | O(n)                     | O(n)                  |
+| Point update    | O(log n)                 | O(log n)              |
+| Range update    | O(n)                     | O(log n)              |
+| Range sum query | O(log n)                 | O(log n)              |
+| Storage         | O(n)                     | O(n)                  |
+
+The `4 * n` array allocation is a common safe implementation choice for a recursive Segment Tree.
+
+The update and query operations visit only O(log n) relevant tree nodes, with lazy updates allowing fully covered segments to be processed immediately.
+
+## **Common interview questions with answers**
+
+**Q1. What is Lazy Propagation?**
+
+It is an optimization for Segment Trees. It postpones updates to child nodes until those children are accessed.
+
+**Q2. Why do we need a lazy array?**
+
+It records pending updates so we do not lose updates when postponing work.
+
+**Q3. Why multiply the update value by the segment length?**
+
+Because every element in the segment receives the same addition.
+
+**Q4. Why do we push down before partial updates?**
+
+Because the children must receive earlier pending updates before we apply a new update to only part of their range.
+
+**Q5. Why do we push down before partial queries?**
+
+Because the query needs correct information from the children. Their stored values might not yet include the parent's pending update.
+
+**Q6. Why does a no-overlap sum query return zero?**
+
+Zero is the identity element for addition. Adding zero does not change the answer.
+
+**Q7. Does Lazy Propagation modify the original array?**
+
+Not in this implementation. It updates the Segment Tree's internal representation.
+
+**Q8. What is the time complexity of a range update?**
+
+O(log n), for the standard range-add and range-sum implementation.
+
+**Q9. Can Lazy Propagation support range minimum queries?**
+
+Yes. But the update logic and the way pending operations are applied must match the stored information and update operation.
+
+**Q10. Is Lazy Propagation a separate data structure?**
+
+No. It is an optimization technique used with Segment Trees.
+
+## **When should you use it?**
+
+Use a normal Segment Tree when you need frequent point updates and range queries.
+
+Use Lazy Propagation when you need frequent range updates and range queries.
+
+Examples:
+
+- Add a value to every employee salary in a department's index range.
+- Apply bulk changes to a range of array positions.
+- Query sums or minimums over ranges after updates.
+- Handle large numbers of range operations efficiently.
+
+## **Revision**
+
+Remember these four rules:
+
+1. No overlap: return or do nothing.
+2. Complete overlap: update the current node and record the lazy value.
+3. Partial overlap: push pending updates to children.
+4. After a partial update, recalculate the parent from its children.
+
+# **DSA Advanced Topics, Part 8: LRU Cache**
+
+LRU stands for Least Recently Used.
+
+An LRU Cache stores a limited number of items. When the cache becomes full, it removes the item that has not been used for the longest time.
+
+This problem is important because it combines two data structures:
+
+1. HashMap
+2. Doubly Linked List
+
+Our target is O(1) time for both `get()` and `put()`.
+
+## **Understand LRU Cache**
+
+Suppose the cache capacity is 3.
+
+We insert:
+
+```
+put(1, "A");
+put(2, "B");
+put(3, "C");
+```
+
+Cache order, from most recently used to least recently used:
+
+```
+Most Recent                 Least Recent
+    3  →  2  →  1
+```
+
+Now access key 1:
+
+```
+get(1);
+```
+
+Key 1 becomes the most recently used.
+
+```
+Most Recent                 Least Recent
+    1  →  3  →  2
+```
+
+Now insert key 4:
+
+```
+put(4, "D");
+```
+
+The cache is full. Key 2 is least recently used, so it gets removed.
+
+```
+Most Recent                 Least Recent
+    4  →  1  →  3
+```
+
+The cache now contains:
+
+```
+{
+    1: "A",
+    3: "C",
+    4: "D"
+}
+```
+
+## **Why do we need two data structures?**
+
+### **HashMap**
+
+A JavaScript `Map` gives us average O(1) key lookup.
+
+```
+const cache = new Map();
+
+cache.set(1, "A");
+cache.get(1);
+```
+
+But we also need to track which item was used most recently.
+
+### **Doubly Linked List**
+
+A doubly linked list allows us to:
+
+- Insert a node at the beginning in O(1).
+- Remove a known node in O(1).
+- Move a node to the beginning in O(1).
+- Remove the last node in O(1).
+
+Each node has:
+
+```
+previous ← Node → next
+```
+
+We combine both:
+
+```
+Map:
+Key 1 → Node 1
+Key 2 → Node 2
+Key 3 → Node 3
+
+Doubly Linked List:
+
+Head
+ ↓
+Most Recent → Node 1 ↔ Node 3 ↔ Node 2 ← Tail
+                                      Least Recent
+```
+
+The Map finds the node quickly. The linked list maintains the usage order.
+
+## **Implement the Node class**
+
+```
+class Node {
+    constructor(key, value) {
+        this.key = key;
+        this.value = value;
+        this.prev = null;
+        this.next = null;
+    }
+}
+```
+
+Why store both key and value?
+
+When we remove the least recently used node, we also need its key to delete the corresponding Map entry.
+
+## **Implement the LRU Cache**
+
+We will maintain:
+
+- `capacity`: maximum number of items.
+- `map`: maps keys to nodes.
+- `head`: dummy head.
+- `tail`: dummy tail.
+
+The dummy nodes make insertion and deletion easier because we avoid special cases for the first and last real nodes.
+
+Our list looks like this:
+
+```
+head ↔ Most Recent ↔ ... ↔ Least Recent ↔ tail
+```
+
+### **Operation 1: Add node to the front**
+
+```
+addToFront(node) {
+    node.prev = this.head;
+    node.next = this.head.next;
+
+    this.head.next.prev = node;
+    this.head.next = node;
+}
+```
+
+### **Operation 2: Remove a node**
+
+```
+removeNode(node) {
+    node.prev.next = node.next;
+    node.next.prev = node.prev;
+}
+```
+
+Because every node has both `prev` and `next`, we can remove a known node directly.
+
+### **Operation 3: Move node to the front**
+
+```
+moveToFront(node) {
+    this.removeNode(node);
+    this.addToFront(node);
+}
+```
+
+### **Operation 4: Remove least recently used node**
+
+The real least recently used node is:
+
+```
+this.tail.prev
+```
+
+Remove it from the list and delete its key from the Map.
+
+## **Complete JavaScript implementation**
+
+```
+
+class Node {
+    constructor(key, value) {
+        this.key = key;
+        this.value = value;
+        this.prev = null;
+        this.next = null;
+    }
+}
+
+class LRUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.map = new Map();
+
+        this.head = new Node(0, 0);
+        this.tail = new Node(0, 0);
+
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+
+    addToFront(node) {
+        node.prev = this.head;
+        node.next = this.head.next;
+
+        this.head.next.prev = node;
+        this.head.next = node;
+    }
+
+    removeNode(node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    moveToFront(node) {
+        this.removeNode(node);
+        this.addToFront(node);
+    }
+
+    removeLRU() {
+        const lruNode = this.tail.prev;
+
+        this.removeNode(lruNode);
+        this.map.delete(lruNode.key);
+    }
+
+    get(key) {
+        if (!this.map.has(key)) {
+            return -1;
+        }
+
+        const node = this.map.get(key);
+
+        this.moveToFront(node);
+
+        return node.value;
+    }
+
+    put(key, value) {
+        if (this.capacity <= 0) {
+            return;
+        }
+
+        // Key already exists
+        if (this.map.has(key)) {
+            const node = this.map.get(key);
+
+            node.value = value;
+            this.moveToFront(node);
+
+            return;
+        }
+
+        // Remove LRU item if full
+        if (this.map.size === this.capacity) {
+            this.removeLRU();
+        }
+
+        // Insert new item
+        const newNode = new Node(key, value);
+
+        this.map.set(key, newNode);
+        this.addToFront(newNode);
+    }
+}
+
+// Example
+const lru = new LRUCache(2);
+
+lru.put(1, "A");
+lru.put(2, "B");
+
+console.log(lru.get(1));
+// A
+
+lru.put(3, "C");
+
+console.log(lru.get(2));
+// -1
+
+console.log(lru.get(1));
+// A
+
+console.log(lru.get(3));
+// C
+
+```
+
+## **Complete dry run**
+
+Capacity:
+
+```
+2
+```
+
+Initial state:
+
+```
+Cache: Empty
+Map:   Empty
+```
+
+Operation 1:
+
+```
+put(1, "A");
+```
+
+List:
+
+```
+head ↔ 1 ↔ tail
+```
+
+Operation 2:
+
+```
+put(2, "B");
+```
+
+List:
+
+```
+head ↔ 2 ↔ 1 ↔ tail
+```
+
+Key 2 is most recently used.
+
+Operation 3:
+
+```
+get(1);
+```
+
+Returns:
+
+```
+A
+```
+
+Key 1 moves to the front.
+
+```
+head ↔ 1 ↔ 2 ↔ tail
+```
+
+Operation 4:
+
+```
+put(3, "C");
+```
+
+The cache is full.
+
+Key 2 is least recently used.
+
+Remove key 2 and insert key 3.
+
+```
+head ↔ 3 ↔ 1 ↔ tail
+```
+
+Operation 5:
+
+```
+get(2);
+```
+
+Returns:
+
+```
+-1
+```
+
+Key 2 was removed.
+
+Final cache:
+
+```
+Key 3 → C
+Key 1 → A
+```
+
+## **Complexity analysis**
+
+| Operation         | Time complexity |
+| ----------------- | --------------- |
+| `get(key)`        | O(1) average    |
+| `put(key, value)` | O(1) average    |
+| Add to front      | O(1)            |
+| Remove node       | O(1)            |
+| Move to front     | O(1)            |
+| Remove LRU        | O(1)            |
+
+Space complexity: O(capacity).
+
+The Map uses average O(1) lookup and insertion. The doubly linked list uses O(1) pointer operations.
+
+## **Common interview questions with answers**
+
+Q1. What does LRU mean?
+
+Least Recently Used. It removes the item that has gone the longest without being accessed.
+
+Q2. Why use a HashMap and Doubly Linked List together?
+
+The Map provides fast lookup. The linked list maintains access order and supports O(1) insertion and deletion.
+
+Q3. Why not use an array?
+
+Finding and removing an arbitrary item or the least recently used item generally requires shifting elements, which takes O(n).
+
+Q4. Why use a doubly linked list instead of a singly linked list?
+
+A doubly linked list lets us remove a known node in O(1) because we have direct access to its previous node.
+
+Q5. Why do we move a node to the front after `get()`?
+
+Accessing an item makes it the most recently used.
+
+Q6. What happens when `put()` receives an existing key?
+
+We update its value and move its node to the front. We do not create a duplicate node.
+
+Q7. Why use dummy head and tail nodes?
+
+They simplify insertion and deletion. We avoid separate logic for the first and last real nodes.
+
+Q8. What is the space complexity?
+
+O(capacity), because the Map and linked list store at most the cache capacity number of items.
+
+## **LRU vs LFU**
+
+Another cache policy you should recognize is LFU.
+
+| Feature               | LRU                      | LFU                       |
+| --------------------- | ------------------------ | ------------------------- |
+| Full form             | Least Recently Used      | Least Frequently Used     |
+| Removes               | Least recently accessed  | Least frequently accessed |
+| Main tracking         | Usage order              | Access frequency          |
+| Common implementation | Map + Doubly Linked List | Map + Frequency Lists     |
+
+LRU focuses on recency. LFU focuses on frequency.
+
+# **DSA Advanced Topics, Part 9: Serialize and Deserialize Binary Trees**
+
+This problem tests your understanding of binary trees, recursion, and traversal.
+
+The goal is to convert a binary tree into a format that you can store or transmit, then reconstruct the original tree from that format.
+
+## **What is serialization?**
+
+Serialization means converting a data structure into a string or another storable format.
+
+Consider this binary tree:
+
+```
+          1
+         / \
+        2   3
+           / \
+          4   5
+```
+
+We want to convert it into a string.
+
+One possible serialized representation is:
+
+```
+1,2,null,null,3,4,null,null,5,null,null
+```
+
+Notice the `null` values.
+
+Why do we need them?
+
+Consider these two trees:
+
+```
+Tree A:          Tree B:
+
+    1                1
+   /                  \
+  2                    2
+```
+
+Their preorder traversals without null markers are identical:
+
+```
+1, 2
+```
+
+But their structures are different.
+
+Null markers preserve the missing-child information.
+
+## **What is deserialization?**
+
+Deserialization means reconstructing the original data structure from its serialized representation.
+
+For example:
+
+```
+Serialized:
+1,2,null,null,3,4,null,null,5,null,null
+```
+
+We reconstruct:
+
+```
+          1
+         / \
+        2   3
+           / \
+          4   5
+```
+
+The reconstructed tree must have the same values and structure as the original.
+
+## **Method 1: Preorder traversal**
+
+Preorder means:
+
+```
+Root → Left → Right
+```
+
+We visit the root first, then its left subtree, then its right subtree.
+
+For our example:
+
+```
+          1
+         / \
+        2   3
+           / \
+          4   5
+```
+
+Preorder with null markers:
+
+```
+1, 2, null, null, 3, 4, null, null, 5, null, null
+```
+
+Let's understand the sequence:
+
+| Step | Visit            | Output |
+| ---- | ---------------- | ------ |
+| 1    | Root             | 1      |
+| 2    | Left child of 1  | 2      |
+| 3    | Left child of 2  | null   |
+| 4    | Right child of 2 | null   |
+| 5    | Right child of 1 | 3      |
+| 6    | Left child of 3  | 4      |
+| 7    | Left child of 4  | null   |
+| 8    | Right child of 4 | null   |
+| 9    | Right child of 3 | 5      |
+| 10   | Left child of 5  | null   |
+| 11   | Right child of 5 | null   |
+
+Every node contributes three things conceptually:
+
+- Its value.
+- Its left subtree.
+- Its right subtree.
+
+A missing node contributes `null`.
+
+## **Implement the TreeNode class**
+
+```
+class TreeNode {
+    constructor(value) {
+        this.value = value;
+        this.left = null;
+        this.right = null;
+    }
+}
+```
+
+Create our example tree:
+
+```
+const root = new TreeNode(1);
+
+root.left = new TreeNode(2);
+root.right = new TreeNode(3);
+
+root.right.left = new TreeNode(4);
+root.right.right = new TreeNode(5);
+```
+
+## **Serialization implementation**
+
+We use recursive preorder traversal.
+
+```
+function serialize(root) {
+    const result = [];
+
+    function preorder(node) {
+        if (node === null) {
+            result.push("null");
+            return;
+        }
+
+        result.push(String(node.value));
+
+        preorder(node.left);
+        preorder(node.right);
+    }
+
+    preorder(root);
+
+    return result.join(",");
+}
+```
+
+Test:
+
+```
+const data = serialize(root);
+
+console.log(data);
+// 1,2,null,null,3,4,null,null,5,null,null
+```
+
+Understand the recursion:
+
+```
+preorder(node.left);
+preorder(node.right);
+```
+
+These calls preserve the original tree structure.
+
+If a child is missing, we explicitly save `null`.
+
+## **Deserialization implementation**
+
+Now we reconstruct the tree.
+
+We read the serialized values in preorder order.
+
+For every value:
+
+- If it is `null`, return `null`.
+- Otherwise, create a node.
+- Reconstruct its left subtree.
+- Reconstruct its right subtree.
+- Return the node.
+
+```
+function deserialize(data) {
+    const values = data.split(",");
+    let index = 0;
+
+    function buildTree() {
+        const value = values[index];
+        index++;
+
+        if (value === "null") {
+            return null;
+        }
+
+        const node = new TreeNode(Number(value));
+
+        node.left = buildTree();
+        node.right = buildTree();
+
+        return node;
+    }
+
+    return buildTree();
+}
+```
+
+Test:
+
+```
+const newRoot = deserialize(data);
+```
+
+The new tree has the same structure as the original.
+
+## **Complete dry run**
+
+Serialized data:
+
+```
+1,2,null,null,3,4,null,null,5,null,null
+```
+
+Start:
+
+```
+let index = 0;
+```
+
+Read `1`:
+
+```
+Create node 1.
+```
+
+Next, reconstruct its left subtree.
+
+Read `2`:
+
+```
+Create node 2.
+```
+
+Its left child:
+
+```
+null
+```
+
+Its right child:
+
+```
+null
+```
+
+So node 2 is complete.
+
+Return to node 1.
+
+Now reconstruct its right subtree.
+
+Read `3`:
+
+```
+Create node 3.
+```
+
+Its left child:
+
+```
+Create node 4.
+```
+
+Node 4 has two null children.
+
+Return to node 3.
+
+Its right child:
+
+```
+Create node 5.
+```
+
+Node 5 also has two null children.
+
+Final reconstructed tree:
+
+```
+          1
+         / \
+        2   3
+           / \
+          4   5
+```
+
+The important idea is that recursion automatically returns to the parent after completing a subtree.
+
+## **Verify the reconstructed tree**
+
+We can compare the original and reconstructed trees.
+
+```
+function areSameTree(a, b) {
+    if (a === null && b === null) {
+        return true;
+    }
+
+    if (a === null || b === null) {
+        return false;
+    }
+
+    return (
+        a.value === b.value &&
+        areSameTree(a.left, b.left) &&
+        areSameTree(a.right, b.right)
+    );
+}
+
+console.log(areSameTree(root, newRoot));
+// true
+```
+
+## **Complexity analysis**
+
+Let `n` be the number of nodes.
+
+| Operation   | Time | Auxiliary space      |
+| ----------- | ---- | -------------------- |
+| Serialize   | O(n) | O(h) recursion stack |
+| Deserialize | O(n) | O(h) recursion stack |
+
+The serialized output takes O(n) space because each node and each missing child is represented.
+
+For a binary tree with `n` actual nodes, there are `n + 1` null child positions. Therefore, the preorder serialization contains `2n + 1` tokens.
+
+Here, `h` is the tree height:
+
+- Balanced tree: O(log n) recursion stack.
+- Skewed tree: O(n) recursion stack.
+
+## **Other serialization approaches**
+
+### **Level Order Serialization**
+
+We can also serialize using BFS and a queue.
+
+Example:
+
+```
+Tree:
+
+       1
+      / \
+     2   3
+        / \
+       4   5
+```
+
+Level-order representation:
+
+```
+1,2,3,null,null,4,5,null,null,null,null
+```
+
+This approach visits nodes level by level.
+
+It is useful when you are comfortable with BFS and queues.
+
+### **Preorder vs Level Order**
+
+| Feature        | Preorder           | Level Order              |
+| -------------- | ------------------ | ------------------------ |
+| Traversal      | DFS                | BFS                      |
+| Data structure | Recursion or stack | Queue                    |
+| Null markers   | Required           | Required for this format |
+| Reconstruction | Recursive          | Queue-based              |
+
+Both approaches work. The serialized format and corresponding deserializer must follow the same rules.
+
+## **Interview questions with answers**
+
+Q1. What is serialization?
+
+Converting a data structure into a storable or transferable representation.
+
+Q2. What is deserialization?
+
+Reconstructing the original data structure from its serialized representation.
+
+Q3. Why do we include null markers?
+
+They preserve the tree structure. Without them, different trees can produce the same traversal sequence.
+
+Q4. Can preorder traversal alone reconstruct a binary tree?
+
+Not in general. Preorder plus null markers can reconstruct it. Preorder and inorder together can also reconstruct a tree when values are unique.
+
+Q5. Can we use BFS instead of DFS?
+
+Yes. Level-order serialization and deserialization work with a queue.
+
+Q6. What happens if the original tree is empty?
+
+Serialization returns `"null"`. Deserialization returns `null`.
+
+Q7. What is the serialization complexity?
+
+O(n) time and O(n) output space.
+
+Q8. What happens with duplicate values?
+
+This preorder-plus-null approach still works because it preserves structure and reads values in sequence. It does not need unique node values.
+
+Q9. Why use `Number(value)` during deserialization?
+
+The serialized values are strings. Converting them restores numeric node values.
+
+Q10. What if the tree contains string values?
+
+You should use a format such as JSON with explicit node values and null markers, rather than relying on comma-separated strings.
+
+## **Important takeaways**
+
+- Serialization converts a tree into a string.
+- Deserialization reconstructs the tree.
+- Preorder traversal follows Root → Left → Right.
+- Null markers preserve missing-child information.
+- Both operations take O(n) time.
+- The deserializer must follow the exact format used by the serializer.
+
+# **DSA Advanced Topics, Part 10: Sweep Line Algorithms and Coordinate Compression**
+
+These two techniques help solve problems involving intervals, overlapping events, large coordinate values, and range queries.
+
+## **Sweep Line Algorithm**
+
+### **What is a Sweep Line?**
+
+A sweep line algorithm processes events in sorted order.
+
+Think of a vertical line moving from left to right across a timeline or coordinate plane.
+
+At each event, update the information about what is currently active.
+
+You usually need three things:
+
+1. Convert the input into events.
+2. Sort the events.
+3. Process them while maintaining an active count or data structure.
+
+### **Example 1: Maximum number of overlapping meetings**
+
+Suppose these meetings are scheduled:
+
+```
+const meetings = [
+    [1, 5],
+    [2, 6],
+    [4, 7],
+    [8, 9]
+];
+```
+
+Find the maximum number of meetings happening at the same time.
+
+**Step 1: Convert meetings into events.**
+
+Each meeting creates two events:
+
+- Start: `+1`
+- End: `-1`
+
+```
+[
+    [1, 1],  // Meeting 1 starts
+    [5, -1], // Meeting 1 ends
+
+    [2, 1],  // Meeting 2 starts
+    [6, -1], // Meeting 2 ends
+
+    [4, 1],  // Meeting 3 starts
+    [7, -1], // Meeting 3 ends
+
+    [8, 1],  // Meeting 4 starts
+    [9, -1]  // Meeting 4 ends
+]
+```
+
+**Step 2: Sort events by time.**
+
+```
+[
+    [1, 1],
+    [2, 1],
+    [4, 1],
+    [5, -1],
+    [6, -1],
+    [7, -1],
+    [8, 1],
+    [9, -1]
+]
+```
+
+**Step 3: Process the events.**
+
+Maintain a variable called `active`.
+
+| Time | Event | Active meetings | Maximum |
+| ---- | ----- | --------------- | ------- |
+| 1    | Start | 1               | 1       |
+| 2    | Start | 2               | 2       |
+| 4    | Start | 3               | 3       |
+| 5    | End   | 2               | 3       |
+| 6    | End   | 1               | 3       |
+| 7    | End   | 0               | 3       |
+| 8    | Start | 1               | 3       |
+| 9    | End   | 0               | 3       |
+
+The answer is 3.
+
+### **JavaScript implementation**
+
+```
+
+function maxOverlappingMeetings(meetings) {
+    const events = [];
+
+    for (const [start, end] of meetings) {
+        events.push([start, 1]);
+        events.push([end, -1]);
+    }
+
+    // For half-open intervals [start, end),
+    // process end events before start events at equal times.
+    events.sort((a, b) => {
+        if (a[0] !== b[0]) {
+            return a[0] - b[0];
+        }
+
+        return a[1] - b[1];
+    });
+
+    let active = 0;
+    let maximum = 0;
+
+    for (const [time, type] of events) {
+        active += type;
+        maximum = Math.max(maximum, active);
+    }
+
+    return maximum;
+}
+
+const meetings = [
+    [1, 5],
+    [2, 6],
+    [4, 7],
+    [8, 9]
+];
+
+console.log(maxOverlappingMeetings(meetings));
+// 3
+
+```
+
+### **Important: Event ordering**
+
+Suppose one meeting ends at 5 and another starts at 5.
+
+```
+[
+    [1, 5],
+    [5, 8]
+]
+```
+
+There are two possible interpretations.
+
+- Half-open intervals `[start, end)`: the first meeting does not occupy time 5. Process the end before the start.
+- Closed intervals `[start, end]`: both meetings include time 5. Process the start before the end.
+
+For half-open intervals, our sorting rule is correct:
+
+```
+return a[1] - b[1];
+```
+
+Because `-1` comes before `+1`.
+
+For closed intervals, reverse the tie order:
+
+```
+return b[1] - a[1];
+```
+
+Always check the problem's interval convention.
+
+### **Complexity**
+
+Let `n` be the number of meetings.
+
+- Creating events: O(n)
+- Sorting 2n events: O(n log n)
+- Processing events: O(n)
+- Space: O(n)
+
+Overall: O(n log n) time and O(n) space.
+
+## **Sweep Line for Maximum Number of Overlapping Intervals**
+
+This is the same technique used in problems such as:
+
+- Maximum people in a building.
+- Minimum meeting rooms required.
+- Maximum concurrent network connections.
+- Maximum number of trains at a station.
+
+For minimum meeting rooms, the answer is the maximum number of overlapping meetings.
+
+For train platforms, the answer is the maximum number of trains at the station simultaneously, subject to the problem's arrival/departure equality convention.
+
+The key idea is to track how many intervals are active at each event.
+
+## **Coordinate Compression**
+
+### **What is Coordinate Compression?**
+
+Coordinate compression converts large or scattered values into smaller consecutive indices while preserving their sorted order.
+
+It is useful when coordinates are huge, but the number of distinct coordinates is relatively small.
+
+Consider:
+
+```
+const coordinates = [
+    1000000000,
+    50,
+    500000,
+    50,
+    1000000000,
+    200
+];
+```
+
+Creating an array of size one billion is impractical.
+
+But there are only four distinct coordinates.
+
+Sort and remove duplicates:
+
+```
+[50, 200, 500000, 1000000000]
+```
+
+Now assign compressed indices:
+
+| Original coordinate | Compressed index |
+| ------------------- | ---------------- |
+| 50                  | 0                |
+| 200                 | 1                |
+| 500000              | 2                |
+| 1000000000          | 3                |
+
+The original coordinates are now represented by small indices.
+
+### **JavaScript implementation**
+
+```
+
+function coordinateCompress(arr) {
+    const sortedUnique = [...new Set(arr)].sort((a, b) => a - b);
+
+    const rank = new Map();
+
+    for (let i = 0; i < sortedUnique.length; i++) {
+        rank.set(sortedUnique[i], i);
+    }
+
+    return {
+        sortedUnique,
+        rank
+    };
+}
+
+const coordinates = [
+    1000000000,
+    50,
+    500000,
+    50,
+    1000000000,
+    200
+];
+
+const result = coordinateCompress(coordinates);
+
+console.log(result.sortedUnique);
+// [50, 200, 500000, 1000000000]
+
+console.log(result.rank.get(500000));
+// 2
+
+console.log(result.rank.get(1000000000));
+// 3
+
+```
+
+### **Complexity**
+
+For `n` input coordinates:
+
+- Removing duplicates: O(n) expected.
+- Sorting: O(n log n).
+- Building the Map: O(n).
+- Looking up a compressed index: O(1) expected.
+
+Overall: O(n log n) time and O(n) space.
+
+### **Important limitation**
+
+Coordinate compression preserves order, not distance.
+
+For example:
+
+| Original value | Compressed value |
+| -------------- | ---------------- |
+| 10             | 0                |
+| 20             | 1                |
+| 1000           | 2                |
+
+The original distance between 10 and 20 is 10.
+
+The original distance between 20 and 1000 is 980.
+
+But both compressed distances are 1.
+
+Therefore, never use compressed-index differences as original lengths or areas.
+
+Keep the original coordinates whenever calculating distances.
+
+## **Combining Sweep Line and Coordinate Compression**
+
+Consider a problem where you have a large number of coordinates and need to process updates over ranges.
+
+For example:
+
+```
+const ranges = [
+    [100, 500],
+    [200, 800],
+    [600, 1000]
+];
+```
+
+You can:
+
+1. Collect all relevant boundaries.
+2. Coordinate-compress those boundaries.
+3. Convert ranges into events using compressed indices.
+4. Sort and process the events.
+5. Maintain active counts or another data structure.
+
+This is useful in:
+
+- Range coverage problems.
+- Computational geometry.
+- Rectangle overlap problems.
+- Large-coordinate interval queries.
+- Segment tree and Fenwick tree problems.
+
+One caution: if you need actual covered length, use the original coordinate gaps, not merely the number of compressed positions.
+
+## **Interview Questions and Answers**
+
+**Q1. What is a sweep line algorithm?**
+
+Answer: It processes sorted events in order while maintaining active information. It is useful for interval overlap and geometric problems.
+
+**Q2. Why do we sort events?**
+
+Answer: Sorting ensures we process events in the correct order. This lets us update the active state as the sweep moves through the coordinates.
+
+**Q3. Why does event ordering matter?**
+
+Answer: Events at the same coordinate might represent overlapping intervals or intervals that only touch. The required ordering depends on whether the intervals are closed or half-open.
+
+**Q4. What is coordinate compression?**
+
+Answer: It maps large or scattered coordinates to smaller consecutive indices while preserving their sorted order.
+
+**Q5. Does coordinate compression preserve distance?**
+
+Answer: No. It preserves relative order, not the distance between values. Use original coordinates for length and area calculations.
+
+**Q6. What is the time complexity of sorting sweep-line events?**
+
+Answer: O(n log n) for n intervals, because there are 2n events and sorting dominates.
+
+**Q7. Can coordinate compression work with negative numbers?**
+
+Answer: Yes. Sort the values, remove duplicates, and assign indices starting from zero. Negative values do not create a problem.
+
+## **When should you recognize these patterns?**
+
+| Problem clue                              | Technique                          |
+| ----------------------------------------- | ---------------------------------- |
+| Maximum overlapping intervals             | Sweep Line                         |
+| Minimum meeting rooms                     | Sweep Line                         |
+| Maximum simultaneous events               | Sweep Line                         |
+| Huge coordinate values                    | Coordinate Compression             |
+| Few distinct values in a huge range       | Coordinate Compression             |
+| Range queries over compressed coordinates | Compression + Fenwick/Segment Tree |
+| Rectangle coverage or area                | Sweep Line + Segment Tree          |
+
+### **What you should remember**
+
+- Sweep Line: sort events, maintain active information, process events in order.
+- Coordinate Compression: replace large values with small sorted indices.
+- Event tie ordering depends on interval semantics.
+- Compressed indices do not preserve physical distances.
+
+# **DSA Advanced Topics, Part 11: Reservoir Sampling and Randomized Algorithms**
+
+These techniques help solve problems involving random selection, large datasets, and data streams.
+
+## **What is Randomized Sampling?**
+
+Suppose you have an array:
+
+```
+const numbers = [10, 20, 30, 40, 50];
+```
+
+You want to select one element randomly.
+
+A basic approach is:
+
+```
+const randomIndex = Math.floor(Math.random() * numbers.length);
+
+console.log(numbers[randomIndex]);
+```
+
+Every element has an equal probability of being selected.
+
+P(select an element) = 1/n
+
+But what happens when you receive millions of numbers one at a time?
+
+You might not know the total number of elements in advance. You might not have enough memory to store them all.
+
+This is where Reservoir Sampling helps.
+
+## **Reservoir Sampling**
+
+Reservoir Sampling selects a fixed number of random elements from a data stream.
+
+A data stream means data arrives one item at a time.
+
+For example:
+
+```
+10 → 20 → 30 → 40 → 50 → 60 → ...
+```
+
+Suppose you want to select exactly one random element.
+
+### **Algorithm: Reservoir Sampling for K = 1**
+
+Rules:
+
+1. Select the first element.
+2. When the second element arrives, replace the selected element with probability 1/2.
+3. When the third element arrives, replace it with probability 1/3.
+4. When the fourth element arrives, replace it with probability 1/4.
+5. Continue this process.
+
+### **Dry run**
+
+Input:
+
+```
+[10, 20, 30, 40, 50]
+```
+
+| Incoming element | Replacement probability |
+| ---------------- | ----------------------- |
+| 10               | Selected automatically  |
+| 20               | 1/2                     |
+| 30               | 1/3                     |
+| 40               | 1/4                     |
+| 50               | 1/5                     |
+
+The final selected element has an equal probability of being any of the five elements.
+
+P(each element) = 1/5
+
+### **JavaScript implementation**
+
+```
+
+function reservoirSamplingOne(stream) {
+    let selected = null;
+
+    for (let i = 0; i < stream.length; i++) {
+        // Select the first item automatically.
+        // For item i, replace with probability 1 / (i + 1).
+        if (Math.floor(Math.random() * (i + 1)) === 0) {
+            selected = stream[i];
+        }
+    }
+
+    return selected;
+}
+
+const numbers = [10, 20, 30, 40, 50];
+
+console.log(reservoirSamplingOne(numbers));
+
+```
+
+The result changes between executions.
+
+### **Why does every element have equal probability?**
+
+Let's examine the third element.
+
+For element 3 to remain selected:
+
+- It must replace the existing element when it arrives, probability 1/3.
+- It must not be replaced by element 4, probability 3/4.
+- It must not be replaced by element 5, probability 4/5.
+
+Therefore:
+
+P(3 remains) = 1/3 * 3/4 * 4/5 = 1/5
+
+The same reasoning applies to every element.
+
+So each element has probability 1/5.
+
+## **Reservoir Sampling for K Elements**
+
+Now suppose you want to randomly select three elements from a stream containing thousands of elements.
+
+You maintain a reservoir of size 3.
+
+### **Algorithm**
+
+1. Put the first three elements into the reservoir.
+2. For every incoming element at position `i` (using zero-based indexing):
+   - Generate a random integer between 0 and `i`.
+   - If the number is less than 3, replace that reservoir position.
+   - Otherwise, ignore the incoming element.
+
+### **Example**
+
+Input:
+
+```
+[10, 20, 30, 40, 50, 60]
+```
+
+Reservoir size:
+
+```
+k = 3;
+```
+
+Initially:
+
+```
+Reservoir = [10, 20, 30]
+```
+
+When 40 arrives:
+
+- Generate a random integer from 0 to 3.
+- If it is 0, 1, or 2, replace that reservoir position.
+- If it is 3, ignore 40.
+
+When 50 arrives:
+
+- Generate a random integer from 0 to 4.
+- Replace a reservoir position only if the result is 0, 1, or 2.
+
+Continue for every incoming element.
+
+### **JavaScript implementation**
+
+```
+
+function reservoirSampling(stream, k) {
+    if (k < 0 || k > stream.length) {
+        throw new Error("Invalid reservoir size");
+    }
+
+    const reservoir = stream.slice(0, k);
+
+    for (let i = k; i < stream.length; i++) {
+        const randomIndex = Math.floor(
+            Math.random() * (i + 1)
+        );
+
+        if (randomIndex < k) {
+            reservoir[randomIndex] = stream[i];
+        }
+    }
+
+    return reservoir;
+}
+
+const numbers = [10, 20, 30, 40, 50, 60];
+
+console.log(reservoirSampling(numbers, 3));
+
+```
+
+The result contains three randomly selected elements.
+
+For example:
+
+```
+[20, 40, 60]
+```
+
+Another execution might produce:
+
+```
+[10, 30, 50]
+```
+
+Every subset of size `k` has an equal probability of being selected.
+
+### **Complexity**
+
+Let `n` be the number of incoming elements and `k` the reservoir size.
+
+| Resource        | Complexity |
+| --------------- | ---------- |
+| Time            | O(n)       |
+| Auxiliary space | O(k)       |
+
+This is the main advantage. You do not need to store the entire stream.
+
+## **Where is Reservoir Sampling useful?**
+
+- Selecting random records from huge log files.
+- Sampling data from a continuous stream.
+- Selecting random database records when the total count is unknown.
+- Sampling network packets.
+- Processing large datasets with limited memory.
+
+Important: JavaScript's `Math.random()` is suitable for ordinary algorithm demonstrations, but it is not cryptographically secure. Security-sensitive random selection needs a cryptographically secure generator.
+
+## **Randomized QuickSort**
+
+You already studied QuickSort.
+
+In ordinary QuickSort, we select a pivot and partition the array.
+
+A poor pivot can create highly unbalanced partitions.
+
+For example:
+
+```
+[1, 2, 3, 4, 5, 6, 7]
+```
+
+If the smallest element repeatedly becomes the pivot, the partitions become:
+
+```
+0 elements | pivot | 6 elements
+0 elements | pivot | 5 elements
+0 elements | pivot | 4 elements
+```
+
+This leads to O(n²) worst-case time.
+
+### **Randomized QuickSort**
+
+Instead of always choosing a fixed pivot, randomly select one.
+
+Swap it with the last element, then perform the usual partition.
+
+```
+
+function randomizedQuickSort(arr, low = 0, high = arr.length - 1) {
+    if (low >= high) {
+        return;
+    }
+
+    const randomIndex =
+        low + Math.floor(Math.random() * (high - low + 1));
+
+    [arr[randomIndex], arr[high]] =
+        [arr[high], arr[randomIndex]];
+
+    const pivot = arr[high];
+
+    let i = low - 1;
+
+    for (let j = low; j < high; j++) {
+        if (arr[j] <= pivot) {
+            i++;
+
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+    }
+
+    [arr[i + 1], arr[high]] =
+        [arr[high], arr[i + 1]];
+
+    const pivotIndex = i + 1;
+
+    randomizedQuickSort(arr, low, pivotIndex - 1);
+    randomizedQuickSort(arr, pivotIndex + 1, high);
+
+    return arr;
+}
+
+const numbers = [8, 3, 1, 7, 0, 10, 2];
+
+console.log(randomizedQuickSort(numbers));
+
+```
+
+### **Complexity**
+
+| Case     | Time       |
+| -------- | ---------- |
+| Expected | O(n log n) |
+| Worst    | O(n²)      |
+
+- Expected auxiliary recursion space: O(log n).
+- Worst-case recursion space: O(n).
+- The algorithm sorts the original array in place.
+
+Random pivot selection makes consistently bad partitions less likely. It does not eliminate the theoretical O(n²) worst case.
+
+## **Fisher-Yates Shuffle**
+
+Fisher-Yates randomly shuffles an array.
+
+Every possible permutation has an equal probability of being produced, assuming uniform random choices.
+
+### **JavaScript implementation**
+
+```
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+
+    return arr;
+}
+
+const numbers = [1, 2, 3, 4, 5];
+
+console.log(shuffle(numbers));
+
+```
+
+### **Dry run**
+
+Suppose the array is:
+
+```
+[1, 2, 3, 4]
+```
+
+- Start at index 3. Randomly select an index from 0 to 3. Swap.
+- Move to index 2. Randomly select an index from 0 to 2. Swap.
+- Move to index 1. Randomly select an index from 0 to 1. Swap.
+- Stop at index 0.
+
+Each position gets its final element through a uniform choice among the remaining elements.
+
+### **Complexity**
+
+- Time: O(n)
+- Auxiliary space: O(1)
+- The original array is modified.
+
+## **Interview Questions and Answers**
+
+**Q1. What is Reservoir Sampling?**
+
+Answer: It is an algorithm for selecting a fixed number of uniformly random elements from a data stream, using limited memory.
+
+**Q2. Why is Reservoir Sampling useful?**
+
+Answer: You do not need to know the total number of elements in advance or store the entire stream.
+
+**Q3. What is the space complexity of Reservoir Sampling for K elements?**
+
+Answer: O(k), because the algorithm stores only the reservoir.
+
+**Q4. Does randomized QuickSort guarantee O(n log n)?**
+
+Answer: No. It has expected O(n log n) time, but its worst case remains O(n²).
+
+**Q5. Why use a random pivot in QuickSort?**
+
+Answer: It reduces the likelihood of repeatedly producing highly unbalanced partitions.
+
+**Q6. What is Fisher-Yates Shuffle?**
+
+Answer: An in-place algorithm that generates a uniformly random permutation of an array.
+
+**Q7. What is the difference between Reservoir Sampling and Fisher-Yates Shuffle?**
+
+Answer:
+
+- Reservoir Sampling selects a fixed-size random sample from a stream.
+- Fisher-Yates randomly rearranges all elements of an array.
+
+## **Quick revision**
+
+| Algorithm                      | Main purpose              | Time                | Auxiliary space   |
+| ------------------------------ | ------------------------- | ------------------- | ----------------- |
+| Reservoir Sampling, K elements | Random sample from stream | O(n)                | O(k)              |
+| Randomized QuickSort           | Sort using random pivot   | Expected O(n log n) | Expected O(log n) |
+| Fisher-Yates                   | Randomly shuffle array    | O(n)                | O(1)              |
