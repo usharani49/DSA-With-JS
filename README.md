@@ -64921,3 +64921,4026 @@ The two rolls are independent.
 | Expected value              | sum x_iP(x_i)                 |
 
 These formulas assume the stated objects or outcomes meet the relevant conditions, such as distinct objects for the basic permutation formula.
+
+# **DSA Advanced Topics, Part 16: Advanced Randomized Algorithms**
+
+## **Randomized Selection**
+
+Suppose you have an array:
+
+```
+const arr = [7, 2, 9, 4, 1, 6, 3];
+```
+
+Find the 3rd smallest element.
+
+Sorted array:
+
+```
+[1, 2, 3, 4, 6, 7, 9]
+```
+
+Answer = 3.
+
+The simplest approach is sorting.
+
+```
+function kthSmallestSort(arr, k) {
+    const sorted = [...arr].sort((a, b) => a - b);
+    return sorted[k - 1];
+}
+```
+
+Time complexity: O(n log n).
+
+But do we need to sort the entire array?
+
+No.
+
+We only need the element at one particular sorted position.
+
+This is where Quickselect helps.
+
+### **Quickselect concept**
+
+Quickselect uses the partition operation from QuickSort.
+
+1. Select a random pivot.
+2. Partition elements into smaller and larger groups.
+3. Find the pivot's final sorted position.
+4. If it is the required position, return it.
+5. Otherwise, continue searching only the relevant partition.
+
+Unlike QuickSort, Quickselect does not recursively sort both sides.
+
+### **JavaScript implementation**
+
+```
+
+function quickSelect(arr, k) {
+    if (k < 1 || k > arr.length) {
+        throw new Error("Invalid k");
+    }
+
+    const target = k - 1;
+
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left <= right) {
+        const randomIndex =
+            left + Math.floor(Math.random() * (right - left + 1));
+
+        [arr[randomIndex], arr[right]] =
+            [arr[right], arr[randomIndex]];
+
+        const pivot = arr[right];
+
+        let i = left;
+
+        for (let j = left; j < right; j++) {
+            if (arr[j] <= pivot) {
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+                i++;
+            }
+        }
+
+        [arr[i], arr[right]] = [arr[right], arr[i]];
+
+        if (i === target) {
+            return arr[i];
+        }
+
+        if (i < target) {
+            left = i + 1;
+        } else {
+            right = i - 1;
+        }
+    }
+
+    return undefined;
+}
+
+const numbers = [7, 2, 9, 4, 1, 6, 3];
+
+console.log(quickSelect(numbers, 3));
+// 3
+
+```
+
+Important:
+
+- The function modifies the original array.
+- Duplicate values are supported.
+- It uses zero-based indexing internally, but accepts a one-based `k`.
+
+### **Complexity**
+
+| Case     | Time  |
+| -------- | ----- |
+| Expected | O(n)  |
+| Worst    | O(n²) |
+
+Auxiliary space: O(1).
+
+Random pivot selection improves expected performance but does not eliminate the worst case.
+
+## **Birthday Paradox**
+
+This is a probability concept often used to understand collisions in hashing.
+
+Suppose a room has 23 people.
+
+What is the probability that at least two people share a birthday?
+
+Many people guess the probability is low.
+
+But under the simplified assumption of 365 equally likely birthdays, ignoring leap years, the probability is approximately 50.7%.
+
+Surprising result
+
+### **Why?**
+
+Instead of calculating the probability of a match directly, calculate the probability that everyone has a different birthday.
+
+For the first person:
+
+P_1= 365/365
+
+For the second person:
+
+P_2 = 364/365
+
+For the third person:
+
+P_3 = 363/365
+
+Continue until all 23 people have different birthdays.
+
+P(no match)= 365/365 * 364/365 * ... *343/465
+
+Therefore:
+
+P(at least one match) =1-P(no match)
+
+The result is approximately 50.7%.
+
+### **JavaScript simulation**
+
+```
+
+function simulateBirthdayMatch(people) {
+    const birthdays = new Set();
+
+    for (let i = 0; i < people; i++) {
+        const birthday = Math.floor(Math.random() * 365);
+
+        if (birthdays.has(birthday)) {
+            return true;
+        }
+
+        birthdays.add(birthday);
+    }
+
+    return false;
+}
+
+function estimateProbability(people, trials) {
+    let matches = 0;
+
+    for (let i = 0; i < trials; i++) {
+        if (simulateBirthdayMatch(people)) {
+            matches++;
+        }
+    }
+
+    return matches / trials;
+}
+
+console.log(estimateProbability(23, 100000));
+
+```
+
+The result should be close to 0.507, but it will vary between executions.
+
+### **Connection to hashing**
+
+Hash collisions happen when different keys map to the same hash value.
+
+The Birthday Paradox helps explain why collisions become likely much earlier than the total number of possible hash values.
+
+For a hash space with M equally likely values, the approximate collision probability becomes significant around:
+
+n ~= sqrt(M)
+
+This is a useful rule of thumb, not an exact threshold.
+
+## **Bloom Filter**
+
+A Bloom Filter is a space-efficient probabilistic data structure.
+
+It answers:
+
+"Has this item possibly been inserted before?"
+
+It uses:
+
+- A bit array.
+- Multiple hash functions.
+
+It does not store the original elements.
+
+### **Important behavior**
+
+A Bloom Filter has two possible answers:
+
+- Definitely not present.
+- Possibly present.
+
+It can produce false positives.
+
+It does not produce false negatives, assuming items are only inserted and the implementation is correct.
+
+### **Example**
+
+Suppose we insert:
+
+```
+apple
+banana
+mango
+```
+
+The Bloom Filter hashes each word using multiple hash functions.
+
+Each hash function points to a position in the bit array.
+
+Initially:
+
+```
+[0, 0, 0, 0, 0, 0, 0, 0]
+```
+
+After inserting `apple`:
+
+```
+[0, 1, 0, 1, 0, 0, 1, 0]
+```
+
+After inserting `banana`:
+
+```
+[1, 1, 0, 1, 0, 1, 1, 0]
+```
+
+After inserting `mango`:
+
+```
+[1, 1, 1, 1, 0, 1, 1, 0]
+```
+
+These are illustrative bit positions. Real positions depend on the hash functions.
+
+Now query `apple`.
+
+All its required positions are set to 1.
+
+Result: Possibly present.
+
+Query `grape`.
+
+If any required position is 0:
+
+Result: Definitely not present.
+
+If all positions are 1, it might be a false positive.
+
+### **JavaScript implementation**
+
+For learning purposes, we can build a simplified Bloom Filter using deterministic string hash functions.
+
+```
+
+class BloomFilter {
+    constructor(size = 100, hashCount = 3) {
+        this.size = size;
+        this.hashCount = hashCount;
+        this.bits = new Uint8Array(size);
+    }
+
+    hash(value, seed) {
+        let hash = seed;
+
+        for (let i = 0; i < value.length; i++) {
+            hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+        }
+
+        return (hash >>> 0) % this.size;
+    }
+
+    getIndexes(value) {
+        const indexes = [];
+
+        for (let i = 0; i < this.hashCount; i++) {
+            indexes.push(
+                this.hash(value, 2166136261 + i * 101)
+            );
+        }
+
+        return indexes;
+    }
+
+    add(value) {
+        for (const index of this.getIndexes(value)) {
+            this.bits[index] = 1;
+        }
+    }
+
+    mightContain(value) {
+        return this.getIndexes(value).every(
+            index => this.bits[index] === 1
+        );
+    }
+}
+
+const filter = new BloomFilter(100, 3);
+
+filter.add("apple");
+filter.add("banana");
+filter.add("mango");
+
+console.log(filter.mightContain("apple"));
+// true
+
+console.log(filter.mightContain("grape"));
+// Usually false, but false positives are possible.
+
+```
+
+This is an educational implementation. Production Bloom Filters need carefully chosen hash functions and parameters.
+
+### **False Positive Probability**
+
+A common approximation is:
+
+P(false positive) ~= (1-e^(-kn/m))^k
+
+Where:
+
+- `m` = number of bits.
+- `n` = number of inserted elements.
+- `k` = number of hash functions.
+
+The approximate optimal number of hash functions is:
+
+k=(m/n) ln 2
+
+### **Where are Bloom Filters used?**
+
+- Database systems.
+- Web caches.
+- Distributed systems.
+- Network applications.
+- Checking whether an item is worth looking up in a slower storage system.
+
+For example, a database might use a Bloom Filter to avoid unnecessary disk lookups for keys that definitely do not exist in a data block.
+
+## **Skip List**
+
+A Skip List is a probabilistic data structure used for fast searching, insertion, and deletion in sorted data.
+
+A normal linked list has:
+
+- Search: O(n)
+- Insertion: O(1) after locating the position.
+- Deletion: O(1) after locating the node.
+
+Searching is slow because you move one node at a time.
+
+A Skip List adds multiple levels of linked-list connections.
+
+### **Concept**
+
+Illustrative Skip List
+
+Higher levels skip over several nodes. The bottom level contains every element.
+
+Suppose you want to search for 50.
+
+Instead of checking every node:
+
+1. Start at the highest level.
+2. Move right while the next value is smaller than 50.
+3. Drop to the next level when the next value is greater than or equal to 50.
+4. Continue until you find 50 or establish it is absent.
+
+This reduces the expected number of steps.
+
+### **Complexity**
+
+| Operation | Expected | Worst case |
+| --------- | -------- | ---------- |
+| Search    | O(log n) | O(n)       |
+| Insert    | O(log n) | O(n)       |
+| Delete    | O(log n) | O(n)       |
+
+Expected space: O(n).
+
+Skip Lists use randomness to decide how many levels each node receives.
+
+They are an alternative to balanced search trees.
+
+## **Randomized vs Deterministic Algorithms**
+
+A deterministic algorithm produces the same behavior for the same input.
+
+A randomized algorithm uses random choices during execution.
+
+| Property       | Deterministic           | Randomized                          |
+| -------------- | ----------------------- | ----------------------------------- |
+| Random choices | No                      | Yes                                 |
+| Same input     | Same execution behavior | Execution can vary                  |
+| Example        | Merge Sort              | Randomized QuickSort                |
+| Performance    | Depends on algorithm    | Often expected performance improves |
+| Correctness    | Usually exact           | Can be exact or probabilistic       |
+
+There are two important types of randomized algorithms.
+
+### **Las Vegas Algorithms**
+
+- Always produce a correct answer.
+- Running time is random.
+
+Examples:
+
+- Randomized QuickSort.
+- Randomized Quickselect.
+
+### **Monte Carlo Algorithms**
+
+- Have a bounded or predictable running time.
+- Have a probability of producing an incorrect answer.
+
+A Bloom Filter is a probabilistic membership structure. It can say an absent item is possibly present, but it does not incorrectly say an inserted item is absent under its standard insertion-only design.
+
+## **Interview Questions and Answers**
+
+**Q1. What is Quickselect?**
+
+Answer: Quickselect finds the kth smallest or largest element using partitioning. It has expected O(n) time.
+
+**Q2. What is the Birthday Paradox?**
+
+Answer: It demonstrates that the probability of at least two people sharing a birthday reaches approximately 50.7% with only 23 people, under the usual simplified assumptions.
+
+**Q3. What is a Bloom Filter?**
+
+Answer: A space-efficient probabilistic data structure used to test whether an element might belong to a set.
+
+**Q4. Can a Bloom Filter produce false negatives?**
+
+Answer: Not in a standard insertion-only Bloom Filter with correct implementation. It can produce false positives.
+
+**Q5. What is a Skip List?**
+
+Answer: A probabilistic linked data structure with multiple levels that allows expected O(log n) search, insertion, and deletion.
+
+**Q6. What is the difference between Las Vegas and Monte Carlo algorithms?**
+
+Answer:
+
+- Las Vegas always gives a correct answer, but its running time varies.
+- Monte Carlo has a controlled running time but allows a probability of error.
+
+**Q7. Why are randomized algorithms useful?**
+
+Answer: Randomness often avoids consistently poor input-dependent behavior and provides efficient expected performance.
+
+## **Quick Revision**
+
+| Topic            | Main idea                                         |
+| ---------------- | ------------------------------------------------- |
+| Quickselect      | Find kth element without sorting everything       |
+| Birthday Paradox | Collisions become likely earlier than expected    |
+| Bloom Filter     | Test possible membership using bits and hashes    |
+| Skip List        | Multiple linked-list levels for faster operations |
+| Las Vegas        | Correct result, random runtime                    |
+| Monte Carlo      | Controlled runtime, possible error                |
+
+# **DSA Advanced Topics, Part 17: Advanced Dynamic Programming Patterns**
+
+In this lesson, we’ll cover two important DP extensions:
+
+1. Digit DP, solving problems involving numbers and their digits.
+2. Interval DP, solving problems by choosing the order in which parts of an interval are processed.
+
+These patterns are more advanced than standard array-based DP. Focus on understanding how to define the state and recurrence.
+
+## **Digit DP**
+
+Digit DP helps solve problems involving a range of numbers, usually from `0` to `N`, where the conditions depend on individual digits.
+
+Examples:
+
+- Count numbers whose digit sum is at most `K`.
+- Count numbers without consecutive equal digits.
+- Count numbers that do not contain digit `4`.
+- Count numbers with exactly three even digits.
+
+Instead of checking every number individually, Digit DP builds valid numbers one digit at a time.
+
+### **Understand the main idea**
+
+Suppose the limit is:
+
+```
+N = 325
+```
+
+We want to count numbers from `0` to `325` whose digit sum is at most `5`.
+
+A brute-force approach checks every number from `0` to `325`.
+
+Digit DP processes the digits of the limit: `"325"`.
+
+It builds numbers digit by digit while remembering:
+
+- Current digit position.
+- Sum of digits selected so far.
+- Whether the number is still restricted by the limit.
+
+### **What is&#x20;**`tight`**?**
+
+This is the most important Digit DP concept.
+
+Suppose the limit is `325`.
+
+At the first position, we choose a digit.
+
+- If we choose `2`, we are now below the limit. The remaining digits can range from `0` to `9`.
+- If we choose `3`, we are still equal to the limit so far. The next digit cannot exceed `2`.
+
+We represent this using `tight`.
+
+- `tight = 1`: So far, the chosen prefix equals the limit's prefix.
+- `tight = 0`: The chosen prefix is already smaller than the limit's prefix.
+
+When `tight` is true, the maximum allowed digit is the corresponding digit of `N`.
+
+When `tight` is false, the maximum allowed digit is `9`.
+
+### **Code: Count numbers with digit sum at most K**
+
+```
+
+function countNumbers(N, K) {
+    const digits = String(N);
+    const memo = new Map();
+
+    function dp(pos, sum, tight) {
+        // Reject sums exceeding K
+        if (sum > K) {
+            return 0;
+        }
+
+        // All digits have been processed
+        if (pos === digits.length) {
+            return 1;
+        }
+
+        const key = `${pos}-${sum}-${tight}`;
+
+        if (memo.has(key)) {
+            return memo.get(key);
+        }
+
+        const limitDigit = Number(digits[pos]);
+        const maxDigit = tight ? limitDigit : 9;
+
+        let count = 0;
+
+        for (let digit = 0; digit <= maxDigit; digit++) {
+            const nextTight =
+                tight && digit === limitDigit;
+
+            count += dp(
+                pos + 1,
+                sum + digit,
+                nextTight
+            );
+        }
+
+        memo.set(key, count);
+        return count;
+    }
+
+    return dp(0, 0, true);
+}
+
+console.log(countNumbers(325, 5));
+
+```
+
+This implementation treats leading zeros as ordinary zeros. That works here because leading zeros do not change the digit sum.
+
+For example, the number `7` is represented as `007`. Its digit sum remains `7`.
+
+### **Dry run**
+
+For `N = 25`, `K = 3`, consider some valid numbers:
+
+| Number | Digit sum | Valid?         |
+| ------ | --------- | -------------- |
+| 0      | 0         | Yes            |
+| 1      | 1         | Yes            |
+| 12     | 3         | Yes            |
+| 21     | 3         | Yes            |
+| 30     | 3         | No, exceeds 25 |
+
+The answer counts every number from `0` through `25` whose digit sum is at most `3`.
+
+### **Complexity**
+
+Let:
+
+- `D` = number of digits in `N`.
+- `K` = maximum allowed digit sum.
+
+There are approximately `(D + 1) × (K + 1) × 2` states.
+
+Each state tries at most 10 digits.
+
+- Time: `O(D × K × 10)`
+- Space: `O(D × K)`
+
+The memoization key includes `tight`, so both tight states are represented.
+
+### **What if the condition requires the number to have no adjacent equal digits?**
+
+We need another state: `lastDigit`.
+
+The state becomes:
+
+```
+dp(position, lastDigit, tight, started)
+```
+
+- `position`: Current digit position.
+- `lastDigit`: Previous actual digit.
+- `tight`: Whether the prefix still matches the limit.
+- `started`: Whether we have selected a non-leading-zero digit.
+
+Why do we need `started`?
+
+Because `005` represents the number `5`. The two leading zeros are not actual digits of the number. We must not treat them as adjacent digits.
+
+When choosing a digit:
+
+- If the number has not started and we choose zero, it remains unstarted.
+- Otherwise, reject the choice if the digit equals `lastDigit`.
+- Update `lastDigit` and mark the number as started.
+
+This state design is useful for many digit-based interview problems.
+
+### **Counting numbers in a range**
+
+Suppose you need the answer for numbers from `L` to `R`, inclusive.
+
+Use:
+
+```
+answer = countUpTo(R) - countUpTo(L - 1);
+```
+
+`countUpTo(N)` counts valid numbers from `0` through `N`.
+
+This avoids processing the entire range directly.
+
+## **Interval DP**
+
+Interval DP solves problems where you process a continuous range of elements.
+
+The state usually represents an interval:
+
+```
+dp[left][right]
+```
+
+It stores the answer for the subarray or substring from `left` to `right`.
+
+Typical examples:
+
+- Matrix Chain Multiplication.
+- Burst Balloons.
+- Minimum Palindrome Partitioning.
+- Optimal ways to combine or split ranges.
+
+You have already studied Matrix Chain Multiplication. Let's extend the pattern with a different problem.
+
+## **Burst Balloons**
+
+Problem:
+
+You receive an array:
+
+```
+[3, 1, 5, 8]
+```
+
+Burst all balloons.
+
+When you burst balloon `i`, you earn:
+
+```
+leftValue × currentValue × rightValue
+```
+
+The left and right values are the nearest balloons that have not yet been burst.
+
+If no balloon exists on one side, use `1`.
+
+Your goal is to maximize the total coins.
+
+### **Why is this difficult?**
+
+The value earned by bursting a balloon depends on which balloons remain.
+
+For example, bursting `1` first gives:
+
+```
+3 × 1 × 5 = 15
+```
+
+But bursting `5` first gives:
+
+```
+1 × 5 × 8 = 40
+```
+
+The best order is not immediately obvious.
+
+### **Key insight: Choose the last balloon**
+
+Instead of asking:
+
+"Which balloon should I burst first?"
+
+Ask:
+
+"Which balloon should I burst last in this interval?"
+
+This makes the problem easier.
+
+If balloon `k` is the last balloon burst between `left` and `right`:
+
+- All balloons to its left have already been burst.
+- All balloons to its right have already been burst.
+- Its remaining neighbors are the boundary balloons outside the interval.
+
+Therefore:
+
+dp[l][r] =  max  (dp[l][k-1] + dp[k+1][r] + a[l-1]a[k]a[r+1])
+          l<=k<=r
+
+### **Add boundary balloons**
+
+Original array:
+
+```
+[3, 1, 5, 8]
+```
+
+Add `1` at both ends:
+
+```
+[1, 3, 1, 5, 8, 1]
+```
+
+Now the boundary calculation is consistent.
+
+### **JavaScript solution**
+
+```
+
+function maxCoins(nums) {
+    const a = [1, ...nums, 1];
+    const n = nums.length;
+
+    const dp = Array.from(
+        { length: n + 2 },
+        () => Array(n + 2).fill(0)
+    );
+
+    // Process shorter intervals before longer intervals
+    for (let len = 1; len <= n; len++) {
+        for (let left = 1; left <= n - len + 1; left++) {
+            const right = left + len - 1;
+
+            for (let k = left; k <= right; k++) {
+                const coins =
+                    dp[left][k - 1] +
+                    dp[k + 1][right] +
+                    a[left - 1] * a[k] * a[right + 1];
+
+                dp[left][right] = Math.max(
+                    dp[left][right],
+                    coins
+                );
+            }
+        }
+    }
+
+    return dp[1][n];
+}
+
+console.log(maxCoins([3, 1, 5, 8]));
+// 167
+
+```
+
+### **Understand the loops**
+
+1. `len` controls the interval length.
+2. `left` selects the starting position.
+3. `right` calculates the ending position.
+4. `k` tries every possible choice for the last balloon.
+5. `dp[left][right]` stores the maximum coins.
+
+Why process shorter intervals first?
+
+Because calculating a larger interval requires answers for smaller intervals.
+
+### **Complexity**
+
+For `n` balloons:
+
+- Interval lengths: `O(n)`.
+- Starting positions per length: `O(n)`.
+- Last-balloon choices: `O(n)`.
+
+Therefore:
+
+- Time: `O(n³)`
+- Space: `O(n²)`
+
+## **Minimum Palindrome Cuts**
+
+This is another useful interval-related DP problem.
+
+Problem:
+
+Given a string, divide it into the minimum number of substrings so every substring is a palindrome.
+
+Example:
+
+```
+Input: "aab"
+
+Possible partition:
+"aa" | "b"
+
+Minimum cuts = 1
+```
+
+A palindrome reads the same forward and backward.
+
+### **Step 1: Precompute palindrome substrings**
+
+Create:
+
+```
+isPalindrome[i][j]
+```
+
+It tells us whether the substring from `i` to `j` is a palindrome.
+
+Rules:
+
+- One character is always a palindrome.
+- Two characters are a palindrome if they match.
+- For longer substrings, the first and last characters must match, and the inside substring must also be a palindrome.
+
+pal[i][j] = (s[i] = s[j]) \land pal[i+1][j-1]
+
+### **Step 2: Define the DP state**
+
+```
+dp[i]
+```
+
+The minimum cuts needed for the substring from index `0` through `i`.
+
+For every possible starting position `j`:
+
+- If `s[j...i]` is a palindrome:
+
+- If `j === 0`, no cut is needed.
+- Otherwise, use `dp[j - 1] + 1`.
+
+### **JavaScript solution**
+
+```
+
+function minPalindromeCuts(s) {
+    const n = s.length;
+
+    if (n === 0) return 0;
+
+    const palindrome = Array.from(
+        { length: n },
+        () => Array(n).fill(false)
+    );
+
+    // Build palindrome table
+    for (let i = n - 1; i >= 0; i--) {
+        for (let j = i; j < n; j++) {
+            palindrome[i][j] =
+                s[i] === s[j] &&
+                (j - i <= 2 || palindrome[i + 1][j - 1]);
+        }
+    }
+
+    const dp = Array(n).fill(Infinity);
+
+    for (let i = 0; i < n; i++) {
+        if (palindrome[0][i]) {
+            dp[i] = 0;
+            continue;
+        }
+
+        for (let j = 1; j <= i; j++) {
+            if (palindrome[j][i]) {
+                dp[i] = Math.min(
+                    dp[i],
+                    dp[j - 1] + 1
+                );
+            }
+        }
+    }
+
+    return dp[n - 1];
+}
+
+console.log(minPalindromeCuts("aab"));
+// 1
+
+```
+
+### **Complexity**
+
+- Palindrome table: `O(n²)`.
+- DP calculation: `O(n²)`.
+- Total time: `O(n²)`.
+- Space: `O(n²)`.
+
+## **Recognize these DP patterns**
+
+| Problem clue                         | DP pattern          |
+| ------------------------------------ | ------------------- |
+| Number range and digit conditions    | Digit DP            |
+| Choose the last operation in a range | Interval DP         |
+| Combine subarrays or substrings      | Interval DP         |
+| Select or skip items                 | 0/1 Knapsack        |
+| Select a subset of tasks             | Bitmask DP          |
+| Parent and child decisions           | Tree DP             |
+| Convert one string into another      | String DP           |
+| Count ways to reach a destination    | Grid or sequence DP |
+
+## **Interview questions with answers**
+
+**Q1. What is Digit DP?**
+
+Digit DP counts numbers satisfying digit-based conditions over a numeric range. It builds numbers digit by digit and memoizes states such as position, tightness and other relevant conditions.
+
+**Q2. What does&#x20;**`tight`**&#x20;mean?**
+
+It indicates whether the digits selected so far still match the corresponding prefix of the upper limit. If true, the next digit cannot exceed the limit's current digit.
+
+**Q3. Why do we need&#x20;**`started`**&#x20;in some Digit DP problems?**
+
+To distinguish leading zeros from actual digits. This matters when conditions depend on the number's real digits.
+
+**Q4. What is Interval DP?**
+
+It solves a problem by calculating answers for smaller continuous ranges and combining them to calculate larger ranges.
+
+**Q5. Why does Burst Balloons choose the last balloon instead of the first?**
+
+Choosing the last balloon makes its neighboring values predictable. All other balloons inside the interval have already been removed.
+
+**Q6. Why do we process shorter intervals first?**
+
+Larger intervals depend on smaller intervals. Processing in increasing length ensures the required answers already exist.
+
+**Q7. What is the difference between subsequence DP and interval DP?**
+
+Subsequence DP often tracks selected elements while preserving order. Interval DP focuses on a continuous range and its possible splits or operations.
+
+## **What you should retain from Part 17**
+
+- Digit DP: `position + tight + problem-specific state`.
+- Interval DP: `dp[left][right]`.
+- Burst Balloons: choose the last operation.
+- Palindrome Partitioning: precompute palindrome ranges, then minimize cuts.
+
+# **DSA Advanced Topics, Part 18: DP Optimization Techniques**
+
+In ordinary Dynamic Programming, a transition might examine many previous states. This can make a solution too slow.
+
+DP optimization techniques reduce unnecessary work.
+
+We'll cover:
+
+1. Monotonic Queue Optimization.
+2. Divide and Conquer DP Optimization.
+3. Knuth Optimization.
+4. How to recognize when these techniques apply.
+
+These are advanced topics. They are useful for harder algorithmic problems, but they are less common in standard software engineering interviews than core DP patterns.
+
+## **Monotonic Queue Optimization**
+
+A monotonic queue maintains elements in increasing or decreasing order.
+
+It helps answer questions such as:
+
+- What is the maximum value in the last `k` elements?
+- What is the minimum value in a sliding range?
+- Which previous DP state gives the best transition?
+
+You have already studied Sliding Window Maximum using a deque. Now we'll connect that idea to DP.
+
+### **Example: Maximum sum with a jump limit**
+
+You start at position `0` in an array.
+
+You can jump forward by at most `k` positions.
+
+Each position has a score. You want the maximum total score when reaching the final position.
+
+Example:
+
+```
+nums = [10, 2, -10, 5, 20]
+k = 2
+```
+
+You may jump 1 or 2 positions at a time.
+
+### **Step 1: Define the DP state**
+
+```
+dp[i] = maximum score when reaching position i
+```
+
+To reach position `i`, you can come from:
+
+```
+i-1, i-2, ..., i-k
+```
+
+Therefore:
+
+\\[ dp[i] = nums[i] + \max(dp[i-k], \ldots, dp[i-1]) \\]
+
+Base case:
+
+```
+dp[0] = nums[0]
+```
+
+### **Step 2: Brute-force solution**
+
+```
+
+function maxJumpScoreBrute(nums, k) {
+    const n = nums.length;
+    const dp = Array(n).fill(-Infinity);
+
+    dp[0] = nums[0];
+
+    for (let i = 1; i < n; i++) {
+        for (let j = Math.max(0, i - k); j < i; j++) {
+            dp[i] = Math.max(
+                dp[i],
+                dp[j] + nums[i]
+            );
+        }
+    }
+
+    return dp[n - 1];
+}
+
+console.log(maxJumpScoreBrute([10, 2, -10, 5, 20], 2));
+// 37
+
+```
+
+The answer is `37`.
+
+One optimal path is:
+
+```
+10 → 2 → 5 → 20
+```
+
+Time complexity: `O(n × k)`.
+
+Space complexity: `O(n)`.
+
+### **Step 3: Optimize with a monotonic deque**
+
+Notice that every position needs the maximum DP value among the previous `k` positions.
+
+Instead of scanning those positions every time, maintain a deque of indices whose DP values are in decreasing order.
+
+Rules:
+
+1. Remove indices outside the current window.
+2. The front always holds the index with the maximum DP value.
+3. Remove smaller or equal DP values from the back before inserting the new index.
+4. Insert the current index.
+
+```
+
+function maxJumpScore(nums, k) {
+    const n = nums.length;
+    const dp = Array(n).fill(-Infinity);
+
+    const deque = [];
+
+    let head = 0;
+    let tail = 0;
+
+    dp[0] = nums[0];
+    deque[tail++] = 0;
+
+    for (let i = 1; i < n; i++) {
+        // Remove indices outside the valid window
+        while (
+            head < tail &&
+            deque[head] < i - k
+        ) {
+            head++;
+        }
+
+        // Best previous state is at the front
+        dp[i] = nums[i] + dp[deque[head]];
+
+        // Maintain decreasing DP values
+        while (
+            head < tail &&
+            dp[deque[tail - 1]] <= dp[i]
+        ) {
+            tail--;
+        }
+
+        deque[tail++] = i;
+    }
+
+    return dp[n - 1];
+}
+
+console.log(maxJumpScore([10, 2, -10, 5, 20], 2));
+// 37
+
+```
+
+### **Dry run**
+
+INPUT
+
+```
+nums = [10, 2, -10, 5, 20]
+k = 2
+```
+
+| Index | Value | Best previous DP | DP result |
+| ----- | ----- | ---------------- | --------- |
+| 0     | 10    | Base case        | 10        |
+| 1     | 2     | 10               | 12        |
+| 2     | -10   | 12               | 2         |
+| 3     | 5     | 12               | 17        |
+| 4     | 20    | 17               | 37        |
+
+Final DP array:
+
+```
+[10, 12, 2, 17, 37]
+```
+
+The deque keeps only useful candidate indices. Each index enters once and leaves at most once.
+
+Therefore:
+
+- Time: `O(n)`
+- Space: `O(n)`
+
+This is a common optimization pattern when a DP transition asks for the maximum or minimum over a sliding range.
+
+## **Divide and Conquer DP Optimization**
+
+This technique speeds up certain DP transitions involving a partition point.
+
+Consider a problem where you divide an array into `k` groups and minimize the total cost.
+
+A typical recurrence is:
+
+dp[g][i] = min ( dp[g-1][j] + cost(j+1,i))
+           j<i
+
+Here:
+
+- `g` is the number of groups.
+- `i` is the number of elements considered.
+- `j` is the previous partition position.
+- `cost(j+1, i)` is the cost of making the final group.
+
+A direct implementation checks every possible `j`.
+
+For `n` elements and `k` groups, this often takes:
+
+O(kn^2)
+
+### **The optimization idea**
+
+For some cost functions, the optimal partition positions move in one direction as `i` increases.
+
+Let:
+
+```
+opt[g][i] = best partition position j
+```
+
+If the following property holds:
+
+```
+opt[g][i] <= opt[g][i + 1]
+```
+
+we can use divide and conquer to avoid checking every partition for every state.
+
+### **Basic structure**
+
+For a fixed group count `g`, calculate DP values over a range of endpoints.
+
+1. Calculate the middle endpoint.
+2. Search for its best partition position within the allowed range.
+3. Recurse on the left endpoints using a restricted partition range.
+4. Recurse on the right endpoints using another restricted partition range.
+
+Pseudocode:
+
+```
+solve(left, right, optLeft, optRight):
+
+    mid = (left + right) / 2
+
+    find best partition for mid
+        between optLeft and optRight
+
+    solve left half with restricted options
+    solve right half with restricted options
+```
+
+Under the required monotonicity condition, the transition complexity often improves to approximately:
+
+O(kn log n)
+
+Some problem structures allow an `O(kn)` bound.
+
+Important: You must prove or establish the monotonicity condition. It does not apply to every partition DP.
+
+## **Knuth Optimization**
+
+Knuth Optimization speeds up certain interval DP problems.
+
+You have already studied interval DP with:
+
+```
+dp[left][right]
+```
+
+Some interval problems use a recurrence like:
+
+dp[l][r] = min (dp[l][k] + dp[k+1][r]) + cost(l,r)
+          l<=k<r
+
+Normally, every possible split `k` is tested.
+
+That leads to:
+
+- `O(n²)` intervals.
+- `O(n)` split positions per interval.
+- Total time `O(n³)`.
+
+Knuth Optimization restricts the range of possible split positions.
+
+Let `opt[l][r]` be the best split point.
+
+For problems satisfying the required conditions:
+
+opt[l][r-1] <= opt[l][r] <= opt[l+1][r]
+
+Instead of checking every split, check only between these two bounds.
+
+This often reduces the complexity:
+
+- Original: `O(n³)` time.
+- Optimized: `O(n²)` time.
+- Space: `O(n²)`.
+
+### **Where is it used?**
+
+A classic example is Optimal Binary Search Tree construction.
+
+It chooses a binary search tree arrangement that minimizes the expected search cost based on key frequencies.
+
+Knuth Optimization is specialized. Do not apply it to every interval DP problem.
+
+## **Compare the three optimization techniques**
+
+| Technique             | Main idea                                     | Typical use                      |
+| --------------------- | --------------------------------------------- | -------------------------------- |
+| Monotonic deque       | Maintain useful minimum or maximum candidates | Sliding-window DP                |
+| Divide and Conquer DP | Restrict optimal partition search ranges      | Partition DP                     |
+| Knuth Optimization    | Restrict optimal split positions in intervals | Optimal BST, certain interval DP |
+
+## **Interview questions with answers**
+
+**Q1. Why does the monotonic deque improve DP performance?**
+
+It avoids scanning all previous states in a sliding range. Each index enters and leaves the deque at most once, giving `O(n)` total deque operations.
+
+**Q2. Why do we store indices instead of DP values?**
+
+Indices tell us both the DP value and whether an element has expired from the sliding window.
+
+**Q3. When does Divide and Conquer DP Optimization apply?**
+
+When the optimal partition positions satisfy a monotonicity property. Without that property, restricting the search range might produce incorrect answers.
+
+**Q4. Does Knuth Optimization work for every interval DP problem?**
+
+No. The recurrence and cost function must satisfy specific mathematical conditions, including the required monotonicity of optimal split points.
+
+**Q5. Are these techniques always better than ordinary DP?**
+
+No. They add implementation complexity. Use them only when the original solution is too slow and the problem satisfies the required conditions.
+
+## **What to prioritize for interviews**
+
+- High priority: standard DP, memoization, tabulation, state definition, transition design, space optimization.
+- Useful extension: monotonic deque optimization.
+- Advanced: Divide and Conquer DP and Knuth Optimization.
+
+These advanced optimizations are worth understanding, but spend more practice time on standard DP problems first.
+
+# **DSA Advanced Topics, Part 19: Graph DP and DAG-Based Dynamic Programming**
+
+Graph DP combines graph traversal with dynamic programming.
+
+It is useful when:
+
+- You need the longest or shortest path in a directed acyclic graph.
+- You need to count paths.
+- Each node's answer depends on answers from other nodes.
+- You need to process graph states in a valid dependency order.
+
+You have already studied BFS, DFS, topological sorting, Dijkstra, Bellman-Ford and bitmask DP. Now we'll connect these concepts.
+
+## **Why does DP work well on a DAG?**
+
+A DAG is a Directed Acyclic Graph. It contains directed edges but no directed cycles.
+
+Consider:
+
+**A**
+
+**B**
+
+**D**
+
+**A**
+
+**C**
+
+**D**
+
+There are two paths from A to D:
+
+```
+A → B → D
+A → C → D
+```
+
+Because there are no cycles, we can arrange the nodes in topological order.
+
+For example:
+
+```
+A, B, C, D
+```
+
+When processing a node, all its predecessors have already been processed.
+
+This makes it possible to calculate its answer using previously computed DP values.
+
+## **Longest path in a DAG**
+
+Problem:
+
+Find the longest weighted path from a source node to every other node.
+
+Consider this graph:
+
+```
+A --3--> B
+A --2--> C
+B --4--> D
+C --5--> D
+B --2--> C
+```
+
+We want the longest path starting from A.
+
+### **Step 1: Define the DP state**
+
+```
+dp[v] = maximum path distance from A to node v
+```
+
+Initialize:
+
+```
+dp[A] = 0
+All other nodes = -Infinity
+```
+
+Why negative infinity?
+
+Because an unreachable node must not be treated as having a valid path of length zero.
+
+### **Step 2: Define the transition**
+
+For every directed edge:
+
+```
+u → v with weight w
+```
+
+Update:
+
+dp[v] = max(dp[v], dp[u] + w)
+
+Only update if `dp[u]` is reachable.
+
+### **Step 3: Process nodes in topological order**
+
+Topological order:
+
+```
+A, B, C, D
+```
+
+| Node processed | dp[A] | dp[B] | dp[C] | dp[D] |
+| -------------- | ----- | ----- | ----- | ----- |
+| Initial        | 0     | -∞    | -∞    | -∞    |
+| A              | 0     | 3     | 2     | -∞    |
+| B              | 0     | 3     | 5     | 7     |
+| C              | 0     | 3     | 5     | 10    |
+| D              | 0     | 3     | 5     | 10    |
+
+The longest path from A to D is:
+
+```
+A → B → C → D
+```
+
+Total weight:
+
+```
+3 + 2 + 5 = 10
+```
+
+### **JavaScript implementation**
+
+```
+
+function longestPathDAG(graph, source) {
+    const n = graph.length;
+
+    const indegree = Array(n).fill(0);
+
+    // Calculate indegrees
+    for (let u = 0; u < n; u++) {
+        for (const [v, weight] of graph[u]) {
+            indegree[v]++;
+        }
+    }
+
+    // Kahn's topological sorting
+    const queue = [];
+
+    for (let i = 0; i < n; i++) {
+        if (indegree[i] === 0) {
+            queue.push(i);
+        }
+    }
+
+    const order = [];
+    let head = 0;
+
+    while (head < queue.length) {
+        const u = queue[head++];
+        order.push(u);
+
+        for (const [v, weight] of graph[u]) {
+            indegree[v]--;
+
+            if (indegree[v] === 0) {
+                queue.push(v);
+            }
+        }
+    }
+
+    // Reject graphs containing a cycle
+    if (order.length !== n) {
+        throw new Error("Graph is not a DAG");
+    }
+
+    const dp = Array(n).fill(-Infinity);
+    dp[source] = 0;
+
+    for (const u of order) {
+        if (dp[u] === -Infinity) continue;
+
+        for (const [v, weight] of graph[u]) {
+            dp[v] = Math.max(
+                dp[v],
+                dp[u] + weight
+            );
+        }
+    }
+
+    return dp;
+}
+
+// Nodes: A=0, B=1, C=2, D=3
+const graph = [
+    [[1, 3], [2, 2]],
+    [[3, 4], [2, 2]],
+    [[3, 5]],
+    []
+];
+
+console.log(longestPathDAG(graph, 0));
+// [0, 3, 5, 10]
+
+```
+
+### **Complexity**
+
+- Topological sorting: `O(V + E)`.
+- DP edge processing: `O(V + E)`.
+- Total time: `O(V + E)`.
+- Space: `O(V + E)` including the graph.
+
+Important: Unlike Dijkstra, this DAG method supports negative edge weights because the graph has no cycles.
+
+## **Shortest path in a DAG**
+
+The structure is almost identical.
+
+Only change the transition:
+
+dp[v] = min(dp[v], dp[u] + w)
+
+Initialize:
+
+```
+dp[source] = 0
+All other nodes = Infinity
+```
+
+Process nodes in topological order.
+
+This gives shortest paths in:
+
+- `O(V + E)` time.
+- `O(V)` additional DP space, excluding graph storage.
+
+It also supports negative edge weights.
+
+Why is this useful?
+
+Dijkstra does not correctly handle general negative edge weights. DAG shortest path does, because topological order prevents a later edge from creating a cycle that changes an already finalized dependency.
+
+## **Count the number of paths in a DAG**
+
+Problem:
+
+Count how many distinct directed paths exist from source `S` to destination `T`.
+
+For each node:
+
+```
+dp[v] = number of paths from S to v
+```
+
+Initialize:
+
+```
+dp[S] = 1
+All other values = 0
+```
+
+For every edge `u → v`:
+
+dp[v] = dp[v] + dp[u]
+
+### **Example**
+
+```
+A → B → D
+A → C → D
+A → D
+```
+
+There are three paths from A to D.
+
+### **JavaScript implementation**
+
+```
+
+function countPathsDAG(graph, source, destination) {
+    const n = graph.length;
+    const indegree = Array(n).fill(0);
+
+    for (let u = 0; u < n; u++) {
+        for (const v of graph[u]) {
+            indegree[v]++;
+        }
+    }
+
+    const queue = [];
+
+    for (let i = 0; i < n; i++) {
+        if (indegree[i] === 0) {
+            queue.push(i);
+        }
+    }
+
+    const order = [];
+    let head = 0;
+
+    while (head < queue.length) {
+        const u = queue[head++];
+        order.push(u);
+
+        for (const v of graph[u]) {
+            indegree[v]--;
+
+            if (indegree[v] === 0) {
+                queue.push(v);
+            }
+        }
+    }
+
+    if (order.length !== n) {
+        throw new Error("Graph is not a DAG");
+    }
+
+    const dp = Array(n).fill(0);
+    dp[source] = 1;
+
+    for (const u of order) {
+        for (const v of graph[u]) {
+            dp[v] += dp[u];
+        }
+    }
+
+    return dp[destination];
+}
+
+const graph = [
+    [1, 2, 3],
+    [3],
+    [3],
+    []
+];
+
+console.log(countPathsDAG(graph, 0, 3));
+// 3
+
+```
+
+Complexity:
+
+- Time: `O(V + E)`.
+- Space: `O(V)` additional space, excluding the graph.
+
+For large path counts, ordinary JavaScript numbers might lose integer precision. Use `BigInt` or modulo arithmetic if the problem requires it.
+
+## **Critical difference: DAG DP vs Dijkstra**
+
+| Feature          | DAG shortest path | Dijkstra                              |
+| ---------------- | ----------------- | ------------------------------------- |
+| Graph type       | DAG               | General directed or undirected graph  |
+| Negative edges   | Supported         | Not supported                         |
+| Processing order | Topological order | Minimum distance first                |
+| Time             | `O(V + E)`        | `O((V + E) log V)` with a binary heap |
+| Cycles           | Not allowed       | Allowed                               |
+
+Remember: DAG DP is often faster because topological order processes every node and edge once.
+
+## **Interview questions with answers**
+
+**Q1. Why is topological sorting useful for graph DP?**
+
+It gives an order where every node's dependencies are processed before that node. This allows us to calculate DP states without repeatedly revisiting nodes.
+
+**Q2. Can DAG shortest path handle negative weights?**
+
+Yes. It uses topological ordering rather than greedily finalizing the smallest distance.
+
+**Q3. Can we find the longest path in any directed graph using this method?**
+
+No. The method requires a DAG. Longest simple path in a general directed graph is computationally difficult.
+
+**Q4. What happens if the graph contains a cycle?**
+
+A complete topological ordering does not exist. Kahn's algorithm processes fewer than `V` nodes, revealing the cycle.
+
+**Q5. Why initialize unreachable nodes with negative infinity for longest paths?**
+
+It prevents unreachable nodes from being treated as valid starting points with a score of zero.
+
+**Q6. What is the complexity of DAG DP?**
+
+Usually `O(V + E)` time because topological sorting and edge relaxation each process nodes and edges a constant number of times.
+
+## **What you should remember**
+
+- DAG DP uses topological ordering.
+- Longest path uses `Math.max`.
+- Shortest path uses `Math.min`.
+- Path counting uses addition.
+- DAG shortest paths support negative edge weights.
+- A directed cycle makes topological ordering impossible.
+
+# **DSA Advanced Topics, Part 20: Computational Geometry**
+
+Computational Geometry solves problems involving points, lines, distances, polygons and geometric shapes.
+
+It appears in:
+
+- Maps and navigation.
+- Collision detection.
+- Computer graphics.
+- Robotics.
+- Spatial search.
+- Game development.
+
+We'll use JavaScript and focus on the algorithms and interview concepts.
+
+## **Points and Euclidean Distance**
+
+A point in a 2D plane has two coordinates:
+
+```
+const A = [2, 3];
+const B = [6, 6];
+```
+
+The Euclidean distance between two points is:
+
+d = sqrt((x_2-x_1)^2+(y_2-y_1)^2)
+
+JavaScript:
+
+```
+
+function distance(a, b) {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+
+    return Math.sqrt(dx * dx + dy * dy);
+}
+
+console.log(distance([2, 3], [6, 6]));
+// 5
+
+```
+
+The points differ by 4 horizontally and 3 vertically.
+
+Distance:
+
+sqrt(4^2+3^2) = 5
+
+Complexity:
+
+- Time: `O(1)`
+- Space: `O(1)`
+
+## **Manhattan Distance**
+
+Manhattan distance measures horizontal plus vertical movement.
+
+d = |x_2-x_1| + |y_2-y_1|
+
+Example:
+
+```
+A = [2, 3]
+B = [6, 6]
+```
+
+Distance:
+
+```
+|6 - 2| + |6 - 3|
+= 4 + 3
+= 7
+```
+
+JavaScript:
+
+```
+function manhattanDistance(a, b) {
+    return Math.abs(a[0] - b[0]) +
+           Math.abs(a[1] - b[1]);
+}
+```
+
+Difference:
+
+| Euclidean                  | Manhattan                        |
+| -------------------------- | -------------------------------- |
+| Straight-line distance     | Horizontal and vertical distance |
+| Uses square root           | Uses absolute differences        |
+| Used in geometric distance | Used in grid movement            |
+
+## **Orientation of Three Points**
+
+Given three points A, B and C, determine whether they make a:
+
+- Clockwise turn.
+- Counterclockwise turn.
+- Collinear arrangement.
+
+Collinear means all three points lie on the same straight line.
+
+### **Formula**
+
+cross = (B_x-A_x)(C_y-A_y) - (B_y-A_y)(C_x-A_x)
+
+Interpretation:
+
+- Positive: Counterclockwise.
+- Negative: Clockwise.
+- Zero: Collinear.
+
+### **JavaScript implementation**
+
+```
+
+function orientation(A, B, C) {
+    const cross =
+        (B[0] - A[0]) * (C[1] - A[1]) -
+        (B[1] - A[1]) * (C[0] - A[0]);
+
+    if (cross > 0) return "Counterclockwise";
+    if (cross < 0) return "Clockwise";
+
+    return "Collinear";
+}
+
+console.log(
+    orientation([0, 0], [4, 0], [4, 3])
+);
+// Counterclockwise
+
+```
+
+### **Understand the example**
+
+```
+A = (0, 0)
+B = (4, 0)
+C = (4, 3)
+```
+
+Calculation:
+
+```
+(4 - 0) × (3 - 0)
+-
+(0 - 0) × (4 - 0)
+
+= 12
+```
+
+Since the result is positive, the turn is counterclockwise.
+
+This formula is the foundation of several geometry algorithms.
+
+## **Check Whether Two Line Segments Intersect**
+
+Suppose you have two line segments:
+
+```
+Segment 1: A → B
+Segment 2: C → D
+```
+
+You need to determine whether they intersect.
+
+A general approach uses four orientation checks:
+
+```
+o1 = orientation(A, B, C)
+o2 = orientation(A, B, D)
+o3 = orientation(C, D, A)
+o4 = orientation(C, D, B)
+```
+
+For the general case, the segments intersect when:
+
+- A and B have opposite orientations relative to C and D.
+- C and D have opposite orientations relative to A and B.
+
+However, collinear cases require additional checks to see whether the segments overlap or touch.
+
+### **Complete JavaScript implementation**
+
+```
+
+function cross(A, B, C) {
+    return (
+        (B[0] - A[0]) * (C[1] - A[1]) -
+        (B[1] - A[1]) * (C[0] - A[0])
+    );
+}
+
+function onSegment(A, B, P) {
+    return (
+        Math.min(A[0], B[0]) <= P[0] &&
+        P[0] <= Math.max(A[0], B[0]) &&
+        Math.min(A[1], B[1]) <= P[1] &&
+        P[1] <= Math.max(A[1], B[1])
+    );
+}
+
+function segmentsIntersect(A, B, C, D) {
+    const o1 = cross(A, B, C);
+    const o2 = cross(A, B, D);
+    const o3 = cross(C, D, A);
+    const o4 = cross(C, D, B);
+
+    // General intersection
+    if (
+        ((o1 > 0 && o2 < 0) ||
+         (o1 < 0 && o2 > 0)) &&
+        ((o3 > 0 && o4 < 0) ||
+         (o3 < 0 && o4 > 0))
+    ) {
+        return true;
+    }
+
+    // Collinear and endpoint cases
+    if (o1 === 0 && onSegment(A, B, C)) return true;
+    if (o2 === 0 && onSegment(A, B, D)) return true;
+    if (o3 === 0 && onSegment(C, D, A)) return true;
+    if (o4 === 0 && onSegment(C, D, B)) return true;
+
+    return false;
+}
+
+console.log(
+    segmentsIntersect(
+        [1, 1], [5, 5],
+        [1, 5], [5, 1]
+    )
+);
+// true
+
+```
+
+Complexity:
+
+- Time: `O(1)`
+- Space: `O(1)`
+
+For integer coordinates, these comparisons are exact when the arithmetic stays within JavaScript's safe integer range. For floating-point coordinates, use a carefully chosen tolerance instead of exact equality.
+
+## **Convex Hull**
+
+Important advanced algorithm
+
+A convex hull is the smallest convex polygon containing all given points.
+
+Think of stretching a rubber band around a collection of points. The points touched by the band form the convex hull.
+
+
+Example:
+
+```
+const points = [
+    [0, 0],
+    [2, 1],
+    [1, 2],
+    [3, 3],
+    [4, 0],
+    [2, 0]
+];
+```
+
+Some points lie inside the outer boundary. They do not belong to the hull.
+
+### **Monotonic Chain Algorithm**
+
+The algorithm:
+
+1. Sort points by x-coordinate, then y-coordinate.
+2. Construct the lower hull.
+3. Construct the upper hull.
+4. Combine them.
+
+When the latest three points make a clockwise turn or are collinear, remove the middle point.
+
+For this version, collinear points along an edge are excluded except for the two endpoints.
+
+### **JavaScript implementation**
+
+```
+
+function cross(O, A, B) {
+    return (
+        (A[0] - O[0]) * (B[1] - O[1]) -
+        (A[1] - O[1]) * (B[0] - O[0])
+    );
+}
+
+function convexHull(points) {
+    const pts = [...points]
+        .map(p => [...p])
+        .sort((a, b) =>
+            a[0] - b[0] || a[1] - b[1]
+        );
+
+    // Remove duplicate points
+    const unique = pts.filter((p, i) =>
+        i === 0 ||
+        p[0] !== pts[i - 1][0] ||
+        p[1] !== pts[i - 1][1]
+    );
+
+    if (unique.length <= 1) return unique;
+
+    const lower = [];
+
+    for (const p of unique) {
+        while (
+            lower.length >= 2 &&
+            cross(
+                lower[lower.length - 2],
+                lower[lower.length - 1],
+                p
+            ) <= 0
+        ) {
+            lower.pop();
+        }
+
+        lower.push(p);
+    }
+
+    const upper = [];
+
+    for (let i = unique.length - 1; i >= 0; i--) {
+        const p = unique[i];
+
+        while (
+            upper.length >= 2 &&
+            cross(
+                upper[upper.length - 2],
+                upper[upper.length - 1],
+                p
+            ) <= 0
+        ) {
+            upper.pop();
+        }
+
+        upper.push(p);
+    }
+
+    lower.pop();
+    upper.pop();
+
+    return lower.concat(upper);
+}
+
+console.log(
+    convexHull([
+        [0, 0],
+        [2, 1],
+        [1, 2],
+        [3, 3],
+        [4, 0],
+        [2, 0]
+    ])
+);
+
+```
+
+### **Complexity**
+
+Sorting takes `O(n log n)`.
+
+Building the lower and upper hull takes `O(n)` because each point is pushed and popped at most once in each pass.
+
+- Time: `O(n log n)`
+- Space: `O(n)`
+
+## **Point Inside a Polygon**
+
+Another common geometry problem asks whether a point lies inside a polygon.
+
+One standard approach is the Ray Casting Algorithm.
+
+Idea:
+
+1. Draw an imaginary horizontal ray from the point toward the right.
+2. Count how many polygon edges it crosses.
+3. Odd crossings mean inside.
+4. Even crossings mean outside.
+
+Boundary points need separate handling.
+
+This algorithm is useful in:
+
+- Map applications.
+- Geofencing.
+- Hit testing.
+- Collision detection.
+
+The exact edge-crossing test requires care around vertices and horizontal edges. We won't treat the simple odd/even rule as a complete implementation without those checks.
+
+## **Geometry algorithm complexity**
+
+| Algorithm            | Time       | Auxiliary space |
+| -------------------- | ---------- | --------------- |
+| Euclidean distance   | O(1)       | O(1)            |
+| Manhattan distance   | O(1)       | O(1)            |
+| Orientation          | O(1)       | O(1)            |
+| Segment intersection | O(1)       | O(1)            |
+| Convex Hull          | O(n log n) | O(n)            |
+| Point inside polygon | O(n)       | O(1)            |
+
+## **Interview questions with answers**
+
+**Q1. What is a cross product used for in computational geometry?**
+
+It determines the orientation of three points. It also helps with line intersection and convex hull construction.
+
+**Q2. What does a zero cross product indicate?**
+
+The three points are collinear.
+
+**Q3. What is a convex hull?**
+
+The smallest convex polygon containing all the given points.
+
+**Q4. Why does the Monotonic Chain algorithm sort points first?**
+
+Sorting establishes a consistent left-to-right order. This allows the lower and upper hulls to be constructed efficiently.
+
+**Q5. What is the time complexity of Convex Hull using Monotonic Chain?**
+
+`O(n log n)`, dominated by sorting.
+
+**Q6. What is the difference between Euclidean and Manhattan distance?**
+
+Euclidean distance measures the straight-line distance. Manhattan distance measures horizontal plus vertical movement.
+
+## **What to remember**
+
+- Orientation uses the cross product.
+- Segment intersection uses orientation and collinear checks.
+- Convex Hull uses sorting and a monotonic structure.
+- Ray Casting checks polygon containment.
+- Floating-point precision matters in geometric calculations.
+
+# **DSA Advanced Topics, Part 21: Network Flow and Bipartite Matching**
+
+Network Flow problems deal with moving resources through a network while respecting capacity limits.
+
+They appear in:
+
+- Job assignment.
+- Network bandwidth allocation.
+- Transport and delivery planning.
+- Matching workers to tasks.
+- Scheduling and resource allocation.
+
+We'll cover two important algorithms:
+
+1. Maximum Flow using Edmonds-Karp.
+2. Bipartite Matching using augmenting paths.
+
+## **Understand Network Flow**
+
+Imagine a network of pipes.
+
+Each pipe has a maximum capacity. Water flows from a source to a destination through these pipes.
+
+The goal is to send as much flow as possible without exceeding any pipe's capacity.
+
+Important terms:
+
+- Source: Starting node.
+- Sink: Destination node.
+- Capacity: Maximum flow an edge allows.
+- Flow: Amount currently passing through an edge.
+- Residual capacity: Additional flow an edge can still accept.
+
+Example:
+
+```
+       10
+   A ------> B
+   |         |
+  8|         |7
+   |         |
+   v         v
+   C ------> D
+       10
+```
+
+The source is A. The sink is D.
+
+Possible routes:
+
+```
+A → B → D
+A → C → D
+```
+
+The flow through each route is restricted by its smallest edge capacity.
+
+## **Ford-Fulkerson Algorithm**
+
+Ford-Fulkerson repeatedly finds a path from source to sink that still has available capacity.
+
+This is called an augmenting path.
+
+Steps:
+
+1. Find a path from source to sink.
+2. Find the minimum residual capacity along that path.
+3. Send that amount of flow.
+4. Update the residual capacities.
+5. Repeat until no augmenting path exists.
+
+### **What is a residual graph?**
+
+Suppose an edge has capacity 10 and currently carries flow 6.
+
+Its forward residual capacity is:
+
+```
+10 - 6 = 4
+```
+
+A reverse residual edge gets capacity 6.
+
+Why?
+
+It allows the algorithm to cancel previously assigned flow and reroute it when a better path becomes available.
+
+This reverse edge is essential.
+
+## **Edmonds-Karp Algorithm**
+
+Edmonds-Karp is a specific implementation of Ford-Fulkerson.
+
+It uses BFS to find the shortest augmenting path in terms of number of edges.
+
+Its complexity is:
+
+O(VE^2)
+
+Where:
+
+- `V` is the number of vertices.
+- `E` is the number of edges.
+
+This gives a polynomial-time maximum-flow algorithm.
+
+### **JavaScript implementation**
+
+We will use adjacency lists with explicit forward and reverse edges.
+
+```
+
+class MaxFlow {
+    constructor(n) {
+        this.graph = Array.from(
+            { length: n },
+            () => []
+        );
+    }
+
+    addEdge(from, to, capacity) {
+        const forward = {
+            to,
+            rev: this.graph[to].length,
+            capacity
+        };
+
+        const backward = {
+            to: from,
+            rev: this.graph[from].length,
+            capacity: 0
+        };
+
+        this.graph[from].push(forward);
+        this.graph[to].push(backward);
+    }
+
+    bfs(source, sink, parentNode, parentEdge) {
+        const visited = Array(this.graph.length).fill(false);
+        const queue = [source];
+
+        let head = 0;
+        visited[source] = true;
+
+        while (head < queue.length) {
+            const u = queue[head++];
+
+            for (let i = 0; i < this.graph[u].length; i++) {
+                const edge = this.graph[u][i];
+                const v = edge.to;
+
+                if (!visited[v] && edge.capacity > 0) {
+                    visited[v] = true;
+                    parentNode[v] = u;
+                    parentEdge[v] = i;
+
+                    if (v === sink) return true;
+
+                    queue.push(v);
+                }
+            }
+        }
+
+        return false;
+    }
+
+    maxFlow(source, sink) {
+        if (source === sink) return 0;
+
+        let totalFlow = 0;
+        const n = this.graph.length;
+
+        while (true) {
+            const parentNode = Array(n).fill(-1);
+            const parentEdge = Array(n).fill(-1);
+
+            const found = this.bfs(
+                source,
+                sink,
+                parentNode,
+                parentEdge
+            );
+
+            if (!found) break;
+
+            // Find bottleneck capacity
+            let pathFlow = Infinity;
+
+            for (let v = sink; v !== source; v = parentNode[v]) {
+                const u = parentNode[v];
+                const edge = this.graph[u][parentEdge[v]];
+
+                pathFlow = Math.min(
+                    pathFlow,
+                    edge.capacity
+                );
+            }
+
+            // Update residual capacities
+            for (let v = sink; v !== source; v = parentNode[v]) {
+                const u = parentNode[v];
+                const edge = this.graph[u][parentEdge[v]];
+
+                edge.capacity -= pathFlow;
+
+                const reverseEdge =
+                    this.graph[v][edge.rev];
+
+                reverseEdge.capacity += pathFlow;
+            }
+
+            totalFlow += pathFlow;
+        }
+
+        return totalFlow;
+    }
+}
+
+```
+
+### **Test it**
+
+```
+
+const network = new MaxFlow(6);
+
+network.addEdge(0, 1, 16);
+network.addEdge(0, 2, 13);
+network.addEdge(1, 2, 10);
+network.addEdge(2, 1, 4);
+network.addEdge(1, 3, 12);
+network.addEdge(3, 2, 9);
+network.addEdge(2, 4, 14);
+network.addEdge(4, 3, 7);
+network.addEdge(3, 5, 20);
+network.addEdge(4, 5, 4);
+
+console.log(network.maxFlow(0, 5));
+// 23
+
+```
+
+Here:
+
+- Source = `0`.
+- Sink = `5`.
+- Maximum flow = `23`.
+
+The algorithm finds augmenting paths until no more flow can reach the sink.
+
+### **Why do we store&#x20;**`rev`**?**
+
+Consider a forward edge:
+
+```
+A → B, capacity = 10
+```
+
+Its reverse edge is:
+
+```
+B → A, capacity = 0
+```
+
+The `rev` property stores the index of the corresponding reverse edge in the neighbor's adjacency list.
+
+When we send 6 units of flow:
+
+```
+Forward residual capacity = 10 - 6 = 4
+Reverse residual capacity = 0 + 6 = 6
+```
+
+This allows the algorithm to undo and reroute flow.
+
+## **Max-Flow Min-Cut Theorem**
+
+This is an important theoretical concept.
+
+A cut divides the graph into two groups:
+
+- One group contains the source.
+- The other group contains the sink.
+
+The cut capacity is the sum of capacities of edges crossing from the source side to the sink side.
+
+The theorem states:
+
+Maximum Flow = Minimum Cut Capacity
+
+In simple terms, the maximum amount of flow you can send equals the capacity of the smallest bottleneck separating the source from the sink.
+
+Applications include:
+
+- Finding network bottlenecks.
+- Capacity planning.
+- Resource allocation.
+- Network reliability analysis.
+
+## **Bipartite Matching**
+
+A bipartite graph contains two separate groups of vertices.
+
+Edges connect vertices from one group to the other. There are no edges within the same group.
+
+Example: Employees and projects.
+
+**Employees**
+
+Employee A
+
+Employee B
+
+Employee C
+
+**Projects**
+
+Project X
+
+Project Y
+
+Project Z
+
+An employee connects only to projects they are qualified to handle.
+
+Suppose:
+
+```
+Employee A → Project X, Project Y
+Employee B → Project X
+Employee C → Project Y, Project Z
+```
+
+Goal: Assign as many employees as possible to different projects.
+
+One valid assignment:
+
+```
+Employee A → Project Y
+Employee B → Project X
+Employee C → Project Z
+```
+
+Maximum matching = 3.
+
+A matching is a set of edges where no two edges share a vertex.
+
+## **Augmenting Path Algorithm for Bipartite Matching**
+
+The algorithm tries to assign each employee to a project.
+
+If a project is already assigned, it attempts to move the existing employee to another available project.
+
+This is called an augmenting path.
+
+### **JavaScript implementation**
+
+```
+
+function maximumMatching(graph, employeeCount, projectCount) {
+    const matchProject = Array(projectCount).fill(-1);
+
+    function dfs(employee, visited) {
+        for (const project of graph[employee]) {
+            if (visited[project]) continue;
+
+            visited[project] = true;
+
+            if (
+                matchProject[project] === -1 ||
+                dfs(matchProject[project], visited)
+            ) {
+                matchProject[project] = employee;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    let matching = 0;
+
+    for (let employee = 0; employee < employeeCount; employee++) {
+        const visited = Array(projectCount).fill(false);
+
+        if (dfs(employee, visited)) {
+            matching++;
+        }
+    }
+
+    return {
+        matching,
+        assignments: matchProject
+    };
+}
+
+const graph = [
+    [0, 1], // Employee A
+    [0],    // Employee B
+    [1, 2]  // Employee C
+];
+
+console.log(maximumMatching(graph, 3, 3));
+
+```
+
+Expected result:
+
+```
+matching = 3
+
+Project X → Employee B
+Project Y → Employee A
+Project Z → Employee C
+```
+
+### **Understand the DFS**
+
+Suppose Employee A takes Project X.
+
+Later, Employee B also wants Project X.
+
+The algorithm checks:
+
+1. Is Project X already assigned?
+2. Yes, to Employee A.
+3. Can Employee A move to Project Y?
+4. Yes.
+5. Assign Employee A to Y.
+6. Assign Employee B to X.
+
+This rearrangement increases the number of assignments without leaving Employee A unassigned.
+
+### **Complexity**
+
+For this DFS-based implementation:
+
+- Time: `O(V × E)` as a general bound.
+- Space: `O(V + E)` including the graph and matching arrays.
+
+For larger bipartite matching problems, the Hopcroft-Karp algorithm improves the time complexity to:
+
+O(Esqrt(V))
+
+## **Network Flow vs Bipartite Matching**
+
+| Feature        | Network Flow                   | Bipartite Matching                |
+| -------------- | ------------------------------ | --------------------------------- |
+| Goal           | Maximize total flow            | Maximize assignments              |
+| Input          | Directed graph with capacities | Two groups of vertices            |
+| Main algorithm | Edmonds-Karp                   | Augmenting paths or Hopcroft-Karp |
+| Applications   | Bandwidth, transport           | Job and task assignment           |
+
+Bipartite matching can also be converted into a maximum-flow problem:
+
+1. Add a source connected to every employee with capacity 1.
+2. Connect each employee to eligible projects with capacity 1.
+3. Connect every project to the sink with capacity 1.
+4. Calculate maximum flow.
+
+The resulting maximum flow equals the maximum matching size.
+
+## **Interview questions with answers**
+
+**Q1. What is an augmenting path?**
+
+A path from source to sink with positive residual capacity on every edge. Sending flow through it increases total flow.
+
+**Q2. Why do we need reverse edges?**
+
+They allow previously assigned flow to be cancelled and redirected through a better route.
+
+**Q3. What is the complexity of Edmonds-Karp?**
+
+`O(VE²)` time and `O(V + E)` graph storage.
+
+**Q4. What is a bipartite graph?**
+
+A graph whose vertices can be divided into two groups, with edges connecting only vertices from different groups.
+
+**Q5. What is maximum matching?**
+
+The largest set of edges where no two selected edges share a vertex.
+
+**Q6. How are maximum flow and bipartite matching related?**
+
+Bipartite matching can be represented as a maximum-flow network by assigning capacity 1 to the source, assignment and sink edges.
+
+## **What to remember**
+
+- Ford-Fulkerson finds augmenting paths.
+- Edmonds-Karp uses BFS.
+- Residual graphs contain forward and reverse capacities.
+- Maximum flow equals minimum cut capacity.
+- Bipartite matching assigns vertices across two groups.
+- Hopcroft-Karp improves large bipartite matching performance.
+
+# **DSA Advanced Topics, Part 22: Suffix Arrays, LCP and Suffix Automata**
+
+These algorithms help solve advanced string problems involving repeated substrings, pattern searching and substring comparisons.
+
+We'll cover:
+
+1. Suffixes and suffix arrays.
+2. Constructing a suffix array.
+3. LCP, Longest Common Prefix.
+4. Finding the longest repeated substring.
+5. Pattern searching using a suffix array.
+6. Suffix Automaton fundamentals.
+
+You have already studied KMP, Rabin-Karp and Z Algorithm. These structures extend your string algorithm knowledge.
+
+## **What is a suffix?**
+
+A suffix is a substring that starts at some position and continues to the end of the string.
+
+Consider:
+
+```
+String = "banana"
+```
+
+Its suffixes are:
+
+| Starting index | Suffix |
+| -------------- | ------ |
+| 0              | banana |
+| 1              | anana  |
+| 2              | nana   |
+| 3              | ana    |
+| 4              | na     |
+| 5              | a      |
+
+A string of length `n` has exactly `n` non-empty suffixes.
+
+## **Suffix Array**
+
+A suffix array stores the starting indices of all suffixes after sorting them lexicographically.
+
+For `"banana"`:
+
+| Index | Suffix |
+| ----- | ------ |
+| 5     | a      |
+| 3     | ana    |
+| 1     | anana  |
+| 0     | banana |
+| 4     | na     |
+| 2     | nana   |
+
+Therefore:
+
+```
+suffixArray = [5, 3, 1, 0, 4, 2];
+```
+
+Notice that the array stores indices, not the actual suffix strings.
+
+Why?
+
+Storing only indices avoids copying all suffixes into the final structure.
+
+### **A simple implementation**
+
+```
+
+function buildSuffixArraySimple(s) {
+    const suffixes = [];
+
+    for (let i = 0; i < s.length; i++) {
+        suffixes.push(i);
+    }
+
+    suffixes.sort((a, b) => {
+        return s.slice(a).localeCompare(s.slice(b));
+    });
+
+    return suffixes;
+}
+
+console.log(buildSuffixArraySimple("banana"));
+// [5, 3, 1, 0, 4, 2]
+
+```
+
+This is easy to understand, but inefficient.
+
+There are `n` suffixes, and each suffix can contain up to `n` characters.
+
+- Time: approximately `O(n² log n)` for this implementation.
+- Space: `O(n²)` due to copied suffix strings.
+
+For large strings, we need a better method.
+
+## **Constructing a Suffix Array with the Doubling Algorithm**
+
+The doubling algorithm builds the suffix array using progressively larger prefixes.
+
+The key idea:
+
+- First sort suffixes by their first character.
+- Then sort them by their first 2 characters.
+- Then their first 4 characters.
+- Then 8, 16, 32, and so on.
+
+At every step, we double the number of characters considered.
+
+### **Example:&#x20;**`"banana"`
+
+Initial characters:
+
+```
+Index:       0  1  2  3  4  5
+Character:   b  a  n  a  n  a
+```
+
+Initially, suffixes are grouped by their first character.
+
+After considering 2 characters, we compare pairs of ranks.
+
+After considering 4 characters, we compare groups of 4 characters.
+
+Eventually, every suffix has a unique ordering.
+
+### **JavaScript implementation**
+
+```
+
+function buildSuffixArray(s) {
+    const n = s.length;
+
+    if (n === 0) return [];
+
+    let sa = Array.from(
+        { length: n },
+        (_, i) => i
+    );
+
+    let rank = Array.from(
+        s,
+        ch => ch.codePointAt(0)
+    );
+
+    let nextRank = Array(n);
+
+    for (let k = 1; k < n; k *= 2) {
+        sa.sort((a, b) => {
+            const first = rank[a] - rank[b];
+
+            if (first !== 0) return first;
+
+            const secondA =
+                a + k < n ? rank[a + k] : -1;
+
+            const secondB =
+                b + k < n ? rank[b + k] : -1;
+
+            return secondA - secondB;
+        });
+
+        nextRank[sa[0]] = 0;
+
+        for (let i = 1; i < n; i++) {
+            const previous = sa[i - 1];
+            const current = sa[i];
+
+            const previousPair = [
+                rank[previous],
+                previous + k < n
+                    ? rank[previous + k]
+                    : -1
+            ];
+
+            const currentPair = [
+                rank[current],
+                current + k < n
+                    ? rank[current + k]
+                    : -1
+            ];
+
+            const different =
+                previousPair[0] !== currentPair[0] ||
+                previousPair[1] !== currentPair[1];
+
+            nextRank[current] =
+                nextRank[previous] + (different ? 1 : 0);
+        }
+
+        [rank, nextRank] = [nextRank, rank];
+
+        if (rank[sa[n - 1]] === n - 1) {
+            break;
+        }
+    }
+
+    return sa;
+}
+
+console.log(buildSuffixArray("banana"));
+// [5, 3, 1, 0, 4, 2]
+
+```
+
+This version uses comparison sorting at each doubling step.
+
+- Number of rounds: `O(log n)`.
+- Sorting each round: `O(n log n)`.
+- Total time: `O(n log² n)`.
+- Space: `O(n)` auxiliary, excluding the input.
+
+More specialized suffix-array construction algorithms achieve `O(n log n)` or even `O(n)` under suitable assumptions. The doubling method is a useful starting point.
+
+Note: This implementation is designed for ordinary JavaScript strings whose characters are treated as code points. The indexing operations use UTF-16 string positions, so it is best suited to ASCII or basic single-code-unit text. Unicode strings with supplementary characters need consistent code-point indexing throughout.
+
+## **LCP Array, Longest Common Prefix**
+
+LCP means Longest Common Prefix.
+
+It measures how many starting characters two strings share.
+
+Example:
+
+```
+"banana"
+"band"
+```
+
+Their common prefix is:
+
+```
+"ban"
+```
+
+LCP length = `3`.
+
+In suffix-array problems, the LCP array stores the common-prefix length between neighboring suffixes in sorted order.
+
+For `"banana"`:
+
+```
+Suffix Array = [5, 3, 1, 0, 4, 2]
+```
+
+Sorted suffixes:
+
+| Position in SA | Original index | Suffix |
+| -------------- | -------------- | ------ |
+| 0              | 5              | a      |
+| 1              | 3              | ana    |
+| 2              | 1              | anana  |
+| 3              | 0              | banana |
+| 4              | 4              | na     |
+| 5              | 2              | nana   |
+
+Compare neighboring suffixes:
+
+| Pair          | Common prefix | LCP |
+| ------------- | ------------- | --- |
+| a, ana        | a             | 1   |
+| ana, anana    | ana           | 3   |
+| anana, banana | None          | 0   |
+| banana, na    | None          | 0   |
+| na, nana      | na            | 2   |
+
+Therefore:
+
+```
+lcp = [1, 3, 0, 0, 2];
+```
+
+The LCP array has `n - 1` entries.
+
+## **5. Construct LCP using Kasai's Algorithm**
+
+A naive approach compares every pair of neighboring suffixes character by character.
+
+Kasai's Algorithm avoids repeating comparisons.
+
+It uses:
+
+- The suffix array.
+- An inverse rank array.
+- A variable `h` to reuse the previous common-prefix length.
+
+### **JavaScript implementation**
+
+```
+
+function buildLCP(s, sa) {
+    const n = s.length;
+
+    const rank = Array(n);
+
+    for (let i = 0; i < n; i++) {
+        rank[sa[i]] = i;
+    }
+
+    const lcp = Array(n - 1).fill(0);
+
+    let h = 0;
+
+    for (let i = 0; i < n; i++) {
+        const r = rank[i];
+
+        // Last suffix in sorted order has no next neighbor
+        if (r === n - 1) {
+            h = 0;
+            continue;
+        }
+
+        const j = sa[r + 1];
+
+        while (
+            i + h < n &&
+            j + h < n &&
+            s[i + h] === s[j + h]
+        ) {
+            h++;
+        }
+
+        lcp[r] = h;
+
+        // Reuse previous comparison
+        if (h > 0) {
+            h--;
+        }
+    }
+
+    return lcp;
+}
+
+const s = "banana";
+const sa = buildSuffixArray(s);
+
+console.log(buildLCP(s, sa));
+// [1, 3, 0, 0, 2]
+
+```
+
+### **Why do we decrease&#x20;**`h`**?**
+
+Suppose two suffixes share a prefix of length 4.
+
+When we move to the next starting position, at least the first character of that known prefix is no longer relevant.
+
+So we reduce `h` by one instead of starting the next comparison from zero.
+
+This reuse makes the total character-comparison work linear.
+
+Complexities:
+
+- Time: `O(n)`.
+- Space: `O(n)`.
+
+## **Find the Longest Repeated Substring**
+
+Problem:
+
+Find the longest substring that occurs at least twice.
+
+Example:
+
+```
+Input: "banana"
+Output: "ana"
+```
+
+Why?
+
+```
+banana
+  ana
+    ana
+```
+
+The substring `"ana"` appears twice.
+
+### **Key insight**
+
+The longest repeated substring must be the longest common prefix of at least two suffixes.
+
+Because suffixes are sorted, we only need to compare neighboring suffixes.
+
+Therefore:
+
+```
+Answer = maximum value in the LCP array
+```
+
+### **JavaScript implementation**
+
+```
+
+function longestRepeatedSubstring(s) {
+    if (s.length === 0) return "";
+
+    const sa = buildSuffixArray(s);
+    const lcp = buildLCP(s, sa);
+
+    let maxLength = 0;
+    let bestIndex = 0;
+
+    for (let i = 0; i < lcp.length; i++) {
+        if (lcp[i] > maxLength) {
+            maxLength = lcp[i];
+            bestIndex = sa[i];
+        }
+    }
+
+    return s.slice(bestIndex, bestIndex + maxLength);
+}
+
+console.log(longestRepeatedSubstring("banana"));
+// "ana"
+
+```
+
+Complexity using our doubling suffix-array implementation:
+
+- Suffix array: `O(n log² n)`.
+- LCP: `O(n)`.
+- Finding the maximum: `O(n)`.
+- Total: `O(n log² n)` time.
+
+## **Pattern Searching Using a Suffix Array**
+
+Suppose:
+
+```
+Text = "banana"
+Pattern = "ana"
+```
+
+We want to determine whether the pattern exists.
+
+Because suffixes are sorted lexicographically, we can binary search the suffix array.
+
+At each step:
+
+1. Select the middle suffix.
+2. Compare its starting characters with the pattern.
+3. Move left or right based on the comparison.
+4. Check whether the pattern is a prefix of the matching suffix.
+
+### **JavaScript implementation**
+
+```
+
+function containsPattern(s, sa, pattern) {
+    let left = 0;
+    let right = sa.length - 1;
+
+    while (left <= right) {
+        const mid = Math.floor((left + right) / 2);
+        const start = sa[mid];
+
+        const suffixPrefix =
+            s.slice(start, start + pattern.length);
+
+        if (suffixPrefix === pattern) {
+            return true;
+        }
+
+        if (suffixPrefix < pattern) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return false;
+}
+
+const text = "banana";
+const sa = buildSuffixArray(text);
+
+console.log(containsPattern(text, sa, "ana"));
+// true
+
+console.log(containsPattern(text, sa, "apple"));
+// false
+
+```
+
+This implementation is suitable for basic ASCII strings.
+
+Complexity:
+
+- Binary search comparisons: `O(log n)`.
+- Each comparison can inspect up to `m` characters.
+- Total: `O(m log n)` time.
+- Additional space: `O(m)` for the temporary substring created by `slice()`.
+
+The suffix array itself takes `O(n log² n)` to construct with our implementation.
+
+## **Suffix Automaton**
+
+A Suffix Automaton is a compact state-based structure representing all substrings of a string.
+
+It is useful for:
+
+- Counting distinct substrings.
+- Checking whether a substring exists.
+- Finding repeated substrings.
+- Comparing substrings across strings.
+
+Unlike a suffix array, it does not explicitly store sorted suffix positions.
+
+### **Basic idea**
+
+A Suffix Automaton contains states.
+
+Each state stores:
+
+- `len`: Length of the longest substring represented by that state.
+- `link`: Suffix link to another state.
+- `next`: Transitions for possible next characters.
+
+A transition means:
+
+```
+Current state + character → Next state
+```
+
+### **JavaScript structure**
+
+A simplified state looks like this:
+
+```
+{
+    len: 0,
+    link: -1,
+    next: new Map()
+}
+```
+
+The complete construction algorithm uses two important operations:
+
+1. Extend the automaton with a new character.
+2. Create a clone state when an existing transition needs to be split.
+
+Clone states are the difficult part of the algorithm. They preserve the correct substring relationships when adding new characters.
+
+### **Complexity**
+
+For a string of length `n`:
+
+- Construction: `O(n)` expected with suitable transition maps.
+- Number of states: at most `2n - 1` for a non-empty string.
+- Number of transitions: `O(n)` for a fixed alphabet.
+
+JavaScript `Map` operations have expected constant-time behavior, which is why they are suitable for the transition structure.
+
+We will focus on the most useful application rather than treating the construction as a memorization exercise.
+
+### **Count distinct substrings**
+
+A Suffix Automaton has a useful property.
+
+Every state other than the initial state contributes:
+
+len[state] - len[link[state]]
+
+new distinct substrings.
+
+Therefore:
+
+Distinct substrings = 1 +       sum        (len[v]-len[link[v]])
+                          (v notequal root)
+
+The `1` includes the empty substring if you choose to count it. If counting only non-empty substrings, omit it.
+
+For example:
+
+```
+String = "aba"
+```
+
+Distinct non-empty substrings:
+
+```
+a
+b
+ab
+ba
+aba
+```
+
+Answer = `5`.
+
+This formula allows counting without generating every substring.
+
+## **Compare the string structures**
+
+| Structure        | Main purpose                            | Typical complexity                             |
+| ---------------- | --------------------------------------- | ---------------------------------------------- |
+| KMP              | Single-pattern searching                | `O(n + m)`                                     |
+| Rabin-Karp       | Hash-based pattern searching            | Expected `O(n + m)`                            |
+| Z Algorithm      | Pattern matching and prefix comparisons | `O(n + m)`                                     |
+| Suffix Array     | Sorted suffix representation            | `O(n log² n)` with our doubling implementation |
+| LCP Array        | Common prefixes of neighboring suffixes | `O(n)`                                         |
+| Suffix Automaton | Representing all substrings             | `O(n)` expected construction                   |
+
+## **Interview questions with answers**
+
+**Q1. What is a suffix array?**
+
+An array of starting indices of all suffixes sorted lexicographically.
+
+**Q2. What does LCP represent?**
+
+The number of common starting characters between two strings or neighboring suffixes.
+
+**Q3. What is Kasai's Algorithm used for?**
+
+It constructs the LCP array from a string and its suffix array in `O(n)` time.
+
+**Q4. How do you find the longest repeated substring using a suffix array?**
+
+Construct the suffix array, construct the LCP array, and find the maximum LCP value.
+
+**Q5. What is the difference between a suffix array and a suffix automaton?**
+
+A suffix array stores sorted suffix starting positions. A suffix automaton represents substring relationships through states and transitions.
+
+**Q6. What is a clone state in a Suffix Automaton?**
+
+A copied and adjusted state created during construction to preserve the correct substring relationships when extending the automaton.
+
+**Q7. How many states can a Suffix Automaton contain?**
+
+For a non-empty string of length `n`, at most `2n - 1` states.
+
+# **DSA Advanced Topics, Part 23: Advanced Number Theory and Combinatorics**
+
+This lesson extends the mathematical algorithms you have already studied.
+
+We'll cover:
+
+1. Chinese Remainder Theorem.
+2. Catalan Numbers.
+3. Inclusion-Exclusion Principle.
+4. Combinatorial counting with DP.
+5. Fast factorial and combinations modulo a number.
+
+These concepts help solve counting, divisibility, arrangement and mathematical programming problems.
+
+## **Chinese Remainder Theorem (CRT)**
+
+The Chinese Remainder Theorem helps find a number that satisfies multiple remainder conditions.
+
+### **Understand the problem**
+
+Suppose a number `x` satisfies:
+
+```
+x % 3 = 2
+x % 5 = 3
+x % 7 = 2
+```
+
+Find the smallest non-negative value of `x`.
+
+Try numbers satisfying the first condition:
+
+```
+2, 5, 8, 11, 14, 17, 20, 23, ...
+```
+
+Among these, `23` satisfies the second condition:
+
+```
+23 % 5 = 3
+```
+
+It also satisfies the third:
+
+```
+23 % 7 = 2
+```
+
+Answer: 23
+
+### **When does CRT apply?**
+
+For the standard simple form, the moduli must be pairwise coprime.
+
+Pairwise coprime means every pair has GCD equal to 1.
+
+For example:
+
+```
+3, 5, 7
+```
+
+All pairs are coprime.
+
+### **Formula**
+
+For:
+
+x equiv a_i mod(m_i)
+
+Define:
+
+M = m_1m_2... m_k
+
+M_i = (M/m_i)
+
+Find the modular inverse:
+
+y_i = M_i^(-1) mod(m_i)
+
+Then:
+
+x = (sum_(i=1)^(k) a_iM_iy_i) mod M
+
+The modular inverse exists because the moduli are pairwise coprime.
+
+### **JavaScript implementation**
+
+We will use BigInt because the products in CRT can exceed JavaScript's safe integer range.
+
+```
+
+function extendedGCD(a, b) {
+    if (b === 0n) {
+        return [a, 1n, 0n];
+    }
+
+    const [g, x1, y1] = extendedGCD(b, a % b);
+
+    return [
+        g,
+        y1,
+        x1 - (a / b) * y1
+    ];
+}
+
+function modInverse(a, m) {
+    const [g, x] = extendedGCD(a, m);
+
+    if (g !== 1n) {
+        throw new Error("Modular inverse does not exist");
+    }
+
+    return ((x % m) + m) % m;
+}
+
+function chineseRemainder(remainders, moduli) {
+    const n = remainders.length;
+
+    let M = 1n;
+
+    for (const m of moduli) {
+        M *= m;
+    }
+
+    let result = 0n;
+
+    for (let i = 0; i < n; i++) {
+        const a = remainders[i];
+        const m = moduli[i];
+
+        const Mi = M / m;
+        const inverse = modInverse(Mi % m, m);
+
+        result += a * Mi * inverse;
+    }
+
+    return ((result % M) + M) % M;
+}
+
+const answer = chineseRemainder(
+    [2n, 3n, 2n],
+    [3n, 5n, 7n]
+);
+
+console.log(answer.toString());
+// "23"
+
+```
+
+This implementation assumes:
+
+- The arrays have equal lengths.
+- Moduli are positive and pairwise coprime.
+- Remainders are valid for their respective moduli.
+
+### **Complexity**
+
+For `k` congruences:
+
+- BigInt arithmetic makes the exact bit complexity depend on operand size.
+- There are `k` modular inverse calculations.
+- Each inverse uses Extended Euclidean Algorithm.
+
+For interview purposes, remember the key idea: combine remainder conditions using modular inverses.
+
+## **Catalan Numbers**
+
+Catalan Numbers appear in problems involving valid arrangements and balanced structures.
+
+Common applications:
+
+- Valid parentheses combinations.
+- Number of unique Binary Search Trees.
+- Ways to triangulate a polygon.
+- Full binary tree structures.
+- Different ways to split expressions.
+
+The formula is:
+
+C_n = 1/(n+1) binom(2n n)
+
+The first few values:
+
+| n | Catalan number |
+| - | -------------- |
+| 0 | 1              |
+| 1 | 1              |
+| 2 | 2              |
+| 3 | 5              |
+| 4 | 14             |
+| 5 | 42             |
+
+### **Example: Valid Parentheses**
+
+For three pairs of parentheses, the valid combinations are:
+
+```
+((()))
+(()())
+(())()
+()(())
+()()()
+```
+
+There are exactly five.
+
+Therefore:
+
+C_3 = 5
+
+### **DP recurrence**
+
+Catalan numbers follow:
+
+C_0 = 1
+
+C_n = sum\_(i=0)^(n-1) C_i C_(n-1-i)
+
+Why multiplication?
+
+If one side has `i` pairs, the remaining side has `n-1-i` pairs.
+
+Multiply the number of possibilities for both parts, then sum over every possible split.
+
+### **JavaScript implementation**
+
+```
+
+function catalan(n) {
+    const dp = Array(n + 1).fill(0n);
+
+    dp[0] = 1n;
+
+    for (let i = 1; i <= n; i++) {
+        for (let j = 0; j < i; j++) {
+            dp[i] += dp[j] * dp[i - 1 - j];
+        }
+    }
+
+    return dp[n];
+}
+
+console.log(catalan(3).toString());
+// "5"
+
+console.log(catalan(5).toString());
+// "42"
+
+```
+
+Complexity:
+
+- Time: `O(n²)` BigInt operations.
+- Space: `O(n)` BigInt values.
+
+### **Unique Binary Search Trees**
+
+Suppose you have these keys:
+
+```
+1, 2, 3
+```
+
+How many structurally different BSTs can you create?
+
+The answer is:
+
+```
+5
+```
+
+Why?
+
+Each key can be selected as the root.
+
+- Root 1: left subtree empty, right subtree has two keys.
+- Root 2: left and right each have one key.
+- Root 3: right subtree empty, left subtree has two keys.
+
+The same Catalan recurrence counts these structures.
+
+## **Inclusion-Exclusion Principle**
+
+This principle helps count elements belonging to overlapping sets without counting common elements twice.
+
+### **Example**
+
+Count integers from 1 to 100 divisible by 2 or 5.
+
+First count multiples of 2:
+
+[100/2] = 50
+
+Then count multiples of 5:
+
+[100/5] = 20
+If we add them:
+
+```
+50 + 20 = 70
+```
+
+Multiples of 10 were counted twice.
+
+Count multiples of 10:
+
+[100/10] = 10
+
+Subtract them once:
+
+50 + 20 - 10 = 60
+
+Answer: 60
+
+### **General formula for two sets**
+
+|A U B| = |A|+|B|-|A \cap B|
+
+For three sets:
+
+|A U B U C| = |A|+|B|+|C| -|A\cap B| -|A\cap C| -|B\cap C| +|A\cap B\cap C|
+
+The principle alternates between adding and subtracting intersections.
+
+### **JavaScript implementation**
+
+```
+
+function countDivisibleByAorB(n, a, b) {
+    function gcd(x, y) {
+        while (y !== 0) {
+            [x, y] = [y, x % y];
+        }
+
+        return x;
+    }
+
+    const lcm = (a / gcd(a, b)) * b;
+
+    return (
+        Math.floor(n / a) +
+        Math.floor(n / b) -
+        Math.floor(n / lcm)
+    );
+}
+
+console.log(countDivisibleByAorB(100, 2, 5));
+// 60
+
+```
+
+This assumes positive, non-zero divisors.
+
+### **Where is it used?**
+
+- Counting numbers divisible by multiple values.
+- Counting elements satisfying multiple conditions.
+- Probability calculations.
+- Counting strings or arrangements with forbidden properties.
+- Advanced combinatorics.
+
+## **Combinatorial Counting with DP**
+
+Some problems ask:
+
+- How many ways can you reach a target?
+- How many ways can you select items?
+- How many ways can you arrange objects under restrictions?
+
+These are counting problems. DP often solves them by dividing a larger counting problem into smaller ones.
+
+### **Example: Count ways to make an amount**
+
+You have coins:
+
+```
+coins = [1, 2, 5]
+amount = 5
+```
+
+Count the combinations that make 5. The order of coins does not matter.
+
+Valid combinations:
+
+```
+5
+2 + 2 + 1
+2 + 1 + 1 + 1
+1 + 1 + 1 + 1 + 1
+```
+
+Answer = 4.
+
+### **DP state**
+
+```
+dp[a] = number of combinations that make amount a
+```
+
+Initialize:
+
+```
+dp[0] = 1
+```
+
+Why 1?
+
+There is one way to make amount zero: choose no coins.
+
+### **Code**
+
+```
+
+function countCoinCombinations(coins, amount) {
+    const dp = Array(amount + 1).fill(0);
+
+    dp[0] = 1;
+
+    for (const coin of coins) {
+        for (let a = coin; a <= amount; a++) {
+            dp[a] += dp[a - coin];
+        }
+    }
+
+    return dp[amount];
+}
+
+console.log(countCoinCombinations([1, 2, 5], 5));
+// 4
+
+```
+
+The outer loop processes each coin type. This prevents counting different orders of the same combination separately.
+
+Complexity:
+
+- Time: `O(numberOfCoins × amount)`.
+- Space: `O(amount)`.
+
+You have studied this pattern in the Coin Change DP lesson. It is also an example of combinatorial counting.
+
+## **Factorials and Combinations Modulo a Prime**
+
+In counting problems, answers often become enormous.
+
+For example:
+
+20! = 2432902008176640000
+
+JavaScript's ordinary `Number` cannot represent every large integer exactly.
+
+Competitive programming problems often ask for the answer modulo a prime number, commonly:
+
+MOD = 1,000,000,007
+
+### **What does modulo mean?**
+
+The expression:
+
+```
+17 % 5
+```
+
+returns:
+
+```
+2
+```
+
+It gives the remainder after division.
+
+Instead of storing a huge answer, we keep its remainder modulo `MOD`.
+
+### **Calculate factorial modulo MOD**
+
+```
+
+function factorialMod(n, mod) {
+    let result = 1n;
+
+    for (let i = 2n; i <= n; i++) {
+        result = (result * i) % mod;
+    }
+
+    return result;
+}
+
+const MOD = 1000000007n;
+
+console.log(factorialMod(5n, MOD).toString());
+// "120"
+
+```
+
+### **Calculate combinations**
+
+The number of ways to choose `r` objects from `n` objects is:
+
+binom nr = n!/(r!(n-r)!)
+
+For example:
+
+binom 52 = 5!/(2!3!) = 10
+
+But when working modulo a prime, we cannot perform ordinary division.
+
+We use a modular inverse.
+
+### **Fermat's Little Theorem**
+
+If `p` is prime and `a` is not divisible by `p`:
+
+a^(p-1) equiv 1 (mod p)
+
+Therefore:
+
+a^(-1) equiv a^(p-2) (mod p)
+
+This lets us calculate division modulo a prime.
+
+### **Fast modular exponentiation**
+
+You already studied fast exponentiation. Here is the modular version using BigInt.
+
+```
+
+function modPow(base, exponent, mod) {
+    let result = 1n;
+
+    base %= mod;
+
+    while (exponent > 0n) {
+        if (exponent % 2n === 1n) {
+            result = (result * base) % mod;
+        }
+
+        base = (base * base) % mod;
+        exponent /= 2n;
+    }
+
+    return result;
+}
+
+function modInverse(a, prime) {
+    return modPow(a, prime - 2n, prime);
+}
+
+const MOD = 1000000007n;
+
+console.log(modInverse(3n, MOD).toString());
+
+```
+
+### **Precompute factorials and inverse factorials**
+
+If you need many combination queries, calculating every factorial separately is inefficient.
+
+Precompute:
+
+- `fact[i] = i! modulo MOD`
+- `invFact[i] = modular inverse of i!`
+
+Then:
+
+binom nr = fact[n] * invFact[r] * invFact[n-r] (mod MOD)
+
+```
+
+function buildCombinations(maxN, MOD) {
+    const fact = Array(maxN + 1).fill(1n);
+    const invFact = Array(maxN + 1).fill(1n);
+
+    for (let i = 1; i <= maxN; i++) {
+        fact[i] = (fact[i - 1] * BigInt(i)) % MOD;
+    }
+
+    invFact[maxN] = modPow(
+        fact[maxN],
+        MOD - 2n,
+        MOD
+    );
+
+    for (let i = maxN; i >= 1; i--) {
+        invFact[i - 1] =
+            (invFact[i] * BigInt(i)) % MOD;
+    }
+
+    function nCr(n, r) {
+        if (r < 0 || r > n) return 0n;
+
+        return (
+            fact[n] *
+            invFact[r] %
+            MOD *
+            invFact[n - r]
+        ) % MOD;
+    }
+
+    return nCr;
+}
+
+const MOD = 1000000007n;
+const nCr = buildCombinations(1000, MOD);
+
+console.log(nCr(5, 2).toString());
+// "10"
+
+console.log(nCr(10, 3).toString());
+// "120"
+
+```
+
+This implementation assumes:
+
+- `MOD` is prime.
+- `maxN` is smaller than `MOD`.
+- `n` is between 0 and `maxN`.
+
+Complexity:
+
+| Operation                        | Time           |
+| -------------------------------- | -------------- |
+| Factorial precomputation         | O(N)           |
+| Inverse factorial precomputation | O(N + log MOD) |
+| Each combination query           | O(1)           |
+| Storage                          | O(N)           |
+
+This is useful when a problem asks many `nCr` queries.
+
+## **Interview questions with answers**
+
+**Q1. What does the Chinese Remainder Theorem solve?**
+
+It finds a number satisfying multiple remainder conditions. In its standard form, it applies when the moduli are pairwise coprime.
+
+**Q2. What are Catalan Numbers?**
+
+They count certain recursively structured arrangements, such as valid parentheses combinations and structurally unique BSTs.
+
+**Q3. What is the third Catalan number, counting from C₀?**
+
+C_3 = 5
+
+**Q4. What is the Inclusion-Exclusion Principle?**
+
+It counts the union of overlapping sets by adding individual counts, subtracting intersections, then adding higher-order intersections as needed.
+
+**Q5. Why do we initialize&#x20;**`dp[0] = 1`**&#x20;in counting problems?**
+
+Because there is exactly one way to form an empty selection: select nothing. This provides the base case for building larger combinations.
+
+**Q6. Why can't we use ordinary division for combinations modulo a prime?**
+
+Ordinary modular arithmetic does not support division directly. We multiply by the modular inverse instead.
+
+**Q7. What does Fermat's Little Theorem provide?**
+
+For prime `p` and `a` not divisible by `p`, it gives:
+
+a^(-1) equiv a^(p-2) mod p
+
+This helps calculate modular inverses.
+
+**Q8. Why precompute factorials and inverse factorials?**
+
+To answer many combination queries in constant time after linear preprocessing.
+
+## ** Revision sheet**
+
+| Concept                     | Key formula or idea                      |
+| --------------------------- | ---------------------------------------- |
+| Chinese Remainder Theorem   | Combine coprime modular conditions       |
+| Catalan Numbers             | C_n=sum\_(i=0)^(n-1)C_iC_(n-1-i)         |
+| Inclusion-Exclusion         | Add sets, subtract overlaps              |
+| Combinations                | n!/[r!(n-r)!]                            |
+| Modular inverse             | a^(p-2) mod p                            |
+| Fast modular exponentiation | `O(log exponent)`                        |
+| Precomputed nCr             | `O(1)` per query                         |
