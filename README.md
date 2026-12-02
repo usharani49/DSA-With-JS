@@ -48086,3 +48086,824 @@ No. We only change the grouping. The original matrix order stays the same.
 - LPS compares the two ends of a substring.
 - Matrix Chain Multiplication tries every possible split.
 - Interval DP usually solves smaller ranges before larger ranges.
+
+# **Dynamic Programming, Part 11: Stock Buy and Sell Problems**
+
+Stock problems are common in coding interviews. They test how well you define DP states and track decisions over time.
+
+## **Best Time to Buy and Sell Stock**
+
+**Problem:** You are given an array where each element represents a stock price on a particular day.
+
+You can:
+
+- Buy once.
+- Sell once.
+- Buy before you sell.
+
+Find the maximum profit. If no profit is possible, return `0`.
+
+Example:
+
+```
+const prices = [7, 1, 5, 3, 6, 4];
+```
+
+The best decision:
+
+- Buy at price `1`.
+- Sell at price `6`.
+- Profit = `6 - 1 = 5`.
+
+### **Approach 1: Brute force**
+
+Try every possible buying day and every later selling day.
+
+```
+
+function maxProfitBrute(prices) {
+    let maxProfit = 0;
+
+    for (let i = 0; i < prices.length; i++) {
+        for (let j = i + 1; j < prices.length; j++) {
+            const profit = prices[j] - prices[i];
+
+            maxProfit = Math.max(maxProfit, profit);
+        }
+    }
+
+    return maxProfit;
+}
+
+console.log(maxProfitBrute([7, 1, 5, 3, 6, 4])); // 5
+
+```
+
+Complexity:
+
+- Time: O(n²).
+- Space: O(1).
+
+### **Approach 2: Optimized one-pass solution**
+
+Instead of trying every pair, maintain:
+
+- `minPrice`: lowest price seen so far.
+- `maxProfit`: highest profit found so far.
+
+For each day:
+
+1. Calculate profit if you sell today.
+2. Update the maximum profit.
+3. Update the minimum price.
+
+```
+
+function maxProfit(prices) {
+    let minPrice = Infinity;
+    let maxProfit = 0;
+
+    for (let price of prices) {
+        const profit = price - minPrice;
+
+        maxProfit = Math.max(maxProfit, profit);
+        minPrice = Math.min(minPrice, price);
+    }
+
+    return maxProfit;
+}
+
+console.log(maxProfit([7, 1, 5, 3, 6, 4])); // 5
+
+```
+
+### **Dry run**
+
+| Day | Price | Minimum price so far | Profit if sold today | Maximum profit |
+| --- | ----- | -------------------- | -------------------- | -------------- |
+| 1   | 7     | 7                    | 0                    | 0              |
+| 2   | 1     | 1                    | -6                   | 0              |
+| 3   | 5     | 1                    | 4                    | 4              |
+| 4   | 3     | 1                    | 2                    | 4              |
+| 5   | 6     | 1                    | 5                    | 5              |
+| 6   | 4     | 1                    | 3                    | 5              |
+
+Answer: `5`.
+
+Complexity:
+
+- Time: O(n).
+- Space: O(1).
+
+## **Best Time to Buy and Sell Stock II**
+
+**Problem:** You are allowed to buy and sell multiple times.
+
+Rules:
+
+- You must sell before buying again.
+- You can hold only one stock at a time.
+- You can complete as many transactions as you want.
+
+Example:
+
+```
+const prices = [7, 1, 5, 3, 6, 4];
+```
+
+Best transactions:
+
+- Buy at 1, sell at 5. Profit = 4.
+- Buy at 3, sell at 6. Profit = 3.
+
+Total profit:
+
+```
+4 + 3 = 7
+```
+
+### **Greedy approach**
+
+Collect every positive increase between consecutive days.
+
+Why?
+
+Every upward movement contributes to the total profit. Adding all positive increases gives the same profit as buying at the beginning of each upward run and selling at its end.
+
+```
+
+function maxProfitMultiple(prices) {
+    let profit = 0;
+
+    for (let i = 1; i < prices.length; i++) {
+        if (prices[i] > prices[i - 1]) {
+            profit += prices[i] - prices[i - 1];
+        }
+    }
+
+    return profit;
+}
+
+console.log(
+    maxProfitMultiple([7, 1, 5, 3, 6, 4])
+); // 7
+
+```
+
+### **Dry run**
+
+| Previous price | Current price | Action         | Profit |
+| -------------- | ------------- | -------------- | ------ |
+| 7              | 1             | No transaction | 0      |
+| 1              | 5             | Add increase   | 4      |
+| 5              | 3             | No transaction | 4      |
+| 3              | 6             | Add increase   | 7      |
+| 6              | 4             | No transaction | 7      |
+
+Complexity:
+
+- Time: O(n).
+- Space: O(1).
+
+### **DP approach**
+
+We can also solve this using two states:
+
+- `hold`: maximum profit when holding a stock.
+- `cash`: maximum profit when not holding a stock.
+
+Initially:
+
+```
+hold = -prices[0]
+cash = 0
+```
+
+For each new day:
+
+newHold = max(hold, cash-price)
+
+newCash = max(cash, hold+price)
+
+Important: Calculate both new values using the previous day's states.
+
+```
+
+function maxProfitDP(prices) {
+    let hold = -prices[0];
+    let cash = 0;
+
+    for (let i = 1; i < prices.length; i++) {
+        const price = prices[i];
+
+        const newHold = Math.max(
+            hold,
+            cash - price
+        );
+
+        const newCash = Math.max(
+            cash,
+            hold + price
+        );
+
+        hold = newHold;
+        cash = newCash;
+    }
+
+    return cash;
+}
+
+console.log(maxProfitDP([7, 1, 5, 3, 6, 4])); // 7
+
+```
+
+Complexity:
+
+- Time: O(n).
+- Space: O(1).
+
+## **Best Time to Buy and Sell Stock with Cooldown**
+
+**Problem:** You can complete multiple transactions, but after selling a stock, you must wait one full day before buying again.
+
+Example:
+
+```
+const prices = [1, 2, 3, 0, 2];
+```
+
+One optimal sequence:
+
+- Day 1: Buy at 1.
+- Day 2: Sell at 2. Profit = 1.
+- Day 3: Cooldown.
+- Day 4: Buy at 0.
+- Day 5: Sell at 2. Profit = 2.
+
+Total profit = `3`.
+
+### **Define three states**
+
+For each day:
+
+1. `hold`: Maximum profit when holding a stock.
+2. `sold`: Maximum profit when selling today.
+3. `rest`: Maximum profit when not holding a stock and not selling today.
+
+### **Transitions**
+
+To hold a stock today:
+
+- Continue holding yesterday.
+- Buy today after being in the rest state yesterday.
+
+hold_i = max(hold_(i-1), rest_(i-1)-price_i)
+
+To sell today:
+
+sold_i = hold_(i-1) + price_i
+
+To rest today:
+
+- Continue resting.
+- Stay in cooldown after selling yesterday.
+
+rest_i = max(rest_(i-1), sold_(i-1))
+
+### **JavaScript solution**
+
+```
+
+function maxProfitCooldown(prices) {
+    if (prices.length === 0) return 0;
+
+    let hold = -prices[0];
+    let sold = -Infinity;
+    let rest = 0;
+
+    for (let i = 1; i < prices.length; i++) {
+        const price = prices[i];
+
+        const newHold = Math.max(
+            hold,
+            rest - price
+        );
+
+        const newSold = hold + price;
+
+        const newRest = Math.max(
+            rest,
+            sold
+        );
+
+        hold = newHold;
+        sold = newSold;
+        rest = newRest;
+    }
+
+    return Math.max(sold, rest);
+}
+
+console.log(
+    maxProfitCooldown([1, 2, 3, 0, 2])
+); // 3
+
+```
+
+### **Dry run**
+
+| Day | Price | Hold | Sold | Rest |
+| --- | ----- | ---- | ---- | ---- |
+| 1   | 1     | -1   | -∞   | 0    |
+| 2   | 2     | -1   | 1    | 0    |
+| 3   | 3     | -1   | 2    | 1    |
+| 4   | 0     | 1    | -1   | 2    |
+| 5   | 2     | 1    | 3    | 2    |
+
+The final answer is:
+
+```
+max(sold, rest) = max(3, 2) = 3
+```
+
+We exclude `hold` because the problem asks for completed profit. An unsold stock does not count as realized profit.
+
+Complexity:
+
+- Time: O(n).
+- Space: O(1).
+
+## **Best Time to Buy and Sell Stock III**
+
+Hard
+
+**Problem:** You can complete at most two transactions.
+
+You must sell before buying again.
+
+Example:
+
+```
+const prices = [3, 3, 5, 0, 0, 3, 1, 4];
+```
+
+One optimal sequence:
+
+- Buy at 3, sell at 5. Profit = 2.
+- Buy at 0, sell at 4. Profit = 4.
+
+Total profit = `6`.
+
+### **Four-state DP approach**
+
+Track four states:
+
+| State   | Meaning                       |
+| ------- | ----------------------------- |
+| `buy1`  | Best profit after first buy   |
+| `sell1` | Best profit after first sell  |
+| `buy2`  | Best profit after second buy  |
+| `sell2` | Best profit after second sell |
+
+Initially:
+
+```
+buy1 = -Infinity
+sell1 = 0
+buy2 = -Infinity
+sell2 = 0
+```
+
+Transitions:
+
+buy1 = max(buy1,-price)
+
+sell1 = max(sell1,buy1+price)
+
+buy2 = max(buy2,sell1-price)
+
+sell2 = max(sell2,buy2+price)
+
+### **JavaScript solution**
+
+```
+
+function maxProfitTwoTransactions(prices) {
+    let buy1 = -Infinity;
+    let sell1 = 0;
+
+    let buy2 = -Infinity;
+    let sell2 = 0;
+
+    for (const price of prices) {
+        buy1 = Math.max(buy1, -price);
+        sell1 = Math.max(sell1, buy1 + price);
+
+        buy2 = Math.max(buy2, sell1 - price);
+        sell2 = Math.max(sell2, buy2 + price);
+    }
+
+    return sell2;
+}
+
+console.log(
+    maxProfitTwoTransactions(
+        [3, 3, 5, 0, 0, 3, 1, 4]
+    )
+); // 6
+
+```
+
+This update order works because each state represents the best possible result up to the current day. The zero-profit option in `sell1` and `sell2` allows skipping transactions.
+
+Complexity:
+
+- Time: O(n).
+- Space: O(1).
+
+## **Comparison of all four problems**
+
+| Problem             | Transaction rule        | Technique      | Time | Space |
+| ------------------- | ----------------------- | -------------- | ---- | ----- |
+| Stock I             | One transaction         | Greedy         | O(n) | O(1)  |
+| Stock II            | Unlimited               | Greedy or DP   | O(n) | O(1)  |
+| Stock with Cooldown | Unlimited, one-day wait | Three-state DP | O(n) | O(1)  |
+| Stock III           | At most two             | Four-state DP  | O(n) | O(1)  |
+
+## **Interview questions and answers**
+
+**Q1. Why does Stock I need only one traversal?**
+
+Because we only need the lowest price before the current day and the best profit found so far.
+
+**Q2. Why does Stock II allow adding every positive price difference?**
+
+Because there is no transaction limit or cooldown. Every consecutive upward movement contributes to the maximum possible profit.
+
+**Q3. Why does the cooldown problem need three states?**
+
+Because holding, selling today, and resting have different rules. In particular, buying after selling requires a cooldown day.
+
+**Q4. Why does Stock III use four states?**
+
+Because we need to track the best result at each stage of two transactions: first buy, first sell, second buy, second sell.
+
+**Q5. What changes if the problem allows at most K transactions?**
+
+We track states for each transaction count. A common DP formulation uses `dp[t][i]`, the maximum profit using at most `t` transactions up to day `i`. The straightforward solution takes O(Kn) time and O(Kn) space. Optimized implementations reduce space to O(K).
+
+## **Key takeaway**
+
+Stock problems become easier when you ask:
+
+- Am I holding a stock?
+- Have I sold a stock?
+- How many transactions have I completed?
+- Is there a cooldown or transaction limit?
+
+These questions help you define the DP states.
+
+# **Dynamic Programming, Part 12: DP on Trees**
+
+So far, most DP problems used arrays, strings, or grids.
+
+Now we'll apply DP to binary trees.
+
+The main idea is simple:
+
+1. Solve a problem for the left subtree.
+2. Solve it for the right subtree.
+3. Combine both answers to solve the current node.
+
+This is often called **Tree DP** or **DP on Trees**.
+
+## **Maximum Path Sum in a Binary Tree**
+
+**Problem:** Find the maximum sum of any non-empty path in a binary tree.
+
+A path:
+
+- Can start and end at any nodes.
+- Must follow parent-child connections.
+- Cannot visit the same node twice.
+- Does not need to pass through the root.
+
+Example tree:
+
+###                              **-10**
+
+###             **9**                                        **20**
+
+###                                               **15**                 **7**
+
+
+The maximum path is:
+
+```
+15 → 20 → 7
+```
+
+Answer:
+
+```
+15 + 20 + 7 = 42
+```
+
+### **Understand the two values**
+
+At every node, calculate:
+
+1. Maximum path sum that can be extended to its parent.
+2. Maximum path sum found anywhere in its subtree.
+
+Why two values?
+
+A path returned to the parent can use only one child branch. Otherwise, it would create a fork.
+
+But a complete maximum path passing through the current node can use both branches.
+
+### **Formula**
+
+Let:
+
+```
+leftGain = maximum path gain from left child
+rightGain = maximum path gain from right child
+```
+
+Ignore negative contributions:
+
+leftGain = max(0, leftGain)
+
+rightGain = max(0, rightGain)
+
+Maximum path through the current node:
+
+node.val + leftGain + rightGain
+
+Maximum gain returned to the parent:
+
+node.val + max(leftGain,rightGain)
+
+### **JavaScript solution**
+
+```
+
+function maxPathSum(root) {
+    let answer = -Infinity;
+
+    function dfs(node) {
+        if (node === null) return 0;
+
+        const leftGain = Math.max(0, dfs(node.left));
+        const rightGain = Math.max(0, dfs(node.right));
+
+        const pathThroughNode =
+            node.val + leftGain + rightGain;
+
+        answer = Math.max(answer, pathThroughNode);
+
+        return node.val + Math.max(leftGain, rightGain);
+    }
+
+    dfs(root);
+
+    return answer;
+}
+
+```
+
+### **Dry run**
+
+At node `20`:
+
+```
+leftGain = 15
+rightGain = 7
+
+Path through 20 = 15 + 20 + 7 = 42
+
+Return to parent = 20 + max(15, 7)
+                 = 35
+```
+
+At root `-10`:
+
+```
+leftGain = 9
+rightGain = 35
+
+Path through root = -10 + 9 + 35
+                  = 34
+```
+
+The maximum answer remains `42`.
+
+Complexity:
+
+- Time: O(n), each node is visited once.
+- Auxiliary space: O(h), recursion stack, where h is tree height.
+- Worst-case space: O(n) for a skewed tree.
+- Balanced-tree space: O(log n).
+
+Important: Initializing `answer` to `-Infinity` handles trees containing only negative values.
+
+## **House Robber III**
+
+You learned the normal House Robber problem earlier.
+
+In that problem, houses were arranged in an array.
+
+Now houses are arranged in a binary tree.
+
+**Problem:** Each node represents a house containing some money.
+
+You cannot rob two directly connected houses.
+
+Find the maximum money you can collect.
+
+Example:
+
+###                                 **3**
+
+###                 **2**                          **3**
+
+###                 **3**                          **1**
+
+
+The tree represents:
+
+```
+        3
+       / \
+      2   3
+       \   \
+        3   1
+```
+
+Best choice:
+
+- Rob the root: 3.
+- Rob the two grandchildren: 3 and 1.
+
+Total:
+
+```
+3 + 3 + 1 = 7
+```
+
+### **DP states**
+
+For every node, return two values:
+
+- `rob`: maximum money if we rob this node.
+- `skip`: maximum money if we skip this node.
+
+If we rob the current node, we must skip its children.
+
+rob = node.val + left.skip + right.skip
+
+If we skip the current node, we choose the better result from each child.
+
+skip = max(left.rob,left.skip) + max(right.rob,right.skip)
+
+### **JavaScript solution**
+
+```
+
+function robTree(root) {
+    function dfs(node) {
+        if (node === null) {
+            return [0, 0];
+        }
+
+        const [leftRob, leftSkip] = dfs(node.left);
+        const [rightRob, rightSkip] = dfs(node.right);
+
+        const rob =
+            node.val + leftSkip + rightSkip;
+
+        const skip =
+            Math.max(leftRob, leftSkip) +
+            Math.max(rightRob, rightSkip);
+
+        return [rob, skip];
+    }
+
+    const [rob, skip] = dfs(root);
+
+    return Math.max(rob, skip);
+}
+
+```
+
+### **Dry run**
+
+For the root node `3`:
+
+Left subtree:
+
+```
+Node 2:
+Rob = 2 + 0 + 3 = 5
+Skip = 3
+
+Returns [5, 3]
+```
+
+Right subtree:
+
+```
+Node 3:
+Rob = 3 + 0 + 1 = 4
+Skip = 1
+
+Returns [4, 1]
+```
+
+At the root:
+
+```
+Rob = 3 + 3 + 1 = 7
+
+Skip = max(5, 3) + max(4, 1)
+     = 5 + 4
+     = 9
+```
+
+The correct result for this example is `9`, by robbing nodes `2` and `3` on the second level? Those nodes are not adjacent to each other, but both are children of the root, so they are not directly connected to each other. Therefore, robbing both is valid.
+
+The maximum is:
+
+```
+2 + 3 + 3 + 1 = 9
+```
+
+Correction: the root is skipped, and all four other nodes are selected. The result is `9`.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(h) for recursion.
+
+## **Binary Tree Maximum Independent Set**
+
+This is closely related to House Robber III.
+
+An independent set is a group of tree nodes where no two selected nodes share an edge.
+
+If every node has a weight, find the maximum total weight of an independent set.
+
+The same two-state DP works:
+
+- Include current node: exclude both children.
+- Exclude current node: independently choose the better result from each child.
+
+This is the general graph/tree concept behind House Robber III.
+
+## **Tree DP: How to recognize it**
+
+Look for problems where:
+
+- You need the best answer for each subtree.
+- The current node's answer depends on its children's answers.
+- You need to choose between including and excluding a node.
+- You need to combine information from left and right subtrees.
+
+A useful design process:
+
+1. Decide what information the parent needs from each child.
+2. Define the return value from your recursive function.
+3. Write the recurrence for the current node.
+4. Define the null-node base case.
+5. Combine results and update any global answer.
+
+## **Interview questions and answers**
+
+**Q1. Why do we use DFS for tree DP?**
+
+DFS visits children before calculating the parent. This gives us the children's results when we process the current node.
+
+**Q2. Why does Maximum Path Sum need a global answer?**
+
+The best path can pass through any node. It does not have to start at the root or end at the root.
+
+**Q3. Why does Maximum Path Sum ignore negative child contributions?**
+
+A negative contribution reduces the path sum. We get a better path by starting from the current node instead.
+
+**Q4. Why does House Robber III return two values?**
+
+The parent needs to know the best result when the child is robbed and when it is skipped. One value is insufficient to make the parent's decision.
+
+**Q5. What is the time complexity of these tree DP problems?**
+
+O(n), because each node is processed once and each node performs constant-time calculations.
+
+## **Revision**
+
+| Problem                 | States                           | Time |
+| ----------------------- | -------------------------------- | ---- |
+| Maximum Path Sum        | Extendable gain + global maximum | O(n) |
+| House Robber III        | Rob + skip                       | O(n) |
+| Maximum Independent Set | Include + exclude                | O(n) |
