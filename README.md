@@ -64306,7 +64306,7 @@ These concepts are useful in:
 
 Let's start with the foundations.
 
-## **1. Fundamental Counting Principle**
+## **Fundamental Counting Principle**
 
 Suppose you have:
 
@@ -64317,13 +64317,13 @@ How many different outfits can you create?
 
 For every shirt, you have 2 trouser choices.
 
-\\[ 3\times2=6 \\]
+3 * 2 = 6
 
 The fundamental counting principle says:
 
 If one task has `m` choices and another independent task has `n` choices, the total number of combinations is:
 
-\\[ m\times n \\]
+m * n
 
 ### **Example: Creating a password**
 
@@ -64335,7 +64335,7 @@ Suppose a password has:
 
 Total possible passwords:
 
-\\[ 26\times26\times10=6760 \\]
+26 * 26 * 10 = 6760
 
 This assumes characters are allowed to repeat.
 
@@ -64343,23 +64343,23 @@ This assumes characters are allowed to repeat.
 
 Use multiplication when you perform multiple independent choices in sequence.
 
-## **2. Factorial**
+## **Factorial**
 
 Factorial is used when arranging objects.
 
 For a positive integer n:
 
-\\[ n!=n\times(n-1)\times\dots\times2\times1 \\]
+n!=n * (n-1) * ... * 2 * 1
 
 Also:
 
-\\[ 0!=1 \\]
+0!=1
 
 Examples:
 
-\\[ 3!=3\times2\times1=6 \\]
+3!=3*2*1=6
 
-\\[ 5!=120 \\]
+5!=120
 
 ### **JavaScript implementation**
 
@@ -64404,7 +64404,7 @@ function factorialBigInt(n) {
 console.log(factorialBigInt(30));
 ```
 
-## **3. Permutations**
+## **Permutations**
 
 ### **What is a permutation?**
 
@@ -64429,15 +64429,15 @@ CBA
 
 Total = 6.
 
-\\[ 3!=6 \\]
+3!=6
 
 ### **Permutations of n distinct objects**
 
-\\[ P(n)=n! \\]
+P(n)=n!
 
 ### **Permutations of r objects selected from n**
 
-\\[ {}^nP_r=\frac{n!}{(n-r)!} \\]
+nP_r= n!/(n-r)!
 
 Example:
 
@@ -64445,9 +64445,9 @@ You have 5 candidates and need to select a president, secretary, and treasurer.
 
 Order matters because each position has a different responsibility.
 
-\\[ {}^5P_3=\frac{5!}{(5-3)!} \\]
+5P_3= 5!/(5-3)!
 
-\\[ =\frac{120}{2}=60 \\]
+120/2 = 60
 
 There are 60 possible arrangements.
 
@@ -64483,7 +64483,7 @@ Time complexity: O(r).
 
 Space complexity: O(1).
 
-## **4. Combinations**
+## **Combinations**
 
 ### **What is a combination?**
 
@@ -64511,7 +64511,7 @@ Total = 3.
 
 ### **Formula**
 
-\\[ {}^nC_r=\frac{n!}{r!(n-r)!} \\]
+nC_r= (n!)/(r!(n-r)!)
 
 Example:
 
@@ -64519,9 +64519,9 @@ You have 5 developers and need to select 3 for a team.
 
 The order does not matter.
 
-\\[ {}^5C_3=\frac{5!}{3!2!} \\]
+5C_3= 5!/(3!2!)
 
-\\[ =\frac{120}{12}=10 \\]
+120/12 = 10
 
 There are 10 possible teams.
 
@@ -64571,7 +64571,7 @@ A simple rule:
 - If changing the order changes the result, use permutations.
 - If changing the order does not change the result, use combinations.
 
-## **5. Combinations with Repetition**
+## **Combinations with Repetition**
 
 What if you can select the same item multiple times?
 
@@ -64602,21 +64602,21 @@ Total = 6.
 
 Selecting r items from n types with repetition allowed:
 
-\\[ \binom{n+r-1}{r} \\]
+binom(n+r-1)/r
 
 For 3 flavors and 2 scoops:
 
-\\[ \binom{3+2-1}{2} = \binom{4}{2} =6 \\]
+binom(3+2-1)/2 = binom( 4 2) = 6 
 
 This is also known as combinations with repetition.
 
-## **6. Probability Fundamentals**
+## **Probability Fundamentals**
 
 Probability measures how likely an event is.
 
 For equally likely outcomes:
 
-\\[ P(A)=\frac{\text{Favorable outcomes}}{\text{Total outcomes}} \\]
+P(A)= Favorable outcomes / Total outcomes
 
 Example:
 
@@ -64626,7 +64626,7 @@ What is the probability of getting 4?
 
 There is one favorable outcome and six total outcomes.
 
-\\[ P(4)=\frac{1}{6} \\]
+P(4)= 1/6
 
 What is the probability of getting an even number?
 
@@ -64636,21 +64636,21 @@ Favorable outcomes:
 2, 4, 6
 ```
 
-\\[ P(\text{even})=\frac{3}{6}=\frac{1}{2} \\]
+P(even)= 3/6 = 1/2
 
 ### **Probability range**
 
-\\[ 0\leq P(A)\leq1 \\]
+0 <= P(A) <= 1
 
 - Probability 0 means impossible.
 - Probability 1 means certain.
 - Probability 0.5 means 50%.
 
-## **7. Complement Rule**
+## **Complement Rule**
 
 The complement of an event means the event does not happen.
 
-\\[ P(\text{not A})=1-P(A) \\]
+P(not A}=1-P(A)
 
 Example:
 
@@ -64658,10 +64658,9 @@ You roll a die.
 
 What is the probability of not getting 6?
 
-\\[ P(\text{not 6})=1-\frac{1}{6} \\]
+P(not 6) = 1- (1/6)
 
-\\[ =\frac{5}{6} \\]
-
+= 5/6
 This rule is useful when calculating the probability of at least one occurrence.
 
 ### **Example: At least one head**
@@ -64674,21 +64673,21 @@ Instead of counting all outcomes containing a head, calculate the opposite event
 
 The opposite event is getting no heads, meaning all three tosses are tails.
 
-\\[ P(\text{all tails})= \frac12\times\frac12\times\frac12 =\frac18 \\]
+P(all tails)= 1/2 * 1/2 * 1/2 = 1/8
 
 Therefore:
 
-\\[ P(\text{at least one head})=1-\frac18 \\]
+P(at least one head)=1-(1/8)
 
-\\[ =\frac78 \\]
+= 7/8
 
-## **8. Independent Events**
+## **Independent Events**
 
 Two events are independent if one event does not change the probability of the other.
 
 For independent events:
 
-\\[ P(A\cap B)=P(A)\times P(B) \\]
+P(A\cap B)=P(A) * P(B)
 
 Example:
 
@@ -64701,7 +64700,7 @@ Probability of:
 
 Probability of both:
 
-\\[ P(\text{Heads and 6}) = \frac12\times\frac16 = \frac1{12} \\]
+P(Heads and 6) = 1/2 * 1/6 = 1/12
 
 ### **Important distinction**
 
@@ -64714,7 +64713,7 @@ For example, getting heads and rolling a 6 can happen together.
 
 Getting heads and tails on the same single coin toss cannot happen together.
 
-## **9. Conditional Probability**
+## **Conditional Probability**
 
 Conditional probability asks:
 
@@ -64722,9 +64721,9 @@ What is the probability of event A happening, given that event B has already hap
 
 Formula:
 
-\\[ P(A|B)=\frac{P(A\cap B)}{P(B)} \\]
+P(A|B)= P(A\cap B)/P(B) 
 
-Provided \\(P(B)>0\\).
+Provided P(B)>0.
 
 ### **Example**
 
@@ -64743,7 +64742,7 @@ What is the probability it is red?
 
 Since it is not blue, it must be red.
 
-\\[ P(\text{Red}|\text{Not Blue})=1 \\]
+P(Red|Not Blue)=1 
 
 Another example:
 
@@ -64758,15 +64757,15 @@ There are:
 - 12 face cards: 4 Jacks, 4 Queens, 4 Kings.
 - 4 Kings.
 
-\\[ P(\text{King}|\text{Face Card})=\frac4{12}=\frac13 \\]
+P(King|Face Card) = 4/12 = 1/3
 
-## **10. Expected Value**
+## **Expected Value**
 
 Expected value is the long-run average result of a random experiment.
 
 Formula:
 
-\\[ E(X)=\sum x_iP(x_i) \\]
+E(X)=sum x_iP(x_i) 
 
 Example:
 
@@ -64776,9 +64775,9 @@ Possible results are 1, 2, 3, 4, 5, 6.
 
 Each has probability 1/6.
 
-\\[ E(X)= \frac{1+2+3+4+5+6}{6} \\]
+E(X)= (1+2+3+4+5+6)/6 
 
-\\[ E(X)=3.5 \\]
+E(X)=3.5
 
 You will not roll 3.5 on a single throw. It represents the expected average over many throws.
 
@@ -64792,7 +64791,7 @@ It helps analyze:
 - Random sampling.
 - Probabilistic data structures.
 
-## **11. Important Counting Patterns in DSA**
+## **Important Counting Patterns in DSA**
 
 Let's connect these concepts to algorithms.
 
@@ -64800,7 +64799,7 @@ Let's connect these concepts to algorithms.
 
 An array with n distinct elements has:
 
-\\[ 2^n \\]
+2^n
 
 subsets.
 
@@ -64826,7 +64825,7 @@ For 3 elements:
 
 Total:
 
-\\[ 2^3=8 \\]
+2^3 = 8
 
 This is the foundation of subset generation and bitmasking.
 
@@ -64834,19 +64833,19 @@ This is the foundation of subset generation and bitmasking.
 
 An array of n distinct elements has:
 
-\\[ n! \\]
+n!
 
 permutations.
 
 For 3 elements:
 
-\\[ 3!=6 \\]
+3!=6
 
 This explains why permutation backtracking has factorial growth.
 
 ### **C. Number of ways to choose k elements**
 
-\\[ \binom nk \\]
+binom nk 
 
 This appears in combination-generation problems and many DP problems.
 
@@ -64854,15 +64853,15 @@ This appears in combination-generation problems and many DP problems.
 
 For n distinct elements, each element has two group choices.
 
-There are \\(2^n\\) assignments if the two groups are labelled.
+There are 2^n assignments if the two groups are labelled.
 
 If the groups are interchangeable and both must be nonempty, the count is:
 
-\\[ \frac{2^n-2}{2}=2^{n-1}-1 \\]
+(2^n-2)/2 = 2^(n-1)-1
 
 This is useful in partitioning problems.
 
-## **12. Interview Questions and Answers**
+## **Interview Questions and Answers**
 
 **Q1. What is the difference between permutation and combination?**
 
@@ -64870,13 +64869,13 @@ Answer: Permutation considers order. Combination ignores order.
 
 **Q2. How many subsets does an array of n distinct elements have?**
 
-Answer: \\(2^n\\), because every element has two choices, include or exclude.
+Answer: 2^n, because every element has two choices, include or exclude.
 
 **Q3. What is the probability of getting at least one head in two fair coin tosses?**
 
 Answer:
 
-\\[ 1-P(\text{two tails}) =1-\frac14 =\frac34 \\]
+1-P(two tails) =1-1/4 = 3/4
 
 **Q4. What is conditional probability?**
 
@@ -64890,19 +64889,19 @@ Answer: The probability-weighted average of all possible outcomes.
 
 Answer:
 
-\\[ 5!=120 \\]
+5!=120
 
 **Q7. How many ways can you select two people from five?**
 
 Answer:
 
-\\[ \binom52=10 \\]
+binom(5C2) = 5 * 4/ 2 * 1 = 10 
 
 **Q8. What is the probability of getting two sixes when rolling a fair die twice?**
 
 Answer:
 
-\\[ \frac16\times\frac16=\frac1{36} \\]
+1/6 * 1/6 = 1/36
 
 The two rolls are independent.
 
@@ -64910,15 +64909,15 @@ The two rolls are independent.
 
 | Concept                     | Formula                       |
 | --------------------------- | ----------------------------- |
-| Factorial                   | \\(n!\\)                      |
-| Permutation                 | \\(\frac{n!}{(n-r)!}\\)       |
-| Combination                 | \\(\frac{n!}{r!(n-r)!}\\)     |
-| Combination with repetition | \\(\binom{n+r-1}{r}\\)        |
-| Subsets                     | \\(2^n\\)                     |
+| Factorial                   | n!                            |
+| Permutation                 | n!/n-r)!                      |
+| Combination                 | n!/(r!(n-r)!)                 |
+| Combination with repetition | binom(n+r-1)/r                |
+| Subsets                     | 2^n                           |
 | Probability                 | Favorable / Total             |
-| Complement                  | \\(1-P(A)\\)                  |
-| Independent events          | \\(P(A)P(B)\\)                |
-| Conditional probability     | \\(\frac{P(A\cap B)}{P(B)}\\) |
-| Expected value              | \\(\sum x_iP(x_i)\\)          |
+| Complement                  | 1-P(A)                        |
+| Independent events          | P(A)P(B)                      |
+| Conditional probability     | P(A\cap B)/P(B)               |
+| Expected value              | sum x_iP(x_i)                 |
 
 These formulas assume the stated objects or outcomes meet the relevant conditions, such as distinct objects for the basic permutation formula.
