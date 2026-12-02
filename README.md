@@ -62996,3 +62996,1929 @@ Answer:
 | Reservoir Sampling, K elements | Random sample from stream | O(n)                | O(k)              |
 | Randomized QuickSort           | Sort using random pivot   | Expected O(n log n) | Expected O(log n) |
 | Fisher-Yates                   | Randomly shuffle array    | O(n)                | O(1)              |
+
+# **DSA Advanced Topics, Part 12: A\* Search Algorithm**
+
+A\* Search builds on Dijkstra's algorithm. It uses additional information called a heuristic to guide the search toward the destination.
+
+## **What is A\* Search?**
+
+A\* (A-star) is a pathfinding algorithm used to find a low-cost path from a starting node to a destination.
+
+It is used in:
+
+- GPS navigation.
+- Video game character movement.
+- Robot navigation.
+- Grid-based pathfinding.
+- Route planning.
+
+A\* combines two costs:
+
+f(n) = g(n)+h(n)
+
+Where:
+
+- `g(n)` = actual cost from the starting node to the current node.
+- `h(n)` = estimated cost from the current node to the destination.
+- `f(n)` = estimated total cost of a path through that node.
+
+A\* chooses the node with the smallest `f(n)` value.
+
+### **Example**
+
+Suppose you want to travel from A to D.
+
+## **Example graph**
+
+Edge costs are shown beside the connections. A\* uses estimated remaining costs as well.
+
+Possible routes:
+
+- A → B → D = 2 + 5 = 7
+- A → C → D = 4 + 1 = 5
+- A → B → C → D = 2 + 2 + 1 = 5
+
+The shortest cost is 5.
+
+A\* uses heuristic estimates to decide which nodes to explore first.
+
+## **Understanding the Heuristic**
+
+A heuristic is an estimate of the remaining cost to reach the destination.
+
+Suppose the destination is D.
+
+| Node | Actual cost from A, g(n) | Estimated cost to D, h(n) | Total, f(n) |
+| ---- | ------------------------ | ------------------------- | ----------- |
+| A    | 0                        | 5                         | 5           |
+| B    | 2                        | 5                         | 7           |
+| C    | 4                        | 1                         | 5           |
+| D    | 5                        | 0                         | 5           |
+
+The destination has a heuristic of zero because no travel remains.
+
+A\* selects the available node with the smallest `f(n)`.
+
+### **What makes a heuristic good?**
+
+A useful heuristic should estimate the remaining cost without overestimating it if you want A\* to guarantee an optimal path under the standard conditions.
+
+This is called an admissible heuristic.
+
+h(n) <=  h^*(n)
+
+Here, `h*(n)` is the actual minimum remaining cost.
+
+Two common heuristics are:
+
+**Manhattan Distance**
+
+Used for grid movement when you can move up, down, left, and right.
+
+h=|x_1-x_2|+|y_1-y_2|
+
+**Euclidean Distance**
+
+Used when straight-line movement is possible.
+
+h = sqrt((x_1-x_2)^2+(y_1-y_2)^2)
+
+## **A\* vs Dijkstra vs BFS**
+
+| Algorithm | Uses edge weights?           | Uses heuristic? | Main purpose                       |
+| --------- | ---------------------------- | --------------- | ---------------------------------- |
+| BFS       | No, assumes equal edge costs | No              | Shortest path in unweighted graphs |
+| Dijkstra  | Yes, nonnegative weights     | No              | Single-source shortest paths       |
+| A\*       | Yes, nonnegative weights     | Yes             | Goal-directed shortest path        |
+
+Important:
+
+- If `h(n) = 0` for every node, A\* behaves like Dijkstra.
+- If all edges have equal cost, BFS is often simpler.
+- A\* is useful when you have a good estimate of the distance to the goal.
+
+## **A\* Algorithm Step by Step**
+
+Maintain:
+
+- `gScore`: best known cost from start to each node.
+- `fScore`: estimated total cost through each node.
+- `parent`: previous node on the best known path.
+- `openSet`: nodes waiting to be explored, implemented using a min-heap.
+
+### **Algorithm**
+
+1. Set the starting node's `gScore` to zero.
+2. Calculate its `fScore` using the heuristic.
+3. Insert the starting node into the min-heap.
+4. Remove the node with the smallest `fScore`.
+5. If it is the destination, reconstruct the path.
+6. Otherwise, inspect its neighbors.
+7. Calculate the cost of reaching each neighbor.
+8. If a better path is found, update its scores and parent.
+9. Insert the neighbor into the heap.
+10. Continue until the destination is reached or no nodes remain.
+
+## **Complete JavaScript Implementation**
+
+We will implement A\* using a binary MinHeap.
+
+The graph uses an adjacency list. Each edge stores its destination and cost.
+
+```
+
+class MinHeap {
+    constructor() {
+        this.heap = [];
+    }
+
+    size() {
+        return this.heap.length;
+    }
+
+    push(value) {
+        this.heap.push(value);
+        this.bubbleUp(this.heap.length - 1);
+    }
+
+    pop() {
+        if (this.heap.length === 0) {
+            return null;
+        }
+
+        const minimum = this.heap[0];
+        const last = this.heap.pop();
+
+        if (this.heap.length > 0) {
+            this.heap[0] = last;
+            this.bubbleDown(0);
+        }
+
+        return minimum;
+    }
+
+    bubbleUp(index) {
+        while (index > 0) {
+            const parent = Math.floor((index - 1) / 2);
+
+            if (this.heap[parent].f <= this.heap[index].f) {
+                break;
+            }
+
+            [this.heap[parent], this.heap[index]] =
+                [this.heap[index], this.heap[parent]];
+
+            index = parent;
+        }
+    }
+
+    bubbleDown(index) {
+        const n = this.heap.length;
+
+        while (true) {
+            let smallest = index;
+            const left = 2 * index + 1;
+            const right = 2 * index + 2;
+
+            if (
+                left < n &&
+                this.heap[left].f < this.heap[smallest].f
+            ) {
+                smallest = left;
+            }
+
+            if (
+                right < n &&
+                this.heap[right].f < this.heap[smallest].f
+            ) {
+                smallest = right;
+            }
+
+            if (smallest === index) {
+                break;
+            }
+
+            [this.heap[index], this.heap[smallest]] =
+                [this.heap[smallest], this.heap[index]];
+
+            index = smallest;
+        }
+    }
+}
+
+function aStar(graph, heuristic, start, goal) {
+    const openSet = new MinHeap();
+
+    const gScore = new Map();
+    const parent = new Map();
+
+    gScore.set(start, 0);
+
+    openSet.push({
+        node: start,
+        f: heuristic[start]
+    });
+
+    while (openSet.size() > 0) {
+        const current = openSet.pop();
+
+        const currentNode = current.node;
+        const currentG = gScore.get(currentNode);
+
+        // Ignore outdated heap entries.
+        if (current.f !== currentG + heuristic[currentNode]) {
+            continue;
+        }
+
+        if (currentNode === goal) {
+            const path = [];
+            let node = goal;
+
+            while (node !== undefined) {
+                path.push(node);
+                node = parent.get(node);
+            }
+
+            path.reverse();
+
+            return {
+                path,
+                cost: currentG
+            };
+        }
+
+        for (const edge of graph[currentNode]) {
+            const neighbor = edge.node;
+            const newCost = currentG + edge.cost;
+
+            if (
+                !gScore.has(neighbor) ||
+                newCost < gScore.get(neighbor)
+            ) {
+                gScore.set(neighbor, newCost);
+                parent.set(neighbor, currentNode);
+
+                const f = newCost + heuristic[neighbor];
+
+                openSet.push({
+                    node: neighbor,
+                    f
+                });
+            }
+        }
+    }
+
+    return null;
+}
+
+const graph = {
+    A: [
+        { node: "B", cost: 2 },
+        { node: "C", cost: 4 }
+    ],
+
+    B: [
+        { node: "A", cost: 2 },
+        { node: "C", cost: 2 },
+        { node: "D", cost: 5 }
+    ],
+
+    C: [
+        { node: "A", cost: 4 },
+        { node: "B", cost: 2 },
+        { node: "D", cost: 1 }
+    ],
+
+    D: [
+        { node: "B", cost: 5 },
+        { node: "C", cost: 1 }
+    ]
+};
+
+const heuristic = {
+    A: 0,
+    B: 3,
+    C: 1,
+    D: 0
+};
+
+console.log(aStar(graph, heuristic, "A", "D"));
+
+```
+
+Expected output:
+
+```
+{
+    path: ["A", "C", "D"],
+    cost: 5
+}
+```
+
+There is also another path with cost 5: A → B → C → D. A\* returns one optimal path.
+
+The heuristic values in this example do not overestimate the actual remaining costs.
+
+## **Understanding the code**
+
+These are the most important parts.
+
+**A. Starting scores**
+
+```
+gScore.set(start, 0);
+```
+
+The starting node has no travel cost.
+
+**B. Selecting the next node**
+
+```
+const current = openSet.pop();
+```
+
+The MinHeap returns the node with the smallest estimated total cost.
+
+**C. Calculating the new cost**
+
+```
+const newCost = currentG + edge.cost;
+```
+
+This calculates the actual cost of reaching a neighbor.
+
+**D. Updating a better path**
+
+```
+if (
+    !gScore.has(neighbor) ||
+    newCost < gScore.get(neighbor)
+) {
+    gScore.set(neighbor, newCost);
+    parent.set(neighbor, currentNode);
+}
+```
+
+Only update a neighbor when you find a better path.
+
+**E. Combining actual and estimated costs**
+
+```
+const f = newCost + heuristic[neighbor];
+```
+
+This calculates:
+
+f(n) = g(n) + h(n)
+
+**F. Reconstructing the path**
+
+The `parent` Map stores the previous node. Starting at the destination, follow the parent links backward and reverse the resulting array.
+
+## **Important Interview Concepts**
+
+### **Does A\* always find the shortest path?**
+
+Under standard graph-search A\*:
+
+- Edge costs must be nonnegative.
+- The heuristic must be admissible.
+- The implementation must correctly handle improved paths and reopening nodes when necessary.
+
+A consistent heuristic satisfies:
+
+h(u) <= c(u,v) + h(v)
+
+With a consistent heuristic, a node does not need to be reopened after it is expanded in the standard implementation.
+
+### **What happens if the heuristic overestimates?**
+
+A\* might choose a path that reaches the destination faster according to its estimate but is not the true shortest path.
+
+### **What is the time complexity?**
+
+There is no single simple time-complexity bound for every A\* problem. It depends heavily on the graph and heuristic.
+
+With a binary heap, individual insertions and removals take O(log V). The number of expanded nodes can still be exponential in the search depth in difficult cases.
+
+Space can also grow significantly because A\* stores discovered nodes and their path information.
+
+## **8. Interview Questions and Answers**
+
+*Q1. What is A Search?*\*
+
+Answer: A\* is a goal-directed shortest-path algorithm. It combines the actual cost from the start and a heuristic estimate of the remaining cost.
+
+**Q2. What is the evaluation function?**
+
+Answer:
+
+f(n)=g(n)+h(n)
+
+`g(n)` is the actual cost so far. `h(n)` estimates the remaining cost.
+
+**Q3. What is an admissible heuristic?**
+
+Answer: A heuristic that never overestimates the actual minimum remaining cost.
+
+**Q4. What happens when the heuristic is zero?**
+
+Answer: A\* becomes Dijkstra's algorithm.
+
+*Q5. Which data structure is commonly used in A?*\*
+
+Answer: A MinHeap or priority queue, to efficiently retrieve the node with the smallest `f` score.
+
+*Q6. Is A suitable for negative edge weights?*\*
+
+Answer: Standard A\* is designed for nonnegative edge costs. Use an algorithm designed for negative weights, such as Bellman-Ford, when those edges are present.
+
+**Q7. What is the difference between admissible and consistent heuristics?**
+
+Answer:
+
+- Admissible: never overestimates the true remaining cost.
+- Consistent: satisfies the triangle inequality across every edge.
+
+Every consistent heuristic is admissible when the goal heuristic is zero, but an admissible heuristic need not be consistent.
+
+## **Revision**
+
+| Concept              | Key point                          |
+| -------------------- | ---------------------------------- |
+| A\*                  | Goal-directed shortest-path search |
+| g(n)                 | Actual cost from start             |
+| h(n)                 | Estimated remaining cost           |
+| f(n)                 | g(n) + h(n)                        |
+| Admissible heuristic | Never overestimates                |
+| Consistent heuristic | Satisfies triangle inequality      |
+| Priority queue       | Selects smallest f-score           |
+| h(n) = 0             | A\* behaves like Dijkstra          |
+
+# **DSA Advanced Topics, Part 13: Divide and Conquer**
+
+Divide and Conquer is one of the most important problem-solving techniques in DSA.
+
+You have already used it in Binary Search, Merge Sort, QuickSort, and other algorithms. Now let's understand the underlying technique and its applications.
+
+## **What is Divide and Conquer?**
+
+Divide and Conquer means:
+
+1. Divide a large problem into smaller subproblems.
+2. Solve each smaller problem.
+3. Combine their results to get the final answer.
+
+**Original Problem**
+
+One large problem
+
+Divide
+
+**Subproblem 1**
+
+**Subproblem 2**
+
+**Subproblem 3**
+
+**Subproblem 4**
+
+Solve and combine
+
+**Final Answer**
+
+Three important operations:
+
+- Divide: break the problem into smaller parts.
+- Conquer: solve the smaller problems, often recursively.
+- Combine: merge their results.
+
+## **Example: Merge Sort**
+
+You already learned Merge Sort. Let's connect it to Divide and Conquer.
+
+Input:
+
+```
+[8, 3, 5, 1]
+```
+
+### **Step 1: Divide**
+
+Split the array into two halves.
+
+```
+[8, 3, 5, 1]
+
+      /       \
+  [8, 3]     [5, 1]
+
+   /  \       /  \
+ [8] [3]    [5] [1]
+```
+
+### **Step 2: Conquer**
+
+Single-element arrays are already sorted.
+
+```
+[8] [3] [5] [1]
+```
+
+### **Step 3: Combine**
+
+Merge the smaller sorted arrays.
+
+```
+[3, 8]     [1, 5]
+```
+
+Merge again:
+
+```
+[1, 3, 5, 8]
+```
+
+Final result:
+
+```
+[1, 3, 5, 8]
+```
+
+### **Complexity**
+
+The recurrence is:
+
+T(n) = 2T(n/2) + O(n)
+
+- Two recursive calls, each handles half the array.
+- Merging requires O(n) work.
+
+Using the Master Theorem:
+
+T(n)=O(n log n)
+
+For Merge Sort, the tight bound is Θ(n log n).
+
+## **3. Example: Binary Search**
+
+Binary Search also follows Divide and Conquer.
+
+Input:
+
+```
+const arr = [10, 20, 30, 40, 50, 60, 70];
+const target = 60;
+```
+
+### **Step-by-step**
+
+1. Find the middle element, 40.
+2. Since 60 is greater than 40, discard the left half.
+3. Search `[50, 60, 70]`.
+4. Middle element is 60.
+5. Target found.
+
+Each step reduces the search space by half.
+
+Recurrence:
+
+T(n)=T(n/2)+O(1)
+
+Therefore:
+
+T(n)=Theta(log n)
+
+Binary Search requires a sorted search space.
+
+## **Example: QuickSort**
+
+QuickSort follows Divide and Conquer too.
+
+It:
+
+1. Selects a pivot.
+2. Partitions elements into smaller and larger groups.
+3. Recursively sorts the two groups.
+
+Example:
+
+```
+[7, 2, 9, 4, 1]
+```
+
+Choose pivot 4.
+
+```
+Smaller: [2, 1]
+Pivot:   [4]
+Larger:  [7, 9]
+```
+
+Sort the smaller and larger groups.
+
+```
+[1, 2] + [4] + [7, 9]
+```
+
+Result:
+
+```
+[1, 2, 4, 7, 9]
+```
+
+### **Complexity**
+
+| Case    | Time       |
+| ------- | ---------- |
+| Best    | Θ(n log n) |
+| Average | Θ(n log n) |
+| Worst   | Θ(n²)      |
+
+The worst case happens when partitioning repeatedly produces highly unbalanced groups.
+
+## **Important Divide and Conquer Interview Problem: Count Inversions**
+
+This is a common advanced array problem.
+
+### **What is an inversion?**
+
+An inversion is a pair of indices `(i, j)` where:
+
+i<j and arr[i] > arr[j]
+
+In simple terms, an earlier element is greater than a later element.
+
+Example:
+
+```
+[2, 4, 1, 3, 5]
+```
+
+Inversions:
+
+- (2, 1)
+- (4, 1)
+- (4, 3)
+
+Total inversions = 3.
+
+### **Brute-force solution**
+
+```
+
+function countInversionsBrute(arr) {
+    let count = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+            if (arr[i] > arr[j]) {
+                count++;
+            }
+        }
+    }
+
+    return count;
+}
+
+console.log(countInversionsBrute([2, 4, 1, 3, 5]));
+// 3
+
+```
+
+Complexity:
+
+- Time: O(n²)
+- Auxiliary space: O(1)
+
+This is inefficient for large arrays.
+
+### **Optimized solution using Merge Sort**
+
+The key observation:
+
+Suppose the left and right halves are already sorted.
+
+```
+Left:  [2, 4]
+Right: [1, 3, 5]
+```
+
+Compare the first elements:
+
+- 2 is greater than 1.
+- Because the left half is sorted, 2 and every element after it in the left half are greater than 1.
+- So we count two inversions: (2,1) and (4,1).
+
+Next:
+
+- 2 is smaller than 3. No inversion.
+- 4 is greater than 3. Count one inversion: (4,3).
+
+Total = 3.
+
+### **Complete JavaScript code**
+
+```
+
+function countInversions(arr) {
+    const temp = new Array(arr.length);
+
+    function mergeSort(left, right) {
+        if (left >= right) {
+            return 0;
+        }
+
+        const mid = Math.floor((left + right) / 2);
+
+        let count = 0;
+
+        count += mergeSort(left, mid);
+        count += mergeSort(mid + 1, right);
+
+        count += merge(left, mid, right);
+
+        return count;
+    }
+
+    function merge(left, mid, right) {
+        let i = left;
+        let j = mid + 1;
+        let k = left;
+
+        let count = 0;
+
+        while (i <= mid && j <= right) {
+            if (arr[i] <= arr[j]) {
+                temp[k++] = arr[i++];
+            } else {
+                temp[k++] = arr[j++];
+
+                // All remaining left-side elements
+                // are greater than arr[j - 1].
+                count += mid - i + 1;
+            }
+        }
+
+        while (i <= mid) {
+            temp[k++] = arr[i++];
+        }
+
+        while (j <= right) {
+            temp[k++] = arr[j++];
+        }
+
+        for (let p = left; p <= right; p++) {
+            arr[p] = temp[p];
+        }
+
+        return count;
+    }
+
+    if (arr.length === 0) {
+        return 0;
+    }
+
+    return mergeSort(0, arr.length - 1);
+}
+
+const numbers = [2, 4, 1, 3, 5];
+
+console.log(countInversions(numbers));
+// 3
+
+```
+
+Notice this line:
+
+```
+count += mid - i + 1;
+```
+
+Why?
+
+Because the left half is sorted.
+
+If the current right element is smaller than `arr[i]`, it is also smaller than every remaining element from `i` through `mid`.
+
+Therefore, all those elements form inversions with the current right element.
+
+Complexity:
+
+- Time: O(n log n)
+- Auxiliary space: O(n)
+
+The function also sorts the input array as a side effect.
+
+## **Other Important Divide and Conquer Applications**
+
+| Problem                        | How it uses Divide and Conquer                               |
+| ------------------------------ | ------------------------------------------------------------ |
+| Merge Sort                     | Split, sort, merge                                           |
+| QuickSort                      | Partition around pivot, sort partitions                      |
+| Binary Search                  | Reduce search space by half                                  |
+| Count Inversions               | Count cross-half inversions during merging                   |
+| Maximum Subarray               | Compare left, right and crossing solutions                   |
+| Closest Pair of Points         | Divide points and combine closest candidates                 |
+| Strassen Matrix Multiplication | Divide matrices into smaller matrix products                 |
+| Karatsuba Multiplication       | Multiply large numbers using fewer recursive multiplications |
+
+You have already studied several of these. The important part is recognizing the shared pattern.
+
+## **Divide and Conquer vs Dynamic Programming vs Greedy**
+
+These techniques are related, but they solve problems differently.
+
+| Technique           | Main approach                                           |
+| ------------------- | ------------------------------------------------------- |
+| Divide and Conquer  | Divide into smaller independent subproblems and combine |
+| Dynamic Programming | Reuse answers to overlapping subproblems                |
+| Greedy              | Make a locally optimal choice at each step              |
+
+### **Example**
+
+**Merge Sort**
+
+The two halves are sorted independently and then merged. It does not need to reuse the result of one half to solve the other.
+
+**Fibonacci with Dynamic Programming**
+
+The same smaller Fibonacci values are needed repeatedly. Store and reuse their answers.
+
+**Activity Selection with Greedy**
+
+Select the compatible activity that finishes earliest, then repeat.
+
+### **Important distinction**
+
+Divide and Conquer problems often have independent subproblems.
+
+DP is especially useful when subproblems overlap and their results are reused.
+
+Some problems combine both ideas.
+
+## **Recurrence Relations You Must Recognize**
+
+| Recurrence              | Tight complexity | Example                                        |
+| ----------------------- | ---------------- | ---------------------------------------------- |
+| T(n)=T(n/2)+O(1)        | Θ(log n)         | Binary Search                                  |
+| T(n)=2T(n/2)+O(1)       | Θ(n)             | Recursive splitting with constant combine work |
+| T(n)=2T(n/2)+O(n)       | Θ(n log n)       | Merge Sort                                     |
+| T(n)=T(n-1)+O(n)        | Θ(n²)            | Unbalanced recursive sorting                   |
+| T(n)=3T(n/2)+O(n)       | Θ(n^log₂3)       | Three half-sized recursive calls               |
+
+## **Interview Questions and Answers**
+
+**Q1. What are the three steps of Divide and Conquer?**
+
+Answer: Divide the problem, solve the smaller subproblems, and combine their results.
+
+**Q2. Why does Merge Sort take O(n log n)?**
+
+Answer: It divides the array into halves, producing O(log n) levels. Each level performs O(n) merging work.
+
+**Q3. Is Binary Search Divide and Conquer?**
+
+Answer: Yes. It repeatedly reduces the search space by half.
+
+**Q4. What is the main difference between Divide and Conquer and DP?**
+
+Answer: Divide and Conquer usually solves independent subproblems. DP stores and reuses answers when subproblems overlap.
+
+**Q5. Why is QuickSort's worst case O(n²)?**
+
+Answer: Repeatedly unbalanced partitions can create recursion depths of O(n), with O(n) partition work at each level.
+
+**Q6. Why does Merge Sort help count inversions efficiently?**
+
+Answer: When merging two sorted halves, one comparison can identify multiple inversions at once. This reduces the time from O(n²) to O(n log n).
+
+## **Key points to remember**
+
+- Divide and Conquer = Divide, Conquer, Combine.
+- Merge Sort and QuickSort use this technique.
+- Binary Search repeatedly divides the search space.
+- Recurrence relations describe recursive algorithm complexity.
+- Count Inversions is an important advanced application.
+- Divide and Conquer is different from DP and Greedy.
+
+# **DSA Advanced Topics, Part 14: Amortized Analysis**
+
+You already learned that inserting an element into a dynamic array usually takes O(1) time.
+
+But there is something interesting.
+
+Sometimes an insertion takes O(n) time because the array needs to resize.
+
+So why do we still say array insertion is O(1) amortized?
+
+Amortized Analysis answers this question.
+
+## **What is Amortized Analysis?**
+
+Amortized Analysis calculates the average cost per operation over a sequence of operations, even when individual operations have different costs.
+
+It provides a guarantee over the entire sequence, not a probability-based average.
+
+Consider these operations:
+
+| Operation                 | Actual cost |
+| ------------------------- | ----------- |
+| Insert 1                  | 1           |
+| Insert 2                  | 1           |
+| Insert 3                  | 1           |
+| Insert 4, resize required | 4           |
+| Insert 5                  | 1           |
+
+Total cost:
+
+1+1+1+4+1 = 8
+
+Number of operations = 5.
+
+Amortized cost per operation:
+
+8/5 = 1.6 
+
+The average cost stays constant in this example, even though one operation costs 4.
+
+For a dynamic array that doubles its capacity, the amortized insertion cost remains O(1).
+
+## **Dynamic Array Resizing**
+
+Imagine an array with capacity 2.
+
+Initially:
+
+```
+Capacity = 2
+Array = []
+```
+
+Insert elements one by one.
+
+**Insert 10**
+
+```
+[10, _]
+```
+
+No resizing.
+
+Cost = 1.
+
+**Insert 20**
+
+```
+[10, 20]
+```
+
+The array is full.
+
+Cost = 1.
+
+**Insert 30**
+
+The array needs more capacity.
+
+1. Create a larger array.
+2. Copy the existing elements.
+3. Insert 30.
+
+Capacity doubles from 2 to 4.
+
+```
+[10, 20, 30, _]
+```
+
+Cost = 3 operations in this simplified model: two copies and one insertion.
+
+**Insert 40**
+
+```
+[10, 20, 30, 40]
+```
+
+Cost = 1.
+
+**Insert 50**
+
+Capacity is full again.
+
+Double capacity from 4 to 8 and copy four existing elements.
+
+```
+[10, 20, 30, 40, 50, _, _, _]
+```
+
+Cost = 5.
+
+### **Cost summary**
+
+| Insertion | Copy operations | Insertion operation | Total cost |
+| --------- | --------------- | ------------------- | ---------- |
+| 10        | 0               | 1                   | 1          |
+| 20        | 0               | 1                   | 1          |
+| 30        | 2               | 1                   | 3          |
+| 40        | 0               | 1                   | 1          |
+| 50        | 4               | 1                   | 5          |
+| Total     | 6               | 5                   | 11         |
+
+For five insertions:
+
+Average cost = 11/5 = 2.2
+
+The important result is that the total cost of n insertions is O(n).
+
+Therefore:
+
+Amortized cost per insertion = O(1)
+
+This remains true as n grows.
+
+## **Three Methods of Amortized Analysis**
+
+There are three common methods.
+
+1. Aggregate Analysis.
+2. Accounting Method.
+3. Potential Method.
+
+Let's understand each.
+
+### **Method 1: Aggregate Analysis**
+
+Calculate the total cost of n operations.
+
+Then divide by n.
+
+For dynamic array insertion with doubling capacity:
+
+Suppose n insertions happen.
+
+Normal insertion cost:
+
+n
+
+Elements copied during resizing:
+
+1+2+4+8+...
+
+The sum is bounded by:
+
+2n
+
+Therefore:
+
+T(n) <= n + 2n = 3n
+
+Average amortized cost:
+
+3n/n = 3 = O(1)
+
+The exact constant depends on the cost model, but the asymptotic result is O(1).
+
+### **Method 2: Accounting Method**
+
+This method assigns an artificial charge to each operation.
+
+Some operations pay more than their actual cost.
+
+The extra amount is saved as credit for expensive future operations.
+
+For dynamic arrays, charge 3 units for every insertion.
+
+- 1 unit pays for inserting the new element.
+- 2 units are saved as credit.
+
+When resizing occurs, saved credits help pay for copying existing elements.
+
+The key requirement is that the saved credit must always be enough to pay future actual costs.
+
+This method explains why occasional expensive operations do not make the overall sequence expensive.
+
+### **Method 3: Potential Method**
+
+This method uses a mathematical function called potential.
+
+Potential represents stored work or credit in the data structure.
+
+The amortized cost is:
+
+hat{c_i} = c_i + Phi_i - Phi_(i-1)
+
+Where:
+
+- c_i = actual cost of operation i.
+- Phi_i = potential after operation i.
+- Phi\_(i-1) = potential before operation i.
+- hat(c_i) = amortized cost.
+
+A suitable potential function stores credit during cheap operations and releases it during expensive operations.
+
+The total amortized cost is:
+
+sum \hat{c_i} = \sum c_i + Phi_n - Phi_0
+
+If the initial potential is zero and the potential never becomes negative, the total amortized cost upper-bounds the actual total cost.
+
+You do not need to memorize every potential function immediately. Understand what it represents.
+
+## **Another Example: Stack with Multipop**
+
+Consider a stack supporting:
+
+- `push(x)`: insert one element.
+- `pop()`: remove one element.
+- `multipop(k)`: remove up to k elements.
+
+Suppose:
+
+```
+Stack = [10, 20, 30, 40, 50]
+```
+
+Call:
+
+```
+multipop(3);
+```
+
+Three elements are removed.
+
+Cost = 3.
+
+At first glance, `multipop(k)` takes O(k) time.
+
+But consider a sequence of many stack operations.
+
+An element:
+
+- Can be pushed only once.
+- Can be popped only once.
+- Cannot be popped again after removal.
+
+If there are n pushes, the total number of successful pops across all operations cannot exceed n.
+
+Therefore, even if there are many multipop operations, total stack work remains O(n).
+
+For a sequence of n stack operations:
+
+T(n)=O(n)
+
+So the amortized cost per operation is:
+
+O(1)
+
+This is a classic amortized analysis example.
+
+## **Example: Two Stacks Implementing a Queue**
+
+You already studied implementing a queue using two stacks.
+
+The operations are:
+
+- Enqueue: push into the input stack.
+- Dequeue: if the output stack is empty, transfer all elements from input to output, then pop.
+
+Consider five elements.
+
+```
+Input Stack:  [10, 20, 30, 40, 50]
+Output Stack: []
+```
+
+First dequeue:
+
+1. Transfer all five elements.
+2. Pop 10.
+
+This operation costs O(n) because it transfers five elements.
+
+But what about the next four dequeues?
+
+They only pop from the output stack.
+
+Each costs O(1).
+
+### **Why is dequeue amortized O(1)?**
+
+Each element:
+
+- Enters the input stack once.
+- Moves to the output stack at most once.
+- Leaves the queue once.
+
+So each element participates in at most three stack operations.
+
+For n elements, total work is O(n).
+
+Across n queue operations, amortized cost is O(1) per operation.
+
+This is a useful interview example.
+
+## **Amortized vs Average vs Worst-Case Complexity**
+
+These terms are different.
+
+| Analysis     | Meaning                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| Worst-case   | Maximum cost of one operation                                                              |
+| Average-case | Expected cost over an assumed input distribution                                           |
+| Amortized    | Average cost over a sequence of operations, with a deterministic guarantee under the model |
+
+Example: Dynamic array insertion.
+
+- Worst-case single insertion: O(n), when resizing.
+- Amortized insertion: O(1), across a sequence of insertions.
+- Average-case is a different concept and requires an input or probability model.
+
+Important: Amortized O(1) does not mean every operation takes constant time.
+
+## **Other Places Where Amortized Analysis Appears**
+
+| Data structure or algorithm | Operation                            | Amortized complexity                                |
+| --------------------------- | ------------------------------------ | --------------------------------------------------- |
+| Dynamic array               | Append                               | O(1)                                                |
+| Stack                       | Push/pop                             | O(1)                                                |
+| Queue using two stacks      | Enqueue/dequeue                      | O(1)                                                |
+| Disjoint Set Union          | Union/find with compression and rank | O(α(n))                                             |
+| Hash table with resizing    | Insert                               | Expected/amortized O(1), under standard assumptions |
+| Monotonic stack             | Push/pop across a sequence           | O(1) per element amortized                          |
+
+For a monotonic stack, an element might be involved in multiple comparisons, but it is pushed once and popped at most once. Therefore, total processing across n elements is O(n).
+
+## **Interview Questions and Answers**
+
+**Q1. What is amortized analysis?**
+
+Answer: It analyzes the total cost of a sequence of operations and calculates the guaranteed average cost per operation.
+
+**Q2. Does amortized O(1) mean every operation costs O(1)?**
+
+Answer: No. Some individual operations can cost O(n), but the total sequence of operations still has O(n) cost.
+
+**Q3. Why is dynamic array insertion amortized O(1)?**
+
+Answer: Resizing happens occasionally. Since capacity doubles, the total number of copied elements across n insertions is O(n).
+
+**Q4. What are the three methods of amortized analysis?**
+
+Answer:
+
+- Aggregate Analysis.
+- Accounting Method.
+- Potential Method.
+
+**Q5. What is the difference between average-case and amortized analysis?**
+
+Answer: Average-case analysis uses an assumed probability distribution over inputs. Amortized analysis provides a bound over a sequence of operations without relying on probabilities.
+
+**Q6. Why is a queue implemented with two stacks amortized O(1)?**
+
+Answer: Each element moves from the input stack to the output stack at most once, and is removed once.
+
+**Q7. What is a potential function?**
+
+Answer: It is a mathematical function representing stored credit or potential in a data structure. It helps account for expensive operations using work accumulated during cheaper operations.
+
+## **What you should remember**
+
+- Amortized analysis studies a sequence of operations.
+- An individual operation might be expensive.
+- Dynamic array append is amortized O(1).
+- Queue using two stacks has amortized O(1) operations.
+- The three methods are Aggregate, Accounting, and Potential.
+- Amortized analysis is different from average-case analysis.
+
+# **DSA Advanced Topics, Part 15: Combinatorics and Probability**
+
+Combinatorics and probability help you solve problems involving counting, arrangements, selections, and random events.
+
+These concepts are useful in:
+
+- Backtracking.
+- Dynamic Programming.
+- Randomized Algorithms.
+- Bitmasking.
+- Interview problems involving arrangements and selections.
+
+Let's start with the foundations.
+
+## **1. Fundamental Counting Principle**
+
+Suppose you have:
+
+- 3 shirts.
+- 2 trousers.
+
+How many different outfits can you create?
+
+For every shirt, you have 2 trouser choices.
+
+\\[ 3\times2=6 \\]
+
+The fundamental counting principle says:
+
+If one task has `m` choices and another independent task has `n` choices, the total number of combinations is:
+
+\\[ m\times n \\]
+
+### **Example: Creating a password**
+
+Suppose a password has:
+
+- First character: 26 lowercase letters.
+- Second character: 26 lowercase letters.
+- Third character: 10 digits.
+
+Total possible passwords:
+
+\\[ 26\times26\times10=6760 \\]
+
+This assumes characters are allowed to repeat.
+
+### **When to use multiplication?**
+
+Use multiplication when you perform multiple independent choices in sequence.
+
+## **2. Factorial**
+
+Factorial is used when arranging objects.
+
+For a positive integer n:
+
+\\[ n!=n\times(n-1)\times\dots\times2\times1 \\]
+
+Also:
+
+\\[ 0!=1 \\]
+
+Examples:
+
+\\[ 3!=3\times2\times1=6 \\]
+
+\\[ 5!=120 \\]
+
+### **JavaScript implementation**
+
+```
+
+function factorial(n) {
+    if (n < 0 || !Number.isInteger(n)) {
+        throw new Error("Enter a non-negative integer");
+    }
+
+    let result = 1;
+
+    for (let i = 2; i <= n; i++) {
+        result *= i;
+    }
+
+    return result;
+}
+
+console.log(factorial(5)); // 120
+console.log(factorial(0)); // 1
+
+```
+
+Time complexity: O(n).
+
+Space complexity: O(1).
+
+For large factorials, JavaScript `Number` loses integer precision. Use `BigInt`:
+
+```
+function factorialBigInt(n) {
+    let result = 1n;
+
+    for (let i = 2n; i <= BigInt(n); i++) {
+        result *= i;
+    }
+
+    return result;
+}
+
+console.log(factorialBigInt(30));
+```
+
+## **3. Permutations**
+
+### **What is a permutation?**
+
+A permutation is an arrangement of objects where order matters.
+
+Suppose you have three letters:
+
+```
+A, B, C
+```
+
+All possible arrangements:
+
+```
+ABC
+ACB
+BAC
+BCA
+CAB
+CBA
+```
+
+Total = 6.
+
+\\[ 3!=6 \\]
+
+### **Permutations of n distinct objects**
+
+\\[ P(n)=n! \\]
+
+### **Permutations of r objects selected from n**
+
+\\[ {}^nP_r=\frac{n!}{(n-r)!} \\]
+
+Example:
+
+You have 5 candidates and need to select a president, secretary, and treasurer.
+
+Order matters because each position has a different responsibility.
+
+\\[ {}^5P_3=\frac{5!}{(5-3)!} \\]
+
+\\[ =\frac{120}{2}=60 \\]
+
+There are 60 possible arrangements.
+
+### **JavaScript implementation**
+
+```
+
+function permutation(n, r) {
+    if (
+        !Number.isInteger(n) ||
+        !Number.isInteger(r) ||
+        n < 0 ||
+        r < 0 ||
+        r > n
+    ) {
+        return 0;
+    }
+
+    let result = 1;
+
+    for (let i = 0; i < r; i++) {
+        result *= (n - i);
+    }
+
+    return result;
+}
+
+console.log(permutation(5, 3)); // 60
+
+```
+
+Time complexity: O(r).
+
+Space complexity: O(1).
+
+## **4. Combinations**
+
+### **What is a combination?**
+
+A combination is a selection of objects where order does not matter.
+
+Suppose you have:
+
+```
+A, B, C
+```
+
+You want to select two letters.
+
+Possible selections:
+
+```
+AB
+AC
+BC
+```
+
+Notice that AB and BA are the same selection.
+
+Total = 3.
+
+### **Formula**
+
+\\[ {}^nC_r=\frac{n!}{r!(n-r)!} \\]
+
+Example:
+
+You have 5 developers and need to select 3 for a team.
+
+The order does not matter.
+
+\\[ {}^5C_3=\frac{5!}{3!2!} \\]
+
+\\[ =\frac{120}{12}=10 \\]
+
+There are 10 possible teams.
+
+### **JavaScript implementation**
+
+```
+
+function combination(n, r) {
+    if (
+        !Number.isInteger(n) ||
+        !Number.isInteger(r) ||
+        n < 0 ||
+        r < 0 ||
+        r > n
+    ) {
+        return 0;
+    }
+
+    r = Math.min(r, n - r);
+
+    let result = 1;
+
+    for (let i = 1; i <= r; i++) {
+        result = result * (n - r + i) / i;
+    }
+
+    return Math.round(result);
+}
+
+console.log(combination(5, 3)); // 10
+
+```
+
+This version uses JavaScript `Number`, so precision is limited for very large values.
+
+### **Permutation vs Combination**
+
+| Property           | Permutation             | Combination            |
+| ------------------ | ----------------------- | ---------------------- |
+| Meaning            | Arrangement             | Selection              |
+| Does order matter? | Yes                     | No                     |
+| Formula            | n! / (n-r)!             | n! / (r!(n-r)!)        |
+| Example            | Assigning job positions | Selecting team members |
+
+A simple rule:
+
+- If changing the order changes the result, use permutations.
+- If changing the order does not change the result, use combinations.
+
+## **5. Combinations with Repetition**
+
+What if you can select the same item multiple times?
+
+Example:
+
+You have three types of ice cream:
+
+```
+Vanilla, Chocolate, Strawberry
+```
+
+You want to select two scoops. You are allowed to select the same flavor twice.
+
+Possible selections:
+
+```
+Vanilla, Vanilla
+Vanilla, Chocolate
+Vanilla, Strawberry
+Chocolate, Chocolate
+Chocolate, Strawberry
+Strawberry, Strawberry
+```
+
+Total = 6.
+
+### **Formula**
+
+Selecting r items from n types with repetition allowed:
+
+\\[ \binom{n+r-1}{r} \\]
+
+For 3 flavors and 2 scoops:
+
+\\[ \binom{3+2-1}{2} = \binom{4}{2} =6 \\]
+
+This is also known as combinations with repetition.
+
+## **6. Probability Fundamentals**
+
+Probability measures how likely an event is.
+
+For equally likely outcomes:
+
+\\[ P(A)=\frac{\text{Favorable outcomes}}{\text{Total outcomes}} \\]
+
+Example:
+
+Roll a fair six-sided die.
+
+What is the probability of getting 4?
+
+There is one favorable outcome and six total outcomes.
+
+\\[ P(4)=\frac{1}{6} \\]
+
+What is the probability of getting an even number?
+
+Favorable outcomes:
+
+```
+2, 4, 6
+```
+
+\\[ P(\text{even})=\frac{3}{6}=\frac{1}{2} \\]
+
+### **Probability range**
+
+\\[ 0\leq P(A)\leq1 \\]
+
+- Probability 0 means impossible.
+- Probability 1 means certain.
+- Probability 0.5 means 50%.
+
+## **7. Complement Rule**
+
+The complement of an event means the event does not happen.
+
+\\[ P(\text{not A})=1-P(A) \\]
+
+Example:
+
+You roll a die.
+
+What is the probability of not getting 6?
+
+\\[ P(\text{not 6})=1-\frac{1}{6} \\]
+
+\\[ =\frac{5}{6} \\]
+
+This rule is useful when calculating the probability of at least one occurrence.
+
+### **Example: At least one head**
+
+You toss a fair coin three times.
+
+What is the probability of getting at least one head?
+
+Instead of counting all outcomes containing a head, calculate the opposite event.
+
+The opposite event is getting no heads, meaning all three tosses are tails.
+
+\\[ P(\text{all tails})= \frac12\times\frac12\times\frac12 =\frac18 \\]
+
+Therefore:
+
+\\[ P(\text{at least one head})=1-\frac18 \\]
+
+\\[ =\frac78 \\]
+
+## **8. Independent Events**
+
+Two events are independent if one event does not change the probability of the other.
+
+For independent events:
+
+\\[ P(A\cap B)=P(A)\times P(B) \\]
+
+Example:
+
+Toss a coin and roll a die.
+
+Probability of:
+
+- Getting heads = 1/2.
+- Getting 6 = 1/6.
+
+Probability of both:
+
+\\[ P(\text{Heads and 6}) = \frac12\times\frac16 = \frac1{12} \\]
+
+### **Important distinction**
+
+Independent does not mean mutually exclusive.
+
+- Independent events can happen together.
+- Mutually exclusive events cannot happen together.
+
+For example, getting heads and rolling a 6 can happen together.
+
+Getting heads and tails on the same single coin toss cannot happen together.
+
+## **9. Conditional Probability**
+
+Conditional probability asks:
+
+What is the probability of event A happening, given that event B has already happened?
+
+Formula:
+
+\\[ P(A|B)=\frac{P(A\cap B)}{P(B)} \\]
+
+Provided \\(P(B)>0\\).
+
+### **Example**
+
+A bag contains:
+
+```
+3 red balls
+2 blue balls
+```
+
+You pick one ball randomly.
+
+You are told the selected ball is not blue.
+
+What is the probability it is red?
+
+Since it is not blue, it must be red.
+
+\\[ P(\text{Red}|\text{Not Blue})=1 \\]
+
+Another example:
+
+A standard deck contains 52 cards.
+
+You know the selected card is a face card.
+
+What is the probability it is a king?
+
+There are:
+
+- 12 face cards: 4 Jacks, 4 Queens, 4 Kings.
+- 4 Kings.
+
+\\[ P(\text{King}|\text{Face Card})=\frac4{12}=\frac13 \\]
+
+## **10. Expected Value**
+
+Expected value is the long-run average result of a random experiment.
+
+Formula:
+
+\\[ E(X)=\sum x_iP(x_i) \\]
+
+Example:
+
+You roll a fair six-sided die.
+
+Possible results are 1, 2, 3, 4, 5, 6.
+
+Each has probability 1/6.
+
+\\[ E(X)= \frac{1+2+3+4+5+6}{6} \\]
+
+\\[ E(X)=3.5 \\]
+
+You will not roll 3.5 on a single throw. It represents the expected average over many throws.
+
+### **Why is expected value useful in DSA?**
+
+It helps analyze:
+
+- Randomized algorithms.
+- Randomized QuickSort.
+- Hashing.
+- Random sampling.
+- Probabilistic data structures.
+
+## **11. Important Counting Patterns in DSA**
+
+Let's connect these concepts to algorithms.
+
+### **A. Number of subsets**
+
+An array with n distinct elements has:
+
+\\[ 2^n \\]
+
+subsets.
+
+Why?
+
+Every element has two choices:
+
+- Include it.
+- Exclude it.
+
+For 3 elements:
+
+```
+[]
+[1]
+[2]
+[3]
+[1,2]
+[1,3]
+[2,3]
+[1,2,3]
+```
+
+Total:
+
+\\[ 2^3=8 \\]
+
+This is the foundation of subset generation and bitmasking.
+
+### **B. Number of permutations**
+
+An array of n distinct elements has:
+
+\\[ n! \\]
+
+permutations.
+
+For 3 elements:
+
+\\[ 3!=6 \\]
+
+This explains why permutation backtracking has factorial growth.
+
+### **C. Number of ways to choose k elements**
+
+\\[ \binom nk \\]
+
+This appears in combination-generation problems and many DP problems.
+
+### **D. Number of ways to split a set into two groups**
+
+For n distinct elements, each element has two group choices.
+
+There are \\(2^n\\) assignments if the two groups are labelled.
+
+If the groups are interchangeable and both must be nonempty, the count is:
+
+\\[ \frac{2^n-2}{2}=2^{n-1}-1 \\]
+
+This is useful in partitioning problems.
+
+## **12. Interview Questions and Answers**
+
+**Q1. What is the difference between permutation and combination?**
+
+Answer: Permutation considers order. Combination ignores order.
+
+**Q2. How many subsets does an array of n distinct elements have?**
+
+Answer: \\(2^n\\), because every element has two choices, include or exclude.
+
+**Q3. What is the probability of getting at least one head in two fair coin tosses?**
+
+Answer:
+
+\\[ 1-P(\text{two tails}) =1-\frac14 =\frac34 \\]
+
+**Q4. What is conditional probability?**
+
+Answer: The probability of an event occurring when another event is already known to have occurred.
+
+**Q5. What is expected value?**
+
+Answer: The probability-weighted average of all possible outcomes.
+
+**Q6. How many ways can you arrange five distinct objects?**
+
+Answer:
+
+\\[ 5!=120 \\]
+
+**Q7. How many ways can you select two people from five?**
+
+Answer:
+
+\\[ \binom52=10 \\]
+
+**Q8. What is the probability of getting two sixes when rolling a fair die twice?**
+
+Answer:
+
+\\[ \frac16\times\frac16=\frac1{36} \\]
+
+The two rolls are independent.
+
+## **Formula Revision**
+
+| Concept                     | Formula                       |
+| --------------------------- | ----------------------------- |
+| Factorial                   | \\(n!\\)                      |
+| Permutation                 | \\(\frac{n!}{(n-r)!}\\)       |
+| Combination                 | \\(\frac{n!}{r!(n-r)!}\\)     |
+| Combination with repetition | \\(\binom{n+r-1}{r}\\)        |
+| Subsets                     | \\(2^n\\)                     |
+| Probability                 | Favorable / Total             |
+| Complement                  | \\(1-P(A)\\)                  |
+| Independent events          | \\(P(A)P(B)\\)                |
+| Conditional probability     | \\(\frac{P(A\cap B)}{P(B)}\\) |
+| Expected value              | \\(\sum x_iP(x_i)\\)          |
+
+These formulas assume the stated objects or outcomes meet the relevant conditions, such as distinct objects for the basic permutation formula.
