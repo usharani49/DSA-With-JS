@@ -52610,3 +52610,3485 @@ Each iteration removes one set bit.
 | Maximum pair XOR          | Binary Trie                    |
 
 Important JavaScript reminder: These Number bitwise operations use signed 32-bit integers. For larger integer bitmasks, use BigInt and BigInt-compatible operations.
+
+## **Advanced DSA Part 1: Dijkstra's Algorithm**
+
+Let's begin with advanced graph algorithms.
+
+### **1. What is Dijkstra's Algorithm?**
+
+Dijkstra's algorithm finds the shortest distance from one starting vertex to every other reachable vertex in a weighted graph.
+
+A weighted graph assigns a cost or distance to each edge.
+
+Example:
+
+## **Weighted graph**
+
+Illustrative undirected weighted graph. Edge labels show costs.
+
+Suppose we start at vertex A.
+
+Possible routes from A to C:
+
+- A → B → C = 4 + 2 = 6
+- A → C = 3
+
+The shortest route is A → C, with a cost of 3.
+
+Dijkstra finds shortest distances systematically.
+
+### **Core idea**
+
+Dijkstra follows these steps:
+
+1. Set the starting vertex distance to 0.
+2. Set every other vertex distance to Infinity.
+3. Select the unprocessed vertex with the smallest known distance.
+4. Examine its neighboring vertices.
+5. Update a neighbor if the new route is shorter.
+6. Repeat until all reachable vertices are processed.
+
+The update operation is called relaxation.
+
+newDistance = distance[u] + weight(u,v)
+
+If:
+
+newDistance < distance[v]
+
+Update:
+
+distance[v] = newDistance
+
+### **Dry run**
+
+Consider this graph:
+
+```
+A --4-- B
+|       |
+1       2
+|       |
+D --5-- C
+```
+
+Start at A.
+
+Initial distances:
+
+| Vertex | Distance |
+| ------ | -------- |
+| A      | 0        |
+| B      | ∞        |
+| C      | ∞        |
+| D      | ∞        |
+
+Step 1: Process A.
+
+- A → B costs 4.
+- A → D costs 1.
+
+| Vertex | Distance |
+| ------ | -------- |
+| A      | 0        |
+| B      | 4        |
+| C      | ∞        |
+| D      | 1        |
+
+Step 2: Process D because its distance is 1.
+
+- D → C costs 1 + 5 = 6.
+- D → A costs 1 + 1 = 2, which is not better than 0.
+
+| Vertex | Distance |
+| ------ | -------- |
+| A      | 0        |
+| B      | 4        |
+| C      | 6        |
+| D      | 1        |
+
+Step 3: Process B because its distance is 4.
+
+- B → C costs 4 + 2 = 6.
+- Existing distance to C is 6, so no improvement.
+
+Step 4: Process C.
+
+No better distances are found.
+
+Final result:
+
+| Vertex | Shortest distance from A |
+| ------ | ------------------------ |
+| A      | 0                        |
+| B      | 4                        |
+| C      | 6                        |
+| D      | 1                        |
+
+### **JavaScript implementation using a Min Heap**
+
+Dijkstra needs to repeatedly select the vertex with the smallest distance.
+
+A Min Heap supports this efficiently.
+
+First, implement a Min Heap.
+
+```
+class MinHeap {
+    constructor() {
+        this.heap = [];
+    }
+
+    push(item) {
+        this.heap.push(item);
+        let i = this.heap.length - 1;
+
+        while (i > 0) {
+            let parent = Math.floor((i - 1) / 2);
+
+            if (this.heap[parent][0] <= this.heap[i][0]) {
+                break;
+            }
+
+            [this.heap[parent], this.heap[i]] =
+                [this.heap[i], this.heap[parent]];
+
+            i = parent;
+        }
+    }
+
+    pop() {
+        if (this.heap.length === 0) return null;
+
+        const result = this.heap[0];
+        const last = this.heap.pop();
+
+        if (this.heap.length > 0) {
+            this.heap[0] = last;
+            this.heapifyDown(0);
+        }
+
+        return result;
+    }
+
+    heapifyDown(i) {
+        const n = this.heap.length;
+
+        while (true) {
+            let smallest = i;
+            let left = 2 * i + 1;
+            let right = 2 * i + 2;
+
+            if (
+                left < n &&
+                this.heap[left][0] < this.heap[smallest][0]
+            ) {
+                smallest = left;
+            }
+
+            if (
+                right < n &&
+                this.heap[right][0] < this.heap[smallest][0]
+            ) {
+                smallest = right;
+            }
+
+            if (smallest === i) break;
+
+            [this.heap[i], this.heap[smallest]] =
+                [this.heap[smallest], this.heap[i]];
+
+            i = smallest;
+        }
+    }
+
+    isEmpty() {
+        return this.heap.length === 0;
+    }
+}
+```
+
+Now implement Dijkstra:
+
+```
+function dijkstra(graph, source) {
+    const distance = {};
+
+    for (let vertex in graph) {
+        distance[vertex] = Infinity;
+    }
+
+    distance[source] = 0;
+
+    const heap = new MinHeap();
+    heap.push([0, source]);
+
+    while (!heap.isEmpty()) {
+        const [dist, node] = heap.pop();
+
+        // Ignore outdated heap entries.
+        if (dist !== distance[node]) continue;
+
+        for (let [neighbor, weight] of graph[node]) {
+            const newDist = dist + weight;
+
+            if (newDist < distance[neighbor]) {
+                distance[neighbor] = newDist;
+                heap.push([newDist, neighbor]);
+            }
+        }
+    }
+
+    return distance;
+}
+
+const graph = {
+    A: [["B", 4], ["D", 1]],
+    B: [["A", 4], ["C", 2]],
+    C: [["B", 2], ["D", 5]],
+    D: [["A", 1], ["C", 5]]
+};
+
+console.log(dijkstra(graph, "A"));
+```
+
+Output:
+
+```
+{
+  A: 0,
+  B: 4,
+  C: 6,
+  D: 1
+}
+```
+
+This implementation assumes:
+
+- A weighted adjacency list.
+- Non-negative edge weights.
+- Every neighbor is represented as a key in the graph.
+- An undirected graph is represented by adding both directions.
+
+### **5. Why do we ignore outdated heap entries?**
+
+Look at this condition:
+
+```
+if (dist !== distance[node]) continue;
+```
+
+Suppose we first discover a route to C costing 10.
+
+Later, we find a better route costing 6.
+
+The heap still contains the old entry `[10, "C"]`.
+
+When it gets removed, we skip it because the current best distance is 6.
+
+This avoids unnecessary processing.
+
+### **Complexity analysis**
+
+For a graph with V vertices and E edges:
+
+| Operation            | Complexity       |
+| -------------------- | ---------------- |
+| Initialize distances | O(V)             |
+| Heap insertions      | O(E)             |
+| Heap removals        | O(E)             |
+| Examine edges        | O(E)             |
+| Total                | O((V + E) log V) |
+
+Space complexity: O(V + E), including the graph representation, distance map, and heap.
+
+### **Important interview questions**
+
+**Q1. Does Dijkstra work with negative edge weights?**
+
+No. Its greedy selection assumes that once the smallest-distance vertex is finalized, no later route will improve it. Negative edges break this assumption.
+
+Use Bellman-Ford when negative edge weights are present.
+
+**Q2. Why do we use a Min Heap?**
+
+It gives efficient access to the vertex with the smallest tentative distance.
+
+**Q3. What is relaxation?**
+
+Relaxation means updating a vertex's distance when a shorter route is found.
+
+**Q4. What is the difference between BFS and Dijkstra?**
+
+- BFS finds shortest paths in unweighted graphs, or graphs with equal edge costs.
+- Dijkstra finds shortest paths in graphs with non-negative weights.
+
+**Q5. Can Dijkstra find shortest paths to all vertices?**
+
+Yes. One execution from a source calculates shortest distances to every reachable vertex.
+
+**Q6. What happens to an unreachable vertex?**
+
+Its distance remains Infinity.
+
+### **Remember these points**
+
+- Dijkstra is a greedy shortest-path algorithm.
+- It requires non-negative edge weights.
+- Use a Min Heap for efficient vertex selection.
+- Relax edges to improve distances.
+- Its heap-based complexity is O((V + E) log V).
+
+## **Advanced Graph Algorithms: Bellman-Ford Algorithm**
+
+You have learned Dijkstra’s algorithm. Now let’s learn Bellman-Ford.
+
+### **What is Bellman-Ford?**
+
+Bellman-Ford finds the shortest distance from one source vertex to every other reachable vertex in a weighted graph.
+
+Its main advantage over Dijkstra:
+
+- It supports negative edge weights.
+- It detects negative weight cycles.
+- It works with directed and undirected graphs.
+- It is slower than Dijkstra.
+
+Important: A negative edge is allowed. A negative weight cycle makes the shortest path undefined because you can keep travelling around the cycle and reduce the total cost indefinitely.
+
+### **Understand the algorithm**
+
+Bellman-Ford repeatedly relaxes every edge.
+
+Relaxation means checking whether travelling through one edge gives us a shorter distance.
+
+Suppose:
+
+```
+A --4--> B
+|        |
+5        -6
+|        |
+v        v
+C <--2---D
+```
+
+Let's use this edge list instead, so every calculation is clear:
+
+```
+A → B = 4
+A → C = 5
+B → D = -6
+C → D = 2
+```
+
+Source vertex: A
+
+Initially:
+
+| Vertex | Distance |
+| ------ | -------- |
+| A      | 0        |
+| B      | ∞        |
+| C      | ∞        |
+| D      | ∞        |
+
+We use this relaxation formula:
+
+dist[u]+weight < dist[v]
+
+If it is true:
+
+dist[v] = dist[u] + weight
+
+### **Why do we repeat V - 1 times?**
+
+For a graph with V vertices, a shortest path without a negative cycle never needs more than V - 1 edges.
+
+Why?
+
+A shortest path with no repeated vertices can visit at most V vertices. Therefore, it contains at most V - 1 edges.
+
+So we repeat the process V - 1 times.
+
+Our graph has 4 vertices.
+
+Therefore:
+
+V-1 = 4 - 1 = 3 passes
+
+### **Dry run**
+
+Initial distances:
+
+```
+A = 0
+B = ∞
+C = ∞
+D = ∞
+```
+
+Pass 1:
+
+| Edge  | Calculation | Updated distance |
+| ----- | ----------- | ---------------- |
+| A → B | 0 + 4       | B = 4            |
+| A → C | 0 + 5       | C = 5            |
+| B → D | 4 - 6       | D = -2           |
+| C → D | 5 + 2 = 7   | No update        |
+
+After Pass 1:
+
+```
+A = 0
+B = 4
+C = 5
+D = -2
+```
+
+Pass 2:
+
+No edge gives a shorter distance.
+
+Pass 3:
+
+No edge gives a shorter distance.
+
+Final result:
+
+| Vertex | Shortest distance from A |
+| ------ | ------------------------ |
+| A      | 0                        |
+| B      | 4                        |
+| C      | 5                        |
+| D      | -2                       |
+
+### **JavaScript implementation**
+
+We represent the graph as an array of edges.
+
+```
+
+function bellmanFord(vertices, edges, source) {
+    const dist = Array(vertices).fill(Infinity);
+
+    dist[source] = 0;
+
+    // Relax all edges V - 1 times
+    for (let i = 0; i < vertices - 1; i++) {
+        let updated = false;
+
+        for (const [u, v, weight] of edges) {
+            if (
+                dist[u] !== Infinity &&
+                dist[u] + weight < dist[v]
+            ) {
+                dist[v] = dist[u] + weight;
+                updated = true;
+            }
+        }
+
+        // Stop early if no distance changed
+        if (!updated) {
+            break;
+        }
+    }
+
+    // Check for a negative weight cycle
+    for (const [u, v, weight] of edges) {
+        if (
+            dist[u] !== Infinity &&
+            dist[u] + weight < dist[v]
+        ) {
+            return "Negative weight cycle detected";
+        }
+    }
+
+    return dist;
+}
+
+const edges = [
+    [0, 1, 4],   // A → B
+    [0, 2, 5],   // A → C
+    [1, 3, -6],  // B → D
+    [2, 3, 2]    // C → D
+];
+
+console.log(bellmanFord(4, edges, 0));
+
+// Output: [0, 4, 5, -2]
+
+```
+
+Vertex mapping:
+
+```
+A = 0
+B = 1
+C = 2
+D = 3
+```
+
+### **How does negative cycle detection work?**
+
+Consider this graph:
+
+```
+A → B = 1
+B → C = -2
+C → A = -2
+```
+
+Total cycle weight:
+
+1+(-2)+(-2)=-3
+
+Every time you travel around this cycle, the distance decreases by 3.
+
+There is no finite shortest distance for vertices in this cycle.
+
+After completing V - 1 passes, Bellman-Ford checks every edge one more time.
+
+If any distance still decreases, a reachable negative weight cycle exists.
+
+This is why we perform the final edge check.
+
+### **Time and space complexity**
+
+| Operation                   | Complexity |
+| --------------------------- | ---------- |
+| Initialize distances        | O(V)       |
+| Relax all edges V - 1 times | O(V × E)   |
+| Negative cycle check        | O(E)       |
+| Total time                  | O(V × E)   |
+| Auxiliary space             | O(V)       |
+
+Here:
+
+- V = number of vertices.
+- E = number of edges.
+
+### **Dijkstra vs Bellman-Ford**
+
+| Feature                  | Dijkstra                   | Bellman-Ford        |
+| ------------------------ | -------------------------- | ------------------- |
+| Negative edges           | No                         | Yes                 |
+| Negative cycle detection | No                         | Yes                 |
+| Main approach            | Greedy + Min Heap          | Repeated relaxation |
+| Time complexity          | O((V+E) log V) with a heap | O(V × E)            |
+| Typical speed            | Faster                     | Slower              |
+
+### **Interview questions with answers**
+
+**Q1. Why does Bellman-Ford run V - 1 iterations?**
+
+A shortest path without repeated vertices contains at most V - 1 edges. Each iteration allows shortest paths with one more edge to be discovered.
+
+**Q2. Can Bellman-Ford handle negative weights?**
+
+Yes. It supports negative edge weights, provided there is no reachable negative weight cycle affecting the shortest paths.
+
+**Q3. How does it detect a negative cycle?**
+
+After V - 1 iterations, it checks all edges again. If any distance can still decrease, a reachable negative cycle exists.
+
+**Q4. Why do we check&#x20;**`dist[u] !== Infinity`**?**
+
+We should not calculate a path from an unreachable vertex. Otherwise, arithmetic involving Infinity might produce misleading results in some implementations.
+
+**Q5. Is Bellman-Ford better than Dijkstra?**
+
+Neither is always better.
+
+- Use Dijkstra for non-negative edge weights when speed matters.
+- Use Bellman-Ford when negative edges exist or you need negative cycle detection.
+
+## **Advanced Graph Algorithms: Floyd-Warshall Algorithm**
+
+You have learned:
+
+- Dijkstra: shortest paths from one source, with non-negative edge weights.
+- Bellman-Ford: shortest paths from one source, including negative edges.
+
+Now let's learn Floyd-Warshall.
+
+### **What is Floyd-Warshall?**
+
+Floyd-Warshall finds the shortest distance between every pair of vertices in a weighted graph.
+
+For example, suppose a graph has four vertices: A, B, C and D.
+
+You want to find:
+
+- Shortest distance from A to B.
+- Shortest distance from A to C.
+- Shortest distance from B to D.
+- Shortest distance from every other vertex to every other vertex.
+
+Floyd-Warshall calculates all these distances in one algorithm.
+
+It supports negative edge weights but does not support negative weight cycles when calculating meaningful shortest paths.
+
+### **Core idea**
+
+The algorithm asks one question:
+
+"Can I get a shorter path from vertex i to vertex j by travelling through vertex k?"
+
+The formula is:
+
+dist[i][j] = min(dist[i][j], dist[i][k]+dist[k][j])
+
+Here:
+
+- `i` = starting vertex.
+- `j` = destination vertex.
+- `k` = possible intermediate vertex.
+
+We try every vertex as an intermediate vertex.
+
+### **Understand the distance matrix**
+
+Consider this directed graph:
+
+```
+A → B = 3
+A → C = 10
+B → C = 2
+B → D = 7
+C → D = 1
+```
+
+Initial distance matrix:
+
+∞ means there is no direct edge.
+
+| From / To | A | B | C  | D |
+| --------- | - | - | -- | - |
+| A         | 0 | 3 | 10 | ∞ |
+| B         | ∞ | 0 | 2  | 7 |
+| C         | ∞ | ∞ | 0  | 1 |
+| D         | ∞ | ∞ | ∞  | 0 |
+
+Why is the diagonal zero?
+
+Because the distance from a vertex to itself is zero when we start.
+
+### **Dry run**
+
+Initially, the algorithm only knows direct edges.
+
+Now it tries intermediate vertices one by one.
+
+**Step 1: Use A as the intermediate vertex**
+
+Check whether travelling through A improves any distance.
+
+No improvement occurs because no other vertex has a path to A.
+
+**Step 2: Use B as the intermediate vertex**
+
+Check the path A → B → C.
+
+Current distance:
+
+dist[A][C]=10
+
+Distance through B:
+
+dist[A][B]+dist[B][C] = 3 + 2 = 5
+
+Since 5 is smaller than 10:
+
+dist[A][C]=5
+
+Also check A → B → D:
+
+3+7=10
+
+So:
+
+dist[A][D]=10
+
+Updated matrix:
+
+| From / To | A | B | C | D  |
+| --------- | - | - | - | -- |
+| A         | 0 | 3 | 5 | 10 |
+| B         | ∞ | 0 | 2 | 7  |
+| C         | ∞ | ∞ | 0 | 1  |
+| D         | ∞ | ∞ | ∞ | 0  |
+
+**Step 3: Use C as the intermediate vertex**
+
+Check A → C → D:
+
+5+1=6
+
+The previous distance from A to D was 10.
+
+Update it to 6.
+
+Check B → C → D:
+
+2+1=3
+
+The previous distance from B to D was 7.
+
+Update it to 3.
+
+Updated matrix:
+
+| From / To | A | B | C | D |
+| --------- | - | - | - | - |
+| A         | 0 | 3 | 5 | 6 |
+| B         | ∞ | 0 | 2 | 3 |
+| C         | ∞ | ∞ | 0 | 1 |
+| D         | ∞ | ∞ | ∞ | 0 |
+
+**Step 4: Use D as the intermediate vertex**
+
+No further improvements occur.
+
+Final shortest distances
+
+| From / To | A | B | C | D |
+| --------- | - | - | - | - |
+| A         | 0 | 3 | 5 | 6 |
+| B         | ∞ | 0 | 2 | 3 |
+| C         | ∞ | ∞ | 0 | 1 |
+| D         | ∞ | ∞ | ∞ | 0 |
+
+For example, the shortest path from A to D is:
+
+```
+A → B → C → D
+
+3 + 2 + 1 = 6
+```
+
+### **JavaScript implementation**
+
+We use a 2D matrix to store distances.
+
+```
+
+function floydWarshall(dist) {
+    const n = dist.length;
+
+    // Try every vertex as an intermediate vertex
+    for (let k = 0; k < n; k++) {
+
+        for (let i = 0; i < n; i++) {
+
+            for (let j = 0; j < n; j++) {
+
+                if (
+                    dist[i][k] !== Infinity &&
+                    dist[k][j] !== Infinity
+                ) {
+                    dist[i][j] = Math.min(
+                        dist[i][j],
+                        dist[i][k] + dist[k][j]
+                    );
+                }
+            }
+        }
+    }
+
+    // Check for a negative weight cycle
+    for (let i = 0; i < n; i++) {
+        if (dist[i][i] < 0) {
+            return "Negative weight cycle detected";
+        }
+    }
+
+    return dist;
+}
+
+const graph = [
+    [0, 3, 10, Infinity],
+    [Infinity, 0, 2, 7],
+    [Infinity, Infinity, 0, 1],
+    [Infinity, Infinity, Infinity, 0]
+];
+
+console.log(floydWarshall(graph));
+
+```
+
+Expected output:
+
+```
+[
+  [0, 3, 5, 6],
+  [Infinity, 0, 2, 3],
+  [Infinity, Infinity, 0, 1],
+  [Infinity, Infinity, Infinity, 0]
+]
+```
+
+Important: This implementation modifies the original distance matrix.
+
+### **Why are there three nested loops?**
+
+```
+for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+            // Update distance
+        }
+    }
+}
+```
+
+- Outer loop: chooses the intermediate vertex.
+- Middle loop: chooses the starting vertex.
+- Inner loop: chooses the destination vertex.
+
+Each loop runs n times.
+
+Therefore:
+
+T(n)=n * n * n
+
+O(V^3)
+
+Space complexity:
+
+O(V^2)
+
+The distance matrix requires V × V storage. The implementation uses the input matrix itself, so it needs O(1) additional auxiliary space.
+
+### **Negative cycle detection**
+
+Floyd-Warshall also detects negative weight cycles.
+
+After the algorithm finishes, check the diagonal:
+
+```
+if (dist[i][i] < 0) {
+    // Negative cycle exists
+}
+```
+
+Why?
+
+Initially:
+
+```
+dist[A][A] = 0
+```
+
+If a negative cycle allows us to travel from A back to A with a negative total cost, the diagonal becomes negative.
+
+A negative diagonal entry indicates a negative cycle reachable from that vertex.
+
+### **Dijkstra vs Bellman-Ford vs Floyd-Warshall**
+
+| Feature                  | Dijkstra                 | Bellman-Ford    | Floyd-Warshall      |
+| ------------------------ | ------------------------ | --------------- | ------------------- |
+| Shortest paths           | Single source            | Single source   | All pairs           |
+| Negative edges           | No                       | Yes             | Yes                 |
+| Negative cycle detection | No                       | Yes             | Yes                 |
+| Time                     | O((V+E) log V) with heap | O(VE)           | O(V³)               |
+| Main technique           | Greedy                   | Edge relaxation | Dynamic programming |
+
+### **Interview questions with answers**
+
+**Q1. What does Floyd-Warshall solve?**
+
+It calculates shortest distances between every pair of vertices in a weighted graph.
+
+**Q2. Why does it use three nested loops?**
+
+It considers every intermediate vertex, starting vertex and destination vertex.
+
+**Q3. Can Floyd-Warshall handle negative edges?**
+
+Yes. It supports negative edge weights, provided there is no negative weight cycle affecting the shortest paths.
+
+**Q4. How do you detect a negative cycle?**
+
+Check whether any diagonal entry `dist[i][i]` is negative after the algorithm finishes.
+
+**Q5. When would you choose Floyd-Warshall over Dijkstra?**
+
+Choose Floyd-Warshall when you need shortest distances between all pairs and the graph is small enough for O(V³) processing.
+
+**Q6. Is Floyd-Warshall a Dynamic Programming algorithm?**
+
+Yes. It gradually improves shortest paths by allowing more intermediate vertices.
+
+## **Quick revision**
+
+- Dijkstra: one source, non-negative edges.
+- Bellman-Ford: one source, supports negative edges.
+- Floyd-Warshall: all pairs, supports negative edges.
+- Floyd-Warshall recurrence: `dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j])`.
+- Time: O(V³).
+- Space: O(V²).
+
+## **Advanced Graph Algorithms: Disjoint Set Union (DSU)**
+
+DSU is also called Union-Find.
+
+It is a data structure used to manage groups of connected elements.
+
+It helps answer two important questions:
+
+1. Which group does an element belong to?
+2. Are two elements part of the same group?
+
+It is commonly used in graph algorithms, especially cycle detection and Minimum Spanning Tree.
+
+### **Understand the concept**
+
+Suppose you have five people:
+
+```
+A   B   C   D   E
+```
+
+Initially, everyone belongs to a separate group.
+
+```
+Group 1: A
+Group 2: B
+Group 3: C
+Group 4: D
+Group 5: E
+```
+
+Now suppose:
+
+- A becomes connected to B.
+- C becomes connected to D.
+- B becomes connected to C.
+
+The groups become:
+
+```
+Group 1: A, B, C, D
+Group 2: E
+```
+
+DSU helps us maintain these groups efficiently.
+
+### **Two main operations**
+
+DSU provides two fundamental operations.
+
+**Find(x)**
+
+Finds the representative (root) of the group containing x.
+
+For example:
+
+```
+      A
+     / \
+    B   C
+       /
+      D
+```
+
+If A is the root:
+
+```
+Find(B) = A
+Find(C) = A
+Find(D) = A
+```
+
+All these elements belong to the same group.
+
+**Union(a, b)**
+
+Combines the groups containing a and b.
+
+Example:
+
+```
+Group 1: A, B
+Group 2: C, D
+```
+
+After `Union(B, C)`:
+
+```
+Group 1: A, B, C, D
+```
+
+### **DSU implementation using JavaScript**
+
+We use two arrays:
+
+- `parent`: stores the parent of each element.
+- `rank`: helps keep the tree shallow.
+
+Initially, every element is its own parent.
+
+```
+
+class DSU {
+    constructor(n) {
+        this.parent = [];
+        this.rank = [];
+
+        for (let i = 0; i < n; i++) {
+            this.parent[i] = i;
+            this.rank[i] = 0;
+        }
+    }
+
+    // Find the representative of x
+    find(x) {
+        if (this.parent[x] !== x) {
+            this.parent[x] = this.find(this.parent[x]);
+        }
+
+        return this.parent[x];
+    }
+
+    // Combine the groups of a and b
+    union(a, b) {
+        let rootA = this.find(a);
+        let rootB = this.find(b);
+
+        // Already in the same group
+        if (rootA === rootB) {
+            return false;
+        }
+
+        // Attach the shorter tree below the taller tree
+        if (this.rank[rootA] < this.rank[rootB]) {
+            this.parent[rootA] = rootB;
+        } 
+        else if (this.rank[rootA] > this.rank[rootB]) {
+            this.parent[rootB] = rootA;
+        } 
+        else {
+            this.parent[rootB] = rootA;
+            this.rank[rootA]++;
+        }
+
+        return true;
+    }
+
+    // Check whether two elements share a group
+    connected(a, b) {
+        return this.find(a) === this.find(b);
+    }
+}
+
+const dsu = new DSU(5);
+
+dsu.union(0, 1);
+dsu.union(2, 3);
+dsu.union(1, 2);
+
+console.log(dsu.connected(0, 3)); // true
+console.log(dsu.connected(0, 4)); // false
+console.log(dsu.find(3) === dsu.find(1)); // true
+
+```
+
+Here, elements are numbered from 0 to 4.
+
+### **Understand Path Compression**
+
+Look at this tree:
+
+```
+A
+|
+B
+|
+C
+|
+D
+```
+
+To find the representative of D, we travel:
+
+```
+D → C → B → A
+```
+
+Without optimization, repeated searches might keep travelling through the same long chain.
+
+Path compression changes the structure during `find()`.
+
+After finding D's root:
+
+```
+    A
+  / | \
+ B  C  D
+```
+
+Now every node points directly to A.
+
+The next `find(D)` becomes much faster.
+
+This happens in this line:
+
+```
+this.parent[x] = this.find(this.parent[x]);
+```
+
+### **Understand Union by Rank**
+
+Suppose two trees have different heights:
+
+```
+Tree 1:          Tree 2:
+
+    A                C
+   / \              /
+  B   D            E
+```
+
+Instead of attaching the taller tree below the shorter tree, attach the shorter tree below the taller one.
+
+This prevents unnecessary tree height growth.
+
+In our implementation:
+
+```
+if (this.rank[rootA] < this.rank[rootB]) {
+    this.parent[rootA] = rootB;
+}
+```
+
+If both ranks are equal, attach one root below the other and increase the new root's rank by one.
+
+Important: Rank is an upper-bound estimate of tree height. After path compression, it does not necessarily equal the actual height.
+
+### **Complexity**
+
+With both path compression and union by rank:
+
+| Operation | Amortized complexity |
+| --------- | -------------------- |
+| Find      | O(α(n))              |
+| Union     | O(α(n))              |
+| Connected | O(α(n))              |
+| Space     | O(n)                 |
+
+`α(n)` is the inverse Ackermann function.
+
+It grows so slowly that for practical input sizes, it is at most a tiny constant.
+
+You can treat DSU operations as almost O(1) in practical applications.
+
+### **Application: Detect a cycle in an undirected graph**
+
+Consider this graph:
+
+```
+0 ----- 1
+|       |
+|       |
+2 ----- 3
+```
+
+Edges:
+
+```
+const edges = [
+    [0, 1],
+    [1, 3],
+    [3, 2],
+    [2, 0]
+];
+```
+
+Process each edge:
+
+| Edge | Find result      | Action         |
+| ---- | ---------------- | -------------- |
+| 0–1  | Different groups | Union          |
+| 1–3  | Different groups | Union          |
+| 3–2  | Different groups | Union          |
+| 2–0  | Same group       | Cycle detected |
+
+Why?
+
+When processing edge 2–0, both vertices already belong to the same connected component.
+
+Adding another edge between them creates a cycle.
+
+JavaScript implementation:
+
+```
+
+function hasCycle(n, edges) {
+    const dsu = new DSU(n);
+
+    for (const [u, v] of edges) {
+        if (dsu.find(u) === dsu.find(v)) {
+            return true;
+        }
+
+        dsu.union(u, v);
+    }
+
+    return false;
+}
+
+const edges = [
+    [0, 1],
+    [1, 3],
+    [3, 2],
+    [2, 0]
+];
+
+console.log(hasCycle(4, edges)); // true
+
+```
+
+This method applies to undirected graphs. It does not directly detect cycles in directed graphs.
+
+### **Application: Count connected components**
+
+Suppose:
+
+```
+0 ---- 1       2 ---- 3       4
+```
+
+There are three connected components:
+
+```
+Component 1: 0, 1
+Component 2: 2, 3
+Component 3: 4
+```
+
+We can count components using DSU.
+
+```
+
+function countComponents(n, edges) {
+    const dsu = new DSU(n);
+    let components = n;
+
+    for (const [u, v] of edges) {
+        if (dsu.union(u, v)) {
+            components--;
+        }
+    }
+
+    return components;
+}
+
+console.log(
+    countComponents(5, [[0, 1], [2, 3]])
+); // 3
+
+```
+
+Why do we start with `components = n`?
+
+Initially, each vertex is its own component.
+
+Every successful union combines two different components, so we subtract one.
+
+### **Interview questions with answers**
+
+**Q1. What is DSU?**
+
+DSU is a data structure that maintains disjoint groups and supports finding a group's representative and merging two groups.
+
+**Q2. What is path compression?**
+
+It makes nodes point directly to their representative during a Find operation, reducing future traversal.
+
+**Q3. What is union by rank?**
+
+It attaches the shorter tree below the taller tree to keep the structure shallow.
+
+**Q4. Why do we use both optimizations?**
+
+Together, path compression and union by rank make Find and Union operations almost constant time in practice.
+
+**Q5. Can DSU detect cycles in directed graphs?**
+
+The standard DSU cycle-detection method works for undirected graphs. Directed cycle detection requires other techniques, such as DFS or topological sorting.
+
+**Q6. Where is DSU used?**
+
+- Detecting cycles in undirected graphs.
+- Counting connected components.
+- Kruskal's Minimum Spanning Tree algorithm.
+- Network connectivity.
+- Grouping related elements.
+
+### **Quick revision**
+
+- `find(x)`: identifies the representative.
+- `union(a, b)`: combines two groups.
+- Path compression: flattens the tree.
+- Union by rank: keeps the tree shallow.
+- Amortized operation complexity: O(α(n)).
+- Space complexity: O(n).
+
+## **Advanced Graph Algorithms: Minimum Spanning Tree (MST)**
+
+You have learned Dijkstra, Bellman-Ford, Floyd-Warshall and Disjoint Set Union.
+
+Now let's learn Minimum Spanning Trees.
+
+### **What is a Spanning Tree?**
+
+A spanning tree connects every vertex in an undirected graph without forming any cycle.
+
+Consider this graph:
+
+```
+       4
+   A ------- B
+   | \       |
+  2|  \5     |1
+   |   \     |
+   C ------- D
+       3
+```
+
+It has four vertices and five edges.
+
+A spanning tree must:
+
+- Connect all four vertices.
+- Contain no cycles.
+- Have exactly V - 1 edges.
+
+For four vertices:
+
+V-1 = 4-1 = 3 edges
+
+One possible spanning tree:
+
+```
+A ------- B
+|
+|
+C ------- D
+```
+
+It connects all vertices using three edges.
+
+### **What is a Minimum Spanning Tree?**
+
+A Minimum Spanning Tree is a spanning tree with the smallest possible total edge weight.
+
+Consider these edges:
+
+| Edge | Weight |
+| ---- | ------ |
+| A–B  | 4      |
+| A–C  | 2      |
+| A–D  | 5      |
+| B–D  | 1      |
+| C–D  | 3      |
+
+We need to select three edges that connect all four vertices with minimum total weight.
+
+Select:
+
+| Selected edge | Weight |
+| ------------- | ------ |
+| B–D           | 1      |
+| A–C           | 2      |
+| C–D           | 3      |
+| Total         | 6      |
+
+Minimum cost = 6
+
+These three edges connect every vertex without a cycle.
+
+### **Important MST properties**
+
+- An MST contains exactly V - 1 edges.
+- It connects every vertex.
+- It contains no cycles.
+- It has minimum total edge weight.
+- A graph can have multiple MSTs when different edge selections produce the same minimum cost.
+- MST is defined for connected, undirected, weighted graphs.
+
+If the graph is disconnected, we get a Minimum Spanning Forest instead.
+
+## **Kruskal's Algorithm**
+
+Kruskal's algorithm builds an MST by selecting edges in increasing order of weight.
+
+It uses DSU to detect cycles.
+
+The steps:
+
+1. Sort all edges by weight.
+2. Pick the smallest edge.
+3. Check whether its endpoints belong to different components.
+4. If they do, select the edge and union the components.
+5. If they belong to the same component, skip the edge because it creates a cycle.
+6. Stop after selecting V - 1 edges.
+
+### **Dry run**
+
+Consider:
+
+```
+A --4-- B
+|       |
+2       1
+|       |
+C --3-- D
+```
+
+Edges sorted by weight:
+
+| Edge | Weight |
+| ---- | ------ |
+| B–D  | 1      |
+| A–C  | 2      |
+| C–D  | 3      |
+| A–B  | 4      |
+| A–D  | 5      |
+
+Initially:
+
+```
+A   B   C   D
+```
+
+Each vertex belongs to a separate component.
+
+**Step 1: Select B–D**
+
+Weight = 1.
+
+Different components, so select it.
+
+**Step 2: Select A–C**
+
+Weight = 2.
+
+Different components, so select it.
+
+**Step 3: Select C–D**
+
+Weight = 3.
+
+Different components, so select it.
+
+Now all four vertices are connected.
+
+We have selected V - 1 = 3 edges. Stop.
+
+Final MST:
+
+```
+A --2-- C --3-- D --1-- B
+```
+
+Total weight:
+
+1+2+3 = 6
+
+### **Kruskal's Algorithm in JavaScript**
+
+We will reuse the DSU class from the previous lesson.
+
+```
+
+function kruskal(n, edges) {
+    // Sort edges by increasing weight
+    edges.sort((a, b) => a[2] - b[2]);
+
+    const dsu = new DSU(n);
+
+    const mst = [];
+    let totalWeight = 0;
+
+    for (const [u, v, weight] of edges) {
+
+        // Select edge only if it connects
+        // two different components
+        if (dsu.union(u, v)) {
+            mst.push([u, v, weight]);
+            totalWeight += weight;
+        }
+
+        // MST needs exactly n - 1 edges
+        if (mst.length === n - 1) {
+            break;
+        }
+    }
+
+    // Check whether the graph is connected
+    if (mst.length !== n - 1) {
+        return {
+            connected: false,
+            mst: [],
+            totalWeight: null
+        };
+    }
+
+    return {
+        connected: true,
+        mst,
+        totalWeight
+    };
+}
+
+const edges = [
+    [0, 1, 4],
+    [0, 2, 2],
+    [0, 3, 5],
+    [1, 3, 1],
+    [2, 3, 3]
+];
+
+console.log(kruskal(4, edges));
+
+```
+
+Vertex mapping:
+
+```
+A = 0
+B = 1
+C = 2
+D = 3
+```
+
+Expected result:
+
+```
+mst:
+[
+  [1, 3, 1],
+  [0, 2, 2],
+  [2, 3, 3]
+]
+
+totalWeight: 6
+```
+
+### **Kruskal's complexity**
+
+Sorting E edges:
+
+O(E log E)
+
+DSU operations for all edges:
+
+O(E alpha (V))
+
+Overall:
+
+O(E log E)
+
+Space complexity:
+
+O(V+E)
+
+This includes the DSU arrays and the stored edge list/MST result.
+
+## **Prim's Algorithm**
+
+Prim's algorithm also finds an MST, but it grows the tree from a starting vertex.
+
+Kruskal selects the globally smallest available edge.
+
+Prim selects the smallest edge connecting the current tree to a vertex outside it.
+
+The steps:
+
+1. Start from any vertex.
+2. Mark it as visited.
+3. Consider its edges to unvisited vertices.
+4. Select the smallest available edge.
+5. Add the new vertex to the MST.
+6. Repeat until every vertex is visited.
+
+A Min Heap helps select the smallest edge efficiently.
+
+### **Dry run**
+
+Use the same graph:
+
+```
+A --4-- B
+|       |
+2       1
+|       |
+C --3-- D
+```
+
+Start at A.
+
+**Step 1:** Start with A.
+
+Available edges:
+
+- A–B = 4
+- A–C = 2
+- A–D = 5
+
+Select A–C = 2.
+
+**Step 2:** Visited vertices: A, C.
+
+Available edges connecting the tree to unvisited vertices:
+
+- A–B = 4
+- A–D = 5
+- C–D = 3
+
+Select C–D = 3.
+
+**Step 3:** Visited vertices: A, C, D.
+
+Available edges:
+
+- A–B = 4
+- D–B = 1
+
+Select D–B = 1.
+
+All vertices are visited.
+
+Final MST:
+
+```
+A --2-- C --3-- D --1-- B
+```
+
+Total weight:
+
+2+3+1 = 6
+
+### **Prim's Algorithm in JavaScript**
+
+We need a Min Heap.
+
+The following implementation includes a small Min Heap class so the complete algorithm is clear.
+
+```
+
+class MinHeap {
+    constructor() {
+        this.heap = [];
+    }
+
+    push(item) {
+        this.heap.push(item);
+
+        let i = this.heap.length - 1;
+
+        while (i > 0) {
+            const p = Math.floor((i - 1) / 2);
+
+            if (this.heap[p][0] <= this.heap[i][0]) {
+                break;
+            }
+
+            [this.heap[p], this.heap[i]] =
+                [this.heap[i], this.heap[p]];
+
+            i = p;
+        }
+    }
+
+    pop() {
+        if (this.heap.length === 0) return null;
+
+        const result = this.heap[0];
+        const last = this.heap.pop();
+
+        if (this.heap.length > 0) {
+            this.heap[0] = last;
+
+            let i = 0;
+
+            while (true) {
+                let smallest = i;
+                const left = 2 * i + 1;
+                const right = 2 * i + 2;
+
+                if (
+                    left < this.heap.length &&
+                    this.heap[left][0] <
+                    this.heap[smallest][0]
+                ) {
+                    smallest = left;
+                }
+
+                if (
+                    right < this.heap.length &&
+                    this.heap[right][0] <
+                    this.heap[smallest][0]
+                ) {
+                    smallest = right;
+                }
+
+                if (smallest === i) break;
+
+                [this.heap[i], this.heap[smallest]] =
+                    [this.heap[smallest], this.heap[i]];
+
+                i = smallest;
+            }
+        }
+
+        return result;
+    }
+
+    isEmpty() {
+        return this.heap.length === 0;
+    }
+}
+
+function prim(n, graph) {
+    const visited = Array(n).fill(false);
+    const heap = new MinHeap();
+
+    const mst = [];
+    let totalWeight = 0;
+
+    // Start at vertex 0
+    heap.push([0, 0, -1]);
+    // [weight, currentVertex, parentVertex]
+
+    while (!heap.isEmpty()) {
+        const [weight, node, parent] = heap.pop();
+
+        if (visited[node]) continue;
+
+        visited[node] = true;
+
+        if (parent !== -1) {
+            mst.push([parent, node, weight]);
+            totalWeight += weight;
+        }
+
+        for (const [neighbor, edgeWeight] of graph[node]) {
+            if (!visited[neighbor]) {
+                heap.push([edgeWeight, neighbor, node]);
+            }
+        }
+    }
+
+    if (mst.length !== n - 1) {
+        return {
+            connected: false,
+            mst: [],
+            totalWeight: null
+        };
+    }
+
+    return {
+        connected: true,
+        mst,
+        totalWeight
+    };
+}
+
+const graph = [
+    [[1, 4], [2, 2], [3, 5]],
+    [[0, 4], [3, 1]],
+    [[0, 2], [3, 3]],
+    [[0, 5], [1, 1], [2, 3]]
+];
+
+console.log(prim(4, graph));
+
+```
+
+Expected MST weight:
+
+```
+6
+```
+
+Notice that we skip a vertex if it has already been visited. This handles older, more expensive heap entries.
+
+### **Prim's complexity**
+
+Using an adjacency list and binary Min Heap:
+
+- Time: O((V + E) log V).
+- Space: O(V + E), including graph and heap storage.
+
+For dense graphs, Prim's algorithm with an adjacency matrix and a simple linear search runs in O(V²).
+
+## **Kruskal vs Prim**
+
+| Feature        | Kruskal                        | Prim                                          |
+| -------------- | ------------------------------ | --------------------------------------------- |
+| Main approach  | Select globally smallest edges | Grow from a starting vertex                   |
+| Data structure | DSU                            | Min Heap                                      |
+| Edge selection | Sort all edges                 | Pick smallest outgoing edge                   |
+| Typical time   | O(E log E)                     | O((V+E) log V)                                |
+| Best suited    | Often sparse graphs            | Often dense graphs with matrix implementation |
+| Cycle handling | DSU                            | Visited array                                 |
+
+Both algorithms find a Minimum Spanning Tree.
+
+They do not find shortest paths from a source. That is the job of Dijkstra or Bellman-Ford.
+
+### **Interview questions with answers**
+
+**Q1. What is a Minimum Spanning Tree?**
+
+A spanning tree connecting every vertex in a connected, weighted, undirected graph with the minimum total edge weight.
+
+**Q2. Why does an MST contain V - 1 edges?**
+
+A tree with V vertices always contains exactly V - 1 edges. Fewer edges would leave vertices disconnected, while additional edges would create a cycle.
+
+**Q3. What is the difference between Prim and Kruskal?**
+
+Prim grows one connected tree by selecting the smallest outgoing edge. Kruskal sorts all edges and selects an edge only when it connects two different components.
+
+**Q4. Why does Kruskal use DSU?**
+
+DSU efficiently checks whether two endpoints already belong to the same component. If they do, selecting that edge creates a cycle.
+
+**Q5. Can an MST contain negative edge weights?**
+
+Yes. Both Prim and Kruskal support negative edge weights.
+
+**Q6. Can a graph have multiple MSTs?**
+
+Yes. If multiple edges have equal weights, different valid edge selections might produce the same minimum total weight.
+
+**Q7. What happens if the graph is disconnected?**
+
+A single spanning tree does not exist. Running these algorithms produces a Minimum Spanning Forest if you process every component.
+
+### **Quick revision**
+
+- MST connects all vertices without cycles.
+- Exactly V - 1 edges.
+- Kruskal: sort edges + DSU.
+- Prim: Min Heap + visited array.
+- Kruskal time: O(E log E).
+- Prim time: O((V + E) log V) with a binary heap.
+- Both support negative edge weights.
+
+## **Advanced Data Structures: Fenwick Tree (Binary Indexed Tree)**
+
+You have learned arrays, prefix sums, segment trees concepts are coming next, and graph algorithms.
+
+Now let's learn the Fenwick Tree.
+
+A Fenwick Tree is also called a Binary Indexed Tree (BIT).
+
+It helps answer range-sum queries and perform updates efficiently.
+
+### **Why do we need a Fenwick Tree?**
+
+Suppose you have this array:
+
+```
+const arr = [2, 4, 5, 7, 1, 3, 6, 8];
+```
+
+You want to perform two operations repeatedly:
+
+1. Find the sum between two indexes.
+2. Update an element's value.
+
+A normal array has these costs:
+
+| Operation                                   | Normal array |
+| ------------------------------------------- | ------------ |
+| Update one element                          | O(1)         |
+| Range sum query                             | O(n)         |
+| Prefix sum query after building prefix sums | O(1)         |
+| Update with prefix sums                     | O(n)         |
+
+Prefix sums make queries fast, but updates become expensive.
+
+Fenwick Tree balances both operations.
+
+| Operation          | Fenwick Tree |
+| ------------------ | ------------ |
+| Update one element | O(log n)     |
+| Prefix sum query   | O(log n)     |
+| Range sum query    | O(log n)     |
+| Space              | O(n)         |
+
+### **Understand the core idea**
+
+A Fenwick Tree stores partial sums.
+
+It does not store every prefix sum separately.
+
+Instead, each position stores the sum of a specific range of elements.
+
+The important formula is:
+
+lowbit(i)=i & (-i)
+
+`lowbit(i)` extracts the rightmost set bit of the binary representation of i.
+
+Examples:
+
+| i | Binary | lowbit(i) |
+| - | ------ | --------- |
+| 1 | 0001   | 1         |
+| 2 | 0010   | 2         |
+| 3 | 0011   | 1         |
+| 4 | 0100   | 4         |
+| 5 | 0101   | 1         |
+| 6 | 0110   | 2         |
+| 7 | 0111   | 1         |
+| 8 | 1000   | 8         |
+
+This determines how many elements each Fenwick Tree position represents.
+
+### **How does the Fenwick Tree store values?**
+
+Let's use:
+
+```
+Array (1-based indexing):
+
+Index:  1  2  3  4  5  6  7  8
+Value:  2  4  5  7  1  3  6  8
+```
+
+The Fenwick Tree stores:
+
+| Tree index | lowbit(index) | Stored range | Sum |
+| ---------- | ------------- | ------------ | --- |
+| 1          | 1             | 1 to 1       | 2   |
+| 2          | 2             | 1 to 2       | 6   |
+| 3          | 1             | 3 to 3       | 5   |
+| 4          | 4             | 1 to 4       | 18  |
+| 5          | 1             | 5 to 5       | 1   |
+| 6          | 2             | 5 to 6       | 4   |
+| 7          | 1             | 7 to 7       | 6   |
+| 8          | 8             | 1 to 8       | 36  |
+
+For example:
+
+Tree index 6 stores the sum of indexes 5 and 6.
+
+1+3 = 4
+
+Tree index 4 stores the sum of indexes 1 through 4.
+
+2+4+5+7 = 18
+
+### **Build a Fenwick Tree in JavaScript**
+
+We use 1-based indexing for Fenwick Tree operations.
+
+```
+
+class FenwickTree {
+    constructor(arr) {
+        this.n = arr.length;
+        this.tree = Array(this.n + 1).fill(0);
+
+        // Build the tree
+        for (let i = 0; i < arr.length; i++) {
+            this.update(i + 1, arr[i]);
+        }
+    }
+
+    // Add value to an index
+    update(index, value) {
+        while (index <= this.n) {
+            this.tree[index] += value;
+
+            index += index & -index;
+        }
+    }
+
+    // Prefix sum from index 1 to index
+    query(index) {
+        let sum = 0;
+
+        while (index > 0) {
+            sum += this.tree[index];
+
+            index -= index & -index;
+        }
+
+        return sum;
+    }
+
+    // Range sum from left to right
+    rangeQuery(left, right) {
+        return this.query(right) - this.query(left - 1);
+    }
+}
+
+const arr = [2, 4, 5, 7, 1, 3, 6, 8];
+
+const bit = new FenwickTree(arr);
+
+console.log(bit.query(4));        // 18
+console.log(bit.query(6));        // 22
+console.log(bit.rangeQuery(3, 6)); // 16
+
+```
+
+Let's understand each operation.
+
+### **Understanding the update operation**
+
+```
+update(index, value) {
+    while (index <= this.n) {
+        this.tree[index] += value;
+        index += index & -index;
+    }
+}
+```
+
+Suppose we update index 3 by adding 5.
+
+Initially:
+
+```
+Index 3 = 5
+```
+
+We execute:
+
+```
+bit.update(3, 5);
+```
+
+Which Fenwick Tree positions change?
+
+Start at index 3.
+
+**Step 1**
+
+```
+index = 3
+lowbit(3) = 1
+next index = 3 + 1 = 4
+```
+
+Update tree[3].
+
+**Step 2**
+
+```
+index = 4
+lowbit(4) = 4
+next index = 4 + 4 = 8
+```
+
+Update tree[4].
+
+**Step 3**
+
+```
+index = 8
+lowbit(8) = 8
+next index = 8 + 8 = 16
+```
+
+Stop because 16 is greater than n.
+
+So we update:
+
+```
+tree[3]
+tree[4]
+tree[8]
+```
+
+Why?
+
+These positions contain sums that include the original index 3.
+
+### **Understanding the query operation**
+
+```
+query(index) {
+    let sum = 0;
+
+    while (index > 0) {
+        sum += this.tree[index];
+
+        index -= index & -index;
+    }
+
+    return sum;
+}
+```
+
+Suppose you want the prefix sum up to index 7.
+
+```
+bit.query(7);
+```
+
+Follow the steps:
+
+**Step 1**
+
+```
+index = 7
+lowbit(7) = 1
+
+sum += tree[7]
+sum = 6
+
+next index = 7 - 1 = 6
+```
+
+**Step 2**
+
+```
+index = 6
+lowbit(6) = 2
+
+sum += tree[6]
+sum = 6 + 4 = 10
+
+next index = 6 - 2 = 4
+```
+
+**Step 3**
+
+```
+index = 4
+lowbit(4) = 4
+
+sum += tree[4]
+sum = 10 + 18 = 28
+
+next index = 4 - 4 = 0
+```
+
+Stop.
+
+Final result:
+
+2+4+5+7+1+3+6 = 28
+
+The query takes O(log n) time.
+
+### **Range sum query**
+
+Suppose you need the sum from index 3 to index 6.
+
+Use:
+
+sum(L,R) = prefix(R)- prefix(L-1)
+
+Therefore:
+
+sum(3,6) = query(6)- query(2)
+
+= 22-6 = 16
+
+The actual array values are:
+
+```
+5 + 7 + 1 + 3 = 16
+```
+
+### **Important distinction: Add vs Set**
+
+Our `update(index, value)` method adds a value to the existing element.
+
+For example:
+
+```
+bit.update(3, 5);
+```
+
+This adds 5. It does not replace the element with 5.
+
+If you want to set an element to a new value, calculate the difference.
+
+```
+function setValue(bit, index, newValue, arr) {
+    const difference = newValue - arr[index - 1];
+
+    bit.update(index, difference);
+
+    arr[index - 1] = newValue;
+}
+```
+
+Example:
+
+```
+Current value at index 3 = 5
+New value = 10
+
+Difference = 10 - 5 = 5
+```
+
+Add 5 to the Fenwick Tree.
+
+### **Complexity**
+
+| Operation                    | Complexity |
+| ---------------------------- | ---------- |
+| Build using repeated updates | O(n log n) |
+| Point update                 | O(log n)   |
+| Prefix sum                   | O(log n)   |
+| Range sum                    | O(log n)   |
+| Space                        | O(n)       |
+
+There are also linear-time Fenwick Tree construction methods, but the repeated-update version is easier to understand first.
+
+### **Interview questions with answers**
+
+**Q1. What is a Fenwick Tree?**
+
+A Fenwick Tree is a data structure that supports efficient prefix-sum queries and point updates.
+
+**Q2. What does&#x20;**`i & -i`**&#x20;do?**
+
+It extracts the rightmost set bit of i. This value determines the range represented by a Fenwick Tree position.
+
+**Q3. Why does update use&#x20;**`index += index & -index`**?**
+
+It moves to the next Fenwick Tree position whose stored range includes the updated element.
+
+**Q4. Why does query use&#x20;**`index -= index & -index`**?**
+
+It moves backward through Fenwick Tree ranges that together cover the requested prefix.
+
+**Q5. How do you calculate a range sum?**
+
+Subtract two prefix sums:
+
+```
+query(right) - query(left - 1);
+```
+
+**Q6. Can a Fenwick Tree handle negative values?**
+
+Yes. It supports negative array values and negative update increments because it stores sums.
+
+**Q7. What is its main limitation?**
+
+The standard version is designed for operations such as sums where updates and prefix results combine cleanly. More complex range operations often require additional Fenwick Trees or a Segment Tree.
+
+### **Quick revision**
+
+- Fenwick Tree = Binary Indexed Tree.
+- Uses 1-based indexing in the standard implementation.
+- `i & -i` extracts the rightmost set bit.
+- Update moves forward using `index += lowbit(index)`.
+- Query moves backward using `index -= lowbit(index)`.
+- Point update: O(log n).
+- Prefix query: O(log n).
+- Range query: O(log n).
+- Space: O(n).
+
+## **Advanced Data Structures: Segment Tree**
+
+You have learned Fenwick Trees. Now let's learn Segment Trees.
+
+A Segment Tree is a data structure used to answer range queries and perform updates efficiently.
+
+It supports operations such as:
+
+- Range sum.
+- Range minimum.
+- Range maximum.
+- Greatest Common Divisor (GCD).
+- Range updates with lazy propagation.
+
+### **Why do we need a Segment Tree?**
+
+Consider this array:
+
+```
+const arr = [2, 4, 5, 7, 1, 3, 6, 8];
+```
+
+Suppose you need to perform these operations repeatedly:
+
+1. Find the sum from index 2 to index 6.
+2. Update the value at index 3.
+3. Find the minimum value between index 1 and index 5.
+
+A normal array takes O(n) for a range query.
+
+A prefix sum array takes O(1) for range-sum queries, but a point update requires O(n) to rebuild the prefix sums.
+
+A Segment Tree supports both point updates and range queries in O(log n).
+
+| Operation     | Normal array       | Segment Tree |
+| ------------- | ------------------ | ------------ |
+| Range sum     | O(n)               | O(log n)     |
+| Point update  | O(1)               | O(log n)     |
+| Range minimum | O(n)               | O(log n)     |
+| Build         | O(1) storage setup | O(n)         |
+
+### **Understand how a Segment Tree works**
+
+A Segment Tree divides an array into smaller segments.
+
+Each node represents a range of indexes.
+
+For our array:
+
+```
+Index:  0  1  2  3  4  5  6  7
+Value:  2  4  5  7  1  3  6  8
+```
+
+The root represents the entire range `[0, 7]`.
+
+It splits into two halves:
+
+```
+                    [0,7]
+                  /       \
+              [0,3]       [4,7]
+              /  \         /  \
+           [0,1] [2,3]   [4,5] [6,7]
+            / \   / \     / \   / \
+           0   1 2   3   4   5 6   7
+```
+
+Each leaf represents one array element.
+
+Each internal node stores the result of combining its two child nodes.
+
+For a sum Segment Tree:
+
+tree[node]= tree[left] + tree[right]
+
+For example:
+
+```
+[0,1] = 2 + 4 = 6
+[2,3] = 5 + 7 = 12
+[0,3] = 6 + 12 = 18
+```
+
+The root stores the sum of the entire array:
+
+2+4+5+7+1+3+6+8 = 36
+
+### **Building a Segment Tree**
+
+We use recursion to build the tree.
+
+Each recursive call handles one segment.
+
+There are three situations:
+
+1. If the segment contains one element, store that element.
+2. Otherwise, divide the segment into two halves.
+3. Build both children and combine their results.
+
+The midpoint formula is:
+
+mid=\lfloor [(left+right)/2]
+
+JavaScript implementation:
+
+```
+
+class SegmentTree {
+    constructor(arr) {
+        this.n = arr.length;
+        this.tree = Array(4 * this.n).fill(0);
+
+        if (this.n > 0) {
+            this.build(arr, 1, 0, this.n - 1);
+        }
+    }
+
+    build(arr, node, start, end) {
+        // Leaf node
+        if (start === end) {
+            this.tree[node] = arr[start];
+            return;
+        }
+
+        const mid = Math.floor((start + end) / 2);
+
+        const leftChild = 2 * node;
+        const rightChild = 2 * node + 1;
+
+        this.build(arr, leftChild, start, mid);
+        this.build(arr, rightChild, mid + 1, end);
+
+        this.tree[node] =
+            this.tree[leftChild] +
+            this.tree[rightChild];
+    }
+}
+
+```
+
+Why do we allocate `4 * n` positions?
+
+A binary Segment Tree with n leaves needs fewer than 4n array positions when represented using this indexing scheme.
+
+We start with node index 1:
+
+```
+Left child  = 2 * node
+Right child = 2 * node + 1
+```
+
+### **Range Sum Query**
+
+Suppose you want the sum from index 2 to index 6.
+
+```
+query(2, 6);
+```
+
+The Segment Tree checks which stored segments overlap with the requested range.
+
+There are three cases:
+
+**Case 1: Complete overlap**
+
+The current segment lies entirely inside the requested range.
+
+Return its stored sum.
+
+**Case 2: No overlap**
+
+The current segment lies completely outside the requested range.
+
+Return 0, because 0 does not affect addition.
+
+**Case 3: Partial overlap**
+
+The current segment overlaps only partly.
+
+Search both children and add their results.
+
+Implementation:
+
+```
+
+query(left, right) {
+    if (this.n === 0) return 0;
+
+    return this.queryRange(
+        1, 0, this.n - 1, left, right
+    );
+}
+
+queryRange(node, start, end, left, right) {
+    // No overlap
+    if (right < start || end < left) {
+        return 0;
+    }
+
+    // Complete overlap
+    if (left <= start && end <= right) {
+        return this.tree[node];
+    }
+
+    // Partial overlap
+    const mid = Math.floor((start + end) / 2);
+
+    const leftSum = this.queryRange(
+        2 * node,
+        start,
+        mid,
+        left,
+        right
+    );
+
+    const rightSum = this.queryRange(
+        2 * node + 1,
+        mid + 1,
+        end,
+        left,
+        right
+    );
+
+    return leftSum + rightSum;
+}
+
+```
+
+Let's calculate:
+
+```
+Array = [2, 4, 5, 7, 1, 3, 6, 8]
+
+Query: index 2 to index 6
+
+5 + 7 + 1 + 3 + 6 = 22
+```
+
+The answer is 22.
+
+### **Point Update**
+
+Suppose index 3 changes from 7 to 10.
+
+```
+Before: [2, 4, 5, 7, 1, 3, 6, 8]
+After:  [2, 4, 5, 10, 1, 3, 6, 8]
+```
+
+We travel from the root to the leaf representing index 3.
+
+Then we update the leaf and recalculate all its ancestors.
+
+Implementation:
+
+```
+
+update(index, value) {
+    if (index < 0 || index >= this.n) {
+        throw new Error("Invalid index");
+    }
+
+    this.updateValue(1, 0, this.n - 1, index, value);
+}
+
+updateValue(node, start, end, index, value) {
+    // Reached the target leaf
+    if (start === end) {
+        this.tree[node] = value;
+        return;
+    }
+
+    const mid = Math.floor((start + end) / 2);
+
+    if (index <= mid) {
+        this.updateValue(
+            2 * node,
+            start,
+            mid,
+            index,
+            value
+        );
+    } else {
+        this.updateValue(
+            2 * node + 1,
+            mid + 1,
+            end,
+            index,
+            value
+        );
+    }
+
+    // Recalculate parent
+    this.tree[node] =
+        this.tree[2 * node] +
+        this.tree[2 * node + 1];
+}
+
+```
+
+Only the nodes along the path from the root to the target leaf need updating.
+
+That path has O(log n) nodes.
+
+### **Complete Segment Tree implementation**
+
+Here is the complete class combining build, query and update.
+
+```
+
+class SegmentTree {
+    constructor(arr) {
+        this.n = arr.length;
+        this.tree = Array(4 * this.n).fill(0);
+
+        if (this.n > 0) {
+            this.build(arr, 1, 0, this.n - 1);
+        }
+    }
+
+    build(arr, node, start, end) {
+        if (start === end) {
+            this.tree[node] = arr[start];
+            return;
+        }
+
+        const mid = Math.floor((start + end) / 2);
+
+        this.build(arr, 2 * node, start, mid);
+        this.build(arr, 2 * node + 1, mid + 1, end);
+
+        this.tree[node] =
+            this.tree[2 * node] +
+            this.tree[2 * node + 1];
+    }
+
+    query(left, right) {
+        if (left < 0 || right >= this.n || left > right) {
+            throw new Error("Invalid query range");
+        }
+
+        return this.queryRange(
+            1, 0, this.n - 1, left, right
+        );
+    }
+
+    queryRange(node, start, end, left, right) {
+        if (right < start || end < left) {
+            return 0;
+        }
+
+        if (left <= start && end <= right) {
+            return this.tree[node];
+        }
+
+        const mid = Math.floor((start + end) / 2);
+
+        return (
+            this.queryRange(
+                2 * node, start, mid, left, right
+            ) +
+            this.queryRange(
+                2 * node + 1, mid + 1, end, left, right
+            )
+        );
+    }
+
+    update(index, value) {
+        if (index < 0 || index >= this.n) {
+            throw new Error("Invalid index");
+        }
+
+        this.updateValue(
+            1, 0, this.n - 1, index, value
+        );
+    }
+
+    updateValue(node, start, end, index, value) {
+        if (start === end) {
+            this.tree[node] = value;
+            return;
+        }
+
+        const mid = Math.floor((start + end) / 2);
+
+        if (index <= mid) {
+            this.updateValue(
+                2 * node, start, mid, index, value
+            );
+        } else {
+            this.updateValue(
+                2 * node + 1, mid + 1, end, index, value
+            );
+        }
+
+        this.tree[node] =
+            this.tree[2 * node] +
+            this.tree[2 * node + 1];
+    }
+}
+
+const arr = [2, 4, 5, 7, 1, 3, 6, 8];
+
+const seg = new SegmentTree(arr);
+
+console.log(seg.query(2, 6)); // 22
+
+seg.update(3, 10);
+
+console.log(seg.query(2, 6)); // 25
+console.log(seg.query(0, 7)); // 39
+
+```
+
+Check the updated array:
+
+```
+[2, 4, 5, 10, 1, 3, 6, 8]
+```
+
+Range 2 to 6:
+
+5+10+1+3+6 = 25
+
+Total sum:
+
+2+4+5+10+1+3+6+8 = 39
+
+### **Segment Tree for Minimum Queries**
+
+The same structure works for minimum values.
+
+Instead of adding child values, take the minimum.
+
+Change the build operation:
+
+```
+this.tree[node] = Math.min(
+    this.tree[2 * node],
+    this.tree[2 * node + 1]
+);
+```
+
+For no overlap, return:
+
+```
+return Infinity;
+```
+
+Why Infinity?
+
+Because:
+
+min(x,infty)=x
+
+For a range minimum query:
+
+```
+Array = [2, 4, 5, 7, 1, 3, 6, 8]
+
+Query [2, 6]
+
+Values = [5, 7, 1, 3, 6]
+
+Minimum = 1
+```
+
+The tree structure remains the same. Only the operation used to combine nodes changes.
+
+### **Lazy Propagation**
+
+So far, we have handled point updates.
+
+What if you want to add 5 to every element between indexes 2 and 6?
+
+```
+Before:
+[2, 4, 5, 7, 1, 3, 6, 8]
+
+Add 5 to indexes 2 through 6.
+
+After:
+[2, 4, 10, 12, 6, 8, 11, 8]
+```
+
+Updating each element separately would take O(n log n).
+
+Lazy propagation makes range updates efficient.
+
+It delays updates to child segments until they are needed.
+
+For a sum Segment Tree, if we add `value` to every element in a segment of length `length`:
+
+tree[node] += value * length
+
+We also store the pending update in a separate `lazy` array.
+
+When we later visit that node's children, we push the pending update down.
+
+This supports:
+
+| Operation       | Complexity |
+| --------------- | ---------- |
+| Range update    | O(log n)   |
+| Range sum query | O(log n)   |
+| Space           | O(n)       |
+
+The full lazy-propagation implementation is a separate advanced pattern. The key idea is to postpone updates and apply them only when a query or another update needs to visit the children.
+
+### **Fenwick Tree vs Segment Tree**
+
+| Feature        | Fenwick Tree                           | Segment Tree                   |
+| -------------- | -------------------------------------- | ------------------------------ |
+| Point update   | O(log n)                               | O(log n)                       |
+| Prefix sum     | O(log n)                               | O(log n)                       |
+| Range sum      | O(log n)                               | O(log n)                       |
+| Range minimum  | Not directly supported by standard BIT | Supported                      |
+| Range updates  | Needs extensions                       | Supports lazy propagation      |
+| Implementation | Simpler                                | More complex                   |
+| Storage        | O(n)                                   | O(n), commonly allocated as 4n |
+
+Use Fenwick Tree for straightforward prefix and range sums with point updates.
+
+Use Segment Tree when you need more flexible range operations.
+
+### **Interview questions with answers**
+
+**Q1. What is a Segment Tree?**
+
+A tree-based data structure that stores information about array segments and supports efficient range queries and updates.
+
+**Q2. Why do we allocate approximately 4n positions?**
+
+It provides enough storage for the binary tree representation, even when the number of elements is not a power of two.
+
+**Q3. What are the three query cases?**
+
+- No overlap: return the identity value.
+- Complete overlap: return the stored node result.
+- Partial overlap: query both children and combine their results.
+
+**Q4. Why is a point update O(log n)?**
+
+Only one root-to-leaf path needs updating. The height of a balanced Segment Tree is O(log n).
+
+**Q5. What is lazy propagation?**
+
+It postpones range updates instead of immediately visiting every affected leaf.
+
+**Q6. Can a Segment Tree solve minimum and maximum queries?**
+
+Yes. Replace the sum operation with `Math.min()` or `Math.max()`, and use the appropriate identity value for no-overlap cases.
+
+**Q7. What is the difference between a Fenwick Tree and Segment Tree?**
+
+Fenwick Trees are simpler and efficient for prefix-based operations. Segment Trees support a wider range of query and update operations.
+
+### **Quick revision**
+
+- Segment Tree stores information about array ranges.
+- Build: O(n).
+- Range query: O(log n).
+- Point update: O(log n).
+- Space: O(n).
+- Lazy propagation supports efficient range updates.
+- Fenwick Tree is simpler. Segment Tree is more flexible.
+
+## **Advanced Backtracking: N-Queens, Sudoku Solver and Pruning**
+
+You have already learned the basics of backtracking:
+
+1. Choose an option.
+2. Explore it.
+3. Undo the choice.
+4. Try another option.
+
+Now let's apply this technique to harder interview problems.
+
+We'll cover:
+
+1. N-Queens.
+2. Sudoku Solver.
+3. Pruning.
+4. Backtracking problem-solving patterns.
+
+## **N-Queens Problem**
+
+### **What is the problem?**
+
+You have an N × N chessboard.
+
+You must place N queens on the board so that no two queens attack each other.
+
+A queen can attack:
+
+- Horizontally.
+- Vertically.
+- Diagonally.
+
+Therefore, no two queens can share the same row, column or diagonal.
+
+For example, with N = 4:
+
+## **One valid 4-Queens arrangement**
+
+# **·**
+
+# **Q**
+
+# **·**
+
+# **·**
+
+# **·**
+
+# **·**
+
+# **·**
+
+# **Q**
+
+# **Q**
+
+# **·**
+
+# **·**
+
+# **·**
+
+# **·**
+
+# **·**
+
+# **Q**
+
+# **·**
+
+Each queen occupies a different row, column and diagonal.
+
+### **How do we solve it?**
+
+We place one queen in each row.
+
+Why?
+
+If we place exactly one queen per row, horizontal conflicts are automatically avoided.
+
+For each row:
+
+1. Try every column.
+2. Check whether the column is safe.
+3. Check both diagonals.
+4. If safe, place the queen.
+5. Move to the next row.
+6. If no position works, backtrack.
+
+The recursion stops when all N rows contain queens.
+
+### **How do we check diagonals?**
+
+Suppose a queen is at:
+
+```
+(row, column) = (1, 2)
+```
+
+Another queen at `(r, c)` shares a diagonal if:
+
+|r-1|=|c-2|
+
+For two positions `(r1,c1)` and `(r2,c2)`:
+
+|r1-r2|=|c1-c2|
+
+We can use this condition to check diagonals.
+
+### **N-Queens JavaScript solution**
+
+```
+
+function solveNQueens(n) {
+    const board = Array.from(
+        { length: n },
+        () => Array(n).fill(".")
+    );
+
+    const results = [];
+
+    function isSafe(row, col) {
+        // Check previous rows in the same column
+        for (let r = 0; r < row; r++) {
+            if (board[r][col] === "Q") {
+                return false;
+            }
+        }
+
+        // Check upper-left diagonal
+        for (
+            let r = row - 1, c = col - 1;
+            r >= 0 && c >= 0;
+            r--, c--
+        ) {
+            if (board[r][c] === "Q") {
+                return false;
+            }
+        }
+
+        // Check upper-right diagonal
+        for (
+            let r = row - 1, c = col + 1;
+            r >= 0 && c < n;
+            r--, c++
+        ) {
+            if (board[r][c] === "Q") {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function backtrack(row) {
+        // All queens placed
+        if (row === n) {
+            results.push(
+                board.map(r => r.join(""))
+            );
+            return;
+        }
+
+        for (let col = 0; col < n; col++) {
+            if (isSafe(row, col)) {
+                // Choose
+                board[row][col] = "Q";
+
+                // Explore
+                backtrack(row + 1);
+
+                // Undo
+                board[row][col] = ".";
+            }
+        }
+    }
+
+    backtrack(0);
+
+    return results;
+}
+
+console.log(solveNQueens(4));
+
+```
+
+Expected result: two valid arrangements.
+
+```
+[
+  [".Q..", "...Q", "Q...", "..Q."],
+  ["..Q.", "Q...", "...Q", ".Q.."]
+]
+```
+
+### **Dry run**
+
+For N = 4:
+
+- Row 0: place queen at column 0.
+- Row 1: try available columns.
+- Row 2: try available columns.
+- Row 3: no safe position is available.
+- Backtrack and remove the queen from row 2.
+- Try another position.
+- If the branch still fails, return to row 1.
+- Eventually, a valid arrangement is found.
+
+The algorithm explores possible placements and abandons branches as soon as they become invalid.
+
+### **Optimize N-Queens**
+
+Our first solution checks the board repeatedly.
+
+We can improve it using three Sets:
+
+- `columns`: occupied columns.
+- `diagonal1`: occupied `row - col` diagonals.
+- `diagonal2`: occupied `row + col` diagonals.
+
+Why these formulas?
+
+For a diagonal running from top-left to bottom-right, `row - col` remains constant.
+
+For a diagonal running from top-right to bottom-left, `row + col` remains constant.
+
+Optimized solution:
+
+```
+
+function solveNQueens(n) {
+    const board = Array.from(
+        { length: n },
+        () => Array(n).fill(".")
+    );
+
+    const results = [];
+
+    const columns = new Set();
+    const diagonal1 = new Set();
+    const diagonal2 = new Set();
+
+    function backtrack(row) {
+        if (row === n) {
+            results.push(
+                board.map(r => r.join(""))
+            );
+            return;
+        }
+
+        for (let col = 0; col < n; col++) {
+            const d1 = row - col;
+            const d2 = row + col;
+
+            if (
+                columns.has(col) ||
+                diagonal1.has(d1) ||
+                diagonal2.has(d2)
+            ) {
+                continue;
+            }
+
+            // Choose
+            board[row][col] = "Q";
+            columns.add(col);
+            diagonal1.add(d1);
+            diagonal2.add(d2);
+
+            // Explore
+            backtrack(row + 1);
+
+            // Undo
+            board[row][col] = ".";
+            columns.delete(col);
+            diagonal1.delete(d1);
+            diagonal2.delete(d2);
+        }
+    }
+
+    backtrack(0);
+
+    return results;
+}
+
+```
+
+Each safety check now takes O(1) expected time.
+
+The overall problem remains exponential. Its commonly stated upper bound is O(N!), excluding the cost of copying and storing all solutions.
+
+## **Sudoku Solver**
+
+### **What is Sudoku?**
+
+A standard Sudoku board has:
+
+- 9 rows.
+- 9 columns.
+- Nine 3 × 3 boxes.
+
+You must fill empty cells with digits 1 to 9.
+
+Each digit must appear exactly once in:
+
+1. Every row.
+2. Every column.
+3. Every 3 × 3 box.
+
+Example starting board:
+
+```
+5 3 . | . 7 . | . . .
+6 . . | 1 9 5 | . . .
+. 9 8 | . . . | . 6 .
+------+-------+------
+8 . . | . 6 . | . . 3
+4 . . | 8 . 3 | . . 1
+7 . . | . 2 . | . . 6
+------+-------+------
+. 6 . | . . . | 2 8 .
+. . . | 4 1 9 | . . 5
+. . . | . 8 . | . 7 9
+```
+
+Here, `.` represents an empty cell.
+
+### **Sudoku backtracking approach**
+
+For each empty cell:
+
+1. Try digits 1 through 9.
+2. Check whether the digit is valid in the row.
+3. Check whether it is valid in the column.
+4. Check whether it is valid in the 3 × 3 box.
+5. If valid, place the digit.
+6. Recursively solve the next empty cell.
+7. If the branch fails, restore the cell to `.`.
+
+If every cell is filled, the Sudoku is solved.
+
+### **Check whether a number is valid**
+
+To identify the starting row and column of a 3 × 3 box:
+
+boxRow = [row/3] * 3
+
+boxCol = [col/3] * 3 
+
+For example, for cell `(4, 5)`:
+
+```
+boxRow = floor(4 / 3) × 3 = 3
+boxCol = floor(5 / 3) × 3 = 3
+```
+
+So its box starts at `(3, 3)`.
+
+### **Sudoku Solver JavaScript code**
+
+```
+
+function solveSudoku(board) {
+
+    function isValid(row, col, num) {
+        // Check row and column
+        for (let i = 0; i < 9; i++) {
+            if (board[row][i] === num) {
+                return false;
+            }
+
+            if (board[i][col] === num) {
+                return false;
+            }
+        }
+
+        // Find the 3x3 box starting position
+        const boxRow = Math.floor(row / 3) * 3;
+        const boxCol = Math.floor(col / 3) * 3;
+
+        // Check the 3x3 box
+        for (let r = boxRow; r < boxRow + 3; r++) {
+            for (let c = boxCol; c < boxCol + 3; c++) {
+                if (board[r][c] === num) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    function backtrack() {
+        for (let row = 0; row < 9; row++) {
+            for (let col = 0; col < 9; col++) {
+
+                // Skip filled cells
+                if (board[row][col] !== ".") {
+                    continue;
+                }
+
+                // Try digits 1 to 9
+                for (let num = 1; num <= 9; num++) {
+                    const digit = String(num);
+
+                    if (isValid(row, col, digit)) {
+
+                        // Choose
+                        board[row][col] = digit;
+
+                        // Explore
+                        if (backtrack()) {
+                            return true;
+                        }
+
+                        // Undo
+                        board[row][col] = ".";
+                    }
+                }
+
+                // No valid digit works here
+                return false;
+            }
+        }
+
+        // No empty cells remain
+        return true;
+    }
+
+    return backtrack();
+}
+
+```
+
+The function modifies the original board and returns `true` if it finds a solution.
+
+### **Why does Sudoku use backtracking?**
+
+Suppose an empty cell has three possible values:
+
+```
+2, 5, 8
+```
+
+We first try 2.
+
+If that choice eventually causes a contradiction, we undo it and try 5.
+
+If 5 also fails, we try 8.
+
+If all three fail, we return to the previous empty cell and change its value.
+
+This is backtracking.
+
+## **What is pruning?**
+
+Pruning means stopping a branch early when it cannot produce a valid solution.
+
+It avoids wasting time exploring impossible choices.
+
+Consider a problem where you must find a subset with sum 10.
+
+```
+Numbers = [2, 3, 5, 7]
+Target = 10
+```
+
+Suppose the current sum is already 12.
+
+Adding more positive numbers will only increase the sum.
+
+Therefore, stop exploring that branch.
+
+This is pruning.
+
+### **Example: Subset Sum with pruning**
+
+```
+
+function subsetSum(arr, target) {
+    function backtrack(index, sum) {
+        // Target reached
+        if (sum === target) {
+            return true;
+        }
+
+        // Invalid branch
+        if (sum > target || index === arr.length) {
+            return false;
+        }
+
+        // Choose current element
+        if (backtrack(index + 1, sum + arr[index])) {
+            return true;
+        }
+
+        // Skip current element
+        return backtrack(index + 1, sum);
+    }
+
+    return backtrack(0, 0);
+}
+
+console.log(subsetSum([2, 3, 5, 7], 10)); // true
+
+```
+
+Important: The `sum > target` pruning condition is valid here because all array elements are positive. It is not valid for arbitrary negative numbers.
+
+### **Common pruning techniques**
+
+| Technique                   | Example                                              |
+| --------------------------- | ---------------------------------------------------- |
+| Constraint checking         | Reject an attacking queen                            |
+| Bound checking              | Stop when sum exceeds target                         |
+| Duplicate skipping          | Avoid repeated subsets                               |
+| Remaining-capacity checking | Stop when remaining space is insufficient            |
+| Early termination           | Stop after finding one solution                      |
+| Best-so-far checking        | Stop branches that cannot improve the current answer |
+
+Pruning does not always change the worst-case complexity class, but it often reduces the number of branches explored.
+
+## **Important backtracking interview problems**
+
+| Problem                 | Main technique                           |
+| ----------------------- | ---------------------------------------- |
+| N-Queens                | Row-by-row placement and diagonal checks |
+| Sudoku Solver           | Constraint validation                    |
+| Word Search             | Grid DFS and backtracking                |
+| Generate Parentheses    | Open/close count constraints             |
+| Combination Sum         | Include/exclude choices                  |
+| Permutations            | Used array or swapping                   |
+| Subsets with duplicates | Sorting and duplicate skipping           |
+| Palindrome Partitioning | Try every valid palindrome prefix        |
+| Rat in a Maze           | Grid movement and visited tracking       |
+
+### **Example: Generate Parentheses**
+
+For `n = 3`, generate all valid combinations:
+
+```
+((()))
+(()())
+(())()
+()(())
+()()()
+```
+
+Rules:
+
+- You cannot use more than `n` opening parentheses.
+- You cannot use more closing parentheses than opening parentheses.
+- The total number of each must equal `n`.
+
+JavaScript:
+
+```
+
+function generateParenthesis(n) {
+    const result = [];
+
+    function backtrack(current, open, close) {
+        if (current.length === 2 * n) {
+            result.push(current);
+            return;
+        }
+
+        // Add opening parenthesis
+        if (open < n) {
+            backtrack(current + "(", open + 1, close);
+        }
+
+        // Add closing parenthesis
+        if (close < open) {
+            backtrack(current + ")", open, close + 1);
+        }
+    }
+
+    backtrack("", 0, 0);
+
+    return result;
+}
+
+console.log(generateParenthesis(3));
+
+```
+
+The `close < open` condition is the pruning rule. It prevents invalid strings from being generated.
+
+Time complexity is proportional to the number of valid combinations, multiplied by the cost of constructing each string.
+
+## **Interview questions with answers**
+
+**Q1. What is the difference between recursion and backtracking?**
+
+Recursion is a technique where a function calls itself. Backtracking uses recursion to explore choices and undo them when a branch fails.
+
+**Q2. Why do we undo a choice?**
+
+Because we need to restore the previous state before exploring another possibility.
+
+**Q3. What is pruning?**
+
+Pruning eliminates branches that cannot lead to a valid or better solution.
+
+**Q4. Why does N-Queens place one queen per row?**
+
+It guarantees that no two queens share a row, reducing the number of possibilities we need to check.
+
+**Q5. Why do we use Sets in optimized N-Queens?**
+
+Sets track occupied columns and diagonals. They make safety checks O(1) on average.
+
+**Q6. What is the difference between finding one solution and finding all solutions?**
+
+When finding one solution, we can stop immediately after success. When finding all solutions, we must continue exploring every valid branch.
+
+**Q7. Is backtracking always exponential?**
+
+No. Its complexity depends on the problem and the number of choices. Many common backtracking problems have exponential search spaces, but some have much smaller search spaces or effective pruning.
+
+### **Quick revision**
+
+- Backtracking: Choose → Explore → Undo.
+- N-Queens: avoid shared rows, columns and diagonals.
+- Sudoku: validate row, column and 3 × 3 box.
+- Pruning: stop impossible branches early.
+- Optimized N-Queens: Sets for columns and diagonals.
+- Backtracking is commonly used for combinations, permutations, puzzles and constraint problems.
