@@ -40978,7 +40978,7 @@ Memoization stores results of previously solved subproblems so the program avoid
 It stores each distinct key and its count. Typical average lookup and update operations take O(1) time.
 
 
-## **Day 1: Trees and Binary Trees**
+## **Trees and Binary Trees**
 
 Trees are a core DSA topic in software engineering interviews. You have already encountered tree level-order traversal while learning BFS. Now let's learn trees from the basics.
 
@@ -41409,3 +41409,428 @@ Complexity:
 - Auxiliary space: O(h).
 
 This works for any binary tree. It does not require BST ordering.
+
+## **Binary Search Tree (BST)**
+
+A Binary Search Tree is a special type of binary tree.
+
+It keeps values arranged in a specific order. This makes searching, insertion, and deletion efficient when the tree stays balanced.
+
+### **BST property**
+
+For every node:
+
+- All values in its left subtree are smaller.
+- All values in its right subtree are greater.
+- Both subtrees must also follow the same rule.
+
+Example:
+
+```
+          50
+         /  \
+       30    70
+      / \    / \
+     20 40  60 80
+```
+
+Check the root:
+
+- Left values: 30, 20, 40. All smaller than 50.
+- Right values: 70, 60, 80. All greater than 50.
+
+This is a valid BST.
+
+Important: The rule applies to the entire subtree, not only the immediate children.
+
+### **Search in a BST**
+
+Suppose you want to find `60`.
+
+Start at the root, `50`.
+
+1. Is 60 equal to 50? No.
+2. Is 60 greater than 50? Yes. Move right.
+3. Current node is 70.
+4. Is 60 smaller than 70? Yes. Move left.
+5. Found 60.
+
+**Found in 3 comparisons**
+
+JavaScript implementation:
+
+```
+function search(root, target) {
+    if (root === null) {
+        return false;
+    }
+
+    if (root.value === target) {
+        return true;
+    }
+
+    if (target < root.value) {
+        return search(root.left, target);
+    }
+
+    return search(root.right, target);
+}
+```
+
+Dry run for `search(root, 60)`:
+
+```
+50 → 70 → 60
+```
+
+Complexity:
+
+- Balanced BST: O(log n).
+- Skewed BST: O(n).
+- Recursive auxiliary space: O(h), where h is tree height.
+
+### **Insert into a BST**
+
+Suppose you want to insert `65`.
+
+Start at 50.
+
+- 65 > 50, move right.
+- 65 < 70, move left.
+- 65 > 60, move right.
+- Right child of 60 is empty. Insert 65 there.
+
+Result:
+
+```
+          50
+         /  \
+       30    70
+      / \    / \
+     20 40  60 80
+               \
+                65
+```
+
+JavaScript implementation:
+
+```
+function insert(root, value) {
+    if (root === null) {
+        return new Node(value);
+    }
+
+    if (value < root.value) {
+        root.left = insert(root.left, value);
+    } else if (value > root.value) {
+        root.right = insert(root.right, value);
+    }
+
+    return root;
+}
+```
+
+Notice the final `return root`.
+
+It preserves the root reference and connects the newly created node to its parent.
+
+This implementation ignores duplicate values.
+
+Complexity:
+
+- Balanced BST: O(log n).
+- Skewed BST: O(n).
+- Auxiliary space: O(h).
+
+### **Find minimum and maximum**
+
+In a BST:
+
+- Minimum is the leftmost node.
+- Maximum is the rightmost node.
+
+Find minimum:
+
+```
+function findMin(root) {
+    if (root === null) {
+        return null;
+    }
+
+    while (root.left !== null) {
+        root = root.left;
+    }
+
+    return root.value;
+}
+```
+
+Find maximum:
+
+```
+function findMax(root) {
+    if (root === null) {
+        return null;
+    }
+
+    while (root.right !== null) {
+        root = root.right;
+    }
+
+    return root.value;
+}
+```
+
+For our original tree:
+
+```
+          50
+         /  \
+       30    70
+      / \    / \
+     20 40  60 80
+```
+
+- Minimum = 20.
+- Maximum = 80.
+
+Time complexity: O(h).
+
+Auxiliary space: O(1).
+
+### **Delete a node from a BST**
+
+Deletion is one of the most important BST interview topics.
+
+There are three cases.
+
+**Case 1: Delete a leaf node**
+
+A leaf has no children.
+
+Delete `20`.
+
+Before:
+
+```
+       50
+      /
+     30
+    /
+   20
+```
+
+After:
+
+```
+       50
+      /
+     30
+```
+
+Simply remove the node.
+
+**Case 2: Delete a node with one child**
+
+Delete `30`.
+
+Before:
+
+```
+       50
+      /
+     30
+       \
+        40
+```
+
+After:
+
+```
+       50
+      /
+     40
+```
+
+Connect the parent directly to the deleted node's child.
+
+**Case 3: Delete a node with two children**
+
+Delete `50`.
+
+Before:
+
+```
+          50
+         /  \
+       30    70
+      / \    / \
+     20 40  60 80
+```
+
+We need to preserve the BST ordering.
+
+A common approach:
+
+1. Find the inorder successor, the smallest value in the right subtree.
+2. Copy that value into the node being deleted.
+3. Delete the successor from the right subtree.
+
+The inorder successor is `60`.
+
+After deletion:
+
+```
+          60
+         /  \
+       30    70
+      / \     \
+     20 40    80
+```
+
+JavaScript implementation:
+
+```
+function deleteNode(root, key) {
+    if (root === null) {
+        return null;
+    }
+
+    if (key < root.value) {
+        root.left = deleteNode(root.left, key);
+    } else if (key > root.value) {
+        root.right = deleteNode(root.right, key);
+    } else {
+        // Case 1: No children
+        if (root.left === null && root.right === null) {
+            return null;
+        }
+
+        // Case 2: Only right child
+        if (root.left === null) {
+            return root.right;
+        }
+
+        // Case 2: Only left child
+        if (root.right === null) {
+            return root.left;
+        }
+
+        // Case 3: Two children
+        let successor = root.right;
+
+        while (successor.left !== null) {
+            successor = successor.left;
+        }
+
+        root.value = successor.value;
+
+        root.right = deleteNode(root.right, successor.value);
+    }
+
+    return root;
+}
+```
+
+The recursive calls reconnect the modified subtrees.
+
+Complexity:
+
+- Time: O(h).
+- Auxiliary space: O(h).
+
+### **BST traversal**
+
+Remember the traversal rules:
+
+| Traversal | Order               |
+| --------- | ------------------- |
+| Preorder  | Root → Left → Right |
+| Inorder   | Left → Root → Right |
+| Postorder | Left → Right → Root |
+
+For a BST, inorder produces sorted values.
+
+For example:
+
+```
+          50
+         /  \
+       30    70
+      / \    / \
+     20 40  60 80
+```
+
+Inorder output:
+
+```
+20 30 40 50 60 70 80
+```
+
+### **BST complexity**
+
+| Operation         | Balanced BST | Skewed BST |
+| ----------------- | ------------ | ---------- |
+| Search            | O(log n)     | O(n)       |
+| Insert            | O(log n)     | O(n)       |
+| Delete            | O(log n)     | O(n)       |
+| Find minimum      | O(log n)     | O(n)       |
+| Find maximum      | O(log n)     | O(n)       |
+| Inorder traversal | O(n)         | O(n)       |
+
+The key factor is tree height.
+
+### **Interview questions with answers**
+
+Q1. Why is BST searching faster than searching an ordinary binary tree?
+
+Answer: BST ordering lets us eliminate one entire subtree at each comparison. An ordinary binary tree has no such ordering guarantee.
+
+Q2. Does every binary tree qualify as a BST?
+
+Answer: No. A BST must satisfy the ordering rule at every node.
+
+Q3. What is the inorder successor?
+
+Answer: The smallest value greater than a given node's value. For a node with a right subtree, it is the leftmost node in that subtree.
+
+Q4. What is the worst-case BST height?
+
+Answer: O(n), when the tree becomes skewed.
+
+Q5. How do you get sorted values from a BST?
+
+Answer: Perform inorder traversal.
+
+Q6. Why do we return `root` after insertion or deletion?
+
+Answer: To return the updated subtree root and reconnect it correctly to its parent.
+
+### **Self-balancing BSTs**
+
+A normal BST can become skewed when values arrive in sorted order.
+
+For example, inserting `10, 20, 30, 40, 50` may create:
+
+```
+10
+  \
+   20
+     \
+      30
+        \
+         40
+           \
+            50
+```
+
+Search now takes O(n).
+
+Self-balancing BSTs keep the height close to O(log n).
+
+Two important examples:
+
+- AVL Tree: Maintains balance using rotations and a balance factor.
+- Red-Black Tree: Uses node colors and balancing rules to control tree height.
+
+Both provide O(log n) search, insertion, and deletion.
