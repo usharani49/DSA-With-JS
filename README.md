@@ -11997,6 +11997,8740 @@ Explanation:
 - `extends` and `super()` support class inheritance.
 - Static methods belong to the class, not its instances.
 
+## **Section 4: Arrays, Objects and Higher-Order Methods**
+
+### **Q1. What is the difference between an array and an object?**
+
+Answer:
+
+An array stores an ordered collection of values. An object stores data as key-value pairs.
+
+Array:
+
+```
+const employees = ["Ravi", "Priya", "Arun"];
+
+console.log(employees[0]);
+```
+
+Output:
+
+```
+Ravi
+```
+
+Object:
+
+```
+const employee = {
+    name: "Ravi",
+    salary: 50000
+};
+
+console.log(employee.name);
+```
+
+Output:
+
+```
+Ravi
+```
+
+Use arrays when order and indexed access matter. Use objects when you need named properties.
+
+### **Q2. What is the difference between&#x20;**`map()`**,&#x20;**`filter()`**&#x20;and&#x20;**`reduce()`**?**
+
+Answer:
+
+`map()` transforms every element and returns a new array.
+
+```
+const numbers = [1, 2, 3];
+
+const result = numbers.map(num => num * 2);
+
+console.log(result);
+```
+
+Output:
+
+```
+[2, 4, 6]
+```
+
+`filter()` selects elements that satisfy a condition.
+
+```
+const numbers = [1, 2, 3, 4, 5];
+
+const result = numbers.filter(num => num % 2 === 0);
+
+console.log(result);
+```
+
+Output:
+
+```
+[2, 4]
+```
+
+`reduce()` combines elements into one accumulated result.
+
+```
+const numbers = [1, 2, 3, 4];
+
+const total = numbers.reduce(
+    (sum, num) => sum + num,
+    0
+);
+
+console.log(total);
+```
+
+Output:
+
+```
+10
+```
+
+Comparison:
+
+| Method     | Purpose            | Returns            |
+| ---------- | ------------------ | ------------------ |
+| `map()`    | Transform elements | New array          |
+| `filter()` | Select elements    | New array          |
+| `reduce()` | Accumulate values  | Accumulator result |
+
+All three leave the original array unchanged if their callbacks do not modify it.
+
+### **Q3. What is the output?**
+
+```
+const numbers = [10, 20, 30];
+
+numbers.forEach(num => {
+    console.log(num * 2);
+});
+```
+
+Answer:
+
+```
+20
+40
+60
+```
+
+Explanation:
+
+`forEach()` executes a callback for each array element.
+
+It returns `undefined`, not a new array.
+
+```
+const result = numbers.forEach(num => num * 2);
+
+console.log(result);
+```
+
+Output:
+
+```
+undefined
+```
+
+Use `map()` when you need a transformed array.
+
+### **Q4. What is the difference between&#x20;**`find()`**&#x20;and&#x20;**`filter()`**?**
+
+Answer:
+
+`find()` returns the first matching element.
+
+`filter()` returns all matching elements in a new array.
+
+```
+const employees = [
+    { name: "Ravi", salary: 30000 },
+    { name: "Priya", salary: 50000 },
+    { name: "Arun", salary: 50000 }
+];
+
+const first = employees.find(emp => emp.salary === 50000);
+
+const all = employees.filter(emp => emp.salary === 50000);
+
+console.log(first);
+console.log(all);
+```
+
+Output:
+
+```
+{ name: "Priya", salary: 50000 }
+
+[
+    { name: "Priya", salary: 50000 },
+    { name: "Arun", salary: 50000 }
+]
+```
+
+### **Q5. What is the difference between&#x20;**`some()`**&#x20;and&#x20;**`every()`**?**
+
+Answer:
+
+`some()` checks whether at least one element satisfies a condition.
+
+`every()` checks whether all elements satisfy a condition.
+
+```
+const numbers = [2, 4, 6, 7];
+
+console.log(numbers.some(num => num % 2 !== 0));
+console.log(numbers.every(num => num % 2 === 0));
+```
+
+Output:
+
+```
+true
+false
+```
+
+Both methods return Boolean values.
+
+### **Q6. What is the difference between&#x20;**`slice()`**&#x20;and&#x20;**`splice()`**?**
+
+Answer:
+
+`slice()` extracts a portion of an array without modifying the original.
+
+```
+const numbers = [10, 20, 30, 40];
+
+const result = numbers.slice(1, 3);
+
+console.log(result);
+console.log(numbers);
+```
+
+Output:
+
+```
+[20, 30]
+[10, 20, 30, 40]
+```
+
+`splice()` adds, removes or replaces elements in the original array.
+
+```
+const numbers = [10, 20, 30, 40];
+
+const removed = numbers.splice(1, 2);
+
+console.log(removed);
+console.log(numbers);
+```
+
+Output:
+
+```
+[20, 30]
+[10, 40]
+```
+
+Remember:
+
+- `slice(start, end)` excludes the ending index.
+- `splice(start, deleteCount, ...items)` modifies the original array.
+
+### **Q7. What is destructuring?**
+
+Answer:
+
+Destructuring extracts values from arrays or properties from objects into variables.
+
+Array destructuring:
+
+```
+const employees = ["Ravi", "Priya", "Arun"];
+
+const [first, second] = employees;
+
+console.log(first);
+console.log(second);
+```
+
+Output:
+
+```
+Ravi
+Priya
+```
+
+Object destructuring:
+
+```
+const employee = {
+    name: "Ravi",
+    salary: 50000
+};
+
+const { name, salary } = employee;
+
+console.log(name);
+console.log(salary);
+```
+
+Output:
+
+```
+Ravi
+50000
+```
+
+You can also rename variables:
+
+```
+const { name: employeeName } = employee;
+
+console.log(employeeName);
+```
+
+You can assign default values:
+
+```
+const { department = "General" } = employee;
+
+console.log(department);
+```
+
+Output:
+
+```
+General
+```
+
+### **Q8. What is the difference between shallow copy and deep copy?**
+
+Answer:
+
+A shallow copy copies the top-level properties. Nested objects remain shared references.
+
+```
+const employee = {
+    name: "Ravi",
+    address: {
+        city: "Hyderabad"
+    }
+};
+
+const copy = { ...employee };
+
+copy.name = "Priya";
+copy.address.city = "Chennai";
+
+console.log(employee.name);
+console.log(employee.address.city);
+```
+
+Output:
+
+```
+Ravi
+Chennai
+```
+
+Explanation:
+
+- `name` is a primitive value, so changing the copied property does not affect the original.
+- `address` is an object. Both objects refer to the same nested object.
+
+A deep copy creates independent copies of nested data.
+
+```
+const employee = {
+    name: "Ravi",
+    address: {
+        city: "Hyderabad"
+    }
+};
+
+const copy = structuredClone(employee);
+
+copy.address.city = "Chennai";
+
+console.log(employee.address.city);
+console.log(copy.address.city);
+```
+
+Output:
+
+```
+Hyderabad
+Chennai
+```
+
+`structuredClone()` supports many built-in data types, but it does not clone functions or every possible JavaScript value.
+
+### **Q9. What is the difference between spread and&#x20;**`Object.assign()`**?**
+
+Answer:
+
+Both perform shallow copying of enumerable own properties.
+
+Using spread:
+
+```
+const employee = {
+    name: "Ravi",
+    salary: 50000
+};
+
+const copy = { ...employee };
+```
+
+Using `Object.assign()`:
+
+```
+const copy = Object.assign({}, employee);
+```
+
+Both create a new top-level object.
+
+Important: Both are shallow copies. Nested objects remain shared references.
+
+`Object.assign()` also modifies its first argument, called the target.
+
+### **Q10. What are optional chaining and nullish coalescing?**
+
+Answer:
+
+Optional chaining (`?.`) safely accesses nested properties.
+
+```
+const employee = {
+    name: "Ravi"
+};
+
+console.log(employee.address?.city);
+```
+
+Output:
+
+```
+undefined
+```
+
+Without optional chaining, accessing `employee.address.city` would throw a `TypeError` because `address` is undefined.
+
+Nullish coalescing (`??`) provides a fallback only when the left side is `null` or `undefined`.
+
+```
+const salary = null;
+
+console.log(salary ?? 30000);
+```
+
+Output:
+
+```
+30000
+```
+
+Compare it with `||`:
+
+```
+console.log(0 || 100);
+console.log(0 ?? 100);
+```
+
+Output:
+
+```
+100
+0
+```
+
+`||` uses the fallback for any falsy value. `??` uses it only for `null` or `undefined`.
+
+### **Q11. What are template literals?**
+
+Answer:
+
+Template literals use backticks and support string interpolation and multiline strings.
+
+```
+const name = "Ravi";
+const salary = 50000;
+
+const message = `Employee ${name} earns ₹${salary}`;
+
+console.log(message);
+```
+
+Output:
+
+```
+Employee Ravi earns ₹50000
+```
+
+They are useful when building dynamic messages and HTML strings.
+
+However, do not insert untrusted user input into HTML without proper sanitization.
+
+### **Q12. What is the difference between&#x20;**`Object.keys()`**,&#x20;**`Object.values()`**&#x20;and&#x20;**`Object.entries()`**?**
+
+Answer:
+
+```
+const employee = {
+    name: "Ravi",
+    salary: 50000,
+    department: "Engineering"
+};
+
+console.log(Object.keys(employee));
+console.log(Object.values(employee));
+console.log(Object.entries(employee));
+```
+
+Output:
+
+```
+["name", "salary", "department"]
+
+["Ravi", 50000, "Engineering"]
+
+[
+    ["name", "Ravi"],
+    ["salary", 50000],
+    ["department", "Engineering"]
+]
+```
+
+Explanation:
+
+- `Object.keys()` returns property names.
+- `Object.values()` returns property values.
+- `Object.entries()` returns key-value pairs.
+
+These methods return arrays of enumerable own string-keyed properties. They do not include symbol-keyed properties.
+
+### **Q13. What is the difference between&#x20;**`Object.freeze()`**&#x20;and&#x20;**`Object.seal()`**?**
+
+Answer:
+
+`Object.freeze()` prevents adding, removing or changing existing data properties.
+
+`Object.seal()` prevents adding or removing properties, but existing writable properties can still change.
+
+```
+const employee = {
+    name: "Ravi",
+    salary: 50000
+};
+
+Object.seal(employee);
+
+employee.salary = 60000;
+employee.department = "IT";
+
+console.log(employee.salary);
+console.log(employee.department);
+```
+
+Output:
+
+```
+60000
+undefined
+```
+
+Explanation:
+
+- Changing `salary` works because it is still writable.
+- Adding `department` fails because the object is sealed.
+
+Both operations are shallow. Nested objects are not automatically frozen or sealed.
+
+### **Q14. Coding problem: Find the total salary of employees earning more than ₹30,000.**
+
+Answer:
+
+```
+const employees = [
+    { name: "Ravi", salary: 25000 },
+    { name: "Priya", salary: 50000 },
+    { name: "Arun", salary: 40000 },
+    { name: "Sneha", salary: 20000 }
+];
+
+const totalSalary = employees
+    .filter(emp => emp.salary > 30000)
+    .reduce((total, emp) => total + emp.salary, 0);
+
+console.log(totalSalary);
+```
+
+Output:
+
+```
+90000
+```
+
+Explanation:
+
+Step 1: `filter()` selects Priya and Arun.
+
+Step 2: `reduce()` adds their salaries.
+
+50000 + 40000 = 90000
+
+Time complexity: O(n).
+
+Auxiliary/output space: O(n) for the filtered array.
+
+### **Q15. Coding problem: Find the employee with the highest salary.**
+
+Answer:
+
+```
+const employees = [
+    { name: "Ravi", salary: 25000 },
+    { name: "Priya", salary: 50000 },
+    { name: "Arun", salary: 40000 }
+];
+
+const highestPaid = employees.reduce((highest, current) => {
+    return current.salary > highest.salary
+        ? current
+        : highest;
+});
+
+console.log(highestPaid);
+```
+
+Output:
+
+```
+{ name: "Priya", salary: 50000 }
+```
+
+Explanation:
+
+- Start with the first employee.
+- Compare each employee's salary with the current highest.
+- Keep the employee with the higher salary.
+- Return the final highest-paid employee.
+
+Time complexity: O(n).
+
+Auxiliary space: O(1).
+
+This version assumes the array is non-empty.
+
+## **Section 4: Key points to remember**
+
+- `map()` transforms. `filter()` selects. `reduce()` accumulates.
+- `find()` returns the first match. `filter()` returns all matches.
+- `some()` checks at least one. `every()` checks all.
+- `slice()` does not modify the original array. `splice()` does.
+- Destructuring extracts values.
+- Spread expands. Rest collects.
+- Shallow copies share nested references.
+- `structuredClone()` supports deep cloning of many data types.
+- `?.` prevents errors when accessing through nullish values.
+- `??` provides a fallback only for `null` or `undefined`.
+- `Object.freeze()` and `Object.seal()` are shallow.
+
+## **Section 5: Asynchronous JavaScript, Event Loop and Promises**
+
+You need to understand how JavaScript handles operations that take time without blocking the main thread.
+
+### **Q1. What is synchronous JavaScript?**
+
+Answer:
+
+Synchronous JavaScript executes statements one after another.
+
+Each statement waits for the previous statement to finish.
+
+```
+console.log("First");
+
+console.log("Second");
+
+console.log("Third");
+```
+
+Output:
+
+```
+First
+Second
+Third
+```
+
+JavaScript follows the execution order.
+
+### **Q2. What is asynchronous JavaScript?**
+
+Answer:
+
+Asynchronous JavaScript allows certain operations to start and finish later without blocking the remaining JavaScript execution.
+
+Example:
+
+```
+console.log("First");
+
+setTimeout(() => {
+    console.log("Second");
+}, 2000);
+
+console.log("Third");
+```
+
+Output:
+
+```
+First
+Third
+Second
+```
+
+Explanation:
+
+1. Print `First`.
+2. Schedule the timer callback.
+3. Continue executing JavaScript.
+4. Print `Third`.
+5. After the timer becomes eligible and the event loop allows it to run, execute the callback.
+
+The timer does not guarantee execution at exactly two seconds. It guarantees a minimum delay before the callback becomes eligible.
+
+### **Q3. Explain the JavaScript event loop.**
+
+Answer:
+
+The event loop coordinates execution between the call stack and queued callbacks.
+
+Important parts:
+
+1. Call Stack: Executes JavaScript functions.
+2. Browser or runtime APIs: Handle timers, network operations and other asynchronous work.
+3. Microtask Queue: Holds Promise reaction callbacks and other microtasks.
+4. Task Queue: Holds tasks such as timer callbacks and many event callbacks.
+5. Event Loop: Coordinates when queued work runs.
+
+Example:
+
+```
+console.log("Start");
+
+setTimeout(() => {
+    console.log("Timer");
+}, 0);
+
+Promise.resolve().then(() => {
+    console.log("Promise");
+});
+
+console.log("End");
+```
+
+Output:
+
+```
+Start
+End
+Promise
+Timer
+```
+
+Explanation:
+
+- Synchronous code executes first.
+- Promise callbacks run as microtasks.
+- Timer callbacks run as tasks.
+- After the current JavaScript execution finishes, the runtime processes microtasks before moving to the next task.
+
+A zero-delay timer does not execute immediately.
+
+### **Q4. What is a Promise?**
+
+Answer:
+
+A Promise represents the eventual result of an asynchronous operation.
+
+It has three states:
+
+- Pending: Operation is still in progress.
+- Fulfilled: Operation completed successfully.
+- Rejected: Operation failed.
+
+Example:
+
+```
+const promise = new Promise((resolve, reject) => {
+    let success = true;
+
+    if (success) {
+        resolve("Employee loaded");
+    } else {
+        reject("Failed to load employee");
+    }
+});
+
+promise
+    .then(result => console.log(result))
+    .catch(error => console.log(error));
+```
+
+Output:
+
+```
+Employee loaded
+```
+
+Explanation:
+
+- `resolve()` fulfills the Promise.
+- `reject()` rejects the Promise.
+- `.then()` handles fulfillment.
+- `.catch()` handles rejection.
+
+A settled Promise cannot change its state again.
+
+### **Q5. What is Promise chaining?**
+
+Answer:
+
+Promise chaining connects multiple asynchronous operations.
+
+```
+Promise.resolve(10)
+    .then(value => {
+        console.log(value);
+
+        return value * 2;
+    })
+    .then(value => {
+        console.log(value);
+
+        return value + 5;
+    })
+    .then(value => {
+        console.log(value);
+    });
+```
+
+Output:
+
+```
+10
+20
+25
+```
+
+Explanation:
+
+Each `.then()` returns a new Promise.
+
+The value returned from one callback becomes the fulfillment value for the next `.then()`.
+
+If a callback returns another Promise, the chain waits for it to settle.
+
+### **Q6. What happens when an error occurs in a Promise chain?**
+
+Answer:
+
+A thrown error rejects the Promise returned by that `.then()`.
+
+```
+Promise.resolve(10)
+    .then(value => {
+        console.log(value);
+
+        throw new Error("Something went wrong");
+    })
+    .then(value => {
+        console.log("This will not execute");
+    })
+    .catch(error => {
+        console.log(error.message);
+    });
+```
+
+Output:
+
+```
+10
+Something went wrong
+```
+
+Explanation:
+
+- The first callback executes.
+- It throws an error.
+- The chain becomes rejected.
+- The next fulfillment callback is skipped.
+- `.catch()` handles the rejection.
+
+### **Q7. What is the difference between&#x20;**`async`**&#x20;and&#x20;**`await`**?**
+
+Answer:
+
+`async` declares an asynchronous function.
+
+An async function always returns a Promise.
+
+`await` pauses the execution of that async function until the awaited Promise settles. It does not block the entire JavaScript thread.
+
+```
+async function getEmployee() {
+    return "Ravi";
+}
+
+getEmployee().then(result => {
+    console.log(result);
+});
+```
+
+Output:
+
+```
+Ravi
+```
+
+Even though the function returns a string, JavaScript wraps the result in a fulfilled Promise.
+
+Using `await`:
+
+```
+function fetchEmployee() {
+    return new Promise(resolve => {
+        setTimeout(() => {
+            resolve("Ravi");
+        }, 1000);
+    });
+}
+
+async function displayEmployee() {
+    console.log("Loading");
+
+    const employee = await fetchEmployee();
+
+    console.log(employee);
+}
+
+displayEmployee();
+
+console.log("Outside function");
+```
+
+Output:
+
+```
+Loading
+Outside function
+Ravi
+```
+
+Explanation:
+
+1. `displayEmployee()` starts.
+2. It prints `Loading`.
+3. It reaches `await` and suspends its own execution.
+4. The outer synchronous code prints `Outside function`.
+5. The Promise fulfills.
+6. The async function resumes and prints `Ravi`.
+
+### **Q8. What is the difference between&#x20;**`Promise.all()`**,&#x20;**`Promise.race()`**&#x20;and&#x20;**`Promise.allSettled()`**?**
+
+Answer:
+
+`Promise.all()` waits for all Promises to fulfill.
+
+If any Promise rejects, the returned Promise rejects as soon as that rejection is observed.
+
+```
+const p1 = Promise.resolve("Employee");
+const p2 = Promise.resolve("Salary");
+const p3 = Promise.resolve("Department");
+
+Promise.all([p1, p2, p3]).then(result => {
+    console.log(result);
+});
+```
+
+Output:
+
+```
+["Employee", "Salary", "Department"]
+```
+
+`Promise.race()` settles with the result of the first Promise to settle, whether fulfilled or rejected.
+
+```
+const p1 = new Promise(resolve => {
+    setTimeout(() => resolve("First"), 1000);
+});
+
+const p2 = new Promise(resolve => {
+    setTimeout(() => resolve("Second"), 500);
+});
+
+Promise.race([p1, p2]).then(console.log);
+```
+
+Output:
+
+```
+Second
+```
+
+`Promise.allSettled()` waits until every Promise settles, regardless of success or failure.
+
+```
+const p1 = Promise.resolve("Success");
+
+const p2 = Promise.reject("Failure");
+
+Promise.allSettled([p1, p2]).then(console.log);
+```
+
+Result:
+
+```
+[
+    { status: "fulfilled", value: "Success" },
+    { status: "rejected", reason: "Failure" }
+]
+```
+
+Comparison:
+
+| Method                 | Behavior                        |
+| ---------------------- | ------------------------------- |
+| `Promise.all()`        | Rejects if any input rejects    |
+| `Promise.race()`       | First settled input wins        |
+| `Promise.allSettled()` | Waits for every input to settle |
+| `Promise.any()`        | First fulfilled input wins      |
+
+### **Q9. What is&#x20;**`Promise.any()`**?**
+
+Answer:
+
+`Promise.any()` fulfills when the first input Promise fulfills.
+
+It ignores earlier rejections if another Promise fulfills.
+
+```
+const p1 = Promise.reject("Server 1 failed");
+
+const p2 = new Promise(resolve => {
+    setTimeout(() => resolve("Server 2 success"), 500);
+});
+
+const p3 = new Promise(resolve => {
+    setTimeout(() => resolve("Server 3 success"), 1000);
+});
+
+Promise.any([p1, p2, p3])
+    .then(console.log);
+```
+
+Output:
+
+```
+Server 2 success
+```
+
+If every input rejects, `Promise.any()` rejects with an `AggregateError` containing the rejection reasons.
+
+### **Q10. What is the output?**
+
+```
+console.log("A");
+
+setTimeout(() => {
+    console.log("B");
+}, 0);
+
+Promise.resolve().then(() => {
+    console.log("C");
+});
+
+console.log("D");
+```
+
+Answer:
+
+```
+A
+D
+C
+B
+```
+
+Explanation:
+
+- `A` and `D` execute synchronously.
+- `C` is a Promise microtask.
+- `B` is a timer task.
+- Microtasks are processed before the next task.
+
+### **Q11. What is the output?**
+
+```
+async function test() {
+    console.log("One");
+
+    await Promise.resolve();
+
+    console.log("Two");
+}
+
+console.log("Start");
+
+test();
+
+console.log("End");
+```
+
+Answer:
+
+```
+Start
+One
+End
+Two
+```
+
+Explanation:
+
+The async function executes synchronously until it reaches `await`.
+
+After the awaited Promise fulfills, the remaining function execution resumes through a microtask.
+
+### **Q12. How do you handle errors using&#x20;**`async`**/**`await`**?**
+
+Answer:
+
+Use `try...catch`.
+
+```
+function fetchEmployee() {
+    return Promise.reject(
+        new Error("Employee not found")
+    );
+}
+
+async function displayEmployee() {
+    try {
+        const employee = await fetchEmployee();
+
+        console.log(employee);
+    } catch (error) {
+        console.log("Error:", error.message);
+    } finally {
+        console.log("Request completed");
+    }
+}
+
+displayEmployee();
+```
+
+Output:
+
+```
+Error: Employee not found
+Request completed
+```
+
+Explanation:
+
+- `try` contains the awaited operation.
+- `catch` handles rejection.
+- `finally` executes whether the operation succeeds or fails.
+
+### **Q13. What is the difference between sequential and parallel API calls?**
+
+Answer:
+
+Sequential execution waits for each operation before starting the next.
+
+```
+async function loadData() {
+    const employee = await fetchEmployee();
+    const department = await fetchDepartment();
+
+    return { employee, department };
+}
+```
+
+If each operation takes one second, the total is roughly two seconds, excluding overhead.
+
+Parallel execution starts both operations before waiting.
+
+```
+async function loadData() {
+    const [employee, department] = await Promise.all([
+        fetchEmployee(),
+        fetchDepartment()
+    ]);
+
+    return { employee, department };
+}
+```
+
+If both take one second, the total is roughly one second.
+
+Use parallel execution when the operations are independent.
+
+Do not use it when the second operation depends on the first result.
+
+### **Q14. What is&#x20;**`fetch()`**?**
+
+Answer:
+
+`fetch()` is a browser API for making network requests. It returns a Promise.
+
+Example:
+
+```
+async function getUsers() {
+    try {
+        const response = await fetch(
+            "https://jsonplaceholder.typicode.com/users"
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const users = await response.json();
+
+        console.log(users);
+    } catch (error) {
+        console.log(error.message);
+    }
+}
+
+getUsers();
+```
+
+Important interview point:
+
+`fetch()` normally does not reject just because the server returns HTTP 404 or 500.
+
+You need to check `response.ok`.
+
+Also, `response.json()` is asynchronous and returns a Promise.
+
+### **Q15. How do you cancel a Fetch request?**
+
+Answer:
+
+Use `AbortController`.
+
+```
+const controller = new AbortController();
+
+async function getUsers() {
+    try {
+        const response = await fetch(
+            "https://jsonplaceholder.typicode.com/users",
+            {
+                signal: controller.signal
+            }
+        );
+
+        const users = await response.json();
+
+        console.log(users);
+    } catch (error) {
+        if (error.name === "AbortError") {
+            console.log("Request cancelled");
+        } else {
+            console.log("Request failed:", error.message);
+        }
+    }
+}
+
+getUsers();
+
+controller.abort();
+```
+
+Explanation:
+
+- Create an `AbortController`.
+- Pass its signal to `fetch()`.
+- Call `abort()` to cancel the request.
+- The Fetch Promise rejects with an `AbortError`.
+
+This is useful when a user changes a search query before an earlier request finishes.
+
+### **Q16. Coding problem: Execute three independent API calls in parallel.**
+
+Requirement:
+
+Fetch employee details, department details and salary details. Display all results only after all three succeed.
+
+Answer:
+
+```
+async function loadEmployeeDashboard() {
+    try {
+        const [
+            employee,
+            department,
+            salary
+        ] = await Promise.all([
+            fetchEmployee(),
+            fetchDepartment(),
+            fetchSalary()
+        ]);
+
+        console.log({
+            employee,
+            department,
+            salary
+        });
+
+    } catch (error) {
+        console.log("Dashboard loading failed:", error);
+    }
+}
+```
+
+Explanation:
+
+- All three requests start independently.
+- `Promise.all()` waits for all three to fulfill.
+- Results preserve the input order.
+- If one rejects, the returned Promise rejects.
+- The other operations are not automatically cancelled.
+
+Time complexity is best understood as the duration of the slowest independent operation, rather than the sum of all three durations.
+
+## **Section 5: Key points to remember**
+
+- Synchronous code runs in execution order.
+- Asynchronous operations allow other work to continue.
+- Promise callbacks run as microtasks.
+- Timer callbacks run as tasks.
+- `async` functions always return Promises.
+- `await` suspends the current async function, not the entire JavaScript thread.
+- `Promise.all()` fails fast on rejection but does not cancel other operations.
+- `Promise.race()` returns the first settled result.
+- `Promise.any()` returns the first fulfilled result.
+- `Promise.allSettled()` waits for every result.
+- `fetch()` requires an explicit `response.ok` check.
+- `AbortController` supports request cancellation.
+
+## **Section 6: Complexity Analysis**
+
+Complexity analysis measures how an algorithm's resource requirements grow as its input grows.
+
+### **Q1. What is time complexity?**
+
+Answer:
+
+Time complexity describes how the number of operations grows with input size.
+
+It does not measure the exact execution time in seconds.
+
+Example:
+
+```
+function printNumbers(arr) {
+    for (let i = 0; i < arr.length; i++) {
+        console.log(arr[i]);
+    }
+}
+```
+
+If the array contains:
+
+- 5 elements, the loop runs 5 times.
+- 100 elements, the loop runs 100 times.
+- 1,000 elements, the loop runs 1,000 times.
+
+Time complexity: O(n).
+
+Here, `n` represents the number of elements.
+
+### **Q2. Explain common time complexities.**
+
+Answer:
+
+| Complexity | Meaning      | Example                          |
+| ---------- | ------------ | -------------------------------- |
+| O(1)       | Constant     | Array index access               |
+| O(log n)   | Logarithmic  | Binary search                    |
+| O(√n)      | Square root  | Trial division up to square root |
+| O(n)       | Linear       | Single loop                      |
+| O(n log n) | Linearithmic | Merge Sort                       |
+| O(n²)      | Quadratic    | Two nested loops                 |
+| O(n³)      | Cubic        | Three nested loops               |
+| O(2ⁿ)      | Exponential  | Generating all subsets           |
+| O(n!)      | Factorial    | Generating all permutations      |
+
+The growth rate matters more than the exact number of operations for large inputs.
+
+### **Q3. Find the time complexity.**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        console.log(i);
+    }
+
+    for (let j = 0; j < n; j++) {
+        console.log(j);
+    }
+}
+```
+
+Answer: O(n).
+
+Explanation:
+
+The first loop runs `n` times.
+
+The second loop also runs `n` times.
+
+Total operations:
+
+n+n = 2n 
+
+We ignore constant factors in Big O.
+
+Therefore:
+
+O(2n)=O(n)
+
+### **Q4. Find the time complexity.**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+            console.log(i, j);
+        }
+    }
+}
+```
+
+Answer: O(n²).
+
+Explanation:
+
+- Outer loop runs `n` times.
+- Inner loop runs `n` times for every outer iteration.
+
+Total operations:
+
+n * n = n^2
+
+### **Q5. Find the time complexity.**
+
+```
+function example(n) {
+    for (let i = 1; i < n; i *= 2) {
+        console.log(i);
+    }
+}
+```
+
+Answer: O(log n).
+
+Explanation:
+
+The values of `i` are:
+
+```
+1, 2, 4, 8, 16, 32, ...
+```
+
+The loop doubles `i` each time.
+
+After `k` iterations:
+
+2^k ~= n
+
+Therefore:
+
+k  ~= log_2 n
+
+Time complexity: O(log n).
+
+### **Q6. Find the time complexity.**
+
+```
+function example(n) {
+    for (let i = 0; i < n; i++) {
+        for (let j = 1; j < n; j *= 2) {
+            console.log(i, j);
+        }
+    }
+}
+```
+
+Answer: O(n log n).
+
+Explanation:
+
+- Outer loop: O(n).
+- Inner loop: O(log n).
+
+Multiply:
+
+O(n) * O(log n)
+
+Result:
+
+O(n log n)
+
+### **Q7. What is space complexity?**
+
+Answer:
+
+Space complexity describes how memory requirements grow with input size.
+
+It is useful to distinguish:
+
+- Input space: Memory occupied by the input.
+- Auxiliary space: Extra memory used by the algorithm.
+- Total space: Input memory plus extra memory.
+
+Example:
+
+```
+function sum(arr) {
+    let total = 0;
+
+    for (let num of arr) {
+        total += num;
+    }
+
+    return total;
+}
+```
+
+If the array contains `n` elements:
+
+- Input space: O(n).
+- Auxiliary space: O(1).
+- Total space, including input: O(n).
+
+In many coding interviews, when someone asks for the space complexity of an algorithm, they expect auxiliary space unless stated otherwise.
+
+### **Q8. Find the space complexity.**
+
+```
+function createArray(n) {
+    const result = [];
+
+    for (let i = 0; i < n; i++) {
+        result.push(i);
+    }
+
+    return result;
+}
+```
+
+Answer: O(n) auxiliary/output space.
+
+Explanation:
+
+The function creates a new array containing `n` elements.
+
+The memory requirement grows linearly with `n`.
+
+### **Q9. What is the difference between O, Ω and Θ?**
+
+Answer:
+
+These are mathematical asymptotic bounds.
+
+Big O, written O, gives an asymptotic upper bound.
+
+Omega, written Ω, gives an asymptotic lower bound.
+
+Theta, written Θ, gives a tight asymptotic bound.
+
+For example:
+
+f(n)=5n^2+3n+10
+
+Its tight bound is:
+
+Theta(n^2)
+
+It is also true that:
+
+O(n^3)
+
+is an upper bound, but it is not tight.
+
+Similarly, Ω(n) is a valid lower bound, but it is not tight.
+
+Important: O, Ω and Θ do not automatically mean worst case, best case and average case. They describe mathematical bounds on a function.
+
+### **Q10. What are best-case, average-case and worst-case complexities?**
+
+Answer:
+
+These describe how an algorithm behaves for different input cases.
+
+Consider linear search:
+
+```
+function search(arr, target) {
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] === target) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+```
+
+Best case:
+
+Target is at the first position.
+
+Theta(1)
+
+Worst case:
+
+Target is at the last position or absent.
+
+Theta(n)
+
+Average case:
+
+Assuming the target is equally likely to appear at any position and is present:
+
+Theta(n)
+
+You can describe each case using O, Ω or Θ bounds.
+
+### **Q11. What is amortized analysis?**
+
+Answer:
+
+Amortized analysis calculates the average cost per operation across a sequence of operations, even when individual operations have different costs.
+
+Example:
+
+```
+const arr = [];
+
+for (let i = 0; i < n; i++) {
+    arr.push(i);
+}
+```
+
+A dynamic array sometimes needs to allocate a larger backing store and copy existing elements.
+
+- Most `push()` operations take O(1).
+- An occasional resize takes O(n).
+- Across many pushes, the amortized cost per push is O(1).
+
+Therefore, inserting `n` elements using repeated `push()` operations takes O(n) total time under the usual dynamic-array model.
+
+### **Q12. What is the time complexity of common JavaScript array methods?**
+
+Answer:
+
+| Operation    | Typical complexity   |
+| ------------ | -------------------- |
+| `arr[i]`     | O(1)                 |
+| `push()`     | O(1) amortized       |
+| `pop()`      | O(1)                 |
+| `shift()`    | O(n)                 |
+| `unshift()`  | O(n)                 |
+| `includes()` | O(n)                 |
+| `indexOf()`  | O(n)                 |
+| `slice()`    | O(k)                 |
+| `map()`      | O(n)                 |
+| `filter()`   | O(n)                 |
+| `reduce()`   | O(n)                 |
+| `sort()`     | Typically O(n log n) |
+
+Here:
+
+- `n` is the array length.
+- `k` is the number of elements copied by `slice()`.
+
+These are typical complexity expectations, not guarantees about every engine implementation.
+
+### **Q13. What is the time complexity of common JavaScript object and Map operations?**
+
+Answer:
+
+| Operation              | Typical expected complexity |
+| ---------------------- | --------------------------- |
+| Object property access | O(1)                        |
+| Object property update | O(1)                        |
+| `Object.keys()`        | O(n)                        |
+| `Object.values()`      | O(n)                        |
+| `Object.entries()`     | O(n)                        |
+| `Map.get()`            | Average sublinear           |
+| `Map.set()`            | Average sublinear           |
+| `Map.has()`            | Average sublinear           |
+| `Set.has()`            | Average sublinear           |
+
+The JavaScript specification requires Map and Set access to have average sublinear performance. It does not guarantee strict O(1) for every implementation.
+
+### **Q14. What is the time complexity of binary search?**
+
+Answer:
+
+Binary search repeatedly halves the search space.
+
+It requires a sorted array.
+
+```
+function binarySearch(arr, target) {
+    let left = 0;
+    let right = arr.length - 1;
+
+    while (left <= right) {
+        const mid = Math.floor((left + right) / 2);
+
+        if (arr[mid] === target) {
+            return mid;
+        }
+
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}
+```
+
+Complexities:
+
+- Best case: Θ(1).
+- Average case: Θ(log n).
+- Worst case: Θ(log n).
+- Auxiliary space: O(1).
+
+### **Q15. What is the difference between recursive and iterative space complexity?**
+
+Answer:
+
+Consider recursive factorial:
+
+```
+function factorial(n) {
+    if (n <= 1) {
+        return 1;
+    }
+
+    return n * factorial(n - 1);
+}
+```
+
+For `factorial(5)`, the call stack contains nested function calls until the base case is reached.
+
+The maximum number of active calls grows with `n`.
+
+- Time complexity: O(n).
+- Auxiliary stack space: O(n).
+
+Iterative factorial:
+
+```
+function factorial(n) {
+    let result = 1;
+
+    for (let i = 2; i <= n; i++) {
+        result *= i;
+    }
+
+    return result;
+}
+```
+
+- Time complexity: O(n).
+- Auxiliary space: O(1).
+
+Both calculate the same result, but the iterative implementation avoids the growing recursive call stack.
+
+### **Q16. Coding problem: Find duplicates in an array.**
+
+Answer 1: Nested loops.
+
+```
+function hasDuplicates(arr) {
+    for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+            if (arr[i] === arr[j]) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+```
+
+Complexity:
+
+- Worst-case time: O(n²).
+- Auxiliary space: O(1).
+
+Answer 2: Using Set.
+
+```
+function hasDuplicates(arr) {
+    const seen = new Set();
+
+    for (let num of arr) {
+        if (seen.has(num)) {
+            return true;
+        }
+
+        seen.add(num);
+    }
+
+    return false;
+}
+```
+
+Complexity:
+
+- Expected time: O(n).
+- Auxiliary space: O(n).
+
+The Set solution uses extra memory to reduce the expected running time.
+
+### **Q17. Coding problem: Find the second-largest distinct number.**
+
+Answer:
+
+```
+function secondLargest(arr) {
+    let largest = -Infinity;
+    let second = -Infinity;
+
+    for (let num of arr) {
+        if (num > largest) {
+            second = largest;
+            largest = num;
+        } else if (num > second && num < largest) {
+            second = num;
+        }
+    }
+
+    return second === -Infinity ? null : second;
+}
+
+console.log(secondLargest([10, 30, 20, 30, 15]));
+```
+
+Output:
+
+```
+20
+```
+
+Explanation:
+
+- `largest` stores the highest number.
+- `second` stores the highest distinct number below it.
+- When a new largest appears, the previous largest becomes second.
+- Duplicate largest values do not become the second-largest distinct number.
+
+Complexity:
+
+- Time: O(n).
+- Auxiliary space: O(1).
+
+## **Section 6: Key points to remember**
+
+- Time complexity measures growth in operations.
+- Space complexity measures growth in memory.
+- Auxiliary space excludes the input.
+- Sequential loops add. Nested loops multiply.
+- Doubling or halving often produces logarithmic complexity.
+- O is an upper bound, Ω is a lower bound, and Θ is a tight bound.
+- Best, average and worst describe input cases.
+- Amortized O(1) does not mean every individual operation takes O(1).
+- Binary search requires sorted data.
+- Recursive calls use call-stack memory.
+
+## **Section 7: Modules, Error Handling, Iterators and Generators**
+
+### **Q1. What are JavaScript modules?**
+
+Answer:
+
+Modules allow you to organize JavaScript code into separate files.
+
+Each module can export functionality and import functionality from another module.
+
+Example:
+
+`math.js`
+
+```
+export function add(a, b) {
+    return a + b;
+}
+
+export function subtract(a, b) {
+    return a - b;
+}
+```
+
+`app.js`
+
+```
+import { add, subtract } from "./math.js";
+
+console.log(add(10, 5));
+console.log(subtract(10, 5));
+```
+
+Output:
+
+```
+15
+5
+```
+
+Benefits:
+
+- Organizes large applications.
+- Makes code reusable.
+- Reduces global variable pollution.
+- Separates application responsibilities.
+
+### **Q2. What is the difference between named exports and default exports?**
+
+Answer:
+
+Named exports:
+
+```
+// employee.js
+
+export const name = "Ravi";
+
+export function getSalary() {
+    return 50000;
+}
+```
+
+Import:
+
+```
+import { name, getSalary } from "./employee.js";
+```
+
+You use the exported names when importing.
+
+Default export:
+
+```
+// employee.js
+
+export default function getEmployee() {
+    return "Ravi";
+}
+```
+
+Import:
+
+```
+import getEmployee from "./employee.js";
+```
+
+A default export can be imported using a different local name.
+
+Important differences:
+
+| Named export                             | Default export                |
+| ---------------------------------------- | ----------------------------- |
+| Multiple per module                      | One default export per module |
+| Imported using braces                    | Imported without braces       |
+| Import name normally matches export name | Local import name is flexible |
+
+### **Q3. What is dynamic import?**
+
+Answer:
+
+Dynamic import loads a module when needed.
+
+```
+async function loadModule() {
+    const module = await import("./employee.js");
+
+    console.log(module.getEmployee());
+}
+```
+
+Unlike static imports, dynamic imports return a Promise.
+
+Use cases:
+
+- Lazy loading.
+- Loading features only when required.
+- Reducing initial application loading work.
+
+### **Q4. What are JavaScript errors?**
+
+Answer:
+
+An error is an unexpected condition that interrupts normal program execution.
+
+Common error types:
+
+| Error          | Meaning                                   |
+| -------------- | ----------------------------------------- |
+| SyntaxError    | Invalid syntax                            |
+| ReferenceError | Invalid or unavailable variable reference |
+| TypeError      | Invalid operation for a value's type      |
+| RangeError     | Value outside an allowed range            |
+| URIError       | Incorrect URI handling                    |
+
+Examples:
+
+```
+console.log(userName);
+```
+
+If `userName` has not been declared, this causes a `ReferenceError`.
+
+```
+const employee = null;
+
+console.log(employee.name);
+```
+
+This causes a `TypeError`.
+
+### **Q5. How does&#x20;**`try...catch...finally`**&#x20;work?**
+
+Answer:
+
+`try` contains code that might throw an error.
+
+`catch` handles the error.
+
+`finally` executes whether an error occurs or not.
+
+```
+try {
+    let result = 10 / 0;
+
+    console.log(result);
+
+    throw new Error("Invalid calculation");
+
+} catch (error) {
+    console.log(error.message);
+
+} finally {
+    console.log("Execution completed");
+}
+```
+
+Output:
+
+```
+Infinity
+Invalid calculation
+Execution completed
+```
+
+Important:
+
+JavaScript does not throw an error for ordinary division by zero. It produces `Infinity`.
+
+### **Q6. How do you create a custom error?**
+
+Answer:
+
+Create a class that extends the built-in `Error` class.
+
+```
+class InvalidSalaryError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "InvalidSalaryError";
+    }
+}
+
+function updateSalary(salary) {
+    if (salary <= 0) {
+        throw new InvalidSalaryError(
+            "Salary must be greater than zero"
+        );
+    }
+
+    return salary;
+}
+
+try {
+    updateSalary(-5000);
+} catch (error) {
+    console.log(error.name);
+    console.log(error.message);
+}
+```
+
+Output:
+
+```
+InvalidSalaryError
+Salary must be greater than zero
+```
+
+Custom errors help distinguish different application failures.
+
+### **Q7. Does&#x20;**`try...catch`**&#x20;handle errors inside asynchronous callbacks?**
+
+Answer:
+
+Not when the callback executes later.
+
+Example:
+
+```
+try {
+    setTimeout(() => {
+        throw new Error("Timer error");
+    }, 1000);
+} catch (error) {
+    console.log("Caught:", error.message);
+}
+```
+
+The outer `catch` does not catch this error.
+
+Explanation:
+
+The timer callback executes after the synchronous `try...catch` has finished.
+
+Handle it inside the callback:
+
+```
+setTimeout(() => {
+    try {
+        throw new Error("Timer error");
+    } catch (error) {
+        console.log("Caught:", error.message);
+    }
+}, 1000);
+```
+
+For Promise-based operations, use `.catch()` or `try...catch` with `await`.
+
+### **Q8. What is an iterable?**
+
+Answer:
+
+An iterable is an object that provides an iterator through `Symbol.iterator`.
+
+Common built-in iterables include:
+
+- Arrays.
+- Strings.
+- Maps.
+- Sets.
+
+Example:
+
+```
+const numbers = [10, 20, 30];
+
+for (const num of numbers) {
+    console.log(num);
+}
+```
+
+Output:
+
+```
+10
+20
+30
+```
+
+A plain object is not iterable by default.
+
+```
+const employee = {
+    name: "Ravi",
+    salary: 50000
+};
+
+// for (const value of employee) {}
+```
+
+This throws a `TypeError`.
+
+You can use `Object.entries(employee)` to iterate over its properties.
+
+### **Q9. What is an iterator?**
+
+Answer:
+
+An iterator is an object that follows the iterator protocol.
+
+It has a `next()` method.
+
+Each call returns an object containing:
+
+- `value`: The current value.
+- `done`: Whether iteration has finished.
+
+Example:
+
+```
+const numbers = [10, 20, 30];
+
+const iterator = numbers[Symbol.iterator]();
+
+console.log(iterator.next());
+console.log(iterator.next());
+console.log(iterator.next());
+console.log(iterator.next());
+```
+
+Output:
+
+```
+{ value: 10, done: false }
+{ value: 20, done: false }
+{ value: 30, done: false }
+{ value: undefined, done: true }
+```
+
+### **Q10. What is a generator function?**
+
+Answer:
+
+A generator is a special function that can pause and resume execution.
+
+It uses `function*` and `yield`.
+
+```
+function* generateNumbers() {
+    yield 10;
+    yield 20;
+    yield 30;
+}
+
+const generator = generateNumbers();
+
+console.log(generator.next());
+console.log(generator.next());
+console.log(generator.next());
+console.log(generator.next());
+```
+
+Output:
+
+```
+{ value: 10, done: false }
+{ value: 20, done: false }
+{ value: 30, done: false }
+{ value: undefined, done: true }
+```
+
+Important:
+
+Calling a generator function does not execute its body immediately.
+
+Execution starts when you call `next()`.
+
+### **Q11. What is the difference between an iterator and a generator?**
+
+Answer:
+
+An iterator is any object that follows the iterator protocol.
+
+A generator is a convenient way to create an iterator.
+
+Manual iterator:
+
+```
+const iterator = {
+    current: 1,
+
+    next() {
+        if (this.current <= 3) {
+            return {
+                value: this.current++,
+                done: false
+            };
+        }
+
+        return {
+            value: undefined,
+            done: true
+        };
+    }
+};
+```
+
+Generator:
+
+```
+function* generate() {
+    yield 1;
+    yield 2;
+    yield 3;
+}
+```
+
+Generators reduce the amount of code needed to build iterators.
+
+### **Q12. What is lazy evaluation?**
+
+Answer:
+
+Lazy evaluation means calculating values only when they are requested.
+
+Generators support lazy evaluation.
+
+```
+function* generateNumbers() {
+    console.log("Generating 1");
+    yield 1;
+
+    console.log("Generating 2");
+    yield 2;
+
+    console.log("Generating 3");
+    yield 3;
+}
+
+const generator = generateNumbers();
+
+console.log(generator.next());
+console.log(generator.next());
+```
+
+Output:
+
+```
+Generating 1
+{ value: 1, done: false }
+Generating 2
+{ value: 2, done: false }
+```
+
+The third value is not generated because the third `next()` call never happens.
+
+This is useful when working with large or potentially infinite sequences.
+
+### **Q13. Coding problem: Create an employee ID generator.**
+
+Requirement:
+
+Generate IDs sequentially, starting from 1001.
+
+Answer:
+
+```
+function* employeeIdGenerator() {
+    let id = 1001;
+
+    while (true) {
+        yield id++;
+    }
+}
+
+const generateId = employeeIdGenerator();
+
+console.log(generateId.next().value);
+console.log(generateId.next().value);
+console.log(generateId.next().value);
+```
+
+Output:
+
+```
+1001
+1002
+1003
+```
+
+Explanation:
+
+- The generator starts at 1001.
+- `yield` returns the current ID.
+- The next call resumes execution.
+- `id++` increments the ID.
+
+### **Q14. Coding problem: Create a generator for even numbers.**
+
+Answer:
+
+```
+function* evenNumbers(limit) {
+    for (let i = 2; i <= limit; i += 2) {
+        yield i;
+    }
+}
+
+for (const num of evenNumbers(10)) {
+    console.log(num);
+}
+```
+
+Output:
+
+```
+2
+4
+6
+8
+10
+```
+
+Explanation:
+
+The generator produces one even number at a time.
+
+It does not need to create an entire array first.
+
+## **Section 7: Key points to remember**
+
+- Modules organize code into reusable files.
+- Named exports use braces when imported.
+- Default exports do not require braces.
+- Dynamic imports return Promises.
+- `try...catch` handles synchronous errors.
+- Handle asynchronous errors inside callbacks or Promise chains.
+- Custom errors extend `Error`.
+- Iterables provide `Symbol.iterator`.
+- Iterators provide `next()`.
+- Generators use `function*` and `yield`.
+- Generators execute lazily and pause between values.
+
+### **Section 8: Map, Set, Symbols and Property Descriptors**
+
+### **1. What is the difference between a Map and an Object?**
+
+Answer:
+
+Both store key-value pairs, but they differ in how they handle keys and iteration.
+
+```
+const employee = {
+  name: "Ravi",
+  age: 28
+};
+
+const employeeMap = new Map();
+
+employeeMap.set("name", "Ravi");
+employeeMap.set("age", 28);
+employeeMap.set(101, "Employee ID");
+```
+
+Key differences:
+
+- Object keys are strings or Symbols.
+- Map keys can be any value, including objects, arrays, and functions.
+- Map preserves insertion order.
+- Map provides a `size` property.
+- Map is designed for frequent additions and deletions.
+- Objects support prototypes and property-based access.
+
+Use an Object for structured records. Use a Map when you need flexible keys and frequent key-value operations.
+
+### **2. What is the output?**
+
+```
+const map = new Map();
+
+map.set("name", "Ravi");
+map.set(10, "Ten");
+map.set(true, "Active");
+
+console.log(map.size);
+console.log(map.get(10));
+console.log(map.has("age"));
+```
+
+Answer:
+
+```
+3
+Ten
+false
+```
+
+Explanation:
+
+- Three distinct keys were inserted.
+- `get(10)` retrieves the value associated with numeric key `10`.
+- `has("age")` checks whether the key exists. It does not.
+
+Remember that `10` and `"10"` are different Map keys.
+
+### **3. How does Map compare object keys?**
+
+Answer:
+
+Map compares object keys by reference, not by their contents.
+
+```
+const map = new Map();
+
+const first = { id: 1 };
+const second = { id: 1 };
+
+map.set(first, "Employee A");
+
+console.log(map.get(first));
+console.log(map.get(second));
+```
+
+Output:
+
+```
+Employee A
+undefined
+```
+
+Although both objects contain the same property, they are different objects in memory.
+
+```
+console.log(first === second); // false
+```
+
+If you use the exact same object reference as the key, Map finds it.
+
+### **4. What is SameValueZero?**
+
+Answer:
+
+SameValueZero is the equality algorithm used by Map and Set for comparing keys and values.
+
+Important results:
+
+```
+const map = new Map();
+
+map.set(NaN, "First");
+map.set(NaN, "Second");
+
+console.log(map.size); // 1
+console.log(map.get(NaN)); // Second
+
+console.log(+0 === -0); // true
+```
+
+- `NaN` is treated as equal to another `NaN`.
+- `+0` and `-0` are treated as equal.
+- Objects are compared by reference.
+
+The second `set(NaN, ...)` updates the existing entry.
+
+### **5. What is the difference between Set and Array?**
+
+Answer:
+
+A Set stores unique values. An Array allows duplicates.
+
+```
+const numbers = [10, 20, 10, 30, 20];
+
+const uniqueNumbers = new Set(numbers);
+
+console.log([...uniqueNumbers]);
+```
+
+Output:
+
+```
+[10, 20, 30]
+```
+
+Set preserves insertion order and provides methods such as:
+
+- `add()`
+- `delete()`
+- `has()`
+- `clear()`
+- `size`
+
+Use Set when uniqueness and membership checks matter.
+
+### **6. What is the difference between WeakMap and Map?**
+
+Answer:
+
+A WeakMap stores key-value pairs where keys must be objects or non-registered Symbols.
+
+```
+const employee = { id: 101 };
+
+const metadata = new WeakMap();
+
+metadata.set(employee, {
+  department: "Engineering"
+});
+
+console.log(metadata.get(employee));
+```
+
+Key differences:
+
+| Map                             | WeakMap                                           |
+| ------------------------------- | ------------------------------------------------- |
+| Accepts any value as a key      | Accepts objects or non-registered Symbols as keys |
+| Iterable                        | Not iterable                                      |
+| Has `size`                      | No `size`                                         |
+| Holds strong references to keys | Holds weak references to keys                     |
+
+A weak key reference does not keep an otherwise unreachable key alive.
+
+If the employee object becomes unreachable elsewhere, its WeakMap entry becomes eligible for garbage collection.
+
+### **7. Can you loop through a WeakMap?**
+
+Answer:
+
+No.
+
+```
+const weakMap = new WeakMap();
+
+const employee = { id: 101 };
+
+weakMap.set(employee, "Ravi");
+
+console.log(weakMap.size);
+```
+
+Output:
+
+```
+undefined
+```
+
+WeakMap does not support:
+
+- `size`
+- `keys()`
+- `values()`
+- `entries()`
+- `forEach()`
+- `for...of`
+
+Why?
+
+Because garbage collection can remove entries when their keys become unreachable. Making the collection enumerable would expose unpredictable changes in its contents.
+
+WeakSet has similar restrictions.
+
+### **8. What is a Symbol? Are two Symbols with the same description equal?**
+
+Answer:
+
+A Symbol is a primitive value used to create unique identifiers.
+
+```
+const first = Symbol("employee");
+const second = Symbol("employee");
+
+console.log(first === second);
+```
+
+Output:
+
+```
+false
+```
+
+The description is only a label. It does not determine equality.
+
+A common use is avoiding property-name collisions.
+
+```
+const employeeId = Symbol("id");
+
+const employee = {
+  name: "Ravi",
+  [employeeId]: 101
+};
+
+console.log(employee[employeeId]); // 101
+```
+
+### **9. What is the difference between Symbol() and Symbol.for()?**
+
+Answer:
+
+`Symbol()` creates a new unique Symbol every time.
+
+`Symbol.for()` checks a global Symbol registry. It returns an existing registered Symbol when the same key is used.
+
+```
+const first = Symbol("id");
+const second = Symbol("id");
+
+console.log(first === second); // false
+
+const third = Symbol.for("id");
+const fourth = Symbol.for("id");
+
+console.log(third === fourth); // true
+```
+
+You can retrieve the registry key using:
+
+```
+console.log(Symbol.keyFor(third)); // id
+console.log(Symbol.keyFor(first)); // undefined
+```
+
+`Symbol.keyFor()` works for registered Symbols, not ordinary Symbols.
+
+### **10. Do Symbol properties appear in Object.keys()?**
+
+Answer:
+
+No. Ordinary Symbol-keyed properties are skipped by `Object.keys()`, `Object.values()`, `Object.entries()` and `for...in`.
+
+```
+const id = Symbol("id");
+
+const employee = {
+  name: "Ravi",
+  [id]: 101
+};
+
+console.log(Object.keys(employee));
+console.log(Object.getOwnPropertySymbols(employee));
+console.log(Reflect.ownKeys(employee));
+```
+
+Output:
+
+```
+["name"]
+[Symbol(id)]
+["name", Symbol(id)]
+```
+
+Important:
+
+Symbol properties are not automatically private. Code with access to the Symbol reference can read them.
+
+### **11. What are property descriptors?**
+
+Answer:
+
+Property descriptors control how an object's properties behave.
+
+The four main data-property attributes are:
+
+- `value`: The property's stored value.
+- `writable`: Whether its value can be changed.
+- `enumerable`: Whether it appears in ordinary enumeration.
+- `configurable`: Whether it can be deleted or reconfigured.
+
+Example:
+
+```
+const employee = {};
+
+Object.defineProperty(employee, "name", {
+  value: "Ravi",
+  writable: false,
+  enumerable: true,
+  configurable: false
+});
+
+employee.name = "Arun";
+
+console.log(employee.name);
+console.log(Object.keys(employee));
+```
+
+Output in non-strict code:
+
+```
+Ravi
+["name"]
+```
+
+The value remains unchanged because `writable` is false.
+
+In strict mode, attempting this assignment throws a TypeError.
+
+### **12. What is the difference between object literal properties and Object.defineProperty() defaults?**
+
+Answer:
+
+Object literal properties normally have all three flags set to `true`.
+
+```
+const employee = {
+  name: "Ravi"
+};
+```
+
+But when you use `Object.defineProperty()` and omit the flags, they default to `false`.
+
+```
+const employee = {};
+
+Object.defineProperty(employee, "name", {
+  value: "Ravi"
+});
+
+console.log(Object.keys(employee));
+```
+
+Output:
+
+```
+[]
+```
+
+The property exists, but it is non-enumerable.
+
+You can still access it:
+
+```
+console.log(employee.name); // Ravi
+```
+
+### **13. What are getters and setters?**
+
+Answer:
+
+Getters read a computed property. Setters control how a property is updated.
+
+```
+const employee = {
+  firstName: "Ravi",
+  lastName: "Kumar",
+
+  get fullName() {
+    return `${this.firstName} ${this.lastName}`;
+  },
+
+  set fullName(value) {
+    const parts = value.split(" ");
+    this.firstName = parts[0];
+    this.lastName = parts[1];
+  }
+};
+
+console.log(employee.fullName);
+
+employee.fullName = "Arun Sharma";
+
+console.log(employee.firstName);
+```
+
+Output:
+
+```
+Ravi Kumar
+Arun
+```
+
+Notice:
+
+- Access `fullName` like a property, without parentheses.
+- Assigning to `fullName` invokes the setter.
+- A getter and setter can validate or transform data.
+
+### **14. Explain preventExtensions(), seal() and freeze().**
+
+Answer:
+
+These methods restrict changes to an object.
+
+```
+const employee = {
+  name: "Ravi",
+  age: 28
+};
+
+Object.freeze(employee);
+
+employee.age = 30;
+employee.department = "IT";
+
+console.log(employee);
+```
+
+Output:
+
+```
+{
+  name: "Ravi",
+  age: 28
+}
+```
+
+Comparison:
+
+| Method                | Add properties | Delete properties    | Change existing values |
+| --------------------- | -------------- | -------------------- | ---------------------- |
+| `preventExtensions()` | No             | Yes, if configurable | Yes, if writable       |
+| `seal()`              | No             | No                   | Yes, if writable       |
+| `freeze()`            | No             | No                   | No                     |
+
+These methods apply to the object itself, not automatically to nested objects.
+
+### **15. Is Object.freeze() deep or shallow?**
+
+Answer:
+
+`Object.freeze()` is shallow. It freezes the outer object, not nested objects.
+
+```
+const employee = {
+  name: "Ravi",
+  address: {
+    city: "Hyderabad"
+  }
+};
+
+Object.freeze(employee);
+
+employee.name = "Arun";
+employee.address.city = "Chennai";
+
+console.log(employee.name);
+console.log(employee.address.city);
+```
+
+Output:
+
+```
+Ravi
+Chennai
+```
+
+Explanation:
+
+- Changing `name` fails because it belongs to the frozen outer object.
+- Changing `address.city` succeeds because the nested address object was not frozen.
+
+To freeze nested objects, you need a recursive deep-freeze approach, with care for circular references.
+
+### **Section 9: Memory Management and Browser Storage**
+
+### **1. Where are JavaScript variables and objects stored?**
+
+Answer:
+
+JavaScript engines manage memory using areas commonly described as the stack and heap.
+
+- Stack: Often stores execution contexts, function call information and local primitive values.
+- Heap: Stores dynamically allocated objects, arrays and functions.
+
+Example:
+
+```
+function createEmployee() {
+  const age = 28;
+  const employee = {
+    name: "Ravi"
+  };
+
+  return employee;
+}
+
+const result = createEmployee();
+```
+
+When the function finishes:
+
+- Its execution context is removed from the call stack.
+- The returned object remains accessible through `result`.
+- The object stays alive because a reachable reference points to it.
+
+This is a conceptual model. Actual memory placement depends on the JavaScript engine and its optimizations.
+
+### **2. What happens when two variables reference the same object?**
+
+Answer:
+
+Both variables refer to the same object.
+
+```
+const first = {
+  name: "Ravi"
+};
+
+const second = first;
+
+second.name = "Arun";
+
+console.log(first.name);
+```
+
+Output:
+
+```
+Arun
+```
+
+Explanation:
+
+`second = first` does not create a new object. It copies the reference.
+
+Both variables point to the same object. A change through either reference is visible through the other.
+
+### **3. Does assigning null immediately delete an object from memory?**
+
+Answer:
+
+No.
+
+```
+let employee = {
+  name: "Ravi"
+};
+
+employee = null;
+```
+
+The variable no longer references the object.
+
+If no other reachable references point to it, the object becomes eligible for garbage collection.
+
+Garbage collection does not necessarily happen immediately. The JavaScript engine decides when to reclaim the memory.
+
+### **4. How does garbage collection work?**
+
+Answer:
+
+JavaScript engines automatically reclaim memory occupied by objects that are no longer reachable.
+
+A common approach is Mark-and-Sweep.
+
+The process:
+
+1. Start from roots such as global references and active execution contexts.
+2. Mark objects reachable from those roots.
+3. Identify objects that were not marked.
+4. Reclaim their memory.
+
+Example:
+
+```
+let employee = {
+  name: "Ravi"
+};
+
+let manager = employee;
+
+employee = null;
+
+console.log(manager.name);
+```
+
+Output:
+
+```
+Ravi
+```
+
+The object remains reachable through `manager`.
+
+Setting `employee` to null does not make the object eligible for collection while `manager` still references it.
+
+### **5. Do circular references cause memory leaks?**
+
+Answer:
+
+Not by themselves in modern reachability-based garbage collectors.
+
+```
+let first = {};
+let second = {};
+
+first.other = second;
+second.other = first;
+
+first = null;
+second = null;
+```
+
+The two objects reference each other.
+
+But if neither object is reachable from any root, the garbage collector can reclaim both.
+
+A circular reference is not automatically a memory leak.
+
+### **6. Identify the memory leak in this example.**
+
+```
+const employees = [];
+
+function addEmployee(name) {
+  employees.push({
+    name: name
+  });
+}
+
+addEmployee("Ravi");
+addEmployee("Arun");
+addEmployee("Priya");
+```
+
+Answer:
+
+The global `employees` array keeps growing.
+
+Each object remains reachable through the array. The garbage collector cannot reclaim those objects while the references remain.
+
+A practical fix is to remove records when they are no longer needed.
+
+```
+employees.length = 0;
+```
+
+This clears the array's contents.
+
+Other common causes of memory leaks:
+
+- Unremoved event listeners.
+- Uncleaned intervals and timeouts.
+- Growing global collections.
+- Closures retaining large objects unnecessarily.
+- Detached DOM elements still referenced by JavaScript.
+
+### **7. How do you prevent event listener and timer memory leaks?**
+
+Answer:
+
+Remove event listeners and clear timers when they are no longer needed.
+
+```
+function handleClick() {
+  console.log("Button clicked");
+}
+
+button.addEventListener("click", handleClick);
+
+// Later, when the listener is no longer needed
+button.removeEventListener("click", handleClick);
+```
+
+The same function reference is required for removal.
+
+For intervals:
+
+```
+const timer = setInterval(() => {
+  console.log("Running");
+}, 1000);
+
+// Stop the interval
+clearInterval(timer);
+```
+
+In Vue, this cleanup often belongs in the component's unmount lifecycle.
+
+### **8. What is a closure's relationship with memory?**
+
+Answer:
+
+A closure allows a function to access variables from its outer lexical scope, even after the outer function has finished.
+
+```
+function createCounter() {
+  let count = 0;
+
+  return function () {
+    count++;
+    return count;
+  };
+}
+
+const counter = createCounter();
+
+console.log(counter());
+console.log(counter());
+```
+
+Output:
+
+```
+1
+2
+```
+
+The inner function retains access to `count`.
+
+This is useful for private state, but closures that remain reachable can also keep referenced data alive longer than expected.
+
+JavaScript engines optimize memory usage. Do not assume every variable from an outer function must remain in memory.
+
+### **9. What are WeakRef and FinalizationRegistry?**
+
+Answer:
+
+WeakRef provides a weak reference to an object.
+
+A weak reference does not prevent the object from being garbage-collected.
+
+```
+let employee = {
+  name: "Ravi"
+};
+
+const weakReference = new WeakRef(employee);
+
+console.log(weakReference.deref());
+```
+
+`deref()` returns the object if it is still available. Otherwise, it returns `undefined`.
+
+FinalizationRegistry lets you register a callback associated with an object after it becomes eligible for garbage collection.
+
+Important limitations:
+
+- Garbage collection timing is unpredictable.
+- Finalization callbacks are not guaranteed to run before the program exits.
+- Never depend on them for essential cleanup.
+
+For normal application code, prefer explicit cleanup.
+
+### **10. What is the difference between localStorage and sessionStorage?**
+
+Answer:
+
+Both store string key-value pairs in the browser and are scoped by origin.
+
+| Feature      | localStorage                   | sessionStorage                     |
+| ------------ | ------------------------------ | ---------------------------------- |
+| Lifetime     | Persists until cleared         | Usually lasts for the page session |
+| Reload       | Data remains                   | Data remains                       |
+| Tab behavior | Shared across same-origin tabs | Separate per tab session           |
+| API          | Synchronous                    | Synchronous                        |
+
+Example:
+
+```
+localStorage.setItem("username", "Ravi");
+
+const username = localStorage.getItem("username");
+
+console.log(username);
+```
+
+Output:
+
+```
+Ravi
+```
+
+For objects, convert them to JSON:
+
+```
+const employee = {
+  name: "Ravi",
+  age: 28
+};
+
+localStorage.setItem(
+  "employee",
+  JSON.stringify(employee)
+);
+
+const storedEmployee = JSON.parse(
+  localStorage.getItem("employee")
+);
+```
+
+Important: A newly opened tab with an opener can initially receive a copy of the opener's sessionStorage. After that, the two storage areas are separate.
+
+### **11. What is the difference between cookies and localStorage?**
+
+Answer:
+
+Cookies and localStorage both store browser-side data, but their behavior differs.
+
+| Feature                          | Cookies                      | localStorage           |
+| -------------------------------- | ---------------------------- | ---------------------- |
+| Typical storage                  | Small amounts of data        | Larger amounts         |
+| Sent with matching HTTP requests | Yes, subject to cookie rules | No                     |
+| Expiry                           | Configurable                 | Persists until cleared |
+| JavaScript access                | Depends on HttpOnly          | JavaScript accessible  |
+| API                              | Cookie APIs                  | Web Storage API        |
+
+Example:
+
+```
+document.cookie = "theme=dark; path=/";
+```
+
+A cookie can use attributes such as:
+
+- `Secure`: Send over secure connections.
+- `HttpOnly`: Prevent JavaScript access.
+- `SameSite`: Control cross-site cookie sending.
+- `Expires` or `Max-Age`: Set its lifetime.
+
+Use HttpOnly cookies for session credentials when appropriate. JavaScript cannot read them.
+
+### **12. What is IndexedDB? When would you use it?**
+
+Answer:
+
+IndexedDB is an asynchronous browser database.
+
+It stores structured data, including objects and larger datasets.
+
+Use it when your application needs:
+
+- Large amounts of client-side data.
+- Offline support.
+- Structured records.
+- Index-based searching.
+- Transactions.
+
+Unlike localStorage, IndexedDB does not block the main JavaScript thread with synchronous storage operations.
+
+Example of opening a database:
+
+```
+const request = indexedDB.open("EmployeeDB", 1);
+
+request.onupgradeneeded = function (event) {
+  const database = event.target.result;
+
+  database.createObjectStore("employees", {
+    keyPath: "id"
+  });
+};
+
+request.onsuccess = function (event) {
+  const database = event.target.result;
+
+  console.log("Database opened");
+};
+
+request.onerror = function () {
+  console.log("Database error");
+};
+```
+
+The `onupgradeneeded` event is where you create or update database structure.
+
+### **13. What is the Cache API?**
+
+Answer:
+
+The Cache API stores Request and Response objects.
+
+It is commonly used with service workers to support offline experiences and faster resource loading.
+
+```
+async function cacheEmployeeData() {
+  const cache = await caches.open("employee-cache-v1");
+
+  await cache.add("/api/employees");
+
+  const response = await cache.match("/api/employees");
+
+  return response;
+}
+```
+
+Important:
+
+- Cache API is different from localStorage.
+- It stores HTTP request and response pairs.
+- You manage cache entries explicitly.
+- A service worker often uses it to serve cached resources.
+
+### **14. Is localStorage safe for storing authentication tokens?**
+
+Answer:
+
+Storing sensitive authentication tokens in localStorage carries an XSS risk.
+
+JavaScript running in the page can read localStorage. If an attacker injects malicious JavaScript, the script might steal those tokens.
+
+A common alternative is a cookie configured with:
+
+```
+HttpOnly
+Secure
+SameSite
+```
+
+But remember:
+
+- HttpOnly prevents JavaScript from reading the cookie.
+- Secure restricts transmission to secure connections.
+- SameSite helps reduce certain CSRF attacks.
+- Cookie-based authentication still needs an appropriate CSRF strategy.
+- Neither storage choice eliminates XSS risks.
+
+Your backend must always validate authentication and authorization.
+
+### **15. How would you inspect a memory leak in Chrome?**
+
+Answer:
+
+Use Chrome DevTools.
+
+1. Open DevTools.
+2. Go to the Memory panel.
+3. Take a Heap Snapshot.
+4. Perform the action suspected of causing the leak.
+5. Take another snapshot.
+6. Compare retained objects and memory usage.
+7. Inspect objects that remain reachable unexpectedly.
+
+Useful terms:
+
+- Shallow size: Memory occupied directly by an object.
+- Retained size: Memory that would become reclaimable if the object were removed.
+- Detached DOM node: A DOM node removed from the document but still referenced by JavaScript.
+
+For performance investigations, the Performance panel and Memory panel provide different information.
+
+### **Section 10: DOM, Events, Debouncing and Throttling**
+
+### **1. What is the DOM?**
+
+Answer:
+
+DOM stands for Document Object Model.
+
+The browser converts an HTML document into a tree of objects. JavaScript uses the DOM API to read and modify those objects.
+
+Example HTML:
+
+```
+<div id="employee">
+  <h2>Ravi</h2>
+  <p>Frontend Developer</p>
+</div>
+```
+
+Conceptual DOM tree:
+
+```
+document
+  └── html
+      └── body
+          └── div#employee
+              ├── h2
+              │   └── "Ravi"
+              └── p
+                  └── "Frontend Developer"
+```
+
+JavaScript can select elements, change their content, modify attributes, create elements and remove elements.
+
+### **2. What is the difference between querySelector() and querySelectorAll()?**
+
+Answer:
+
+`querySelector()` returns the first matching element.
+
+`querySelectorAll()` returns a static NodeList containing all matching elements.
+
+```
+<p class="role">Developer</p>
+<p class="role">Tester</p>
+<p class="role">Designer</p>
+```
+
+```
+const first = document.querySelector(".role");
+const all = document.querySelectorAll(".role");
+
+console.log(first.textContent);
+console.log(all.length);
+```
+
+Output:
+
+```
+Developer
+3
+```
+
+Important:
+
+- `querySelector()` returns an element or `null`.
+- `querySelectorAll()` returns a static NodeList.
+- A NodeList returned by `querySelectorAll()` does not automatically update when the DOM changes.
+
+### **3. What is the difference between HTMLCollection and NodeList?**
+
+Answer:
+
+Both represent collections of DOM nodes, but they differ in behavior.
+
+| Feature        | HTMLCollection             | NodeList                                           |
+| -------------- | -------------------------- | -------------------------------------------------- |
+| Common source  | `getElementsByClassName()` | `querySelectorAll()`                               |
+| Live or static | Usually live               | Depends on API                                     |
+| `forEach()`    | Not directly supported     | Supported by modern browsers for NodeList          |
+| Contains       | Elements only              | Can contain different node types, depending on API |
+
+Example:
+
+```
+const liveCollection =
+  document.getElementsByClassName("employee");
+
+const staticList =
+  document.querySelectorAll(".employee");
+```
+
+If you add another employee element:
+
+- `liveCollection` reflects the change.
+- `staticList` remains unchanged.
+
+### **4. What is the difference between textContent, innerText and innerHTML?**
+
+Answer:
+
+These properties read or modify element content.
+
+```
+<div id="message">
+  Hello <strong>Ravi</strong>
+</div>
+```
+
+```
+const element = document.querySelector("#message");
+
+console.log(element.textContent);
+console.log(element.innerText);
+console.log(element.innerHTML);
+```
+
+Explanation:
+
+- `textContent` returns text from the element and its descendants.
+- `innerText` returns rendered text and considers layout and CSS visibility.
+- `innerHTML` returns HTML markup inside the element.
+
+Security warning:
+
+Never insert untrusted user input directly through `innerHTML`. It creates an XSS risk.
+
+For plain text, prefer:
+
+```
+element.textContent = userInput;
+```
+
+### **5. What is event bubbling?**
+
+Answer:
+
+Event bubbling means an event starts at the target element and travels upward through its ancestors.
+
+Example:
+
+```
+<div id="parent">
+  <button id="child">Click</button>
+</div>
+```
+
+```
+document
+  .querySelector("#parent")
+  .addEventListener("click", () => {
+    console.log("Parent");
+  });
+
+document
+  .querySelector("#child")
+  .addEventListener("click", () => {
+    console.log("Child");
+  });
+```
+
+Clicking the button prints:
+
+```
+Child
+Parent
+```
+
+The button receives the event first. Then the event bubbles to its parent.
+
+### **6. What are event capturing and event bubbling?**
+
+Answer:
+
+An event generally passes through three phases:
+
+1. Capturing phase: Travels from the document toward the target.
+2. Target phase: Reaches the target element.
+3. Bubbling phase: Travels back through ancestors.
+
+Example:
+
+```
+parent.addEventListener(
+  "click",
+  () => console.log("Parent capturing"),
+  true
+);
+
+child.addEventListener(
+  "click",
+  () => console.log("Child"),
+  false
+);
+
+parent.addEventListener(
+  "click",
+  () => console.log("Parent bubbling"),
+  false
+);
+```
+
+Clicking the child prints:
+
+```
+Parent capturing
+Child
+Parent bubbling
+```
+
+The third argument `true` enables capture mode. You can also use `{ capture: true }`.
+
+### **7. What is the difference between event.target and event.currentTarget?**
+
+Answer:
+
+- `event.target` is the element where the event originated.
+- `event.currentTarget` is the element whose event listener is currently executing.
+
+Example:
+
+```
+parent.addEventListener("click", function (event) {
+  console.log(event.target.id);
+  console.log(event.currentTarget.id);
+});
+```
+
+If you click the child button:
+
+```
+child
+parent
+```
+
+The event originated on the child. The listener is attached to the parent.
+
+### **8. What is the difference between preventDefault() and stopPropagation()?**
+
+Answer:
+
+`preventDefault()` prevents the browser's default action.
+
+`stopPropagation()` stops the event from travelling further through the event propagation path.
+
+Example:
+
+```
+link.addEventListener("click", function (event) {
+  event.preventDefault();
+
+  console.log("Navigation prevented");
+});
+```
+
+The browser does not follow the link.
+
+Another example:
+
+```
+child.addEventListener("click", function (event) {
+  event.stopPropagation();
+});
+```
+
+The event does not continue propagating to ancestor listeners.
+
+Important:
+
+`stopImmediatePropagation()` also prevents other listeners on the same element from running.
+
+### **9. What is event delegation? Why is it useful?**
+
+Answer:
+
+Event delegation means attaching one event listener to a parent instead of adding separate listeners to every child.
+
+Example:
+
+```
+<ul id="employeeList">
+  <li data-id="101">Ravi</li>
+  <li data-id="102">Arun</li>
+  <li data-id="103">Priya</li>
+</ul>
+```
+
+```
+const list = document.querySelector("#employeeList");
+
+list.addEventListener("click", function (event) {
+  const employee = event.target.closest("li");
+
+  if (!employee || !list.contains(employee)) {
+    return;
+  }
+
+  console.log(employee.dataset.id);
+});
+```
+
+Benefits:
+
+- Fewer event listeners.
+- Works with dynamically added children.
+- Simplifies event management.
+
+The `closest()` check also handles clicks on nested elements inside each list item.
+
+### **10. What is the difference between input and change events?**
+
+Answer:
+
+The `input` event fires whenever the value changes through user input.
+
+The `change` event fires when a value is committed. Its exact timing depends on the control.
+
+Example:
+
+```
+searchInput.addEventListener("input", function (event) {
+  console.log("Current value:", event.target.value);
+});
+
+searchInput.addEventListener("change", function (event) {
+  console.log("Committed value:", event.target.value);
+});
+```
+
+For a text input:
+
+- `input` usually fires on every edit.
+- `change` usually fires after the value changes and the field loses focus.
+
+For a checkbox, `change` fires when it is checked or unchecked.
+
+### **11. What is debouncing?**
+
+Answer:
+
+Debouncing delays a function until a specified period passes without another triggering event.
+
+Example:
+
+```
+function debounce(callback, delay) {
+  let timer;
+
+  return function (...args) {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      callback.apply(this, args);
+    }, delay);
+  };
+}
+```
+
+Usage:
+
+```
+const search = debounce(function (event) {
+  console.log("Searching:", event.target.value);
+}, 500);
+
+searchInput.addEventListener("input", search);
+```
+
+Suppose you type `Ravi`:
+
+```
+R → a → v → i
+```
+
+If each keystroke occurs within 500 milliseconds of the previous one, the search runs only after you stop typing for 500 milliseconds.
+
+Common uses:
+
+- Search suggestions.
+- Form validation.
+- Auto-save.
+- Window resizing.
+
+### **12. What is throttling?**
+
+Answer:
+
+Throttling limits how frequently a function executes.
+
+```
+function throttle(callback, delay) {
+  let lastExecution = 0;
+
+  return function (...args) {
+    const now = Date.now();
+
+    if (now - lastExecution >= delay) {
+      lastExecution = now;
+      callback.apply(this, args);
+    }
+  };
+}
+```
+
+Usage:
+
+```
+const handleScroll = throttle(function () {
+  console.log("Scroll position:", window.scrollY);
+}, 500);
+
+window.addEventListener("scroll", handleScroll);
+```
+
+The function executes at most once per 500-millisecond interval in this implementation.
+
+This is a leading-edge throttle. It does not guarantee a final execution after events stop.
+
+Common uses:
+
+- Scroll handling.
+- Mouse movement.
+- Window resizing.
+- Frequent UI updates.
+
+### **13. What is the difference between debouncing and throttling?**
+
+Answer:
+
+| Debouncing                      | Throttling                                          |
+| ------------------------------- | --------------------------------------------------- |
+| Waits until events stop         | Limits execution frequency                          |
+| Executes after a quiet period   | Executes at controlled intervals                    |
+| Useful for search input         | Useful for scroll events                            |
+| Repeated events reset the timer | Repeated events do not reset the execution interval |
+
+Example:
+
+You type into a search field. Debouncing waits until you stop typing.
+
+You scroll a page. Throttling limits how often the scroll handler runs.
+
+### **14. Does debouncing cancel an API request that has already started?**
+
+Answer:
+
+No.
+
+Debouncing prevents a function from starting too frequently. It does not cancel an API request that has already started.
+
+Use `AbortController` to cancel an earlier fetch request.
+
+```
+let controller;
+
+async function searchEmployees(query) {
+  if (controller) {
+    controller.abort();
+  }
+
+  controller = new AbortController();
+
+  try {
+    const response = await fetch(
+      `/api/employees?search=${encodeURIComponent(query)}`,
+      {
+        signal: controller.signal
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Request failed");
+    }
+
+    const employees = await response.json();
+
+    console.log(employees);
+  } catch (error) {
+    if (error.name === "AbortError") {
+      console.log("Previous request cancelled");
+    } else {
+      console.error(error);
+    }
+  }
+}
+```
+
+A production search often combines debouncing and request cancellation.
+
+### **15. How would you build an employee list with dynamically added delete buttons?**
+
+Answer:
+
+Use event delegation.
+
+```
+<ul id="employees">
+  <li>
+    Ravi
+    <button class="delete">Delete</button>
+  </li>
+</ul>
+```
+
+```
+const employeeList = document.querySelector("#employees");
+
+employeeList.addEventListener("click", function (event) {
+  if (event.target.matches(".delete")) {
+    const employee = event.target.closest("li");
+
+    if (employee) {
+      employee.remove();
+    }
+  }
+});
+```
+
+Explanation:
+
+1. Attach one listener to the parent list.
+2. Detect whether the clicked element is a delete button.
+3. Find its nearest employee list item.
+4. Remove that item.
+
+You do not need to attach a new event listener every time you add an employee.
+
+### **Section 11: JavaScript Security Fundamentals**
+
+### **1. What is Cross-Site Scripting (XSS)?**
+
+Answer:
+
+XSS is a security vulnerability where an attacker injects malicious JavaScript into a web page. The browser executes it in the context of the affected website.
+
+Example of unsafe code:
+
+```
+const userInput = "<img src=x onerror=alert('Hacked')>";
+
+document.querySelector("#profile").innerHTML = userInput;
+```
+
+The browser interprets the input as HTML. The event handler executes when the image fails to load.
+
+Three common types:
+
+- Stored XSS: Malicious input is saved on a server and shown to other users.
+- Reflected XSS: Malicious input is included in a server response, often through a URL.
+- DOM-based XSS: Client-side JavaScript uses untrusted data in an unsafe DOM operation.
+
+### **2. How do you prevent XSS?**
+
+Answer:
+
+Use safe DOM APIs and treat external input as untrusted.
+
+```
+const userInput = "<script>alert('Hacked')</script>";
+
+document.querySelector("#profile").textContent = userInput;
+```
+
+This displays the input as text instead of interpreting it as HTML.
+
+Other protections:
+
+- Sanitize HTML if you must allow user-provided HTML. A library such as DOMPurify helps.
+- Use Content Security Policy (CSP).
+- Avoid unsafe DOM APIs with untrusted input.
+- Validate and encode data appropriately for its output context.
+- Keep dependencies updated.
+
+Important: Input validation alone does not prevent XSS. Output handling matters.
+
+### **3. What is Cross-Site Request Forgery (CSRF)?**
+
+Answer:
+
+CSRF tricks a user's browser into sending an unwanted request to a website where the user is already authenticated.
+
+Example:
+
+1. You log in to a banking website.
+2. Your browser stores an authentication cookie.
+3. You visit a malicious website.
+4. That website causes your browser to send a request to the bank.
+5. The browser might attach the bank's cookie to the request.
+6. If the bank lacks proper CSRF protection, it might process the unwanted action.
+
+Common protections:
+
+- SameSite cookie settings.
+- CSRF tokens.
+- Origin or Referer validation.
+- Appropriate request methods and content-type checks.
+
+### **4. Does HttpOnly prevent CSRF?**
+
+Answer:
+
+No.
+
+`HttpOnly` prevents JavaScript from reading a cookie. It does not prevent the browser from sending the cookie with matching requests.
+
+Example:
+
+```
+Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax
+```
+
+- HttpOnly helps reduce cookie theft through JavaScript.
+- Secure restricts cookie transmission to secure connections.
+- SameSite controls certain cross-site cookie scenarios.
+
+You still need an appropriate CSRF defense for your application.
+
+### **5. What is CORS?**
+
+Answer:
+
+CORS stands for Cross-Origin Resource Sharing.
+
+It is a browser security mechanism that controls whether JavaScript from one origin is allowed to access responses from another origin.
+
+An origin consists of:
+
+```
+Scheme + Hostname + Port
+```
+
+For example:
+
+```
+https://example.com:443
+```
+
+And:
+
+```
+http://example.com:80
+```
+
+are different origins.
+
+A server can allow a frontend origin using a response header:
+
+```
+Access-Control-Allow-Origin: https://myfrontend.com
+```
+
+CORS is enforced by browsers. It is not a replacement for authentication or authorization.
+
+### **6. What is a CORS preflight request?**
+
+Answer:
+
+A preflight is an OPTIONS request sent by the browser before certain cross-origin requests.
+
+It checks whether the server permits the intended method and headers.
+
+Example:
+
+```
+fetch("https://api.example.com/employees", {
+  method: "PUT",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer token"
+  },
+  body: JSON.stringify({
+    name: "Ravi"
+  })
+});
+```
+
+Depending on the request, the browser might first send an OPTIONS request.
+
+The server can respond with headers such as:
+
+```
+Access-Control-Allow-Origin: https://myfrontend.com
+Access-Control-Allow-Methods: GET, PUT
+Access-Control-Allow-Headers: Content-Type, Authorization
+```
+
+The browser checks the response before proceeding with the actual request.
+
+Not every cross-origin request requires preflight.
+
+### **7. Does CORS protect your backend API from unauthorized users?**
+
+Answer:
+
+No.
+
+CORS controls browser access to cross-origin responses. It does not stop requests from tools such as curl, Postman or other servers.
+
+Your backend must independently verify:
+
+- Authentication: Who is making the request?
+- Authorization: Is this user allowed to perform this action?
+- Input validity: Is the supplied data acceptable?
+
+Never rely on frontend checks alone to secure an API.
+
+### **8. What is the difference between authentication and authorization?**
+
+Answer:
+
+Authentication verifies identity.
+
+Authorization verifies permissions.
+
+Example:
+
+An employee logs in with valid credentials.
+
+- Authentication confirms the employee's identity.
+- Authorization checks whether the employee can access payroll records.
+
+Frontend example:
+
+```
+if (user.role === "admin") {
+  showDeleteButton();
+}
+```
+
+This controls the interface only.
+
+The backend must also verify the user's permissions before deleting an employee. Otherwise, an unauthorized user might call the API directly.
+
+### **9. Why is storing authentication tokens in localStorage risky?**
+
+Answer:
+
+JavaScript running on the page can read localStorage.
+
+If an attacker exploits an XSS vulnerability, malicious JavaScript might steal the token.
+
+```
+const token = localStorage.getItem("authToken");
+```
+
+A common alternative is an appropriately configured HttpOnly, Secure cookie.
+
+However:
+
+- HttpOnly reduces JavaScript access to the cookie.
+- It does not prevent all XSS attacks.
+- Cookie-based authentication still requires CSRF protection.
+- The backend must validate every authenticated request.
+
+Choose token storage based on the application's threat model and architecture.
+
+### **10. What is Content Security Policy (CSP)?**
+
+Answer:
+
+CSP is a browser security mechanism that restricts which resources a page is allowed to load or execute.
+
+Example response header:
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self'
+```
+
+This policy sets the default resource source to the same origin and permits scripts from the same origin.
+
+CSP helps reduce the impact of certain XSS attacks.
+
+A production policy needs to account for the application's scripts, styles, images, APIs and other resources. Nonces or hashes are preferable to broadly allowing inline scripts.
+
+### **11. What is SQL injection? Is it a frontend vulnerability?**
+
+Answer:
+
+SQL injection occurs when untrusted input is inserted into a database query as executable SQL.
+
+Unsafe backend example:
+
+```
+const query =
+  "SELECT * FROM employees WHERE name = '" +
+  userInput +
+  "'";
+```
+
+An attacker might supply SQL syntax that changes the query's meaning.
+
+Use parameterized queries instead:
+
+```
+const query =
+  "SELECT * FROM employees WHERE name = ?";
+
+database.execute(query, [userInput]);
+```
+
+SQL injection is primarily a backend database vulnerability. Frontend validation does not replace parameterized queries.
+
+### **12. What is command injection?**
+
+Answer:
+
+Command injection occurs when untrusted input changes the operating system command executed by an application.
+
+Unsafe backend example:
+
+```
+exec("some-command " + userInput);
+```
+
+An attacker might supply input that adds unintended shell commands.
+
+Prevention:
+
+- Avoid shell execution when possible.
+- Use safe APIs instead of building shell commands.
+- Pass arguments separately where supported.
+- Validate input against strict allowlists.
+- Apply least-privilege permissions.
+
+This is a backend security issue, not something frontend validation alone can solve.
+
+### **13. What is clickjacking?**
+
+Answer:
+
+Clickjacking tricks users into clicking something different from what they think they are clicking.
+
+An attacker might embed a legitimate website inside a hidden or disguised iframe and position it under misleading content.
+
+Common protections include:
+
+```
+Content-Security-Policy: frame-ancestors 'self'
+```
+
+Or:
+
+```
+X-Frame-Options: DENY
+```
+
+These headers restrict which sites are allowed to embed your pages in frames.
+
+### **14. Why should you avoid exposing API secrets in frontend code?**
+
+Answer:
+
+Frontend code runs on the user's device. Users can inspect JavaScript files, network requests and bundled configuration.
+
+Example:
+
+```
+const API_SECRET = "my-private-secret";
+```
+
+Even if you put this value in an environment variable during the build, a value included in the browser bundle is not secret.
+
+Correct approach:
+
+- Keep private API keys on the backend.
+- Let the frontend call your backend.
+- Let the backend communicate with the external service.
+- Restrict public keys to appropriate origins and permissions when the provider supports it.
+
+### **15. What security mistakes should a Vue developer avoid?**
+
+Answer:
+
+Watch for these common mistakes:
+
+| Mistake                                | Safer approach                             |
+| -------------------------------------- | ------------------------------------------ |
+| Rendering untrusted HTML with `v-html` | Use normal interpolation or sanitize HTML  |
+| Trusting frontend role checks          | Verify permissions on the backend          |
+| Storing sensitive tokens carelessly    | Use an appropriate secure session strategy |
+| Exposing private API keys              | Keep secrets on the backend                |
+| Assuming CORS provides authentication  | Implement backend authentication           |
+| Ignoring user input validation         | Validate on both frontend and backend      |
+| Logging passwords or tokens            | Remove sensitive data from logs            |
+
+Example of safe Vue interpolation:
+
+```
+<template>
+  <p>{{ userInput }}</p>
+</template>
+```
+
+Vue escapes interpolated text by default.
+
+Avoid this with untrusted input:
+
+```
+<template>
+  <div v-html="userInput"></div>
+</template>
+```
+
+Only render HTML after applying an appropriate sanitization strategy.
+
+
+### **Lesson 1: JavaScript Built-in APIs**
+
+### **1. JSON and serialization**
+
+JSON stands for JavaScript Object Notation.
+
+It is a text format used to exchange data between applications, especially frontend and backend systems.
+
+Example JSON:
+
+```
+{
+  "id": 101,
+  "name": "Ravi",
+  "department": "Engineering",
+  "active": true
+}
+```
+
+JSON supports:
+
+- Strings.
+- Numbers.
+- Booleans.
+- Null.
+- Arrays.
+- Objects.
+
+JSON does not directly support functions, `undefined`, Symbols, BigInt or circular references.
+
+#### **JSON.stringify()**
+
+Converts a JavaScript value into a JSON string.
+
+```
+const employee = {
+  id: 101,
+  name: "Ravi",
+  department: "Engineering"
+};
+
+const jsonData = JSON.stringify(employee);
+
+console.log(jsonData);
+console.log(typeof jsonData);
+```
+
+Output:
+
+```
+{"id":101,"name":"Ravi","department":"Engineering"}
+string
+```
+
+#### **JSON.parse()**
+
+Converts a JSON string into a JavaScript value.
+
+```
+const jsonData = '{"id":101,"name":"Ravi"}';
+
+const employee = JSON.parse(jsonData);
+
+console.log(employee.name);
+console.log(typeof employee);
+```
+
+Output:
+
+```
+Ravi
+object
+```
+
+#### **Important JSON behavior**
+
+Question: What happens to undefined properties?
+
+```
+const employee = {
+  name: "Ravi",
+  age: undefined,
+  salary: null
+};
+
+console.log(JSON.stringify(employee));
+```
+
+Answer:
+
+```
+{"name":"Ravi","salary":null}
+```
+
+Explanation:
+
+- An object property with `undefined` is omitted.
+- A property with `null` is preserved.
+
+For arrays:
+
+```
+const values = [10, undefined, 30];
+
+console.log(JSON.stringify(values));
+```
+
+Output:
+
+```
+[10,null,30]
+```
+
+An undefined array element becomes `null`.
+
+#### **Circular reference problem**
+
+```
+const employee = {
+  name: "Ravi"
+};
+
+employee.manager = employee;
+
+JSON.stringify(employee);
+```
+
+This throws a TypeError because JSON.stringify cannot serialize circular references by default.
+
+#### **Replacer and reviver**
+
+`JSON.stringify()` supports a replacer to control what gets serialized.
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const result = JSON.stringify(
+  employee,
+  ["name"]
+);
+
+console.log(result);
+```
+
+Output:
+
+```
+{"name":"Ravi"}
+```
+
+`JSON.parse()` supports a reviver to transform parsed values.
+
+```
+const json = '{"name":"Ravi","age":28}';
+
+const employee = JSON.parse(json, (key, value) => {
+  if (key === "age") {
+    return value + 1;
+  }
+
+  return value;
+});
+
+console.log(employee.age);
+```
+
+Output:
+
+```
+29
+```
+
+Use JSON for data exchange and storage. Do not use it as a universal deep-copy mechanism because it loses or transforms certain JavaScript values.
+
+### **2. Date**
+
+JavaScript provides the built-in `Date` object for working with dates and times.
+
+```
+const now = new Date();
+
+console.log(now);
+```
+
+This creates a Date representing the current instant.
+
+#### **Creating dates**
+
+```
+const date1 = new Date();
+
+const date2 = new Date("2026-12-03T10:30:00Z");
+
+const date3 = new Date(2026, 11, 3);
+```
+
+Important:
+
+Months in the multi-argument constructor start at zero.
+
+| Month number | Month    |
+| ------------ | -------- |
+| 0            | January  |
+| 1            | February |
+| 10           | November |
+| 11           | December |
+
+Therefore:
+
+```
+new Date(2026, 11, 3);
+```
+
+represents December 3, 2026, in the local timezone.
+
+#### **Getting date information**
+
+```
+const date = new Date(2026, 11, 3);
+
+console.log(date.getFullYear());
+console.log(date.getMonth());
+console.log(date.getDate());
+console.log(date.getDay());
+```
+
+Output:
+
+```
+2026
+11
+4
+```
+
+The day is 4 because December 3, 2026 is Thursday, and `getDay()` returns:
+
+- Sunday = 0
+- Monday = 1
+- Tuesday = 2
+- Wednesday = 3
+- Thursday = 4
+- Friday = 5
+- Saturday = 6
+
+#### **Comparing dates**
+
+Date objects represent timestamps. Compare their numeric values.
+
+```
+const first = new Date("2026-12-01");
+const second = new Date("2026-12-03");
+
+console.log(first < second);
+```
+
+Output:
+
+```
+true
+```
+
+You can also use:
+
+```
+console.log(first.getTime());
+```
+
+`getTime()` returns milliseconds since January 1, 1970 UTC.
+
+#### **Adding days**
+
+```
+const date = new Date(2026, 11, 3);
+
+date.setDate(date.getDate() + 5);
+
+console.log(date);
+```
+
+This advances the date by five calendar days. The Date API handles month and year boundaries.
+
+#### **UTC vs local time**
+
+- `getHours()` returns local hours.
+- `getUTCHours()` returns UTC hours.
+- `toISOString()` produces a UTC timestamp.
+
+```
+const date = new Date();
+
+console.log(date.toISOString());
+console.log(date.getHours());
+console.log(date.getUTCHours());
+```
+
+Use ISO timestamps for exchanging dates between systems. Be careful when parsing date-only strings, because `"2026-12-03"` is interpreted as UTC, while the multi-argument constructor uses local time.
+
+### **3. Math**
+
+JavaScript's `Math` object provides mathematical functions and constants.
+
+It is not a constructor. You use its methods directly.
+
+#### **Common methods**
+
+```
+console.log(Math.round(4.6));  // 5
+console.log(Math.floor(4.9));  // 4
+console.log(Math.ceil(4.1));   // 5
+console.log(Math.trunc(4.9));  // 4
+console.log(Math.abs(-20));    // 20
+console.log(Math.max(10, 20, 5)); // 20
+console.log(Math.min(10, 20, 5)); // 5
+```
+
+Difference between floor, ceil and trunc:
+
+| Method    | Result for 4.9 | Result for -4.9 |
+| --------- | -------------- | --------------- |
+| `floor()` | 4              | -5              |
+| `ceil()`  | 5              | -4              |
+| `trunc()` | 4              | -4              |
+
+`floor()` rounds toward negative infinity. `trunc()` removes the decimal portion.
+
+#### **Powers and square roots**
+
+```
+console.log(Math.pow(2, 3)); // 8
+console.log(2 ** 3);         // 8
+console.log(Math.sqrt(64)); // 8
+```
+
+#### **Random numbers**
+
+```
+console.log(Math.random());
+```
+
+`Math.random()` returns a pseudo-random number greater than or equal to 0 and less than 1.
+
+Generate an integer from 1 to 10:
+
+```
+const number = Math.floor(Math.random() * 10) + 1;
+
+console.log(number);
+```
+
+This is useful for simple simulations and non-security-sensitive random selection.
+
+For security-sensitive values such as tokens, use `crypto.getRandomValues()` instead.
+
+#### **Common interview example: Find the maximum**
+
+```
+function findMaximum(numbers) {
+  return Math.max(...numbers);
+}
+
+console.log(findMaximum([10, 40, 20, 70, 30]));
+```
+
+Output:
+
+```
+70
+```
+
+For extremely large arrays, avoid spreading all elements into a function call. An iterative loop is safer.
+
+### **4. Regular Expressions**
+
+Regular Expressions, or RegEx, describe text patterns.
+
+They help you search, validate, extract and replace text.
+
+Create a regular expression using:
+
+```
+const pattern = /hello/i;
+```
+
+Here:
+
+- `hello` is the pattern.
+- `i` means case-insensitive matching.
+
+#### **test()**
+
+Returns true or false.
+
+```
+const pattern = /hello/i;
+
+console.log(pattern.test("Hello Ravi"));
+console.log(pattern.test("Good morning"));
+```
+
+Output:
+
+```
+true
+false
+```
+
+#### **match()**
+
+Extracts matching text.
+
+```
+const text = "My numbers are 123 and 456";
+
+console.log(text.match(/\d+/g));
+```
+
+Output:
+
+```
+["123", "456"]
+```
+
+#### **replace()**
+
+Replaces matching text.
+
+```
+const text = "JavaScript is difficult";
+
+const result = text.replace("difficult", "interesting");
+
+console.log(result);
+```
+
+Output:
+
+```
+JavaScript is interesting
+```
+
+#### **Common RegEx patterns**
+
+| Pattern  | Meaning                                          |
+| -------- | ------------------------------------------------ |
+| `\d`     | Digit                                            |
+| `\D`     | Non-digit                                        |
+| `\w`     | Word character                                   |
+| `\W`     | Non-word character                               |
+| `\s`     | Whitespace                                       |
+| `\S`     | Non-whitespace                                   |
+| `.`      | Any character except line terminators by default |
+| `^`      | Start of input or line, depending on flags       |
+| `$`      | End of input or line, depending on flags         |
+| `+`      | One or more                                      |
+| `*`      | Zero or more                                     |
+| `?`      | Zero or one                                      |
+| `{3}`    | Exactly three                                    |
+| `{2,5}`  | Between two and five                             |
+| `[abc]`  | One of a, b or c                                 |
+| `[^abc]` | Any character except a, b or c                   |
+
+#### **Example: Validate a simple employee ID**
+
+Suppose employee IDs must start with `EMP-` followed by exactly four digits.
+
+```
+const pattern = /^EMP-\d{4}$/;
+
+console.log(pattern.test("EMP-1024"));
+console.log(pattern.test("EMP-123"));
+console.log(pattern.test("ABC-1024"));
+```
+
+Output:
+
+```
+true
+false
+false
+```
+
+Explanation:
+
+- `^` anchors the beginning.
+- `EMP-` matches the exact prefix.
+- `\d{4}` requires four digits.
+- `$` anchors the end.
+
+#### **Important: Global RegEx and test()**
+
+A global RegEx with `g` maintains a `lastIndex`.
+
+```
+const pattern = /hello/g;
+
+console.log(pattern.test("hello"));
+console.log(pattern.test("hello"));
+```
+
+Output:
+
+```
+true
+false
+```
+
+The second test starts searching from the previous `lastIndex`.
+
+For repeated independent validations, avoid using a stateful global RegEx with `test()` unless you reset `lastIndex`.
+
+### **5. BigInt**
+
+JavaScript's Number type safely represents integers only within this range:
+
+-(2^(53)-1) to 2^(53)-1)
+
+For larger integers, JavaScript provides BigInt.
+
+```
+const largeNumber = 9007199254740993n;
+
+console.log(largeNumber);
+console.log(typeof largeNumber);
+```
+
+Output:
+
+```
+9007199254740993n
+bigint
+```
+
+Create BigInt using:
+
+```
+const first = 123n;
+const second = BigInt("9007199254740993");
+```
+
+#### **BigInt arithmetic**
+
+```
+const a = 10000000000000000n;
+const b = 20000000000000000n;
+
+console.log(a + b);
+console.log(a * b);
+```
+
+Output:
+
+```
+30000000000000000n
+200000000000000000000000n
+```
+
+Important rules:
+
+```
+console.log(10n + 5n); // 15n
+```
+
+You cannot mix BigInt and Number in ordinary arithmetic:
+
+```
+console.log(10n + 5);
+```
+
+This throws a TypeError.
+
+Convert explicitly:
+
+```
+console.log(10n + BigInt(5)); // 15n
+```
+
+Division truncates the fractional portion:
+
+```
+console.log(7n / 2n); // 3n
+```
+
+BigInt does not support `Math` methods directly.
+
+```
+Math.sqrt(25n); // TypeError
+```
+
+JSON.stringify also does not serialize BigInt by default. Convert it to a string when exchanging it through JSON.
+
+### **6. Typed Arrays, ArrayBuffer and DataView**
+
+These APIs are useful when working with binary data, files, network protocols, audio, graphics and other low-level operations.
+
+#### **ArrayBuffer**
+
+An ArrayBuffer represents a fixed-length block of binary memory.
+
+```
+const buffer = new ArrayBuffer(8);
+
+console.log(buffer.byteLength);
+```
+
+Output:
+
+```
+8
+```
+
+It allocates eight bytes.
+
+You do not directly read and write individual values through an ArrayBuffer. You create a view over it.
+
+#### **Typed Arrays**
+
+Typed arrays provide a way to read and write binary data using a specific numeric type.
+
+Example:
+
+```
+const numbers = new Int8Array(4);
+
+numbers[0] = 10;
+numbers[1] = 20;
+numbers[2] = 30;
+numbers[3] = 40;
+
+console.log(numbers);
+console.log(numbers[1]);
+```
+
+Output:
+
+```
+Int8Array(4) [10, 20, 30, 40]
+20
+```
+
+Common typed arrays:
+
+| Typed Array      | Element type            |
+| ---------------- | ----------------------- |
+| `Int8Array`      | 8-bit signed integer    |
+| `Uint8Array`     | 8-bit unsigned integer  |
+| `Int16Array`     | 16-bit signed integer   |
+| `Uint16Array`    | 16-bit unsigned integer |
+| `Int32Array`     | 32-bit signed integer   |
+| `Uint32Array`    | 32-bit unsigned integer |
+| `Float32Array`   | 32-bit floating point   |
+| `Float64Array`   | 64-bit floating point   |
+| `BigInt64Array`  | 64-bit signed BigInt    |
+| `BigUint64Array` | 64-bit unsigned BigInt  |
+
+For example, an Int8Array stores values from -128 to 127. Values outside the range wrap according to the typed array's integer conversion rules.
+
+#### **DataView**
+
+DataView provides flexible access to different numeric types within the same buffer.
+
+```
+const buffer = new ArrayBuffer(4);
+
+const view = new DataView(buffer);
+
+view.setInt16(0, 1000);
+view.setInt16(2, 2000);
+
+console.log(view.getInt16(0));
+console.log(view.getInt16(2));
+```
+
+Output:
+
+```
+1000
+2000
+```
+
+DataView also lets you choose byte order when reading and writing multi-byte values.
+
+```
+view.setInt16(0, 1000, false);
+```
+
+Here, `false` means big-endian. The default is big-endian.
+
+#### **Typed Array vs normal Array**
+
+| Normal Array                   | Typed Array                               |
+| ------------------------------ | ----------------------------------------- |
+| Can hold mixed types           | Stores a specific numeric type            |
+| Dynamic length                 | Fixed length                              |
+| General-purpose collection     | Binary data processing                    |
+| Supports regular array methods | Supports many, but not all, array methods |
+
+## **Interview questions and answers**
+
+### **Q1. What is the difference between JSON.stringify() and JSON.parse()?**
+
+Answer:
+
+- `JSON.stringify()` converts a JavaScript value into a JSON string.
+- `JSON.parse()` converts a JSON string into a JavaScript value.
+
+### **Q2. Why should you use BigInt?**
+
+Answer:
+
+Use BigInt when you need exact integer calculations beyond Number's safe integer range.
+
+### **Q3. What is the difference between Math.floor() and Math.trunc()?**
+
+Answer:
+
+`Math.floor()` rounds toward negative infinity. `Math.trunc()` removes the fractional part.
+
+For `-4.8`, floor returns `-5`, while trunc returns `-4`.
+
+### **Q4. What is the purpose of a regular expression?**
+
+Answer:
+
+It describes a text pattern used for searching, matching, extraction and validation.
+
+### **Q5. What is the difference between ArrayBuffer and TypedArray?**
+
+Answer:
+
+- ArrayBuffer represents raw binary memory.
+- TypedArray provides a typed view over binary memory.
+
+### **Q6. Why does JSON.stringify() fail with circular references?**
+
+Answer:
+
+JSON has no built-in representation for object references or cycles. The serializer cannot determine how to represent a circular structure using ordinary JSON.
+
+### **Q7. Why is Math.random() unsuitable for generating authentication tokens?**
+
+Answer:
+
+It is not designed to provide cryptographically secure randomness. Use the Web Crypto API for security-sensitive random values.
+
+## **Coding problems with solutions**
+
+### **Problem 1. Count digits in a string using RegEx.**
+
+```
+function countDigits(value) {
+  const matches = value.match(/\d/g);
+
+  return matches ? matches.length : 0;
+}
+
+console.log(countDigits("EMP12345"));
+```
+
+Output:
+
+```
+5
+```
+
+Explanation:
+
+- `\d` matches one digit.
+- `g` finds all matching digits.
+- `match()` returns an array or `null`.
+- We return zero when there are no matches.
+
+### **Problem 2. Find the largest number in an array without Math.max().**
+
+```
+function findLargest(numbers) {
+  if (numbers.length === 0) {
+    return null;
+  }
+
+  let largest = numbers[0];
+
+  for (let i = 1; i < numbers.length; i++) {
+    if (numbers[i] > largest) {
+      largest = numbers[i];
+    }
+  }
+
+  return largest;
+}
+
+console.log(findLargest([12, 45, 8, 90, 23]));
+```
+
+Output:
+
+```
+90
+```
+
+Time complexity: O(n).
+
+Auxiliary space: O(1).
+
+### **Problem 3. Convert a BigInt to a JSON-compatible value.**
+
+```
+const employee = {
+  id: 9007199254740993n,
+  name: "Ravi"
+};
+
+const json = JSON.stringify(employee, (key, value) => {
+  return typeof value === "bigint"
+    ? value.toString()
+    : value;
+});
+
+console.log(json);
+```
+
+Output:
+
+```
+{"id":"9007199254740993","name":"Ravi"}
+```
+
+The BigInt becomes a string so its exact integer value is preserved.
+
+### **Lesson 2: Browser Internals and Rendering**
+
+This lesson matters for frontend interviews and real Vue/React development.
+
+You will learn how a browser turns HTML, CSS and JavaScript into pixels on your screen.
+
+Topics:
+
+1. Browser architecture.
+2. Critical rendering path.
+3. DOM and CSSOM.
+4. Render tree.
+5. Layout, paint and compositing.
+6. Reflow and repaint.
+7. requestAnimationFrame().
+8. MutationObserver.
+9. Web Workers.
+10. Browser performance optimization.
+
+### **How does a browser work?**
+
+A browser does more than display HTML.
+
+It performs several tasks:
+
+- Downloads HTML, CSS, JavaScript and other resources.
+- Parses HTML and creates the DOM.
+- Parses CSS and creates the CSSOM.
+- Executes JavaScript.
+- Calculates element positions and sizes.
+- Paints visual content.
+- Composites layers to display the final page.
+
+A simplified browser architecture:
+
+```
+Browser
+  |
+  |-- User Interface
+  |
+  |-- Browser Process
+  |
+  |-- Renderer Process
+  |      |
+  |      |-- Main Thread
+  |      |     |-- HTML Parser
+  |      |     |-- CSS Parser
+  |      |     |-- JavaScript Engine
+  |      |     |-- DOM
+  |      |     |-- Style Calculation
+  |      |
+  |      |-- Compositor Thread
+  |      |
+  |      |-- Raster Workers
+  |
+  |-- Network Service
+  |
+  |-- GPU Process
+```
+
+This is a simplified Chromium-style model. Other browsers have different internal architectures.
+
+The important concept is that the renderer process handles much of the work required to display a webpage.
+
+### **What happens when you enter a URL?**
+
+Suppose you enter:
+
+```
+https://example.com
+```
+
+A simplified sequence:
+
+1. The browser parses the URL.
+2. It resolves the domain using DNS if needed.
+3. It establishes a network connection.
+4. For HTTPS, it performs a TLS handshake.
+5. It sends an HTTP request.
+6. The server returns an HTTP response.
+7. The browser processes the HTML.
+8. It downloads required CSS, JavaScript, images and other resources.
+9. It builds the page structures.
+10. It renders the page.
+
+Real browsers overlap many of these operations. They do not always wait for one stage to finish completely before starting another.
+
+### **What are DOM and CSSOM?**
+
+DOM stands for Document Object Model.
+
+It represents the HTML document as a tree of nodes.
+
+Example:
+
+```
+<body>
+  <div class="employee">
+    <h2>Ravi</h2>
+    <p>Frontend Developer</p>
+  </div>
+</body>
+```
+
+Conceptual DOM:
+
+```
+Document
+  |
+  body
+    |
+    div.employee
+      |
+      |-- h2
+      |    |
+      |    Ravi
+      |
+      |-- p
+           |
+           Frontend Developer
+```
+
+CSSOM stands for CSS Object Model.
+
+It represents the browser's parsed CSS rules and their relationships.
+
+Example:
+
+```
+.employee {
+  background: white;
+  padding: 20px;
+}
+
+.employee h2 {
+  color: blue;
+}
+```
+
+The browser parses these rules into a structure it uses to calculate styles.
+
+DOM represents document structure.
+
+CSSOM represents styling rules.
+
+### **What is the Critical Rendering Path?**
+
+The Critical Rendering Path is the sequence of work the browser performs to convert HTML, CSS and JavaScript into rendered content.
+
+A simplified flow:
+
+**HTML**
+
+Parse HTML
+
+**DOM**
+
+**CSS**
+
+Parse CSS
+
+**CSSOM**
+
+**Render Tree**
+
+**Layout**
+
+Calculate size and position
+
+**Paint**
+
+Draw visual elements
+
+**Composite**
+
+Combine layers
+
+Pixels displayed
+
+Important details:
+
+- The render tree contains elements needed for rendering.
+- Elements such as `display: none` do not appear in the render tree.
+- `visibility: hidden` elements generally still occupy layout space.
+- JavaScript can change the DOM and CSS, causing rendering work to happen again.
+
+### **What are Layout, Paint and Compositing?**
+
+These are three important rendering stages.
+
+#### **Layout**
+
+The browser calculates the dimensions and positions of elements.
+
+Example:
+
+```
+const box = document.querySelector(".box");
+
+box.style.width = "400px";
+```
+
+Changing width generally requires layout because the element's dimensions changed.
+
+Other properties that often trigger layout:
+
+- `width`
+- `height`
+- `margin`
+- `padding`
+- `top`
+- `left`
+- `font-size`
+
+#### **Paint**
+
+The browser determines how visual properties should be drawn.
+
+Example:
+
+```
+box.style.backgroundColor = "red";
+```
+
+Changing background color generally requires paint, but not layout.
+
+Other common paint-triggering properties include:
+
+- `color`
+- `background-color`
+- `box-shadow`
+- `border-color`
+
+#### **Compositing**
+
+The browser combines independently rendered layers into the final image.
+
+Some changes, such as transforms and opacity, are often handled through compositing without requiring layout or repaint.
+
+Example:
+
+```
+box.style.transform = "translateX(100px)";
+```
+
+This is often more efficient than changing `left`, though the browser's actual work depends on the page and layer structure.
+
+### **What are Reflow and Repaint?**
+
+Reflow is another name commonly used for layout recalculation.
+
+Repaint means redrawing visual elements after visual changes.
+
+Example:
+
+```
+const box = document.querySelector(".box");
+
+box.style.width = "300px";
+box.style.backgroundColor = "blue";
+```
+
+Likely effects:
+
+- Changing width triggers layout.
+- Changing background color triggers paint.
+- The browser may combine work rather than perform separate full passes for each statement.
+
+Why should you care?
+
+Frequent layout calculations can make scrolling and animations slow.
+
+#### **Forced synchronous layout**
+
+Consider:
+
+```
+const box = document.querySelector(".box");
+
+box.style.width = "300px";
+
+console.log(box.offsetWidth);
+
+box.style.height = "200px";
+
+console.log(box.offsetHeight);
+```
+
+Reading `offsetWidth` or `offsetHeight` after a style change might force the browser to calculate pending layout immediately.
+
+Repeated write-read-write-read patterns can cause layout thrashing.
+
+A better approach is to group writes and then perform reads where possible.
+
+```
+const box = document.querySelector(".box");
+
+// Group writes
+box.style.width = "300px";
+box.style.height = "200px";
+
+// Read after writes
+const width = box.offsetWidth;
+const height = box.offsetHeight;
+
+console.log(width, height);
+```
+
+This reduces unnecessary forced layout calculations.
+
+### **What is requestAnimationFrame()?**
+
+`requestAnimationFrame()` asks the browser to run a callback before a future repaint.
+
+It is useful for animations and visual updates.
+
+Example:
+
+```
+const box = document.querySelector(".box");
+
+let position = 0;
+
+function animate() {
+  position += 2;
+
+  box.style.transform = `translateX(${position}px)`;
+
+  if (position < 300) {
+    requestAnimationFrame(animate);
+  }
+}
+
+requestAnimationFrame(animate);
+```
+
+How it works:
+
+1. The browser schedules the callback.
+2. The callback updates the element.
+3. The browser performs the rendering work.
+4. Another callback is scheduled until the animation ends.
+
+Why use it instead of setInterval?
+
+- It coordinates visual updates with the browser's rendering cycle.
+- It avoids unnecessary animation work when the page is not being displayed.
+- It works with different display refresh rates.
+
+Important:
+
+`requestAnimationFrame()` is not guaranteed to run at exactly 60 times per second. It generally follows the display's refresh rate and browser scheduling.
+
+#### **Cancel an animation**
+
+```
+let animationId;
+
+function animate() {
+  // Update animation
+
+  animationId = requestAnimationFrame(animate);
+}
+
+animationId = requestAnimationFrame(animate);
+
+// Stop it
+cancelAnimationFrame(animationId);
+```
+
+### **What is MutationObserver?**
+
+MutationObserver watches changes to the DOM.
+
+It can observe:
+
+- Child elements being added or removed.
+- Attributes changing.
+- Text content changing.
+
+Example:
+
+```
+const target = document.querySelector("#employees");
+
+const observer = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    console.log(mutation.type);
+  });
+});
+
+observer.observe(target, {
+  childList: true,
+  attributes: true,
+  subtree: true
+});
+```
+
+Now modify the DOM:
+
+```
+const item = document.createElement("li");
+
+item.textContent = "Ravi";
+
+target.appendChild(item);
+```
+
+The observer receives a notification about the DOM mutation.
+
+#### **Stop observing**
+
+```
+observer.disconnect();
+```
+
+Why is MutationObserver useful?
+
+- Detect dynamically added content.
+- Integrate third-party widgets.
+- Monitor DOM changes in applications.
+- Build browser extensions.
+
+Important:
+
+MutationObserver callbacks are delivered asynchronously through a microtask mechanism. They do not run synchronously inside the DOM mutation operation.
+
+### **What are Web Workers?**
+
+Web Workers allow JavaScript to execute in a separate worker thread rather than the page's main thread.
+
+Why does this matter?
+
+The main thread handles important browser work such as:
+
+- User interactions.
+- DOM manipulation.
+- JavaScript execution.
+- Rendering-related tasks.
+
+A long-running calculation on the main thread can block the interface.
+
+A Web Worker moves suitable calculations away from the main thread.
+
+#### **Main JavaScript file**
+
+```
+const worker = new Worker("worker.js");
+
+worker.postMessage(100000000);
+
+worker.onmessage = function (event) {
+  console.log("Result:", event.data);
+};
+```
+
+#### **worker.js**
+
+```
+self.onmessage = function (event) {
+  const limit = event.data;
+
+  let total = 0;
+
+  for (let i = 1; i <= limit; i++) {
+    total += i;
+  }
+
+  self.postMessage(total);
+};
+```
+
+The worker receives the number, performs the calculation and sends the result back.
+
+#### **Important Web Worker limitations**
+
+A normal dedicated Web Worker:
+
+- Does not directly access the DOM.
+- Does not have access to `window`.
+- Has its own JavaScript execution context.
+- Communicates through messages.
+- Supports many APIs, including `fetch()`.
+
+Create a worker from a separate file or a supported worker URL. Browser security policies and same-origin rules apply.
+
+### **What is the difference between Web Workers and the main thread?**
+
+| Main Thread                            | Web Worker                          |
+| -------------------------------------- | ----------------------------------- |
+| Handles DOM and UI                     | Runs suitable background JavaScript |
+| Can access `window`                    | No `window`                         |
+| Can manipulate DOM                     | Cannot directly manipulate DOM      |
+| Can block UI during heavy calculations | Helps keep UI responsive            |
+| Communicates with workers              | Communicates through messages       |
+
+A worker does not automatically make your entire application faster. It adds communication and data-transfer costs.
+
+Use workers for CPU-intensive operations, not every small calculation.
+
+### **What is the difference between postMessage() and shared memory?**
+
+Answer:
+
+`postMessage()` sends data between the main thread and a worker.
+
+```
+worker.postMessage({
+  employeeId: 101,
+  action: "calculateSalary"
+});
+```
+
+The browser uses structured cloning for ordinary message data.
+
+Some data types support transfer, which moves ownership instead of copying the underlying resource.
+
+Example:
+
+```
+const buffer = new ArrayBuffer(1024);
+
+worker.postMessage(buffer, [buffer]);
+```
+
+After transfer, the original buffer in the sending context is detached.
+
+For shared memory, JavaScript provides `SharedArrayBuffer`.
+
+Multiple execution contexts can access shared memory, with `Atomics` providing synchronization operations.
+
+Shared memory requires careful coordination and browser security requirements, including cross-origin isolation in typical browser environments.
+
+### **How do you improve frontend rendering performance?**
+
+Answer:
+
+Use these practical techniques:
+
+1. Avoid unnecessary DOM updates.
+2. Batch DOM changes.
+3. Avoid repeated forced layout calculations.
+4. Prefer `transform` and `opacity` for suitable animations.
+5. Use `requestAnimationFrame()` for visual updates.
+6. Use debounce and throttle for frequent events.
+7. Use Web Workers for heavy calculations.
+8. Lazy-load offscreen images and components.
+9. Reduce large DOM trees.
+10. Avoid unnecessarily expensive CSS effects.
+11. Measure performance using browser DevTools before optimizing.
+
+For Vue applications, also avoid unnecessary component re-renders and expensive computed work.
+
+### **What is the difference between setTimeout() and requestAnimationFrame()?**
+
+Answer:
+
+`setTimeout()` schedules a callback after a minimum delay, subject to browser scheduling.
+
+`requestAnimationFrame()` schedules a callback for a future rendering opportunity.
+
+| setTimeout()                  | requestAnimationFrame()         |
+| ----------------------------- | ------------------------------- |
+| General-purpose scheduling    | Visual update scheduling        |
+| Uses a specified delay        | Follows rendering opportunities |
+| Not synchronized with repaint | Runs before a repaint           |
+| Useful for delayed tasks      | Useful for animations           |
+
+Use the right API for the job. Do not build smooth visual animations around repeated `setTimeout()` calls when requestAnimationFrame is more appropriate.
+
+### **What is the difference between MutationObserver and ResizeObserver?**
+
+Answer:
+
+MutationObserver watches DOM structure and attribute changes.
+
+ResizeObserver watches changes to an element's content box or border box dimensions.
+
+Example:
+
+```
+const box = document.querySelector(".box");
+
+const resizeObserver = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    console.log(entry.contentRect.width);
+    console.log(entry.contentRect.height);
+  }
+});
+
+resizeObserver.observe(box);
+```
+
+Stop observing:
+
+```
+resizeObserver.disconnect();
+```
+
+Use MutationObserver when the DOM changes.
+
+Use ResizeObserver when an element's size changes.
+
+### **How would you identify a slow rendering problem?**
+
+Answer:
+
+Use Chrome DevTools.
+
+1. Open the Performance panel.
+2. Start recording.
+3. Perform the slow interaction.
+4. Stop recording.
+5. Inspect the Main thread activity.
+6. Look for long JavaScript tasks, repeated layout calculations and expensive rendering work.
+7. Identify the responsible function or component.
+8. Optimize and record again.
+
+Also use:
+
+- Lighthouse for broader performance audits.
+- Performance Monitor for live metrics.
+- Memory panel for memory problems.
+- Rendering tools for paint flashing and layout diagnostics.
+
+A task taking more than 50 milliseconds is commonly considered a long task because it can delay the browser's ability to respond smoothly.
+
+## **Interview questions and answers**
+
+Q1. Does `display: none` create a render-tree box?
+
+Answer: No. The element is excluded from the render tree and does not occupy layout space.
+
+Q2. Does `visibility: hidden` remove an element from layout?
+
+Answer: No. It remains in layout but is not visibly painted.
+
+Q3. Which is generally better for animations, changing `left` or using `transform`?
+
+Answer: `transform` is generally preferable because it often avoids layout recalculation.
+
+Q4. Can a Web Worker manipulate the DOM?
+
+Answer: No. It must communicate with the main thread to request DOM updates.
+
+Q5. When should you use MutationObserver?
+
+Answer: When you need to respond to changes in DOM nodes, attributes or text.
+
+Q6. Why is layout thrashing harmful?
+
+Answer: Repeatedly forcing synchronous layout calculations increases rendering work and can make the page unresponsive.
+
+Q7. Does requestAnimationFrame guarantee 60 FPS?
+
+Answer: No. It follows browser scheduling and the display's refresh rate.
+
+## **Coding problem: Animate an employee card**
+
+Goal: Move an employee card horizontally using requestAnimationFrame.
+
+HTML:
+
+```
+<div id="employeeCard">
+  Ravi, Frontend Developer
+</div>
+```
+
+CSS:
+
+```
+#employeeCard {
+  width: 250px;
+  padding: 20px;
+  background: lightblue;
+  position: relative;
+}
+```
+
+JavaScript:
+
+```
+const card = document.querySelector("#employeeCard");
+
+let position = 0;
+
+function moveCard() {
+  position += 2;
+
+  card.style.transform = `translateX(${position}px)`;
+
+  if (position < 300) {
+    requestAnimationFrame(moveCard);
+  }
+}
+
+requestAnimationFrame(moveCard);
+```
+
+Explanation:
+
+- `position` stores the current horizontal position.
+- Each animation callback increases it by 2.
+- `transform` moves the card.
+- The browser schedules the next frame.
+- Animation stops when position reaches 300 pixels.
+
+Time complexity: O(n), where n is the number of animation frames.
+
+Auxiliary space: O(1).
+
+## **Lesson 3: Networking and HTTP**
+
+Networking explains how your frontend application communicates with a backend server.
+
+When you open an employee management application and click “Load Employees”, JavaScript sends an HTTP request. The server processes it and sends a response. Your frontend reads the response and updates the page.
+
+Let's understand the complete process.
+
+### **What happens when you make an API request?**
+
+Suppose your application sends this request:
+
+```
+fetch("https://api.example.com/employees");
+```
+
+The browser and server follow this general process:
+
+1. The browser identifies the server from the URL.
+2. DNS resolves the domain name to an IP address.
+3. The browser establishes a network connection.
+4. HTTPS connections perform a TLS handshake to establish encryption.
+5. The browser sends an HTTP request.
+6. The server processes the request.
+7. The server sends an HTTP response.
+8. JavaScript reads the response and updates the UI.
+
+This is a simplified sequence. Connection reuse, DNS caching, proxies and browser optimizations can change the exact steps.
+
+### **Understand the URL**
+
+Consider this URL:
+
+```
+https://api.example.com:443/employees?id=25
+```
+
+| Part              | Meaning            |
+| ----------------- | ------------------ |
+| `https`           | Protocol           |
+| `api.example.com` | Domain or hostname |
+| `443`             | Port               |
+| `/employees`      | Path               |
+| `?id=25`          | Query parameter    |
+
+A URL identifies the resource your application wants to access.
+
+### **What is an origin?**
+
+An origin consists of three parts:
+
+- Scheme, such as `http` or `https`.
+- Hostname, such as `example.com`.
+- Port, such as `443` or `8080`.
+
+For example:
+
+```
+https://example.com:443
+```
+
+These URLs have different origins:
+
+```
+http://example.com
+https://example.com
+https://api.example.com
+https://example.com:8080
+```
+
+Why does this matter?
+
+Browsers enforce the Same-Origin Policy. It restricts how a page from one origin accesses resources from another origin.
+
+CORS provides a controlled way for servers to allow cross-origin requests. We will cover it in detail below.
+
+### **DNS, TCP and TLS**
+
+DNS stands for Domain Name System.
+
+It translates a domain name into an IP address.
+
+For example:
+
+```
+api.example.com → 203.0.113.10
+```
+
+TCP stands for Transmission Control Protocol.
+
+It provides a reliable, ordered connection between two endpoints. Traditional HTTP/1.1 and HTTP/2 commonly run over TCP.
+
+TLS stands for Transport Layer Security.
+
+It encrypts communication and helps authenticate the server. HTTPS is HTTP carried over TLS.
+
+HTTP/3 uses QUIC, which runs over UDP and includes TLS 1.3 security.
+
+### **HTTP versions**
+
+HTTP stands for Hypertext Transfer Protocol. It defines how clients and servers exchange requests and responses.
+
+| Version  | Key idea                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------- |
+| HTTP/1.1 | Commonly uses persistent TCP connections. Multiple requests can still face head-of-line blocking at the connection level. |
+| HTTP/2   | Supports multiplexing multiple streams over one TCP connection.                                                           |
+| HTTP/3   | Uses QUIC over UDP, reducing transport-level head-of-line blocking between streams.                                       |
+
+Interview point:
+
+HTTP/2 allows multiple request and response streams to share one connection. HTTP/3 uses QUIC instead of TCP.
+
+### **HTTP request methods**
+
+HTTP methods tell the server what action you want to perform.
+
+Imagine your Employee Management System has these operations:
+
+| Method | Purpose               | Example                  |
+| ------ | --------------------- | ------------------------ |
+| GET    | Read data             | Get all employees        |
+| POST   | Create data           | Add an employee          |
+| PUT    | Replace a resource    | Replace employee details |
+| PATCH  | Partially update data | Change employee salary   |
+| DELETE | Delete data           | Remove an employee       |
+
+Example requests:
+
+```
+// Read employees
+fetch("/api/employees");
+
+// Create an employee
+fetch("/api/employees", {
+  method: "POST"
+});
+
+// Replace an employee
+fetch("/api/employees/25", {
+  method: "PUT"
+});
+
+// Partially update an employee
+fetch("/api/employees/25", {
+  method: "PATCH"
+});
+
+// Delete an employee
+fetch("/api/employees/25", {
+  method: "DELETE"
+});
+```
+
+These examples show the method selection. A real POST, PUT or PATCH request usually also sends a request body.
+
+#### **Safe methods**
+
+A safe method is intended to read data without changing server state.
+
+- GET is safe.
+- HEAD is safe.
+- OPTIONS is safe.
+
+#### **Idempotent methods**
+
+An operation is idempotent if repeating the same request has the same intended effect on server state as performing it once.
+
+- GET: idempotent.
+- PUT: idempotent.
+- DELETE: idempotent by HTTP semantics.
+- POST: not guaranteed to be idempotent.
+- PATCH: not guaranteed to be idempotent. It depends on the operation.
+
+Example:
+
+```
+PUT /employees/25
+{ "name": "Ravi" }
+```
+
+Sending this request once or five times leaves the employee's name as Ravi.
+
+But sending the same POST request five times might create five employee records.
+
+Important: Idempotency does not mean the response must be identical every time. A repeated DELETE might return `404` after the first request succeeds.
+
+### **HTTP status codes**
+
+The server uses status codes to describe the result of a request.
+
+There are five broad categories.
+
+| Category | Meaning                                 |
+| -------- | --------------------------------------- |
+| 1xx      | Informational                           |
+| 2xx      | Success                                 |
+| 3xx      | Redirection or caching-related response |
+| 4xx      | Client-side request problem             |
+| 5xx      | Server-side problem                     |
+
+Important status codes:
+
+| Code | Meaning               | Typical situation                                    |
+| ---- | --------------------- | ---------------------------------------------------- |
+| 200  | OK                    | Data retrieved successfully                          |
+| 201  | Created               | Employee created                                     |
+| 202  | Accepted              | Request accepted for later processing                |
+| 204  | No Content            | Request succeeded, no response body                  |
+| 301  | Moved Permanently     | Resource has a permanent new URL                     |
+| 302  | Found                 | Temporary redirection                                |
+| 304  | Not Modified          | Cached response can be reused                        |
+| 400  | Bad Request           | Invalid request                                      |
+| 401  | Unauthorized          | Authentication is missing or invalid                 |
+| 403  | Forbidden             | Server refuses access                                |
+| 404  | Not Found             | Resource does not exist                              |
+| 405  | Method Not Allowed    | HTTP method is not supported for the resource        |
+| 409  | Conflict              | Request conflicts with current resource state        |
+| 422  | Unprocessable Content | Request content fails validation or processing rules |
+| 429  | Too Many Requests     | Rate limit exceeded                                  |
+| 500  | Internal Server Error | Server encountered an unexpected problem             |
+| 502  | Bad Gateway           | Gateway received an invalid upstream response        |
+| 503  | Service Unavailable   | Server is temporarily unable to handle the request   |
+| 504  | Gateway Timeout       | Gateway did not receive an upstream response in time |
+
+#### **401 vs 403**
+
+This is a common interview question.
+
+- 401: The server cannot authenticate your request. You may need to log in or provide a valid token.
+- 403: The server understands who you are but refuses permission to perform the operation.
+
+Example:
+
+An employee tries to access the admin dashboard.
+
+- No valid login token: 401.
+- Valid login, but no admin permission: 403.
+
+### **Request headers and response headers**
+
+Headers carry additional information about an HTTP request or response.
+
+Example request:
+
+```
+GET /api/employees HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Authorization: Bearer your-access-token
+```
+
+Important request headers:
+
+| Header          | Purpose                           |
+| --------------- | --------------------------------- |
+| `Accept`        | Formats the client can receive    |
+| `Content-Type`  | Format of the request body        |
+| `Authorization` | Authentication credentials        |
+| `Cache-Control` | Caching instructions              |
+| `Origin`        | Origin that initiated the request |
+| `Cookie`        | Cookies sent to the server        |
+
+Example response:
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: max-age=60
+```
+
+Important response headers:
+
+- `Content-Type`: Format of the response body.
+- `Cache-Control`: Caching instructions.
+- `ETag`: Identifier for a particular representation of a resource.
+- `Set-Cookie`: Asks the browser to store a cookie, subject to cookie rules.
+- `Access-Control-Allow-Origin`: Indicates which origin is allowed to access a cross-origin response.
+
+### **Path parameters, query parameters and request body**
+
+These three are used to send information to the backend.
+
+#### **Path parameter**
+
+Identifies a specific resource.
+
+```
+GET /api/employees/25
+```
+
+Here, `25` identifies the employee.
+
+#### **Query parameter**
+
+Usually filters, sorts or searches data.
+
+```
+GET /api/employees?department=IT&sort=name
+```
+
+Here:
+
+- `department=IT` filters employees.
+- `sort=name` requests sorting by name.
+
+#### **Request body**
+
+Sends data to the server, commonly when creating or updating a resource.
+
+```
+{
+  "name": "Ravi",
+  "department": "IT",
+  "salary": 50000
+}
+```
+
+Example:
+
+```
+fetch("/api/employees", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    name: "Ravi",
+    department: "IT",
+    salary: 50000
+  })
+});
+```
+
+`JSON.stringify()` converts the JavaScript object into a JSON string.
+
+The `Content-Type` header tells the server how to interpret the body.
+
+### **What is REST API?**
+
+REST stands for Representational State Transfer.
+
+It is an architectural style for designing networked APIs.
+
+A REST-style API typically:
+
+- Organizes data around resources.
+- Uses resource URLs.
+- Uses HTTP methods to perform operations.
+- Keeps each request independent of server-side client session state.
+- Uses standard HTTP status codes and representations.
+
+Example employee API:
+
+| Operation                 | Method | Endpoint            |
+| ------------------------- | ------ | ------------------- |
+| Get all employees         | GET    | `/api/employees`    |
+| Get one employee          | GET    | `/api/employees/25` |
+| Create employee           | POST   | `/api/employees`    |
+| Update employee           | PUT    | `/api/employees/25` |
+| Partially update employee | PATCH  | `/api/employees/25` |
+| Delete employee           | DELETE | `/api/employees/25` |
+
+REST does not require every API to use JSON, although JSON is common.
+
+### **Using Fetch correctly**
+
+Now let's connect these concepts to JavaScript.
+
+`fetch()` sends an HTTP request and returns a Promise.
+
+Example:
+
+```
+async function getEmployees() {
+  try {
+    const response = await fetch(
+      "https://api.example.com/employees"
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const employees = await response.json();
+
+    console.log(employees);
+  } catch (error) {
+    console.error("Request failed:", error.message);
+  }
+}
+
+getEmployees();
+```
+
+Understand each step:
+
+1. `fetch()` sends the request.
+2. `await` waits for the response headers and response object.
+3. `response.ok` checks whether the status is in the 200–299 range.
+4. `response.json()` reads the response body and parses JSON.
+5. `catch` handles network failures, parsing failures and errors thrown in the `try` block.
+
+Important interview point:
+
+`fetch()` does not reject its Promise merely because the server returns `404` or `500`.
+
+You must check `response.ok` or `response.status`.
+
+Also, `response.json()` is asynchronous. It returns a Promise.
+
+#### **Handle a response with no body**
+
+A `204 No Content` response has no response body. Do not call `response.json()` on it.
+
+```
+async function deleteEmployee(id) {
+  const response = await fetch(`/api/employees/${id}`, {
+    method: "DELETE"
+  });
+
+  if (!response.ok) {
+    throw new Error(`Delete failed: ${response.status}`);
+  }
+
+  if (response.status === 204) {
+    return;
+  }
+
+  return response.json();
+}
+```
+
+#### **Send JSON using POST**
+
+```
+async function addEmployee(employee) {
+  const response = await fetch("/api/employees", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify(employee)
+  });
+
+  if (!response.ok) {
+    throw new Error(`Create failed: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+addEmployee({
+  name: "Ravi",
+  department: "IT",
+  salary: 50000
+});
+```
+
+### **What is CORS?**
+
+CORS stands for Cross-Origin Resource Sharing.
+
+It is a browser security mechanism that allows a server to specify which other origins are allowed to read its responses.
+
+Suppose your frontend runs at:
+
+```
+http://localhost:5173
+```
+
+Your backend runs at:
+
+```
+http://localhost:8080
+```
+
+These are different origins because their ports differ.
+
+When your frontend requests the backend, the browser checks whether the backend permits the frontend origin.
+
+The backend might respond with:
+
+```
+Access-Control-Allow-Origin: http://localhost:5173
+```
+
+This tells the browser that this frontend origin is allowed to access the response.
+
+#### **What is a preflight request?**
+
+For certain cross-origin requests, the browser sends an OPTIONS request before sending the actual request.
+
+This is called a preflight request.
+
+For example, a request using:
+
+- `PUT`, `PATCH` or `DELETE`.
+- A custom header such as `Authorization`.
+- `Content-Type: application/json` on a POST request.
+
+These commonly trigger preflight checks.
+
+Example preflight request:
+
+```
+OPTIONS /api/employees
+Origin: http://localhost:5173
+Access-Control-Request-Method: PATCH
+Access-Control-Request-Headers: content-type, authorization
+```
+
+The server might respond:
+
+```
+Access-Control-Allow-Origin: http://localhost:5173
+Access-Control-Allow-Methods: GET, POST, PATCH, DELETE
+Access-Control-Allow-Headers: Content-Type, Authorization
+```
+
+The browser then sends the actual request if the preflight succeeds.
+
+#### **CORS with credentials**
+
+Suppose your application uses cookies for authentication.
+
+You send:
+
+```
+fetch("https://api.example.com/employees", {
+  credentials: "include"
+});
+```
+
+The server must allow credentials:
+
+```
+Access-Control-Allow-Origin: https://app.example.com
+Access-Control-Allow-Credentials: true
+```
+
+Important rules:
+
+- The allowed origin must be explicit when credentials are included.
+- `Access-Control-Allow-Origin: *` cannot be used with credentialed CORS requests.
+- The server must also configure cookies correctly, including appropriate `SameSite` and `Secure` attributes.
+
+Remember:
+
+CORS is enforced by browsers. It is not a replacement for backend authentication or authorization. Tools such as Postman do not enforce browser CORS restrictions.
+
+### **HTTP caching**
+
+Caching stores a response so the browser does not need to download the same resource repeatedly.
+
+This improves performance and reduces network traffic.
+
+A server can send:
+
+```
+Cache-Control: max-age=60
+```
+
+This tells the browser that the response is fresh for 60 seconds.
+
+#### **no-cache vs no-store**
+
+These are different.
+
+`no-cache`:
+
+- The browser may store the response.
+- It must validate the stored response with the server before reusing it.
+
+`no-store`:
+
+- The browser should not store the response in its HTTP cache.
+
+#### **What is an ETag?**
+
+An ETag is a server-provided identifier for a particular version of a resource.
+
+Example response:
+
+```
+HTTP/1.1 200 OK
+ETag: "employee-v1"
+Cache-Control: no-cache
+```
+
+When the browser needs to validate its cached response, it sends:
+
+```
+If-None-Match: "employee-v1"
+```
+
+If the resource has not changed, the server can respond:
+
+```
+HTTP/1.1 304 Not Modified
+```
+
+The browser reuses its cached response body.
+
+If the resource has changed, the server sends a new response, often with status `200` and a new ETag.
+
+Interview distinction:
+
+- `Cache-Control` defines caching rules.
+- `ETag` identifies a resource version.
+- `If-None-Match` asks the server whether the cached version is still current.
+- `304` tells the browser that the cached representation remains valid.
+
+### **Network errors vs HTTP errors**
+
+These are not the same.
+
+HTTP error:
+
+The browser successfully communicates with the server, but the server returns an error status.
+
+Examples:
+
+- 404 Not Found.
+- 401 Unauthorized.
+- 500 Internal Server Error.
+
+Network error:
+
+The browser fails to complete the request.
+
+Examples:
+
+- No internet connection.
+- DNS resolution failure.
+- Connection refused.
+- Browser blocks access because of a CORS failure.
+
+With `fetch()`:
+
+- HTTP 404 usually resolves to a Response object.
+- HTTP 500 usually resolves to a Response object.
+- A network failure rejects the Promise.
+- An aborted request rejects the Promise.
+
+This is why you need both `response.ok` and `try...catch`.
+
+### **Cancelling API requests with AbortController**
+
+Imagine the user types into an employee search box.
+
+They type:
+
+```
+R
+Ra
+Rav
+Ravi
+```
+
+Your application sends four API requests.
+
+Suppose the first request takes longer than the last request. Its old response might arrive after the latest response and overwrite the correct search results.
+
+This is a race condition.
+
+You can cancel the previous request with `AbortController`.
+
+```
+let controller;
+
+async function searchEmployees(searchText) {
+  if (controller) {
+    controller.abort();
+  }
+
+  controller = new AbortController();
+
+  try {
+    const response = await fetch(
+      `/api/employees?search=${encodeURIComponent(searchText)}`,
+      {
+        signal: controller.signal
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const employees = await response.json();
+
+    console.log(employees);
+  } catch (error) {
+    if (error.name === "AbortError") {
+      console.log("Previous request cancelled");
+    } else {
+      console.error(error);
+    }
+  }
+}
+```
+
+Understand the important parts:
+
+- `new AbortController()` creates a controller.
+- `controller.signal` is passed to `fetch()`.
+- `controller.abort()` cancels the associated request.
+- The rejected Promise usually has an error named `AbortError`.
+
+Cancellation does not guarantee that the server stops processing a request it has already received. It cancels the client's interest in the operation.
+
+### **Retry and exponential backoff**
+
+Sometimes a request fails temporarily because a server is overloaded or a network connection is unstable.
+
+Your application might retry the request.
+
+A common strategy is exponential backoff.
+
+The waiting time increases after each failed attempt.
+
+Example:
+
+| Attempt | Waiting time |
+| ------- | ------------ |
+| 1       | 1 second     |
+| 2       | 2 seconds    |
+| 3       | 4 seconds    |
+| 4       | 8 seconds    |
+
+Add random jitter to avoid many clients retrying simultaneously.
+
+For HTTP `429 Too Many Requests`, check the `Retry-After` response header when provided.
+
+Important: Do not blindly retry every request.
+
+- Retrying GET is generally safe.
+- Retrying an idempotent PUT is generally safe when the operation follows HTTP semantics.
+- Retrying POST might create duplicate records.
+- A POST API can support safe retries if the backend implements idempotency keys.
+
+A simplified retry example:
+
+```
+async function fetchWithRetry(url, attempts = 3) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      if (attempt === attempts - 1) {
+        throw error;
+      }
+
+      const delay = 1000 * (2 ** attempt);
+
+      await new Promise(resolve => {
+        setTimeout(resolve, delay);
+      });
+    }
+  }
+}
+```
+
+This is a basic teaching example. Production retry logic should distinguish transient failures from permanent errors, respect `Retry-After`, include jitter, and avoid retrying aborted requests.
+
+### **Authentication and secure API communication**
+
+A frontend application often needs to prove the user's identity.
+
+One common approach uses a bearer token.
+
+Example:
+
+```
+fetch("/api/employees", {
+  headers: {
+    Authorization: "Bearer access-token"
+  }
+});
+```
+
+The server validates the token and decides whether the user can access the resource.
+
+Another approach uses session cookies.
+
+```
+fetch("/api/employees", {
+  credentials: "include"
+});
+```
+
+The browser sends eligible cookies with the request.
+
+Security points:
+
+- Use HTTPS to protect data in transit.
+- Never place private API secrets in frontend source code.
+- Do not rely on frontend role checks for authorization.
+- The backend must verify permissions.
+- Protect cookie-authenticated state-changing requests against CSRF.
+- Avoid storing sensitive access tokens in `localStorage`, because JavaScript running through an XSS vulnerability can read them.
+- HttpOnly cookies prevent JavaScript from reading the cookie, but they do not eliminate XSS or CSRF risks.
+
+### **Practical frontend API pattern**
+
+Let's combine these concepts into one employee-loading function.
+
+```
+async function loadEmployees() {
+  const loadingElement = document.querySelector("#loading");
+  const errorElement = document.querySelector("#error");
+  const listElement = document.querySelector("#employee-list");
+
+  loadingElement.textContent = "Loading...";
+  errorElement.textContent = "";
+  listElement.innerHTML = "";
+
+  try {
+    const response = await fetch("/api/employees");
+
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+
+    const employees = await response.json();
+
+    employees.forEach(employee => {
+      const li = document.createElement("li");
+      li.textContent = employee.name;
+      listElement.appendChild(li);
+    });
+  } catch (error) {
+    errorElement.textContent = error.message;
+  } finally {
+    loadingElement.textContent = "";
+  }
+}
+```
+
+This demonstrates:
+
+- Loading state.
+- API request.
+- HTTP status checking.
+- JSON parsing.
+- DOM updates.
+- Error handling.
+- Cleanup of the loading indicator.
+
+Notice that we use `textContent` instead of inserting employee names through `innerHTML`. This avoids interpreting untrusted names as HTML.
+
+In a Vue application, you would normally store employees, loading and error in reactive state, then render them through the template rather than manually manipulating the DOM.
+
+## **Interview questions and answers**
+
+### **Q1. What happens when you call&#x20;**`fetch()`**?**
+
+Answer:
+
+1. The browser sends an HTTP request.
+2. `fetch()` returns a Promise.
+3. The Promise resolves with a Response object when response headers arrive.
+4. You check `response.ok` or `response.status`.
+5. You read the body using methods such as `json()` or `text()`.
+6. You update the UI with the result.
+
+### **Q2. Does&#x20;**`fetch()`**&#x20;throw an error for a 404 response?**
+
+Answer:
+
+No. A 404 is a valid HTTP response.
+
+You must check:
+
+```
+if (!response.ok) {
+  throw new Error(`HTTP ${response.status}`);
+}
+```
+
+### **Q3. What is the difference between PUT and PATCH?**
+
+Answer:
+
+- PUT replaces the resource representation.
+- PATCH applies a partial modification.
+
+Example:
+
+```
+// PUT
+{
+  "name": "Ravi",
+  "department": "IT",
+  "salary": 50000
+}
+
+// PATCH
+{
+  "salary": 60000
+}
+```
+
+### **Q4. What is the difference between 401 and 403?**
+
+Answer:
+
+- 401 means authentication is missing or invalid.
+- 403 means the server refuses access, even though the request might be authenticated.
+
+### **Q5. What is CORS?**
+
+Answer:
+
+CORS is a browser security mechanism. It lets a server specify which external origins are allowed to access its responses.
+
+The server configures the relevant CORS response headers.
+
+### **Q6. What is a preflight request?**
+
+Answer:
+
+It is an automatic OPTIONS request sent by the browser before certain cross-origin requests.
+
+It checks whether the server permits the intended method and headers.
+
+### **Q7. What is the difference between&#x20;**`no-cache`**&#x20;and&#x20;**`no-store`**?**
+
+Answer:
+
+- `no-cache` allows storage but requires validation before reuse.
+- `no-store` tells the browser not to store the response in its HTTP cache.
+
+### **Q8. Why would you use AbortController?**
+
+Answer:
+
+To cancel requests that are no longer needed.
+
+For example, when a user enters a new search term, you can cancel the previous search request to reduce unnecessary work and prevent stale results from replacing newer ones.
+
+### **Q9. What is an idempotent HTTP method?**
+
+Answer:
+
+A method is idempotent when repeating the same request has the same intended effect on server state as performing it once.
+
+GET, PUT and DELETE are idempotent according to HTTP semantics.
+
+### **Q10. What is the difference between HTTP and HTTPS?**
+
+Answer:
+
+- HTTP transfers data without TLS encryption.
+- HTTPS uses TLS to encrypt communication and authenticate the server.
+
+### **Q11. What is an ETag?**
+
+Answer:
+
+An ETag identifies a particular version of a resource.
+
+The browser sends `If-None-Match` to check whether its cached version is still current. The server can return `304 Not Modified` if it has not changed.
+
+### **Q12. Why should you avoid blindly retrying POST requests?**
+
+Answer:
+
+A POST request might create a new resource each time.
+
+If the first request succeeds but its response gets lost, retrying might create a duplicate.
+
+A backend-supported idempotency key helps prevent duplicate processing.
+
+## **Lesson 4: Testing and Debugging**
+
+Testing and debugging are essential software engineering skills.
+
+When you build an Employee Management System, your code must do more than work for one example. It must handle different inputs, invalid data, API failures and unexpected situations.
+
+Testing checks whether your code behaves correctly.
+
+Debugging helps you find and fix problems.
+
+Let's learn both from the beginning.
+
+## **What is software testing?**
+
+Software testing is the process of checking whether an application behaves as expected.
+
+Suppose you write this function:
+
+```
+function calculateSalary(basicSalary, bonus) {
+  return basicSalary + bonus;
+}
+```
+
+You expect:
+
+```
+calculateSalary(30000, 5000); // 35000
+```
+
+But what happens here?
+
+```
+calculateSalary("30000", 5000);
+```
+
+The result is:
+
+```
+300005000
+```
+
+JavaScript concatenates the strings.
+
+Testing helps you identify such problems before users encounter them.
+
+## **Types of software testing**
+
+There are three important testing levels.
+
+### **A. Unit testing**
+
+Unit testing checks a small, isolated piece of code.
+
+Examples:
+
+- A function.
+- A calculation.
+- A validation method.
+- A utility function.
+
+Consider:
+
+```
+function calculateSalary(basic, bonus) {
+  return basic + bonus;
+}
+```
+
+A unit test checks whether the function returns the expected result for different inputs.
+
+```
+calculateSalary(30000, 5000); // Expected: 35000
+calculateSalary(20000, 2000); // Expected: 22000
+```
+
+The focus is on one unit of code.
+
+### **B. Integration testing**
+
+Integration testing checks whether multiple parts work together.
+
+Example:
+
+Your employee application has:
+
+1. An employee form.
+2. A validation function.
+3. An API service.
+4. A backend API.
+
+An integration test checks whether these components communicate correctly.
+
+For example:
+
+- Enter employee details.
+- Submit the form.
+- Validate the input.
+- Send the API request.
+- Process the response.
+
+The focus is on interaction between components.
+
+### **C. End-to-End testing**
+
+End-to-end testing checks the application from the user's perspective.
+
+Example:
+
+1. Open the employee application.
+2. Log in.
+3. Navigate to the employee page.
+4. Click Add Employee.
+5. Enter employee details.
+6. Submit the form.
+7. Verify the employee appears in the list.
+
+This tests a complete user workflow.
+
+### **Compare the three**
+
+| Type        | What it checks              | Example                       |
+| ----------- | --------------------------- | ----------------------------- |
+| Unit        | Individual function or unit | Salary calculation            |
+| Integration | Multiple connected parts    | Form and API interaction      |
+| End-to-End  | Complete user workflow      | Add employee from the browser |
+
+## **What is the testing pyramid?**
+
+The testing pyramid describes how teams often distribute their automated tests.
+
+**E2E**
+
+Few tests. Slower and broader.
+
+**Integration**
+
+Test interactions between components.
+
+**Unit tests**
+
+Many tests. Fast and focused.
+
+Why are there usually more unit tests?
+
+- They run quickly.
+- They are easier to isolate.
+- Failures are easier to locate.
+- They cover many input combinations.
+
+E2E tests are valuable, but they take longer and often need more setup.
+
+This pyramid is a guideline, not a strict rule for every project.
+
+## **What are Jest and Vitest?**
+
+Jest and Vitest are JavaScript testing frameworks.
+
+They help you:
+
+- Write test cases.
+- Execute tests.
+- Compare actual and expected results.
+- Mock functions and modules.
+- Test asynchronous code.
+- Generate test coverage reports.
+
+Vitest works particularly well with Vite projects.
+
+Since your Employee Management System uses Vite, Vitest is a relevant tool to learn.
+
+Install it in your project:
+
+```
+npm install -D vitest
+```
+
+Add this script to `package.json`:
+
+```
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest"
+  }
+}
+```
+
+Run tests:
+
+```
+npm run test
+```
+
+This is a basic setup. Vue component testing will also need Vue Test Utils and a suitable DOM environment.
+
+## **Understand the basic testing syntax**
+
+A test usually contains three parts:
+
+1. Arrange: Prepare the data.
+2. Act: Execute the function.
+3. Assert: Check the result.
+
+This is called the Arrange-Act-Assert pattern.
+
+Example function:
+
+```
+export function calculateSalary(basic, bonus) {
+  return basic + bonus;
+}
+```
+
+Create a file named:
+
+```
+salary.test.js
+```
+
+Test:
+
+```
+import { describe, it, expect } from "vitest";
+import { calculateSalary } from "./salary.js";
+
+describe("calculateSalary", () => {
+  it("should calculate total salary", () => {
+    const basic = 30000;
+    const bonus = 5000;
+
+    const result = calculateSalary(basic, bonus);
+
+    expect(result).toBe(35000);
+  });
+});
+```
+
+Understand each method.
+
+| Method       | Meaning                                     |
+| ------------ | ------------------------------------------- |
+| `describe()` | Groups related tests                        |
+| `it()`       | Defines one test                            |
+| `test()`     | Alternative to `it()`                       |
+| `expect()`   | Specifies the actual result                 |
+| `toBe()`     | Checks strict equality for primitive values |
+
+`describe()` does not perform the calculation. It organizes your tests.
+
+`it()` runs the test function.
+
+`expect()` checks whether the result matches your expectation.
+
+## **Common assertion methods**
+
+Consider:
+
+```
+const salary = 50000;
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+```
+
+Common Vitest matchers:
+
+| Matcher                | Purpose                                      |
+| ---------------------- | -------------------------------------------- |
+| `toBe(50000)`          | Strict equality                              |
+| `toEqual({ ... })`     | Deep equality                                |
+| `toBeTruthy()`         | Checks truthy value                          |
+| `toBeFalsy()`          | Checks falsy value                           |
+| `toBeNull()`           | Checks null                                  |
+| `toBeUndefined()`      | Checks undefined                             |
+| `toContain("IT")`      | Checks whether a collection contains a value |
+| `toHaveLength(3)`      | Checks length                                |
+| `toThrow()`            | Checks whether a function throws             |
+| `toBeGreaterThan(100)` | Checks numeric comparison                    |
+
+Example:
+
+```
+it("checks employee details", () => {
+  expect(employee.name).toBe("Ravi");
+
+  expect(employee).toEqual({
+    name: "Ravi",
+    salary: 50000
+  });
+
+  expect(employee.salary).toBeGreaterThan(10000);
+});
+```
+
+Important difference:
+
+```
+const first = { name: "Ravi" };
+const second = { name: "Ravi" };
+```
+
+This fails:
+
+```
+expect(first).toBe(second);
+```
+
+The objects have different references.
+
+This passes:
+
+```
+expect(first).toEqual(second);
+```
+
+Their contents match.
+
+## **Testing a function with multiple cases**
+
+A good test checks different inputs.
+
+Let's write an employee salary validation function.
+
+```
+export function isValidSalary(salary) {
+  return typeof salary === "number" &&
+    Number.isFinite(salary) &&
+    salary > 0;
+}
+```
+
+Test:
+
+```
+import { describe, it, expect } from "vitest";
+import { isValidSalary } from "./salary.js";
+
+describe("isValidSalary", () => {
+  it("accepts a positive salary", () => {
+    expect(isValidSalary(50000)).toBe(true);
+  });
+
+  it("rejects zero", () => {
+    expect(isValidSalary(0)).toBe(false);
+  });
+
+  it("rejects negative salary", () => {
+    expect(isValidSalary(-500)).toBe(false);
+  });
+
+  it("rejects string input", () => {
+    expect(isValidSalary("50000")).toBe(false);
+  });
+
+  it("rejects NaN", () => {
+    expect(isValidSalary(NaN)).toBe(false);
+  });
+
+  it("rejects Infinity", () => {
+    expect(isValidSalary(Infinity)).toBe(false);
+  });
+});
+```
+
+Why test all these cases?
+
+Because a function might work for normal input but fail for invalid input.
+
+These additional cases are called edge cases.
+
+## **What are setup and teardown methods?**
+
+Sometimes every test needs the same initial data.
+
+Vitest provides lifecycle methods.
+
+| Method         | When it runs                       |
+| -------------- | ---------------------------------- |
+| `beforeEach()` | Before every test                  |
+| `afterEach()`  | After every test                   |
+| `beforeAll()`  | Once before all tests in the group |
+| `afterAll()`   | Once after all tests in the group  |
+
+Example:
+
+```
+import {
+  describe,
+  it,
+  expect,
+  beforeEach
+} from "vitest";
+
+describe("Employee list", () => {
+  let employees;
+
+  beforeEach(() => {
+    employees = [
+      { id: 1, name: "Ravi" },
+      { id: 2, name: "Priya" }
+    ];
+  });
+
+  it("should contain two employees", () => {
+    expect(employees).toHaveLength(2);
+  });
+
+  it("should find Ravi", () => {
+    expect(employees[0].name).toBe("Ravi");
+  });
+});
+```
+
+Why use `beforeEach()`?
+
+It creates fresh data before each test.
+
+One test cannot accidentally modify the data used by another test.
+
+## **What are mocks, spies and stubs?**
+
+These concepts are important in workplace testing.
+
+### **Mock**
+
+A mock replaces a real dependency with a controlled fake implementation.
+
+Suppose your function calls an API:
+
+```
+async function getEmployees() {
+  const response = await fetch("/api/employees");
+  return response.json();
+}
+```
+
+You do not want every unit test to contact a real backend.
+
+You can mock `fetch()`.
+
+```
+import { vi, it, expect } from "vitest";
+
+it("returns employee data", async () => {
+  const mockEmployees = [
+    { id: 1, name: "Ravi" }
+  ];
+
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok: true,
+    json: vi.fn().mockResolvedValue(mockEmployees)
+  });
+
+  const response = await fetchMock("/api/employees");
+  const employees = await response.json();
+
+  expect(fetchMock).toHaveBeenCalledWith("/api/employees");
+  expect(employees).toEqual(mockEmployees);
+});
+```
+
+This example tests the mocked function directly. A stronger test would inject or mock the dependency used by `getEmployees()` itself, then test that function.
+
+### **Spy**
+
+A spy observes whether a function was called and how it was called.
+
+Example:
+
+```
+import { vi, it, expect } from "vitest";
+
+it("checks whether a function was called", () => {
+  const saveEmployee = vi.fn();
+
+  saveEmployee("Ravi");
+
+  expect(saveEmployee).toHaveBeenCalled();
+
+  expect(saveEmployee).toHaveBeenCalledWith("Ravi");
+
+  expect(saveEmployee).toHaveBeenCalledTimes(1);
+});
+```
+
+### **Stub**
+
+A stub supplies a predefined response.
+
+For example, instead of calling a real API, a stub returns fixed employee data.
+
+The terms mock, spy and stub sometimes overlap across testing tools. The key distinction is their purpose:
+
+- Mock: controls a dependency.
+- Spy: observes calls.
+- Stub: supplies a controlled response.
+
+## **Testing asynchronous functions**
+
+Your frontend often uses Promises and async/await.
+
+Example:
+
+```
+export async function getEmployeeName() {
+  return "Ravi";
+}
+```
+
+Test:
+
+```
+import { it, expect } from "vitest";
+import { getEmployeeName } from "./employee.js";
+
+it("returns employee name", async () => {
+  const result = await getEmployeeName();
+
+  expect(result).toBe("Ravi");
+});
+```
+
+Always wait for the asynchronous operation.
+
+Otherwise, the test might finish before the assertion runs.
+
+You can also test rejected Promises:
+
+```
+export async function getEmployee(id) {
+  if (!id) {
+    throw new Error("Employee ID required");
+  }
+
+  return { id, name: "Ravi" };
+}
+```
+
+Test:
+
+```
+it("rejects when employee ID is missing", async () => {
+  await expect(getEmployee()).rejects.toThrow(
+    "Employee ID required"
+  );
+});
+```
+
+The `rejects` modifier waits for the Promise rejection.
+
+## **Testing with fake timers**
+
+Suppose you have a debounce function.
+
+```
+function debounce(callback, delay) {
+  let timer;
+
+  return function (...args) {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      callback(...args);
+    }, delay);
+  };
+}
+```
+
+You do not want your test to wait for real time.
+
+Vitest provides fake timers.
+
+```
+import {
+  it,
+  expect,
+  vi
+} from "vitest";
+
+it("runs after the debounce delay", () => {
+  vi.useFakeTimers();
+
+  const callback = vi.fn();
+  const debounced = debounce(callback, 500);
+
+  debounced("Ravi");
+
+  expect(callback).not.toHaveBeenCalled();
+
+  vi.advanceTimersByTime(500);
+
+  expect(callback).toHaveBeenCalledWith("Ravi");
+
+  vi.useRealTimers();
+});
+```
+
+Understand:
+
+- `vi.useFakeTimers()` replaces real timer behavior with controlled timers.
+- `vi.advanceTimersByTime(500)` advances the simulated clock.
+- `vi.useRealTimers()` restores normal timers.
+
+In production test suites, use `afterEach()` to restore real timers even if an assertion fails.
+
+## **How to debug JavaScript in Chrome DevTools**
+
+Debugging is more than adding `console.log()` everywhere.
+
+### **Step 1: Open DevTools**
+
+In Chrome:
+
+- Press `F12`.
+- Or press `Ctrl + Shift + I`.
+- Open the Sources tab.
+
+### **Step 2: Set a breakpoint**
+
+A breakpoint pauses JavaScript execution at a selected line.
+
+Example:
+
+```
+function calculateSalary(basic, bonus) {
+  const total = basic + bonus;
+
+  return total;
+}
+
+calculateSalary(30000, 5000);
+```
+
+Click the line:
+
+```
+const total = basic + bonus;
+```
+
+When execution reaches this line, the browser pauses.
+
+### **Step 3: Inspect variables**
+
+While paused, inspect:
+
+- `basic`
+- `bonus`
+- `total`
+
+You can see their current values.
+
+### **Step 4: Step through execution**
+
+| Debugger control | Purpose                                                  |
+| ---------------- | -------------------------------------------------------- |
+| Resume           | Continue execution                                       |
+| Step over        | Execute the current line without entering function calls |
+| Step into        | Enter a function call                                    |
+| Step out         | Finish the current function and return to its caller     |
+
+### **Step 5: Inspect the Call Stack**
+
+The Call Stack shows the sequence of active function calls.
+
+For example:
+
+```
+function first() {
+  second();
+}
+
+function second() {
+  third();
+}
+
+function third() {
+  debugger;
+}
+
+first();
+```
+
+When execution pauses in `third()`, the call stack shows:
+
+```
+third()
+second()
+first()
+```
+
+This helps you identify how execution reached the problematic code.
+
+### **Step 6: Inspect Scope**
+
+The Scope panel displays accessible variables.
+
+It helps you understand:
+
+- Local variables.
+- Closure variables.
+- Global variables.
+
+You can also use the Watch panel to monitor expressions.
+
+## **Console debugging techniques**
+
+The Console provides more than `console.log()`.
+
+```
+console.log("Employee loaded");
+console.error("API failed");
+console.warn("Salary is missing");
+console.table(employees);
+console.count("Button clicked");
+console.time("Employee loading");
+
+// Code being measured
+
+console.timeEnd("Employee loading");
+```
+
+Useful methods:
+
+- `console.table()` displays arrays and objects in a table.
+- `console.count()` counts how often a statement runs.
+- `console.time()` and `console.timeEnd()` measure elapsed time.
+- `console.error()` highlights errors.
+
+Use these tools to investigate problems. Remove unnecessary debugging statements before production.
+
+## **Network debugging**
+
+The Network tab helps you investigate API requests.
+
+When an API request fails, inspect:
+
+1. Request URL.
+2. HTTP method.
+3. Status code.
+4. Request headers.
+5. Request payload.
+6. Response headers.
+7. Response body.
+8. Timing.
+
+Example:
+
+Your employee page shows no data.
+
+The Network tab reveals:
+
+```
+GET /api/employees
+Status: 401 Unauthorized
+```
+
+This tells you the problem is likely authentication-related, rather than an employee rendering issue.
+
+If you see:
+
+```
+GET /api/employees
+Status: 200 OK
+```
+
+but the UI remains empty, investigate the response data and frontend rendering logic.
+
+## **What is code coverage?**
+
+Code coverage measures how much of your code is executed by tests.
+
+Common coverage measurements:
+
+- Statement coverage: Which statements executed?
+- Branch coverage: Which conditional branches executed?
+- Function coverage: Which functions executed?
+- Line coverage: Which lines executed?
+
+Example:
+
+```
+function getDiscount(age) {
+  if (age >= 60) {
+    return 20;
+  }
+
+  return 0;
+}
+```
+
+If you test only:
+
+```
+getDiscount(65);
+```
+
+You execute the first branch but not the second.
+
+Your branch coverage is incomplete.
+
+A second test is needed:
+
+```
+getDiscount(30);
+```
+
+Important:
+
+100% code coverage does not guarantee bug-free software.
+
+A test might execute every line without checking whether the results are correct.
+
+Test quality matters more than chasing a percentage.
+
+## **What are flaky tests?**
+
+A flaky test sometimes passes and sometimes fails without any code change.
+
+Common causes:
+
+- Timing-dependent tests.
+- Uncontrolled asynchronous operations.
+- Shared state between tests.
+- External API dependencies.
+- Random test data.
+- Tests depending on execution order.
+
+Example of a fragile test:
+
+```
+setTimeout(() => {
+  expect(true).toBe(true);
+}, 1000);
+```
+
+This depends on real timing.
+
+Fake timers or properly awaited asynchronous operations make tests more reliable.
+
+## **Testing in a workplace CI pipeline**
+
+CI stands for Continuous Integration.
+
+When you push code to GitHub, a CI pipeline might automatically:
+
+1. Install dependencies.
+2. Run lint checks.
+3. Run unit tests.
+4. Run integration tests.
+5. Build the application.
+6. Report failures.
+
+A simplified pipeline:
+
+```
+Developer pushes code
+        |
+        v
+   CI pipeline
+        |
+        v
+ Install dependencies
+        |
+        v
+    Run tests
+        |
+        v
+  Build application
+        |
+        v
+ Pass or fail
+```
+
+If tests fail, the team investigates before merging or releasing the code.
+
+## **Interview questions and answers**
+
+### **Q1. What is the difference between unit, integration and E2E testing?**
+
+Answer:
+
+- Unit testing checks individual units.
+- Integration testing checks interactions between components.
+- E2E testing checks complete user workflows.
+
+### **Q2. What is the difference between&#x20;**`toBe()`**&#x20;and&#x20;**`toEqual()`**?**
+
+Answer:
+
+- `toBe()` checks strict equality.
+- `toEqual()` checks deep equality of object and array contents.
+
+### **Q3. What is mocking?**
+
+Answer:
+
+Mocking replaces a real dependency with a controlled implementation.
+
+For example, you can mock an API response instead of contacting a real backend.
+
+### **Q4. What is a spy?**
+
+Answer:
+
+A spy tracks function calls, arguments and call counts.
+
+It helps verify whether a function was called correctly.
+
+### **Q5. Why should asynchronous tests use&#x20;**`await`**?**
+
+Answer:
+
+Because the test runner must wait for the Promise to settle before deciding whether the test passed.
+
+Without waiting, assertions might not execute before the test finishes.
+
+### **Q6. What is a breakpoint?**
+
+Answer:
+
+A breakpoint pauses code execution at a selected line. You can inspect variables, scope and the call stack.
+
+### **Q7. What is the difference between Step Over and Step Into?**
+
+Answer:
+
+- Step Over executes a function call without entering its body.
+- Step Into enters the called function.
+
+### **Q8. What is code coverage?**
+
+Answer:
+
+It measures how much code your tests execute. It does not prove that the code is correct.
+
+### **Q9. What is a flaky test?**
+
+Answer:
+
+A test that produces inconsistent results without relevant code changes.
+
+Timing issues, shared state and external dependencies are common causes.
+
+### **Q10. How would you debug an API issue in a frontend application?**
+
+Answer:
+
+1. Open the browser Network tab.
+2. Find the failed request.
+3. Inspect its URL, method and status.
+4. Check request headers and payload.
+5. Inspect the response body.
+6. Check the Console for JavaScript errors.
+7. Use breakpoints to inspect the frontend logic.
+
+### **Q11. What is the difference between&#x20;**`beforeEach()`**&#x20;and&#x20;**`beforeAll()`**?**
+
+Answer:
+
+- `beforeEach()` runs before every test.
+- `beforeAll()` runs once before the tests in its group.
+
+### **Q12. Does 100% code coverage mean an application has no bugs?**
+
+Answer:
+
+No. Coverage measures execution, not correctness. Tests must also verify expected behavior and edge cases.
+
+## **Lesson 5: Strict Mode, Accessibility and Form Validation**
+
+# **Part 1: JavaScript Strict Mode**
+
+## **What is strict mode?**
+
+Strict mode is a restricted mode of JavaScript.
+
+It helps catch common programming mistakes and prevents some unsafe language behavior.
+
+You enable it using:
+
+```
+"use strict";
+```
+
+It must appear at the beginning of a script or function body to enable strict mode in that scope.
+
+Example:
+
+```
+"use strict";
+
+let name = "Ravi";
+
+console.log(name);
+```
+
+Modern JavaScript ES modules and JavaScript class bodies automatically use strict mode.
+
+You do not need to write `"use strict"` inside an ES module.
+
+## **Strict mode prevents accidental global variables**
+
+Consider:
+
+```
+"use strict";
+
+salary = 50000;
+
+console.log(salary);
+```
+
+Result:
+
+```
+ReferenceError: salary is not defined
+```
+
+Why?
+
+You assigned a value to `salary` without declaring it.
+
+In non-strict classic scripts, this assignment can create a global property. Strict mode prevents it.
+
+Correct version:
+
+```
+"use strict";
+
+let salary = 50000;
+
+console.log(salary);
+```
+
+## **Strict mode changes&#x20;**`this`
+
+Consider:
+
+```
+function showThis() {
+  console.log(this);
+}
+
+showThis();
+```
+
+In a non-strict classic script, a regular function call typically substitutes the global object for `this`.
+
+In strict mode:
+
+```
+"use strict";
+
+function showThis() {
+  console.log(this);
+}
+
+showThis();
+```
+
+Output:
+
+```
+undefined
+```
+
+Why?
+
+Strict mode does not automatically replace an undefined `this` value with the global object.
+
+Remember:
+
+- Regular function in non-strict mode, global substitution for a plain call.
+- Regular function in strict mode, `this` remains undefined for a plain call.
+- Arrow functions do not have their own `this`. They inherit it from the surrounding lexical scope.
+
+## **Strict mode prevents duplicate parameter names**
+
+This is allowed in a non-strict function:
+
+```
+function add(a, a) {
+  return a;
+}
+```
+
+But strict mode rejects it:
+
+```
+"use strict";
+
+function add(a, a) {
+  return a;
+}
+```
+
+It produces a SyntaxError.
+
+## **Strict mode prevents deleting certain variables**
+
+Example:
+
+```
+"use strict";
+
+let employee = "Ravi";
+
+delete employee;
+```
+
+This produces a SyntaxError.
+
+Strict mode also rejects certain other operations, such as deleting a non-configurable property.
+
+## **Strict mode prevents some silent failures**
+
+Consider a non-writable property:
+
+```
+const employee = {};
+
+Object.defineProperty(employee, "id", {
+  value: 101,
+  writable: false
+});
+```
+
+In non-strict code, assigning a new value to this property fails silently.
+
+In strict mode:
+
+```
+"use strict";
+
+employee.id = 202;
+```
+
+This throws a TypeError.
+
+The property remains `101`.
+
+## **Other strict mode restrictions**
+
+Strict mode also:
+
+- Rejects assignment to undeclared variables.
+- Rejects duplicate parameter names.
+- Restricts some legacy octal number syntax.
+- Prevents certain invalid uses of `delete`.
+- Changes plain-function-call `this` behavior.
+- Makes some assignment failures throw errors instead of failing silently.
+
+Interview point:
+
+ES modules are strict automatically. You do not need to add `"use strict"` to every module.
+
+# **Part 2: Web Accessibility**
+
+## **What is web accessibility?**
+
+Web accessibility means designing websites so people with different abilities can use them.
+
+This includes people who:
+
+- Use screen readers.
+- Navigate with a keyboard.
+- Have low vision.
+- Have difficulty distinguishing colors.
+- Cannot use a mouse.
+- Have temporary or permanent motor limitations.
+
+Accessibility is often abbreviated as a11y.
+
+The number 11 represents the eleven letters between "a" and "y".
+
+## **Use semantic HTML**
+
+Semantic HTML uses elements according to their meaning.
+
+Consider this:
+
+```
+<div onclick="saveEmployee()">
+  Save Employee
+</div>
+```
+
+It looks like a button, but it does not automatically behave like a real button.
+
+A better version:
+
+```
+<button type="button" onclick="saveEmployee()">
+  Save Employee
+</button>
+```
+
+Why is the button better?
+
+- It supports keyboard interaction.
+- It has built-in button behavior.
+- Screen readers identify it as a button.
+- It supports standard focus behavior.
+
+Other important semantic elements:
+
+| Element     | Purpose                      |
+| ----------- | ---------------------------- |
+| `<header>`  | Introductory content         |
+| `<nav>`     | Navigation links             |
+| `<main>`    | Main page content            |
+| `<section>` | Thematic content section     |
+| `<article>` | Independent content          |
+| `<aside>`   | Related or secondary content |
+| `<footer>`  | Footer content               |
+| `<button>`  | Interactive action           |
+| `<form>`    | User input form              |
+
+Prefer meaningful HTML elements over using `<div>` for everything.
+
+## **Headings should follow a logical structure**
+
+Example:
+
+```
+<h1>Employee Management</h1>
+
+<h2>Employee Details</h2>
+
+<h3>Personal Information</h3>
+
+<h3>Job Information</h3>
+
+<h2>Employee List</h2>
+```
+
+Why?
+
+Screen readers use headings to help users navigate the page.
+
+Use headings based on content hierarchy, not merely to change font size.
+
+A page usually has one main `<h1>`, though HTML does not impose a strict one-h1 rule.
+
+## **Accessible forms and labels**
+
+Consider:
+
+```
+<input type="text" placeholder="Enter employee name">
+```
+
+The placeholder is not a proper replacement for a label.
+
+Use:
+
+```
+<label for="employee-name">
+  Employee Name
+</label>
+
+<input
+  id="employee-name"
+  type="text"
+  placeholder="Enter employee name"
+/>
+```
+
+The `for` attribute connects the label to the input's `id`.
+
+Benefits:
+
+- Screen readers can identify the field.
+- Clicking the label focuses the input.
+- Users understand what information the field requires.
+
+## **Keyboard navigation**
+
+Some users navigate websites without a mouse.
+
+They use keys such as:
+
+- Tab: Move to the next focusable element.
+- Shift + Tab: Move to the previous focusable element.
+- Enter: Activate a link or button.
+- Space: Activate a button or toggle a checkbox.
+- Arrow keys: Navigate certain controls and menus.
+
+Example:
+
+```
+<button type="button">Save</button>
+<button type="button">Cancel</button>
+```
+
+Both buttons are keyboard accessible by default.
+
+But this is not automatically keyboard accessible:
+
+```
+<div onclick="saveEmployee()">
+  Save
+</div>
+```
+
+Do not create interactive elements using ordinary `<div>` elements unless you also implement all required keyboard and accessibility behavior. Prefer native controls.
+
+## **What is focus?**
+
+Focus identifies the element currently receiving keyboard interaction.
+
+You can inspect focus using:
+
+```
+document.activeElement;
+```
+
+You can move focus using:
+
+```
+document.querySelector("#employee-name").focus();
+```
+
+This is useful after form submission when validation fails.
+
+For example, focus the first invalid field so the user knows where to correct the information.
+
+Do not remove the browser's focus outline without providing a clear replacement.
+
+## **What is ARIA?**
+
+ARIA stands for Accessible Rich Internet Applications.
+
+It provides additional accessibility information for elements when native HTML alone does not communicate enough.
+
+Example:
+
+```
+<button
+  type="button"
+  aria-label="Close employee dialog"
+>
+  X
+</button>
+```
+
+The accessible name is "Close employee dialog".
+
+Other useful ARIA attributes:
+
+| Attribute          | Purpose                                            |
+| ------------------ | -------------------------------------------------- |
+| `aria-label`       | Provides an accessible name                        |
+| `aria-labelledby`  | References another element for the accessible name |
+| `aria-describedby` | References descriptive text                        |
+| `aria-expanded`    | Indicates expanded or collapsed state              |
+| `aria-hidden`      | Hides content from the accessibility tree          |
+| `aria-live`        | Announces dynamic content updates                  |
+
+Example of an error message:
+
+```
+<label for="email">Email</label>
+
+<input
+  id="email"
+  type="email"
+  aria-describedby="email-error"
+/>
+
+<p id="email-error">
+  Enter a valid email address.
+</p>
+```
+
+The input is associated with the error description.
+
+Important rule:
+
+Use native semantic HTML first. ARIA supplements HTML. It does not automatically add keyboard behavior or make an inaccessible control accessible.
+
+## **Images and alternative text**
+
+Images need appropriate alternative text.
+
+Example:
+
+```
+<img
+  src="employee-profile.jpg"
+  alt="Employee profile"
+/>
+```
+
+The `alt` text describes the image for users who cannot see it.
+
+For decorative images:
+
+```
+<img src="decoration.svg" alt="" />
+```
+
+An empty alt tells assistive technology to ignore the decorative image.
+
+Do not write unnecessary descriptions for decorative images.
+
+## **Color contrast and reduced motion**
+
+Text should have sufficient contrast against its background.
+
+WCAG 2.2 AA generally requires:
+
+- At least 4.5:1 contrast for normal text.
+- At least 3:1 for large text.
+- At least 3:1 for meaningful UI components and graphical objects.
+
+Do not communicate status through color alone.
+
+For example, an error field should use a message or icon as well as a red border.
+
+Some users prefer reduced motion.
+
+You can respect this preference using:
+
+```
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+This is a simplified approach. Review essential animations and interactions so they remain understandable.
+
+# **Part 3: Form Validation**
+
+## **What is form validation?**
+
+Form validation checks whether user input meets the application's requirements.
+
+Suppose your Employee Management System has these fields:
+
+- Employee name.
+- Email.
+- Age.
+- Salary.
+
+You should validate these fields before submitting the form.
+
+There are two major types:
+
+1. Client-side validation.
+2. Server-side validation.
+
+### **Client-side validation**
+
+Runs in the browser.
+
+It improves the user experience by identifying mistakes before submission.
+
+### **Server-side validation**
+
+Runs on the backend.
+
+It protects the application because users can bypass browser validation.
+
+Important:
+
+Never trust frontend validation alone. The backend must validate incoming data independently.
+
+## **HTML built-in validation**
+
+HTML provides validation attributes.
+
+| Attribute      | Purpose                       |
+| -------------- | ----------------------------- |
+| `required`     | Field must not be empty       |
+| `type="email"` | Checks email format           |
+| `min`          | Minimum numeric value         |
+| `max`          | Maximum numeric value         |
+| `minlength`    | Minimum text length           |
+| `maxlength`    | Maximum text length           |
+| `pattern`      | Regular expression constraint |
+| `step`         | Allowed numeric increments    |
+
+Example:
+
+```
+<form>
+  <label for="name">Employee Name</label>
+
+  <input
+    id="name"
+    type="text"
+    required
+    minlength="3"
+    maxlength="50"
+  />
+
+  <label for="email">Email</label>
+
+  <input
+    id="email"
+    type="email"
+    required
+  />
+
+  <label for="age">Age</label>
+
+  <input
+    id="age"
+    type="number"
+    min="18"
+    max="60"
+    required
+  />
+
+  <button type="submit">Save</button>
+</form>
+```
+
+The browser checks these constraints when the form is submitted.
+
+## **JavaScript validation methods**
+
+The browser provides methods to check form validity.
+
+### `checkValidity()`
+
+Returns `true` if the element or form satisfies its validation constraints.
+
+```
+const form = document.querySelector("form");
+
+console.log(form.checkValidity());
+```
+
+### `reportValidity()`
+
+Checks validity and asks the browser to display validation feedback.
+
+```
+form.reportValidity();
+```
+
+### `setCustomValidity()`
+
+Sets a custom validation error message.
+
+```
+const ageInput = document.querySelector("#age");
+
+ageInput.setCustomValidity(
+  "Age must be at least 18"
+);
+```
+
+Important:
+
+An empty string clears the custom error.
+
+```
+ageInput.setCustomValidity("");
+```
+
+If you leave the custom message in place, the field remains invalid even after the user changes the value.
+
+## **Practical employee form validation**
+
+Let's build a small form.
+
+## **Employee Registration**
+
+Employee name
+
+Email address
+
+Age
+
+Monthly salary (₹)
+
+Submit employee
+
+Now let's understand how you would write this using ordinary JavaScript and HTML.
+
+```
+<form id="employee-form">
+  <label for="employee-name">Name</label>
+  <input
+    id="employee-name"
+    name="name"
+    required
+    minlength="3"
+  />
+
+  <label for="employee-email">Email</label>
+  <input
+    id="employee-email"
+    name="email"
+    type="email"
+    required
+  />
+
+  <button type="submit">Save Employee</button>
+</form>
+```
+
+JavaScript:
+
+```
+const form = document.querySelector("#employee-form");
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+
+  const formData = new FormData(form);
+
+  const employee = {
+    name: formData.get("name"),
+    email: formData.get("email")
+  };
+
+  console.log(employee);
+});
+```
+
+Understand the sequence:
+
+1. The user submits the form.
+2. The `submit` event fires.
+3. `preventDefault()` prevents the browser's normal form submission.
+4. `checkValidity()` checks all form constraints.
+5. `reportValidity()` displays browser validation feedback if needed.
+6. `FormData` collects the form values.
+7. You prepare the employee object.
+8. You send it to the backend after validation.
+
+## **Input event vs change event**
+
+These events are useful when validating forms.
+
+`input` fires whenever the value changes through user input.
+
+`change` fires when the value is committed. Its exact timing depends on the input type.
+
+Example:
+
+```
+const nameInput = document.querySelector("#employee-name");
+
+nameInput.addEventListener("input", function () {
+  console.log("Current value:", this.value);
+});
+
+nameInput.addEventListener("change", function () {
+  console.log("Committed value:", this.value);
+});
+```
+
+Use `input` for immediate feedback while the user types.
+
+Use `change` when you need to react after a value has been committed.
+
+## **What is FormData?**
+
+`FormData` collects values from form controls.
+
+Example:
+
+```
+const form = document.querySelector("#employee-form");
+
+const formData = new FormData(form);
+
+console.log(formData.get("name"));
+console.log(formData.get("email"));
+```
+
+You can also iterate through the entries:
+
+```
+for (const [key, value] of formData.entries()) {
+  console.log(key, value);
+}
+```
+
+It is especially useful for file uploads and sending multipart form data.
+
+When sending `FormData` using `fetch()`, do not manually set the `Content-Type` header. The browser must add the multipart boundary.
+
+Example:
+
+```
+fetch("/api/employees", {
+  method: "POST",
+  body: formData
+});
+```
+
+## **Form validation in Vue**
+
+In Vue, you typically bind form values to reactive state using `v-model`.
+
+Example:
+
+```
+<script setup>
+import { ref, computed } from "vue";
+
+const name = ref("");
+const email = ref("");
+const salary = ref("");
+
+const isNameValid = computed(() => {
+  return name.value.trim().length >= 3;
+});
+
+const isEmailValid = computed(() => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value);
+});
+
+const isSalaryValid = computed(() => {
+  return salary.value !== "" &&
+    Number.isFinite(Number(salary.value)) &&
+    Number(salary.value) > 0;
+});
+
+const isFormValid = computed(() => {
+  return isNameValid.value &&
+    isEmailValid.value &&
+    isSalaryValid.value;
+});
+
+function submitForm() {
+  if (!isFormValid.value) {
+    return;
+  }
+
+  console.log({
+    name: name.value.trim(),
+    email: email.value,
+    salary: Number(salary.value)
+  });
+}
+</script>
+
+<template>
+  <form @submit.prevent="submitForm">
+    <label for="name">Employee Name</label>
+    <input id="name" v-model="name" />
+
+    <p v-if="name && !isNameValid">
+      Name must contain at least 3 characters.
+    </p>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" v-model="email" />
+
+    <p v-if="email && !isEmailValid">
+      Enter a valid email.
+    </p>
+
+    <label for="salary">Salary</label>
+    <input id="salary" type="number" v-model="salary" />
+
+    <p v-if="salary && !isSalaryValid">
+      Salary must be positive.
+    </p>
+
+    <button type="submit" :disabled="!isFormValid">
+      Save Employee
+    </button>
+  </form>
+</template>
+```
+
+Important Vue concepts used here:
+
+- `ref()` stores reactive values.
+- `computed()` derives validation results.
+- `v-model` connects input values to state.
+- `v-if` conditionally displays errors.
+- `@submit.prevent` handles submission and prevents default browser behavior.
+- `:disabled` binds the button's disabled state.
+
+# **Interview questions and answers**
+
+### **Q1. What is strict mode?**
+
+Answer:
+
+Strict mode is a restricted JavaScript execution mode. It catches certain mistakes and prevents unsafe behavior, such as accidental assignment to undeclared variables.
+
+### **Q2. Are JavaScript modules automatically strict?**
+
+Answer:
+
+Yes. ES modules execute in strict mode automatically.
+
+### **Q3. What happens to&#x20;**`this`**&#x20;in a regular function call under strict mode?**
+
+Answer:
+
+It remains `undefined` for a plain function call.
+
+### **Q4. What is web accessibility?**
+
+Answer:
+
+It means designing websites so people with different abilities can use them, including people who rely on screen readers or keyboard navigation.
+
+### **Q5. Why should you use a button instead of a clickable div?**
+
+Answer:
+
+A native button provides built-in keyboard interaction, focus behavior and screen-reader semantics.
+
+### **Q6. What is ARIA?**
+
+Answer:
+
+ARIA adds accessibility information to HTML elements, especially for dynamic or custom interfaces. It does not automatically provide keyboard behavior.
+
+### **Q7. Why are labels important in forms?**
+
+Answer:
+
+Labels identify form fields for users and assistive technologies. They also allow users to click the label to focus the input.
+
+### **Q8. What is the difference between client-side and server-side validation?**
+
+Answer:
+
+- Client-side validation improves the user experience.
+- Server-side validation protects the application and its data.
+
+You need both.
+
+### **Q9. What is the difference between&#x20;**`checkValidity()`**&#x20;and&#x20;**`reportValidity()`**?**
+
+Answer:
+
+- `checkValidity()` returns whether the input or form is valid.
+- `reportValidity()` checks validity and displays browser validation feedback.
+
+### **Q10. What does&#x20;**`setCustomValidity()`**&#x20;do?**
+
+Answer:
+
+It sets a custom validation message. Passing an empty string clears the custom error.
+
+### **Q11. What is the difference between input and change events?**
+
+Answer:
+
+- `input` fires as the user changes the value.
+- `change` fires when the value is committed, with timing depending on the control.
+
+### **Q12. What is FormData?**
+
+Answer:
+
+FormData collects values from form controls. It is useful for submitting form data and uploading files.
+
+### **Q13. Should you remove the focus outline from buttons?**
+
+Answer:
+
+No, not without providing a clear alternative. Keyboard users need to see which element has focus.
+
+### **Q14. Does frontend validation protect your backend?**
+
+Answer:
+
+No. Users can bypass frontend validation. The backend must independently validate all incoming data.
+
+
 # **Complete Big O and complexity analysis**
 
 ## **First understand what we are measuring**
