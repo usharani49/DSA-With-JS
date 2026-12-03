@@ -20730,6 +20730,5920 @@ Answer:
 
 No. Users can bypass frontend validation. The backend must independently validate all incoming data.
 
+# **Lesson 6: URL, URLSearchParams and Intl API**
+
+These APIs help you work with URLs, query parameters, dates, numbers, currencies and different languages.
+
+They are useful in real frontend applications and JavaScript interviews.
+
+# **URL API**
+
+## **What is the URL API?**
+
+The URL API helps you create, read, modify and validate URLs.
+
+Consider this URL:
+
+```
+https://example.com:8080/employees/25?department=IT&active=true#details
+```
+
+Its parts are:
+
+| Part         | Value                        |
+| ------------ | ---------------------------- |
+| Protocol     | `https:`                     |
+| Hostname     | `example.com`                |
+| Port         | `8080`                       |
+| Pathname     | `/employees/25`              |
+| Query string | `?department=IT&active=true` |
+| Hash         | `#details`                   |
+
+You can extract these values using JavaScript.
+
+```
+const url = new URL(
+  "https://example.com:8080/employees/25?department=IT&active=true#details"
+);
+
+console.log(url.protocol);
+console.log(url.hostname);
+console.log(url.port);
+console.log(url.pathname);
+console.log(url.search);
+console.log(url.hash);
+```
+
+Output:
+
+```
+https:
+example.com
+8080
+/employees/25
+?department=IT&active=true
+#details
+```
+
+Important properties:
+
+| Property   | Purpose                  |
+| ---------- | ------------------------ |
+| `href`     | Complete URL             |
+| `origin`   | Scheme + hostname + port |
+| `protocol` | Protocol                 |
+| `hostname` | Domain name              |
+| `port`     | Port number              |
+| `pathname` | Path                     |
+| `search`   | Query string             |
+| `hash`     | Fragment identifier      |
+| `username` | URL username             |
+| `password` | URL password             |
+
+## **Creating and modifying URLs**
+
+You do not need to concatenate URL strings manually.
+
+Example:
+
+```
+const url = new URL("https://example.com/employees");
+
+url.pathname = "/employees/25";
+url.search = "?department=IT";
+url.hash = "details";
+
+console.log(url.href);
+```
+
+Output:
+
+```
+https://example.com/employees/25?department=IT#details
+```
+
+You can also change individual properties:
+
+```
+url.hostname = "api.example.com";
+url.protocol = "https:";
+```
+
+The URL object updates its serialized URL accordingly.
+
+## **Relative URLs**
+
+A relative URL needs a base URL.
+
+```
+const url = new URL(
+  "/employees/25",
+  "https://example.com"
+);
+
+console.log(url.href);
+```
+
+Output:
+
+```
+https://example.com/employees/25
+```
+
+Without a base URL:
+
+```
+new URL("/employees/25");
+```
+
+This throws a TypeError because the relative URL has no base.
+
+In browser code, you often use:
+
+```
+const url = new URL("/employees", window.location.origin);
+```
+
+This builds a URL using the current page's origin.
+
+## **URLSearchParams**
+
+`URLSearchParams` is used to work with query parameters.
+
+Consider:
+
+```
+https://example.com/employees?department=IT&active=true
+```
+
+You want to extract `department` and `active`.
+
+```
+const params = new URLSearchParams(
+  "department=IT&active=true"
+);
+
+console.log(params.get("department"));
+console.log(params.get("active"));
+```
+
+Output:
+
+```
+IT
+true
+```
+
+Notice that query parameter values are strings. The value `"true"` is not the Boolean `true`.
+
+### **Important URLSearchParams methods**
+
+| Method       | Purpose                                 |
+| ------------ | --------------------------------------- |
+| `get()`      | Gets the first matching value           |
+| `getAll()`   | Gets all values for a key               |
+| `set()`      | Sets a value, replacing existing values |
+| `append()`   | Adds another value                      |
+| `has()`      | Checks whether a key exists             |
+| `delete()`   | Removes a parameter                     |
+| `keys()`     | Iterates over parameter names           |
+| `values()`   | Iterates over values                    |
+| `entries()`  | Iterates over key-value pairs           |
+| `toString()` | Converts parameters into a query string |
+
+### **Add and update query parameters**
+
+```
+const params = new URLSearchParams();
+
+params.set("department", "IT");
+params.set("active", "true");
+
+console.log(params.toString());
+```
+
+Output:
+
+```
+department=IT&active=true
+```
+
+Add another parameter:
+
+```
+params.append("role", "Developer");
+```
+
+Update an existing parameter:
+
+```
+params.set("department", "HR");
+```
+
+Remove a parameter:
+
+```
+params.delete("active");
+```
+
+Check whether a parameter exists:
+
+```
+console.log(params.has("role")); // true
+```
+
+### **Duplicate query parameters**
+
+Consider:
+
+```
+?skill=Vue&skill=JavaScript&skill=React
+```
+
+Use `getAll()`:
+
+```
+const params = new URLSearchParams(
+  "skill=Vue&skill=JavaScript&skill=React"
+);
+
+console.log(params.get("skill"));
+console.log(params.getAll("skill"));
+```
+
+Output:
+
+```
+Vue
+["Vue", "JavaScript", "React"]
+```
+
+Important:
+
+- `get()` returns the first matching value.
+- `getAll()` returns every matching value.
+- `set()` replaces all existing values for the key.
+- `append()` adds another value.
+
+### **Build an API URL safely**
+
+Suppose your Employee Management System has search, department and page filters.
+
+Instead of manually concatenating strings:
+
+```
+const url = new URL("/api/employees", window.location.origin);
+
+url.searchParams.set("search", "Ravi Kumar");
+url.searchParams.set("department", "IT");
+url.searchParams.set("page", "2");
+
+console.log(url.href);
+```
+
+The browser handles URL encoding.
+
+This is important when values contain spaces, symbols or special characters.
+
+Example:
+
+```
+const params = new URLSearchParams();
+
+params.set("search", "Ravi & Kumar");
+
+console.log(params.toString());
+```
+
+Output:
+
+```
+search=Ravi+%26+Kumar
+```
+
+The `&` inside the value is encoded as `%26`, so it does not get mistaken for a parameter separator.
+
+### **URLSearchParams with Fetch**
+
+```
+async function searchEmployees(search, department) {
+  const url = new URL(
+    "/api/employees",
+    window.location.origin
+  );
+
+  url.searchParams.set("search", search);
+  url.searchParams.set("department", department);
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  return response.json();
+}
+
+searchEmployees("Ravi Kumar", "IT");
+```
+
+This is cleaner and safer than manually building a query string.
+
+# **Intl API**
+
+## **What is the Intl API?**
+
+`Intl` stands for Internationalization.
+
+It provides language-sensitive formatting and comparison.
+
+Different countries use different conventions for:
+
+- Dates.
+- Times.
+- Numbers.
+- Currencies.
+- Decimal separators.
+- Thousands separators.
+- Sorting text.
+
+Example:
+
+The number 1234567.89 might appear as:
+
+```
+India:       12,34,567.89
+US:          1,234,567.89
+Germany:     1.234.567,89
+```
+
+The `Intl` API handles these differences.
+
+## **Intl.NumberFormat**
+
+This formats numbers according to a locale.
+
+```
+const number = 1234567.89;
+
+const india = new Intl.NumberFormat("en-IN");
+const usa = new Intl.NumberFormat("en-US");
+const germany = new Intl.NumberFormat("de-DE");
+
+console.log(india.format(number));
+console.log(usa.format(number));
+console.log(germany.format(number));
+```
+
+Output:
+
+```
+12,34,567.89
+1,234,567.89
+1.234.567,89
+```
+
+A locale determines formatting conventions.
+
+Examples:
+
+- `en-IN`: English, India.
+- `en-US`: English, United States.
+- `de-DE`: German, Germany.
+- `ja-JP`: Japanese, Japan.
+
+## **Currency formatting**
+
+This is useful for displaying employee salaries, product prices and invoices.
+
+```
+const salary = 75000;
+
+const formatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR"
+});
+
+console.log(formatter.format(salary));
+```
+
+Output:
+
+```
+₹75,000.00
+```
+
+You can configure decimal places:
+
+```
+const formatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0
+});
+
+console.log(formatter.format(75000));
+```
+
+Output:
+
+```
+₹75,000
+```
+
+US dollars:
+
+```
+const formatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD"
+});
+
+console.log(formatter.format(75000));
+```
+
+Output:
+
+```
+$75,000.00
+```
+
+The same number receives different formatting based on the locale and currency.
+
+## **Percentage formatting**
+
+```
+const formatter = new Intl.NumberFormat("en-IN", {
+  style: "percent"
+});
+
+console.log(formatter.format(0.25));
+```
+
+Output:
+
+```
+25%
+```
+
+Why?
+
+The percentage formatter multiplies the value by 100 and adds the percentage symbol.
+
+Example:
+
+```
+formatter.format(0.85); // 85%
+```
+
+## **Intl.DateTimeFormat**
+
+Different countries display dates differently.
+
+Example date:
+
+```
+const date = new Date("2026-12-03T10:30:00Z");
+```
+
+Format it for different locales:
+
+```
+const india = new Intl.DateTimeFormat("en-IN");
+const usa = new Intl.DateTimeFormat("en-US");
+const japan = new Intl.DateTimeFormat("ja-JP");
+
+console.log(india.format(date));
+console.log(usa.format(date));
+console.log(japan.format(date));
+```
+
+The output follows each locale's date conventions.
+
+You can control the format.
+
+```
+const formatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric"
+});
+
+console.log(formatter.format(date));
+```
+
+Possible output:
+
+```
+03 December 2026
+```
+
+### **Formatting time**
+
+```
+const date = new Date();
+
+const formatter = new Intl.DateTimeFormat("en-IN", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: true
+});
+
+console.log(formatter.format(date));
+```
+
+You can also specify a time zone:
+
+```
+const formatter = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "full",
+  timeStyle: "long",
+  timeZone: "Asia/Kolkata"
+});
+
+console.log(formatter.format(new Date()));
+```
+
+Important:
+
+The `Date` object stores a timestamp. `Intl.DateTimeFormat` controls how you display it in a locale and time zone.
+
+### **Intl.RelativeTimeFormat**
+
+This formats relative time.
+
+Examples:
+
+```
+2 days ago
+in 3 months
+yesterday
+tomorrow
+```
+
+JavaScript:
+
+```
+const formatter = new Intl.RelativeTimeFormat("en", {
+  numeric: "auto"
+});
+
+console.log(formatter.format(-2, "day"));
+console.log(formatter.format(3, "month"));
+console.log(formatter.format(-1, "day"));
+```
+
+Output:
+
+```
+2 days ago
+in 3 months
+yesterday
+```
+
+This is useful for activity feeds and notifications.
+
+### **Intl.Collator**
+
+`Intl.Collator` performs locale-sensitive string comparison.
+
+Consider:
+
+```
+const names = ["Zara", "Apple", "Mango", "Äpple"];
+```
+
+You can sort using:
+
+```
+const collator = new Intl.Collator("en");
+
+names.sort(collator.compare);
+
+console.log(names);
+```
+
+Why use it?
+
+Different languages have different alphabetic sorting rules. `Intl.Collator` handles locale-specific comparisons better than simple Unicode code-point comparison.
+
+You can configure comparison:
+
+```
+const collator = new Intl.Collator("en", {
+  sensitivity: "base",
+  numeric: true
+});
+
+console.log(collator.compare("Employee 2", "Employee 10"));
+```
+
+With `numeric: true`, numeric portions are compared numerically.
+
+This helps sort names such as:
+
+```
+Employee 1
+Employee 2
+Employee 10
+```
+
+instead of ordinary string ordering.
+
+# **Practical Employee Management Example**
+
+Suppose your employee application needs to:
+
+- Search employees.
+- Filter by department.
+- Display salaries in Indian currency.
+- Display joining dates in a readable format.
+- Show when an employee joined.
+
+```
+const employee = {
+  id: 101,
+  name: "Ravi",
+  department: "IT",
+  salary: 75000,
+  joiningDate: new Date("2024-11-15")
+};
+```
+
+Format the salary:
+
+```
+const salaryFormatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0
+});
+
+console.log(salaryFormatter.format(employee.salary));
+```
+
+Format the joining date:
+
+```
+const dateFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric"
+});
+
+console.log(dateFormatter.format(employee.joiningDate));
+```
+
+Build the search URL:
+
+```
+const url = new URL(
+  "/api/employees",
+  "https://example.com"
+);
+
+url.searchParams.set("department", employee.department);
+url.searchParams.set("search", employee.name);
+
+console.log(url.href);
+```
+
+These APIs help keep frontend code clean, readable and maintainable.
+
+# **Interview Questions and Answers**
+
+### **Q1. What is the difference between URL and URLSearchParams?**
+
+Answer:
+
+- `URL` represents and provides access to the complete URL.
+- `URLSearchParams` handles the query parameters inside a URL.
+
+### **Q2. What happens when you create a URL using a relative path without a base?**
+
+Answer:
+
+It throws a TypeError because JavaScript cannot resolve the relative path without a base URL.
+
+### **Q3. What is the difference between&#x20;**`get()`**&#x20;and&#x20;**`getAll()`**?**
+
+Answer:
+
+- `get()` returns the first matching value.
+- `getAll()` returns all values for that parameter.
+
+### **Q4. What is the difference between&#x20;**`set()`**&#x20;and&#x20;**`append()`**?**
+
+Answer:
+
+- `set()` replaces existing values for a key.
+- `append()` adds another value without removing existing ones.
+
+### **Q5. Why should you use URLSearchParams instead of manual string concatenation?**
+
+Answer:
+
+It handles encoding and query parameter construction, reducing mistakes with spaces, ampersands and special characters.
+
+### **Q6. What is the Intl API?**
+
+Answer:
+
+It is a JavaScript API for language-sensitive formatting and comparison, including dates, numbers, currencies and strings.
+
+### **Q7. How do you format an Indian currency value?**
+
+Answer:
+
+```
+const formatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR"
+});
+
+formatter.format(50000);
+```
+
+### **Q8. What is the difference between Date and Intl.DateTimeFormat?**
+
+Answer:
+
+- `Date` represents a date and time as a timestamp with date-related operations.
+- `Intl.DateTimeFormat` formats a date for a chosen locale and time zone.
+
+### **Q9. What is Intl.RelativeTimeFormat?**
+
+Answer:
+
+It formats relative time expressions such as "2 days ago" and "in 3 months".
+
+### **Q10. Why use Intl.Collator?**
+
+Answer:
+
+It performs language-sensitive string comparisons and sorting. Its numeric option also helps sort values such as Employee 2 before Employee 10.
+
+# **Lesson 7: Proxy and Reflect**
+
+Proxy and Reflect are advanced JavaScript features.
+
+They help you intercept and control operations on objects.
+
+They are also important for understanding Vue 3 reactivity.
+
+# **Proxy**
+
+## **What is a Proxy?**
+
+A Proxy is an object that wraps another object and lets you intercept operations performed on it.
+
+For example, you have an employee object:
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+employee.salary = 60000;
+```
+
+JavaScript updates the salary directly.
+
+But what if you want to:
+
+- Detect when someone changes the salary.
+- Validate the new salary.
+- Prevent invalid values.
+- Log property access.
+- Track which properties your application reads.
+
+You can use a Proxy.
+
+Syntax:
+
+```
+const proxy = new Proxy(target, handler);
+```
+
+`target` is the original object.
+
+`handler` contains methods called traps. Each trap intercepts a particular operation.
+
+## **The get trap**
+
+The `get` trap intercepts property access.
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const handler = {
+  get(target, property) {
+    console.log(`Accessing ${property}`);
+
+    return target[property];
+  }
+};
+
+const proxy = new Proxy(employee, handler);
+
+console.log(proxy.name);
+console.log(proxy.salary);
+```
+
+Output:
+
+```
+Accessing name
+Ravi
+
+Accessing salary
+50000
+```
+
+What happened?
+
+1. You accessed `proxy.name`.
+2. JavaScript called the `get` trap.
+3. The trap received the original object and property name.
+4. It returned the property's value.
+
+Notice that you accessed the Proxy, not the original object.
+
+## **The set trap**
+
+The `set` trap intercepts property updates.
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const handler = {
+  set(target, property, value) {
+    console.log(`Updating ${property}`);
+
+    target[property] = value;
+
+    return true;
+  }
+};
+
+const proxy = new Proxy(employee, handler);
+
+proxy.salary = 60000;
+
+console.log(employee.salary);
+```
+
+Output:
+
+```
+Updating salary
+60000
+```
+
+The Proxy intercepted the assignment and updated the original object.
+
+Important:
+
+The `set` trap should return a Boolean.
+
+- `true` means the operation succeeded.
+- `false` means the operation failed.
+
+In strict mode, returning `false` from a failed assignment causes a TypeError.
+
+## **Validate data using Proxy**
+
+This is a practical example.
+
+Suppose employee salaries must be greater than zero.
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const handler = {
+  set(target, property, value) {
+    if (property === "salary" && value <= 0) {
+      throw new Error("Salary must be greater than zero");
+    }
+
+    target[property] = value;
+    return true;
+  }
+};
+
+const proxy = new Proxy(employee, handler);
+
+proxy.salary = 60000;
+
+console.log(proxy.salary);
+```
+
+Output:
+
+```
+60000
+```
+
+Now try:
+
+```
+proxy.salary = -1000;
+```
+
+It throws:
+
+```
+Error: Salary must be greater than zero
+```
+
+The original salary remains unchanged.
+
+This is useful for validation at the object-operation level. Real applications should still validate important data at their API or backend boundary.
+
+## **The deleteProperty trap**
+
+This trap intercepts property deletion.
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const proxy = new Proxy(employee, {
+  deleteProperty(target, property) {
+    console.log(`Deleting ${property}`);
+
+    return delete target[property];
+  }
+});
+
+delete proxy.salary;
+
+console.log(employee);
+```
+
+Output:
+
+```
+Deleting salary
+{ name: "Ravi" }
+```
+
+## **The has trap**
+
+The `has` trap intercepts the `in` operator.
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const proxy = new Proxy(employee, {
+  has(target, property) {
+    console.log(`Checking ${property}`);
+
+    return property in target;
+  }
+});
+
+console.log("name" in proxy);
+console.log("age" in proxy);
+```
+
+Output:
+
+```
+Checking name
+true
+
+Checking age
+false
+```
+
+## **The ownKeys trap**
+
+This trap intercepts operations that request an object's own property keys.
+
+For example:
+
+- `Object.keys()`
+- `Object.getOwnPropertyNames()`
+- `Reflect.ownKeys()`
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const proxy = new Proxy(employee, {
+  ownKeys(target) {
+    console.log("Getting keys");
+
+    return Reflect.ownKeys(target);
+  }
+});
+
+console.log(Object.keys(proxy));
+```
+
+Output:
+
+```
+Getting keys
+["name", "salary"]
+```
+
+## **Other important Proxy traps**
+
+| Trap                       | Intercepts                    |
+| -------------------------- | ----------------------------- |
+| `get`                      | Reading a property            |
+| `set`                      | Setting a property            |
+| `deleteProperty`           | Deleting a property           |
+| `has`                      | The `in` operator             |
+| `ownKeys`                  | Getting property keys         |
+| `apply`                    | Calling a function            |
+| `construct`                | Using `new`                   |
+| `getOwnPropertyDescriptor` | Getting a property descriptor |
+| `defineProperty`           | Defining a property           |
+| `getPrototypeOf`           | Getting the prototype         |
+| `setPrototypeOf`           | Setting the prototype         |
+| `isExtensible`             | Checking extensibility        |
+| `preventExtensions`        | Preventing extensions         |
+
+You do not need to memorize every trap immediately. Understand the common ones first.
+
+# **Reflect API**
+
+## **What is Reflect?**
+
+`Reflect` is a built-in JavaScript object that provides methods for performing common object operations.
+
+For example:
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+console.log(Reflect.get(employee, "name"));
+
+Reflect.set(employee, "salary", 60000);
+
+console.log(employee.salary);
+```
+
+Output:
+
+```
+Ravi
+60000
+```
+
+Compare ordinary JavaScript operations with Reflect:
+
+| Ordinary operation        | Reflect method                        |
+| ------------------------- | ------------------------------------- |
+| `obj.name`                | `Reflect.get(obj, "name")`            |
+| `obj.name = "Ravi"`       | `Reflect.set(obj, "name", "Ravi")`    |
+| `"name" in obj`           | `Reflect.has(obj, "name")`            |
+| `delete obj.name`         | `Reflect.deleteProperty(obj, "name")` |
+| `Object.keys(obj)`        | `Reflect.ownKeys(obj)`                |
+| `Object.defineProperty()` | `Reflect.defineProperty()`            |
+| `Object.getPrototypeOf()` | `Reflect.getPrototypeOf()`            |
+| `Object.setPrototypeOf()` | `Reflect.setPrototypeOf()`            |
+
+One important difference:
+
+`Reflect.ownKeys()` returns all own string and Symbol keys. `Object.keys()` returns only enumerable own string keys.
+
+## **Why use Reflect inside Proxy?**
+
+Consider this Proxy:
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const proxy = new Proxy(employee, {
+  get(target, property) {
+    console.log(`Reading ${property}`);
+
+    return target[property];
+  },
+
+  set(target, property, value) {
+    console.log(`Updating ${property}`);
+
+    target[property] = value;
+    return true;
+  }
+});
+```
+
+This works.
+
+But JavaScript provides Reflect methods to perform the original operation more consistently.
+
+Improved version:
+
+```
+const proxy = new Proxy(employee, {
+  get(target, property, receiver) {
+    console.log(`Reading ${property}`);
+
+    return Reflect.get(target, property, receiver);
+  },
+
+  set(target, property, value, receiver) {
+    console.log(`Updating ${property}`);
+
+    return Reflect.set(target, property, value, receiver);
+  }
+});
+```
+
+Here:
+
+- Proxy intercepts the operation.
+- Reflect performs the underlying operation.
+- The handler can add its own logic before or after it.
+
+`receiver` is usually the Proxy through which the property access or assignment happened. It matters for getters, setters and inheritance.
+
+## **Reflect.set returns a Boolean**
+
+```
+const employee = {
+  salary: 50000
+};
+
+const result = Reflect.set(employee, "salary", 60000);
+
+console.log(result);
+console.log(employee.salary);
+```
+
+Output:
+
+```
+true
+60000
+```
+
+If the operation fails, `Reflect.set()` returns `false` instead of throwing solely because the assignment failed.
+
+This differs from ordinary assignment in strict mode, which throws when an assignment fails.
+
+# **Proxy and Vue 3 Reactivity**
+
+This is the most important connection for your Vue development work.
+
+## **How does Vue 3 detect changes?**
+
+Consider a Vue component:
+
+```
+import { reactive } from "vue";
+
+const employee = reactive({
+  name: "Ravi",
+  salary: 50000
+});
+```
+
+When you change the salary:
+
+```
+employee.salary = 60000;
+```
+
+Vue needs to detect the change and update the relevant parts of the UI.
+
+Vue 3 uses JavaScript Proxies for reactive objects.
+
+At a simplified level, it works like this:
+
+**1. Component reads a property**
+
+`employee.salary`
+
+**2. Proxy get trap runs**
+
+Vue tracks the property as a dependency.
+
+**3. You update the property**
+
+`employee.salary = 60000`
+
+**4. Proxy set trap runs**
+
+Vue triggers effects that depend on the changed property.
+
+**5. Vue schedules the necessary UI update**
+
+This is a simplified explanation of Vue's dependency tracking. Vue also handles effects, scheduling, nested objects and other details.
+
+## **A simplified reactive system using Proxy**
+
+Let's build a small example to understand the basic idea.
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const reactiveEmployee = new Proxy(employee, {
+  get(target, property, receiver) {
+    console.log(`Tracking: ${property}`);
+
+    return Reflect.get(target, property, receiver);
+  },
+
+  set(target, property, value, receiver) {
+    const result = Reflect.set(
+      target,
+      property,
+      value,
+      receiver
+    );
+
+    console.log(`Changed: ${property}`);
+
+    return result;
+  }
+});
+
+console.log(reactiveEmployee.salary);
+
+reactiveEmployee.salary = 60000;
+```
+
+Output:
+
+```
+Tracking: salary
+50000
+
+Changed: salary
+```
+
+This demonstrates how a Proxy detects reads and writes.
+
+It does not yet implement Vue's full reactivity system. A real reactive system also needs to store which effects depend on which properties and rerun those effects when relevant properties change.
+
+# **Important Limitations**
+
+## **Proxy limitations**
+
+Keep these points in mind:
+
+1\. A Proxy does not automatically intercept operations performed directly on the original target.
+
+```
+const employee = { salary: 50000 };
+
+const proxy = new Proxy(employee, {
+  set(target, property, value) {
+    console.log("Changed");
+    return Reflect.set(target, property, value);
+  }
+});
+
+employee.salary = 60000; // No Proxy trap runs.
+
+proxy.salary = 70000;    // Proxy trap runs.
+```
+
+2\. A Proxy is not the same object as its target.
+
+```
+console.log(proxy === employee); // false
+```
+
+3. Some built-in objects have internal behavior that makes naive Proxy wrapping problematic. For example, methods on a proxied `Map` or `Date` might fail because they expect the original object as their receiver.
+4. Proxy traps must obey JavaScript's invariants. For example, a Proxy cannot report a different value for a non-configurable, non-writable own data property.
+
+# **Interview Questions and Answers**
+
+### **Q1. What is a Proxy in JavaScript?**
+
+Answer:
+
+A Proxy wraps an object and intercepts operations such as reading, writing, deleting and checking properties.
+
+### **Q2. What is a handler?**
+
+Answer:
+
+A handler is an object containing traps. These traps define what happens when an operation is performed on the Proxy.
+
+### **Q3. What are get and set traps?**
+
+Answer:
+
+- `get` intercepts property reads.
+- `set` intercepts property assignments.
+
+### **Q4. What is Reflect?**
+
+Answer:
+
+Reflect is a built-in object that provides methods for performing JavaScript object operations. It is often used inside Proxy traps to perform the original operation.
+
+### **Q5. What is the difference between Proxy and Reflect?**
+
+Answer:
+
+- Proxy intercepts operations.
+- Reflect performs operations through standard methods.
+
+### **Q6. How does Vue 3 use Proxy?**
+
+Answer:
+
+Vue 3 uses Proxies to intercept property reads and writes on reactive objects.
+
+It tracks dependencies when properties are read and triggers relevant effects when properties change.
+
+### **Q7. Does changing the original target trigger a Proxy trap?**
+
+Answer:
+
+No. The operation must go through the Proxy.
+
+### **Q8. Is a Proxy equal to its target?**
+
+Answer:
+
+No. A Proxy and its target are separate objects.
+
+### **Q9. What does Reflect.set return?**
+
+Answer:
+
+It returns a Boolean indicating whether the assignment succeeded.
+
+### **Q10. Why is Reflect useful inside Proxy traps?**
+
+Answer:
+
+It performs the original operation while preserving important JavaScript behavior, including the receiver used by getters and setters.
+
+# **Practical Coding Problem**
+
+### **Problem: Create a validated employee object**
+
+Requirements:
+
+- Employee name must be a string.
+- Salary must be a positive number.
+- Reject invalid assignments.
+- Log successful updates.
+
+Solution:
+
+```
+const employee = {
+  name: "Ravi",
+  salary: 50000
+};
+
+const validatedEmployee = new Proxy(employee, {
+  set(target, property, value, receiver) {
+    if (property === "name" && typeof value !== "string") {
+      throw new TypeError("Name must be a string");
+    }
+
+    if (
+      property === "salary" &&
+      (typeof value !== "number" || value <= 0)
+    ) {
+      throw new TypeError("Salary must be a positive number");
+    }
+
+    const success = Reflect.set(
+      target,
+      property,
+      value,
+      receiver
+    );
+
+    if (success) {
+      console.log(`${String(property)} updated successfully`);
+    }
+
+    return success;
+  }
+});
+
+validatedEmployee.name = "Arun";
+validatedEmployee.salary = 65000;
+
+console.log(validatedEmployee);
+```
+
+Output:
+
+```
+name updated successfully
+salary updated successfully
+
+{
+  name: "Arun",
+  salary: 65000
+}
+```
+
+Try an invalid assignment:
+
+```
+validatedEmployee.salary = -5000;
+```
+
+It throws a TypeError and leaves the previous salary unchanged.
+
+# **File API and FormData**
+
+Frontend applications often need to handle files.
+
+Examples:
+
+- Uploading an employee profile photo.
+- Uploading a resume.
+- Importing employee records from CSV or Excel.
+- Previewing an image before uploading.
+- Sending documents to a backend API.
+
+JavaScript provides the File API and FormData for these tasks.
+
+# **File API**
+
+## **What is the File API?**
+
+The File API lets JavaScript access files selected by users.
+
+A browser does not allow websites to freely read files from your computer. The user must grant access, usually by selecting files through an HTML file input or dropping them into a page.
+
+Example:
+
+```
+<input type="file" id="fileInput">
+```
+
+This displays a file selection control.
+
+JavaScript:
+
+```
+const input = document.getElementById("fileInput");
+
+input.addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  console.log(file);
+});
+```
+
+When you select a file, the `change` event runs.
+
+`event.target.files` contains the selected files as a FileList.
+
+## **What is a File object?**
+
+A File object represents a file selected by the user.
+
+It inherits from Blob.
+
+A File provides properties such as:
+
+| Property       | Purpose                 |
+| -------------- | ----------------------- |
+| `name`         | File name               |
+| `size`         | File size in bytes      |
+| `type`         | MIME type               |
+| `lastModified` | Last modified timestamp |
+
+Example:
+
+```
+const input = document.getElementById("fileInput");
+
+input.addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  console.log(file.name);
+  console.log(file.size);
+  console.log(file.type);
+  console.log(file.lastModified);
+});
+```
+
+Suppose you select `resume.pdf`.
+
+Possible output:
+
+```
+resume.pdf
+102400
+application/pdf
+1764750000000
+```
+
+The size is in bytes. The MIME type identifies the file's media format.
+
+## **What is FileList?**
+
+`FileList` is the collection returned by the file input.
+
+```
+const files = input.files;
+
+console.log(files.length);
+```
+
+If you select three files, the FileList contains three File objects.
+
+Access them using an index:
+
+```
+const firstFile = files[0];
+const secondFile = files[1];
+```
+
+Or iterate:
+
+```
+for (const file of files) {
+  console.log(file.name);
+}
+```
+
+You can enable multiple file selection:
+
+```
+<input type="file" id="fileInput" multiple>
+```
+
+## **File input restrictions**
+
+You can use the `accept` attribute to guide the file picker.
+
+Only image types:
+
+```
+<input type="file" accept="image/*">
+```
+
+PDF files:
+
+```
+<input type="file" accept=".pdf">
+```
+
+PDF and Word documents:
+
+```
+<input type="file" accept=".pdf,.doc,.docx">
+```
+
+Important:
+
+`accept` is a file-picker hint, not a security guarantee. Users and browsers can still provide unexpected files. Validate files on the backend too.
+
+# **Reading Files**
+
+## **What is FileReader?**
+
+`FileReader` reads the contents of a File or Blob.
+
+It supports several reading methods:
+
+| Method                 | Purpose                           |
+| ---------------------- | --------------------------------- |
+| `readAsText()`         | Reads text                        |
+| `readAsDataURL()`      | Reads as a Base64 data URL        |
+| `readAsArrayBuffer()`  | Reads binary data                 |
+| `readAsBinaryString()` | Legacy method, avoid for new code |
+
+### **Example: Read a text file**
+
+```
+const input = document.getElementById("fileInput");
+
+input.addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    console.log(reader.result);
+  };
+
+  reader.onerror = function() {
+    console.error("File reading failed");
+  };
+
+  reader.readAsText(file);
+});
+```
+
+How it works:
+
+1. User selects a file.
+2. JavaScript gets the File object.
+3. FileReader starts reading it.
+4. The `load` event fires when reading finishes.
+5. `reader.result` contains the file contents.
+
+FileReader is asynchronous. Your code does not block while the file is being read.
+
+## **Read an image as a Data URL**
+
+A Data URL contains the file's data encoded into a string.
+
+Example:
+
+```
+data:image/png;base64,iVBORw0KGgo...
+```
+
+JavaScript:
+
+```
+const input = document.getElementById("fileInput");
+
+input.addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    const image = document.createElement("img");
+
+    image.src = reader.result;
+
+    document.body.appendChild(image);
+  };
+
+  reader.readAsDataURL(file);
+});
+```
+
+This creates an image preview without uploading the image to a server.
+
+However, Base64 data URLs increase the size of binary data and use additional memory.
+
+For image previews, an object URL is often more efficient.
+
+## **URL.createObjectURL()**
+
+`URL.createObjectURL()` creates a temporary URL representing a File or Blob.
+
+```
+const input = document.getElementById("fileInput");
+
+input.addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const image = document.createElement("img");
+
+  const imageURL = URL.createObjectURL(file);
+
+  image.src = imageURL;
+
+  document.body.appendChild(image);
+});
+```
+
+The URL looks similar to:
+
+```
+blob:https://example.com/...
+```
+
+It points to the selected file's data.
+
+When you no longer need it, release the URL:
+
+```
+URL.revokeObjectURL(imageURL);
+```
+
+This helps avoid retaining unnecessary resources.
+
+Important distinction:
+
+- `FileReader.readAsDataURL()` reads the file and creates a Base64 data URL.
+- `URL.createObjectURL()` creates a temporary reference to the file data.
+
+For image previews, object URLs are often the better choice.
+
+## **Blob**
+
+Blob stands for Binary Large Object.
+
+It represents immutable raw data.
+
+You can create a Blob yourself:
+
+```
+const content = "Employee Name: Ravi";
+
+const blob = new Blob([content], {
+  type: "text/plain"
+});
+
+console.log(blob.size);
+console.log(blob.type);
+```
+
+Create a downloadable file:
+
+```
+const blob = new Blob(
+  ["Employee Name: Ravi"],
+  { type: "text/plain" }
+);
+
+const url = URL.createObjectURL(blob);
+
+const link = document.createElement("a");
+
+link.href = url;
+link.download = "employee.txt";
+link.click();
+
+URL.revokeObjectURL(url);
+```
+
+This creates a downloadable text file in the browser.
+
+# **FormData**
+
+## **What is FormData?**
+
+FormData is used to construct key-value data for sending form information to a server.
+
+It supports strings and files.
+
+Example:
+
+```
+const formData = new FormData();
+
+formData.append("name", "Ravi");
+formData.append("department", "IT");
+formData.append("salary", "50000");
+```
+
+Add a file:
+
+```
+formData.append("resume", file);
+```
+
+Here, `file` is a File object obtained from a file input.
+
+## **Important FormData methods**
+
+| Method      | Purpose                          |
+| ----------- | -------------------------------- |
+| `append()`  | Adds a value                     |
+| `set()`     | Replaces existing values         |
+| `get()`     | Gets the first matching value    |
+| `getAll()`  | Gets all values                  |
+| `has()`     | Checks whether a key exists      |
+| `delete()`  | Removes a key                    |
+| `entries()` | Iterates through key-value pairs |
+| `keys()`    | Iterates through keys            |
+| `values()`  | Iterates through values          |
+
+Example:
+
+```
+const formData = new FormData();
+
+formData.append("name", "Ravi");
+formData.append("skill", "Vue");
+formData.append("skill", "JavaScript");
+
+console.log(formData.get("name"));
+console.log(formData.getAll("skill"));
+console.log(formData.has("name"));
+```
+
+Output:
+
+```
+Ravi
+["Vue", "JavaScript"]
+true
+```
+
+Remember:
+
+- `append()` adds another value.
+- `set()` replaces the existing values for a key.
+
+## **Upload a file using Fetch**
+
+Suppose your Employee Management System has a profile form.
+
+HTML:
+
+```
+<form id="employeeForm">
+  <input type="text" id="name" placeholder="Employee name">
+
+  <input type="text" id="department" placeholder="Department">
+
+  <input type="file" id="resume">
+
+  <button type="submit">Save Employee</button>
+</form>
+```
+
+JavaScript:
+
+```
+const form = document.getElementById("employeeForm");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("name").value;
+  const department = document.getElementById("department").value;
+  const file = document.getElementById("resume").files[0];
+
+  const formData = new FormData();
+
+  formData.append("name", name);
+  formData.append("department", department);
+
+  if (file) {
+    formData.append("resume", file);
+  }
+
+  try {
+    const response = await fetch("/api/employees", {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`Upload failed: ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    console.log("Employee saved:", result);
+  } catch (error) {
+    console.error(error);
+  }
+});
+```
+
+Important: Do not manually set the `Content-Type` header to `multipart/form-data` when sending FormData with Fetch.
+
+The browser must add the multipart boundary. It sets the correct header automatically.
+
+# **FormData vs JSON**
+
+## **When should you use FormData or JSON?**
+
+| Feature              | JSON                                  | FormData              |
+| -------------------- | ------------------------------------- | --------------------- |
+| Text values          | Yes                                   | Yes                   |
+| Nested objects       | Yes                                   | Not directly          |
+| File upload          | Requires encoding or another approach | Built-in File support |
+| Typical content type | `application/json`                    | `multipart/form-data` |
+| Common use           | API data                              | Forms with files      |
+
+Example JSON:
+
+```
+const employee = {
+  name: "Ravi",
+  department: "IT",
+  salary: 50000
+};
+
+fetch("/api/employees", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify(employee)
+});
+```
+
+Example FormData:
+
+```
+const formData = new FormData();
+
+formData.append("name", "Ravi");
+formData.append("department", "IT");
+formData.append("resume", file);
+
+fetch("/api/employees", {
+  method: "POST",
+  body: formData
+});
+```
+
+Use JSON for ordinary structured data. Use FormData when sending files with form fields.
+
+# **File Validation and Security**
+
+## **Validate file size**
+
+Suppose your application accepts files up to 2 MB.
+
+```
+const MAX_SIZE = 2 * 1024 * 1024;
+
+function validateFileSize(file) {
+  if (file.size > MAX_SIZE) {
+    throw new Error("File size must not exceed 2 MB");
+  }
+
+  return true;
+}
+```
+
+Why multiply by 1024 twice?
+
+- 1 KB = 1024 bytes.
+- 1 MB = 1024 KB.
+- 2 MB = 2 × 1024 × 1024 bytes.
+
+## **Validate file type**
+
+Suppose you only accept JPEG and PNG images.
+
+```
+function validateFileType(file) {
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("Only JPEG and PNG images are allowed");
+  }
+
+  return true;
+}
+```
+
+Combine both checks:
+
+```
+function validateImage(file) {
+  if (!file) {
+    throw new Error("Please select an image");
+  }
+
+  validateFileSize(file);
+  validateFileType(file);
+
+  return true;
+}
+```
+
+Security warning:
+
+`file.type` is supplied by the browser and is not a trustworthy security boundary. The backend must independently validate the actual file content, enforce size limits and apply safe storage rules.
+
+For uploaded files, the backend should also consider:
+
+- Randomized server-side filenames.
+- File signature or magic-byte validation.
+- Malware scanning where appropriate.
+- Storage outside executable web directories.
+- Access control.
+- Safe download headers.
+
+# **Modern File API**
+
+## **Blob.text()**
+
+For reading text files, modern browsers provide a simpler option.
+
+```
+async function readTextFile(file) {
+  const text = await file.text();
+
+  console.log(text);
+}
+```
+
+This avoids the event-based FileReader code.
+
+## **Blob.arrayBuffer()**
+
+For binary data:
+
+```
+async function readBinaryFile(file) {
+  const buffer = await file.arrayBuffer();
+
+  console.log(buffer);
+}
+```
+
+This is useful when working with binary formats, file processing or APIs that need an ArrayBuffer.
+
+## **Drag and Drop Files**
+
+You can allow users to drag files into a page.
+
+HTML:
+
+```
+<div id="dropZone">
+  Drop your files here
+</div>
+```
+
+JavaScript:
+
+```
+const dropZone = document.getElementById("dropZone");
+
+dropZone.addEventListener("dragover", function(event) {
+  event.preventDefault();
+});
+
+dropZone.addEventListener("drop", function(event) {
+  event.preventDefault();
+
+  const files = event.dataTransfer.files;
+
+  for (const file of files) {
+    console.log(file.name);
+  }
+});
+```
+
+Why call `preventDefault()`?
+
+The browser's default drop behavior might open the file or navigate away from the page. Preventing the default allows your application to handle the drop.
+
+For a production drop zone, also provide keyboard-accessible file selection and clear feedback for invalid files.
+
+# **Vue 3 Practical Example**
+
+Here is how you might preview an employee profile image in Vue 3.
+
+```
+<script setup>
+import { ref, onUnmounted } from "vue";
+
+const selectedFile = ref(null);
+const previewUrl = ref("");
+
+function handleFileChange(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("Image must be below 2 MB");
+    return;
+  }
+
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value);
+  }
+
+  selectedFile.value = file;
+  previewUrl.value = URL.createObjectURL(file);
+}
+
+async function uploadImage() {
+  if (!selectedFile.value) return;
+
+  const formData = new FormData();
+
+  formData.append("profileImage", selectedFile.value);
+
+  const response = await fetch("/api/employees/profile-image", {
+    method: "POST",
+    body: formData
+  });
+
+  if (!response.ok) {
+    throw new Error("Image upload failed");
+  }
+}
+
+onUnmounted(() => {
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value);
+  }
+});
+</script>
+
+<template>
+  <div>
+    <input
+      type="file"
+      accept="image/*"
+      @change="handleFileChange"
+    />
+
+    <img
+      v-if="previewUrl"
+      :src="previewUrl"
+      alt="Employee profile preview"
+      width="150"
+    />
+
+    <button @click="uploadImage">
+      Upload Image
+    </button>
+  </div>
+</template>
+```
+
+Notice the connection to earlier Vue lessons:
+
+- `ref()` stores reactive state.
+- `@change` handles file selection.
+- `v-if` controls preview visibility.
+- `onUnmounted()` releases the temporary URL.
+- FormData sends the file to the backend.
+
+# **Interview Questions and Answers**
+
+### **Q1. What is the difference between File and Blob?**
+
+Answer:
+
+Blob represents immutable raw data.
+
+File extends Blob and adds file-related information such as its name and last-modified time.
+
+### **Q2. What does&#x20;**`input.files`**&#x20;return?**
+
+Answer:
+
+It returns a FileList containing the selected File objects.
+
+### **Q3. What is FileReader?**
+
+Answer:
+
+FileReader asynchronously reads the contents of File and Blob objects.
+
+### **Q4. What is the difference between readAsDataURL and URL.createObjectURL?**
+
+Answer:
+
+- `readAsDataURL()` reads the file and produces a Base64 data URL.
+- `createObjectURL()` creates a temporary URL referencing the file data.
+
+Object URLs are often more efficient for previews.
+
+### **Q5. What is FormData?**
+
+Answer:
+
+FormData stores key-value pairs and supports sending files with ordinary form fields.
+
+### **Q6. Why should you not manually set Content-Type when sending FormData?**
+
+Answer:
+
+The browser must generate the multipart boundary and include it in the Content-Type header. Setting the header manually often results in an invalid request.
+
+### **Q7. What is the difference between append and set?**
+
+Answer:
+
+`append()` adds another value. `set()` replaces existing values for that key.
+
+### **Q8. How do you validate file size?**
+
+Answer:
+
+Check the File object's `size` property, which is measured in bytes.
+
+### **Q9. Is the accept attribute sufficient for file security?**
+
+Answer:
+
+No. It only guides the file picker. The backend must validate the uploaded file independently.
+
+### **Q10. Why should you revoke an object URL?**
+
+Answer:
+
+To release the temporary resource when the preview is no longer needed.
+
+# **Coding Problems with Answers**
+
+### **Problem 1: Display the names of all selected files.**
+
+Solution:
+
+```
+function displayFileNames(files) {
+  return Array.from(files).map(file => file.name);
+}
+```
+
+Explanation:
+
+- `FileList` is converted into an array.
+- `map()` extracts each file's name.
+- The result is an array of filenames.
+
+### **Problem 2: Calculate the total size of selected files.**
+
+Solution:
+
+```
+function getTotalFileSize(files) {
+  return Array.from(files).reduce(
+    (total, file) => total + file.size,
+    0
+  );
+}
+```
+
+Explanation:
+
+`reduce()` adds the size of each file and returns the total number of bytes.
+
+### **Problem 3: Accept only PDF files below 5 MB.**
+
+Solution:
+
+```
+function validateResume(file) {
+  const maxSize = 5 * 1024 * 1024;
+
+  if (!file) {
+    return false;
+  }
+
+  if (file.type !== "application/pdf") {
+    return false;
+  }
+
+  if (file.size > maxSize) {
+    return false;
+  }
+
+  return true;
+}
+```
+
+This is client-side validation. The backend must repeat the checks and inspect the actual file content.
+
+# **Lesson 9: WebSockets and Server-Sent Events**
+
+Most websites use HTTP request-response communication.
+
+For example:
+
+1. Your frontend sends a request.
+2. The server processes it.
+3. The server sends a response.
+4. The communication for that request finishes.
+
+But what if your application needs continuous updates?
+
+Examples:
+
+- Chat applications.
+- Live notifications.
+- Stock price updates.
+- Employee activity dashboards.
+- Live order tracking.
+- Multiplayer games.
+
+WebSockets and Server-Sent Events help build these features.
+
+# **Understand the communication models**
+
+## **Traditional HTTP communication**
+
+Suppose your employee dashboard displays the number of active employees.
+
+Your frontend requests:
+
+```
+const response = await fetch("/api/employees/active-count");
+const data = await response.json();
+
+console.log(data.count);
+```
+
+The server returns:
+
+```
+{
+  "count": 25
+}
+```
+
+But if the count changes to 26, your frontend does not automatically know.
+
+It needs another request.
+
+This is where real-time communication becomes useful.
+
+## **2. Polling**
+
+Polling means repeatedly asking the server for updates.
+
+```
+async function getEmployeeCount() {
+  const response = await fetch("/api/employees/active-count");
+
+  if (!response.ok) {
+    throw new Error("Request failed");
+  }
+
+  const data = await response.json();
+
+  console.log(data.count);
+}
+
+setInterval(getEmployeeCount, 5000);
+```
+
+The frontend asks the server every five seconds.
+
+**Polling**
+
+Frontend
+
+Request
+
+Server
+
+Response
+
+Frontend
+
+Repeats every five seconds.
+
+Advantages:
+
+- Simple to implement.
+- Works with ordinary HTTP APIs.
+- Easy to understand and debug.
+
+Disadvantages:
+
+- Repeated requests even when nothing changes.
+- Updates arrive only at the next polling interval.
+- Creates unnecessary network traffic.
+
+You can also use long polling, where the server holds a request open until an update is available or a timeout occurs. It reduces some unnecessary requests but still uses HTTP request-response cycles.
+
+# **WebSockets**
+
+## **What is WebSocket?**
+
+WebSocket is a communication protocol that provides a persistent, two-way connection between a client and a server.
+
+Two-way communication means:
+
+- The client sends messages to the server.
+- The server sends messages to the client.
+- Both sides communicate over the same connection.
+
+Unlike ordinary HTTP request-response communication, the server does not need to wait for a new client request before sending a WebSocket message.
+
+**WebSocket communication**
+
+**Frontend**
+
+**Server**
+
+Client message
+
+Server message
+
+Both sides send messages whenever needed.
+
+Common use cases:
+
+- Live chat.
+- Multiplayer games.
+- Collaborative editing.
+- Real-time dashboards.
+- Live trading applications.
+
+## **How does a WebSocket connection start?**
+
+A WebSocket connection normally begins with an HTTP handshake.
+
+The browser sends an HTTP request containing an upgrade request.
+
+The server accepts the upgrade and responds with:
+
+```
+101 Switching Protocols
+```
+
+The connection then switches to the WebSocket protocol.
+
+After the handshake, both sides exchange WebSocket frames over the persistent connection.
+
+Important:
+
+- `ws://` is the WebSocket scheme.
+- `wss://` is the secure WebSocket scheme.
+- `wss://` uses TLS encryption.
+
+## **Create a WebSocket connection**
+
+JavaScript provides the built-in `WebSocket` API.
+
+```
+const socket = new WebSocket("wss://example.com/chat");
+```
+
+This starts connecting to the server.
+
+The browser provides several WebSocket events.
+
+| Event     | Meaning                |
+| --------- | ---------------------- |
+| `open`    | Connection established |
+| `message` | Message received       |
+| `error`   | Error occurred         |
+| `close`   | Connection closed      |
+
+Example:
+
+```
+const socket = new WebSocket("wss://example.com/chat");
+
+socket.addEventListener("open", () => {
+  console.log("Connected to server");
+});
+
+socket.addEventListener("message", (event) => {
+  console.log("Received:", event.data);
+});
+
+socket.addEventListener("error", (event) => {
+  console.error("WebSocket error:", event);
+});
+
+socket.addEventListener("close", (event) => {
+  console.log("Connection closed:", event.code);
+});
+```
+
+## **Send messages to the server**
+
+Use `send()`.
+
+```
+const socket = new WebSocket("wss://example.com/chat");
+
+socket.addEventListener("open", () => {
+  socket.send("Hello Server");
+});
+```
+
+You should send messages only when the connection is open.
+
+Check:
+
+```
+if (socket.readyState === WebSocket.OPEN) {
+  socket.send("Hello Server");
+}
+```
+
+### **WebSocket readyState values**
+
+| Constant     | Value | Meaning                         |
+| ------------ | ----- | ------------------------------- |
+| `CONNECTING` | 0     | Connection is being established |
+| `OPEN`       | 1     | Connection is open              |
+| `CLOSING`    | 2     | Connection is closing           |
+| `CLOSED`     | 3     | Connection is closed            |
+
+Example:
+
+```
+console.log(socket.readyState);
+```
+
+## **Send JSON data**
+
+In real applications, you often exchange structured data.
+
+Example:
+
+```
+const employeeUpdate = {
+  type: "SALARY_UPDATED",
+  employeeId: 101,
+  salary: 65000
+};
+
+socket.send(JSON.stringify(employeeUpdate));
+```
+
+The server receives a JSON string.
+
+When the browser receives a JSON message:
+
+```
+socket.addEventListener("message", (event) => {
+  const data = JSON.parse(event.data);
+
+  console.log(data.type);
+  console.log(data.employeeId);
+  console.log(data.salary);
+});
+```
+
+Note: WebSocket messages support text and binary data. `event.data` is not always a JSON string. Your application must agree on the message format.
+
+## **Close a WebSocket connection**
+
+```
+socket.close();
+```
+
+You can provide a close code and reason:
+
+```
+socket.close(1000, "User disconnected");
+```
+
+Code `1000` means normal closure.
+
+You should close connections when they are no longer needed.
+
+For example, when a chat component is destroyed, clean up its connection and event listeners.
+
+## **WebSocket error handling**
+
+A basic implementation:
+
+```
+const socket = new WebSocket("wss://example.com/chat");
+
+socket.addEventListener("open", () => {
+  console.log("Connected");
+});
+
+socket.addEventListener("message", (event) => {
+  console.log(event.data);
+});
+
+socket.addEventListener("error", (event) => {
+  console.error("Connection error", event);
+});
+
+socket.addEventListener("close", () => {
+  console.log("Disconnected");
+});
+```
+
+Important:
+
+The browser's WebSocket `error` event provides limited diagnostic details. The `close` event provides a close code and reason where available.
+
+For production applications, you should consider:
+
+- Reconnection strategies.
+- Exponential backoff.
+- Heartbeats or ping/pong handling.
+- Authentication.
+- Message validation.
+- Connection cleanup.
+- Server-side authorization.
+
+The browser WebSocket API does not expose a native `ping()` method. Servers commonly handle WebSocket protocol ping/pong frames, or applications use heartbeat messages.
+
+# **Server-Sent Events**
+
+## **What are Server-Sent Events?**
+
+Server-Sent Events, or SSE, allow a server to send continuous updates to a browser over an HTTP connection.
+
+Unlike WebSockets, SSE is one-way communication.
+
+The server sends messages to the client.
+
+The client does not send messages back over the SSE connection.
+
+**SSE communication**
+
+**Frontend**
+
+**Server**
+
+Continuous server updates
+
+The server sends updates. The browser listens.
+
+Use cases:
+
+- Live notifications.
+- Order status updates.
+- News feeds.
+- Monitoring dashboards.
+- Progress updates for long-running tasks.
+
+## **Create an SSE connection**
+
+The browser provides the `EventSource` API.
+
+```
+const source = new EventSource("/api/notifications");
+```
+
+Listen for messages:
+
+```
+source.addEventListener("message", (event) => {
+  console.log("Notification:", event.data);
+});
+```
+
+Listen for connection events:
+
+```
+source.addEventListener("open", () => {
+  console.log("SSE connected");
+});
+
+source.addEventListener("error", () => {
+  console.log("SSE connection error");
+});
+```
+
+Unlike WebSocket, you do not call `send()` on EventSource.
+
+## **How does the server send SSE messages?**
+
+SSE uses the HTTP response content type:
+
+```
+Content-Type: text/event-stream
+```
+
+The server sends messages in a specific format.
+
+```
+data: Employee 101 joined the team
+
+data: Employee 102 updated their profile
+```
+
+Each event ends with a blank line.
+
+The browser receives each event through the `message` event.
+
+A JSON message is also possible:
+
+```
+data: {"employeeId":101,"status":"active"}
+```
+
+JavaScript:
+
+```
+source.addEventListener("message", (event) => {
+  const data = JSON.parse(event.data);
+
+  console.log(data.employeeId);
+  console.log(data.status);
+});
+```
+
+## **Named SSE events**
+
+You can send custom event names.
+
+Server response:
+
+```
+event: employeeUpdate
+data: {"id":101,"department":"IT"}
+```
+
+Browser:
+
+```
+source.addEventListener("employeeUpdate", (event) => {
+  const employee = JSON.parse(event.data);
+
+  console.log(employee);
+});
+```
+
+This helps separate different types of notifications.
+
+## **Close an SSE connection**
+
+```
+source.close();
+```
+
+This stops the EventSource connection and its automatic reconnection attempts.
+
+By default, EventSource attempts to reconnect after an unexpected disconnection.
+
+The server can suggest a reconnection delay using:
+
+```
+retry: 5000
+```
+
+This requests a retry delay of five seconds.
+
+SSE also supports event IDs. Browsers use the last received event ID when reconnecting, allowing servers to resume from a known point when the server supports it.
+
+## **SSE authentication limitation**
+
+The native `EventSource` constructor does not support arbitrary request headers.
+
+For example, you cannot directly provide an `Authorization: Bearer ...` header through its standard constructor options.
+
+It supports credentials configuration:
+
+```
+const source = new EventSource("/api/notifications", {
+  withCredentials: true
+});
+```
+
+For authenticated SSE, common approaches include:
+
+- Secure cookies with suitable SameSite and CSRF protections.
+- A carefully designed short-lived connection token.
+- A Fetch-based streaming implementation when custom headers are required.
+
+Avoid placing long-lived secrets in URLs because URLs often appear in logs and other systems.
+
+# **WebSocket vs SSE vs Polling**
+
+## **Key differences**
+
+| Feature                      | Polling                | WebSocket        | SSE                    |
+| ---------------------------- | ---------------------- | ---------------- | ---------------------- |
+| Communication                | Repeated HTTP requests | Two-way          | Server to client       |
+| Persistent connection        | No                     | Yes              | Yes                    |
+| Server sends updates anytime | Only through responses | Yes              | Yes                    |
+| Client sends messages        | HTTP requests          | Yes              | Separate HTTP requests |
+| Automatic reconnection       | You implement it       | You implement it | Built in               |
+| Data format                  | Any HTTP response      | Text or binary   | Text                   |
+| Browser API                  | `fetch()`              | `WebSocket`      | `EventSource`          |
+
+### **Which should you choose?**
+
+Use polling when:
+
+- Updates are infrequent.
+- A simple HTTP approach is enough.
+- A short delay is acceptable.
+
+Use WebSockets when:
+
+- Both sides need continuous communication.
+- You are building chat or collaborative applications.
+- Low-latency interactive updates matter.
+
+Use SSE when:
+
+- The server sends updates to the browser.
+- The browser does not need two-way communication over the same connection.
+- Automatic reconnection is useful.
+
+# **Practical Employee Dashboard Example**
+
+## **Live employee notifications with SSE**
+
+Imagine your Employee Management System needs to show a notification when an employee joins.
+
+JavaScript:
+
+```
+const source = new EventSource("/api/employee-events");
+
+source.addEventListener("employeeUpdate", (event) => {
+  const employee = JSON.parse(event.data);
+
+  console.log(`${employee.name} joined the company`);
+
+  // Update the employee dashboard here.
+});
+```
+
+The server sends:
+
+```
+event: employeeUpdate
+data: {"id":101,"name":"Ravi","department":"IT"}
+```
+
+The browser receives the update without repeatedly requesting the server.
+
+## **Live chat with WebSocket**
+
+```
+const socket = new WebSocket("wss://example.com/chat");
+
+function sendMessage(message) {
+  if (socket.readyState !== WebSocket.OPEN) {
+    console.log("Chat connection is not ready");
+    return;
+  }
+
+  socket.send(JSON.stringify({
+    type: "CHAT_MESSAGE",
+    message: message
+  }));
+}
+
+socket.addEventListener("message", (event) => {
+  const data = JSON.parse(event.data);
+
+  if (data.type === "CHAT_MESSAGE") {
+    console.log("New message:", data.message);
+  }
+});
+```
+
+This supports sending and receiving chat messages through one persistent connection.
+
+# **Vue 3 Integration**
+
+## **Using WebSocket in Vue 3**
+
+```
+<script setup>
+import { ref, onMounted, onUnmounted } from "vue";
+
+const messages = ref([]);
+let socket = null;
+
+onMounted(() => {
+  socket = new WebSocket("wss://example.com/chat");
+
+  socket.addEventListener("message", (event) => {
+    messages.value.push(event.data);
+  });
+});
+
+function sendMessage(message) {
+  if (socket?.readyState === WebSocket.OPEN) {
+    socket.send(message);
+  }
+}
+
+onUnmounted(() => {
+  socket?.close();
+});
+</script>
+
+<template>
+  <div>
+    <h2>Chat Messages</h2>
+
+    <ul>
+      <li v-for="(message, index) in messages" :key="index">
+        {{ message }}
+      </li>
+    </ul>
+
+    <button @click="sendMessage('Hello')">
+      Send Message
+    </button>
+  </div>
+</template>
+```
+
+What is happening?
+
+1. `onMounted()` opens the connection.
+2. The message event receives server updates.
+3. `messages` is reactive.
+4. Vue updates the template when messages change.
+5. `onUnmounted()` closes the connection.
+
+For a production chat application, also handle connection errors, reconnection, message IDs and duplicate messages. Do not use array indexes as message keys when messages have stable IDs.
+
+## **Using SSE in Vue 3**
+
+```
+<script setup>
+import { ref, onMounted, onUnmounted } from "vue";
+
+const notifications = ref([]);
+let source = null;
+
+onMounted(() => {
+  source = new EventSource("/api/notifications");
+
+  source.addEventListener("message", (event) => {
+    notifications.value.push(event.data);
+  });
+});
+
+onUnmounted(() => {
+  source?.close();
+});
+</script>
+
+<template>
+  <div>
+    <h2>Notifications</h2>
+
+    <ul>
+      <li
+        v-for="(notification, index) in notifications"
+        :key="index"
+      >
+        {{ notification }}
+      </li>
+    </ul>
+  </div>
+</template>
+```
+
+Vue handles the UI updates. EventSource handles the incoming stream.
+
+# **Interview Questions and Answers**
+
+### **Q1. What is polling?**
+
+Answer:
+
+Polling means repeatedly sending requests to a server at fixed intervals to check for updates.
+
+### **Q2. What is WebSocket?**
+
+Answer:
+
+WebSocket is a protocol that provides persistent, two-way communication between a client and server.
+
+### **Q3. What is SSE?**
+
+Answer:
+
+Server-Sent Events allow a server to send continuous event updates to a browser over an HTTP connection.
+
+### **Q4. What is the main difference between WebSocket and SSE?**
+
+Answer:
+
+- WebSocket supports two-way communication.
+- SSE supports one-way communication from server to browser.
+
+### **Q5. What does HTTP 101 mean in a WebSocket handshake?**
+
+Answer:
+
+It means the server is switching protocols and accepting the WebSocket upgrade.
+
+### **Q6. What are&#x20;**`ws://`**&#x20;and&#x20;**`wss://`**?**
+
+Answer:
+
+- `ws://` is the WebSocket URL scheme.
+- `wss://` is the secure WebSocket URL scheme using TLS.
+
+### **Q7. What is&#x20;**`readyState`**?**
+
+Answer:
+
+It indicates the current WebSocket connection state: connecting, open, closing or closed.
+
+### **Q8. Does WebSocket automatically reconnect?**
+
+Answer:
+
+No. The browser WebSocket API does not automatically reconnect. The application must implement reconnection logic.
+
+### **Q9. Does EventSource automatically reconnect?**
+
+Answer:
+
+Yes. Native EventSource attempts to reconnect after an unexpected disconnection unless the connection is explicitly closed.
+
+### **Q10. Can SSE send messages from the browser to the server?**
+
+Answer:
+
+Not through the EventSource connection. The browser needs another mechanism, such as Fetch, to send data to the server.
+
+### **Q11. Which is suitable for a live chat application?**
+
+Answer:
+
+WebSocket is generally suitable because both participants need to send and receive messages continuously.
+
+### **Q12. Which is suitable for a live notification feed?**
+
+Answer:
+
+SSE is often a good choice because the server mainly sends notifications to the browser.
+
+### **Q13. What is the purpose of&#x20;**`EventSource.close()`**?**
+
+Answer:
+
+It closes the SSE connection and stops automatic reconnection.
+
+### **Q14. Why should you clean up WebSocket connections in Vue?**
+
+Answer:
+
+To prevent unnecessary open connections, resource usage and unwanted event handling after a component is destroyed.
+
+# **Coding Problems with Answers**
+
+### **Problem 1: Check whether a WebSocket is open before sending a message.**
+
+Solution:
+
+```
+function sendWebSocketMessage(socket, message) {
+  if (socket.readyState !== WebSocket.OPEN) {
+    return false;
+  }
+
+  socket.send(message);
+
+  return true;
+}
+```
+
+Explanation:
+
+The function checks the connection state before sending. It returns `false` when the connection is not open.
+
+### **Problem 2: Create an SSE connection and handle incoming notifications.**
+
+Solution:
+
+```
+function connectNotifications() {
+  const source = new EventSource("/api/notifications");
+
+  source.addEventListener("message", (event) => {
+    console.log("Notification:", event.data);
+  });
+
+  source.addEventListener("error", () => {
+    console.log("SSE connection error");
+  });
+
+  return source;
+}
+
+const source = connectNotifications();
+```
+
+To stop receiving updates:
+
+```
+source.close();
+```
+
+### **Problem 3: Implement basic WebSocket reconnection.**
+
+Solution:
+
+```
+let socket;
+let retryDelay = 1000;
+let retryTimer;
+
+function connect() {
+  socket = new WebSocket("wss://example.com/chat");
+
+  socket.addEventListener("open", () => {
+    console.log("Connected");
+
+    retryDelay = 1000;
+  });
+
+  socket.addEventListener("close", () => {
+    console.log("Disconnected");
+
+    retryTimer = setTimeout(() => {
+      connect();
+
+      retryDelay = Math.min(retryDelay * 2, 30000);
+    }, retryDelay);
+  });
+
+  socket.addEventListener("error", () => {
+    socket.close();
+  });
+}
+
+connect();
+```
+
+Explanation:
+
+- Starts with a one-second retry delay.
+- Doubles the delay after each failed connection.
+- Caps the delay at 30 seconds.
+- Resets the delay after a successful connection.
+
+This is a teaching example. A production implementation should also support intentional shutdown, prevent duplicate connection attempts, add jitter to retry delays and handle authentication failures.
+
+# **Lesson 10: Service Workers and Progressive Web Apps (PWA)**
+
+Service Workers allow web applications to work with network requests, caching and certain background tasks.
+
+They are an important part of Progressive Web Apps.
+
+Examples:
+
+- Opening previously visited pages while offline.
+- Caching images, CSS and JavaScript.
+- Showing notifications.
+- Updating cached application files.
+- Installing a website like an application.
+
+# **Service Workers**
+
+## **What is a Service Worker?**
+
+A Service Worker is a JavaScript file that runs separately from your webpage.
+
+It acts as a programmable network proxy between your application and the network.
+
+It can:
+
+- Intercept eligible network requests.
+- Return cached responses.
+- Fetch resources from the network.
+- Cache application resources.
+- Handle certain background events.
+- Display push notifications.
+
+A Service Worker does not directly access the DOM.
+
+For example, it cannot use:
+
+```
+document.querySelector("h1");
+window.alert("Hello");
+```
+
+It runs in its own worker context.
+
+## **How does a Service Worker work?**
+
+Consider an employee dashboard.
+
+The user visits your application for the first time.
+
+1. The browser downloads the webpage.
+2. Your application registers a Service Worker.
+3. The Service Worker installs.
+4. It caches selected application resources.
+5. On later visits, it can return cached resources.
+6. If the network is unavailable, it can serve eligible cached content.
+
+**Service Worker architecture**
+
+**Webpage**
+
+HTML, CSS and JavaScript
+
+Requests and responses
+
+**Service Worker**
+
+Intercepts eligible requests
+
+**Cache Storage**
+
+Saved responses
+
+**Network**
+
+Server resources
+
+The Service Worker decides whether to use a cached response or request data from the network.
+
+## **Register a Service Worker**
+
+First, create a file named `service-worker.js`.
+
+Register it from your main JavaScript file:
+
+```
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/service-worker.js")
+    .then((registration) => {
+      console.log("Service Worker registered");
+    })
+    .catch((error) => {
+      console.error("Registration failed:", error);
+    });
+}
+```
+
+Explanation:
+
+- `navigator.serviceWorker` provides access to Service Worker functionality.
+- `register()` registers the worker.
+- The browser downloads and processes the worker script.
+- Registration returns a Promise.
+
+Important requirements:
+
+- Service Workers require a secure context.
+- HTTPS is required in production.
+- `localhost` is treated as secure for development.
+- The worker's default scope depends on its script location. A root-level worker such as `/service-worker.js` normally controls pages across the site's path.
+
+## **Service Worker lifecycle**
+
+A Service Worker has important lifecycle stages.
+
+1. Registration.
+2. Installation.
+3. Waiting.
+4. Activation.
+5. Fetch and other event handling.
+
+Let's understand them.
+
+### **Install**
+
+The browser downloads the Service Worker and fires its `install` event.
+
+You commonly cache essential application resources here.
+
+### **Waiting**
+
+If an older Service Worker already controls open pages, the new worker often waits before activation.
+
+This avoids replacing the active worker while existing pages still depend on it.
+
+### **Activate**
+
+The new Service Worker becomes active.
+
+You can clean up outdated caches here.
+
+### **Fetch**
+
+When controlled pages make eligible requests, the Service Worker can intercept them.
+
+It can respond using the cache, the network or another strategy.
+
+# **Cache Storage API**
+
+## **What is Cache Storage?**
+
+Cache Storage lets a Service Worker store and retrieve Request and Response objects.
+
+It is different from localStorage.
+
+| Cache Storage                     | localStorage                                 |
+| --------------------------------- | -------------------------------------------- |
+| Stores Request/Response pairs     | Stores string key-value pairs                |
+| Asynchronous API                  | Synchronous API                              |
+| Commonly used for network caching | Commonly used for small application settings |
+| Available in Service Workers      | Available in window contexts                 |
+
+## **Cache application resources**
+
+Inside `service-worker.js`:
+
+```
+const CACHE_NAME = "employee-app-v1";
+
+const APP_FILES = [
+  "/",
+  "/index.html",
+  "/styles.css",
+  "/app.js"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => {
+        return cache.addAll(APP_FILES);
+      })
+  );
+});
+```
+
+Explanation:
+
+`caches.open()` opens or creates a cache.
+
+`cache.addAll()` downloads the listed resources and stores their responses.
+
+`event.waitUntil()` tells the browser that installation depends on this asynchronous operation.
+
+If caching fails, installation can fail too.
+
+Note: Your file paths must match the actual files served by your application.
+
+## **Intercept network requests**
+
+Add a fetch listener:
+
+```
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    caches.match(event.request)
+      .then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+
+        return fetch(event.request);
+      })
+  );
+});
+```
+
+What happens?
+
+1. A controlled page makes a request.
+2. The Service Worker receives the fetch event.
+3. It checks Cache Storage.
+4. If a cached response exists, it returns it.
+5. Otherwise, it requests the resource from the network.
+
+This is called a cache-first strategy.
+
+## **Clean old caches**
+
+Suppose you update your application from version 1 to version 2.
+
+You change the cache name:
+
+```
+const CACHE_NAME = "employee-app-v2";
+```
+
+During activation, delete old caches:
+
+```
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      );
+    })
+  );
+});
+```
+
+Why?
+
+Old cached files might contain outdated code or resources.
+
+This example assumes your application owns the relevant caches. In a larger application, use a unique cache naming convention so you do not delete caches belonging to other features.
+
+# **Caching Strategies**
+
+## **Cache First**
+
+Try the cache first. Use the network if the resource is missing.
+
+```
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      return cachedResponse || fetch(event.request);
+    })
+  );
+});
+```
+
+Useful for:
+
+- Application icons.
+- Fonts.
+- Static assets.
+- Versioned images.
+
+Advantage: Fast responses when cached.
+
+Disadvantage: Cached content might become outdated unless you manage expiration or versions.
+
+## **Network First**
+
+Try the network first. Fall back to cache if the network fails.
+
+```
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    fetch(event.request)
+      .catch(() => caches.match(event.request))
+  );
+});
+```
+
+Useful for:
+
+- Frequently changing content.
+- Certain API responses.
+- Pages where fresh data matters.
+
+Advantage: Prefers fresh content.
+
+Disadvantage: Slower when the network is unavailable or unreliable.
+
+This basic example does not update the cache. A complete network-first strategy often stores successful network responses.
+
+## **Stale While Revalidate**
+
+Return cached content immediately, while requesting a fresh copy in the background.
+
+```
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    caches.open("employee-cache-v1").then(async (cache) => {
+      const cachedResponse = await cache.match(event.request);
+
+      const networkPromise = fetch(event.request).then((response) => {
+        if (response.ok) {
+          cache.put(event.request, response.clone());
+        }
+
+        return response;
+      });
+
+      return cachedResponse || networkPromise;
+    })
+  );
+});
+```
+
+Useful for:
+
+- News feeds.
+- Product images.
+- Frequently viewed content that does not need to be instantly fresh.
+
+Why `response.clone()`?
+
+A Response body is a stream. Once consumed, it cannot be read again normally.
+
+The cache needs one copy, while the application receives the other.
+
+Production code should also handle network failures when a cached response exists and should avoid caching unsuitable responses.
+
+## **Compare caching strategies**
+
+| Strategy               | First choice | Fallback                      |
+| ---------------------- | ------------ | ----------------------------- |
+| Cache First            | Cache        | Network                       |
+| Network First          | Network      | Cache                         |
+| Stale While Revalidate | Cache        | Network updates in background |
+
+Choose based on how fresh the data needs to be.
+
+# **Offline Applications**
+
+## **What does offline support mean?**
+
+An offline application provides useful functionality without an active internet connection.
+
+For example, your Employee Management System might allow users to:
+
+- Open previously cached application pages.
+- View previously saved employee information.
+- Read cached documents.
+- Prepare changes to submit later.
+
+But caching the application shell does not automatically make all application data available offline.
+
+You need to decide what data to store and how to synchronize it.
+
+## **Offline fallback page**
+
+Suppose your application has a page called `offline.html`.
+
+Cache it during installation:
+
+```
+const CACHE_NAME = "employee-app-v1";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll([
+        "/",
+        "/offline.html"
+      ]);
+    })
+  );
+});
+```
+
+You can use it as a fallback for navigation requests:
+
+```
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).catch(async () => {
+        return await caches.match("/offline.html");
+      })
+    );
+  }
+});
+```
+
+Now, if a navigation request fails due to a network error, the browser receives the cached offline page.
+
+This is a basic example. Production code should account for navigation response caching, request methods and cache updates.
+
+# **Background Features**
+
+## **Background Sync**
+
+Background Sync allows a Service Worker to retry certain tasks when network connectivity returns.
+
+Example scenario:
+
+A user submits an employee update while offline.
+
+Your application stores the pending update locally. When connectivity returns, the browser can trigger a background sync event.
+
+Conceptual registration:
+
+```
+const registration = await navigator.serviceWorker.ready;
+
+if ("sync" in registration) {
+  await registration.sync.register("employee-update");
+}
+```
+
+Service Worker:
+
+```
+self.addEventListener("sync", (event) => {
+  if (event.tag === "employee-update") {
+    event.waitUntil(syncEmployeeUpdates());
+  }
+});
+
+async function syncEmployeeUpdates() {
+  // Read pending updates from IndexedDB.
+  // Send them to the server.
+  // Remove successfully synchronized updates.
+}
+```
+
+Important:
+
+- Background Sync support varies across browsers.
+- It is not guaranteed to run at an exact time.
+- You need persistent storage for pending operations, commonly IndexedDB.
+- You need retry and duplicate-submission protection.
+
+Background Sync is not the same as keeping a JavaScript process running continuously.
+
+## **Push Notifications**
+
+Push notifications allow a server to send messages to a browser through a push service.
+
+The general flow:
+
+1. The user grants notification permission.
+2. The application subscribes to push notifications.
+3. The subscription is sent to the application server.
+4. The server sends a push message through a push service.
+5. The browser wakes the Service Worker to handle the push event.
+6. The Service Worker displays the notification.
+
+Example:
+
+```
+self.addEventListener("push", (event) => {
+  const data = event.data?.json() ?? {
+    title: "Employee Update",
+    body: "You have a new notification"
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "/icon.png"
+    })
+  );
+});
+```
+
+Permission must be requested from the page, usually following a user action:
+
+```
+const permission = await Notification.requestPermission();
+
+console.log(permission);
+```
+
+Possible results:
+
+- `granted`
+- `denied`
+- `default`
+
+Push notifications require a secure context and appropriate browser support.
+
+# **Progressive Web Apps**
+
+## **What is a PWA?**
+
+A Progressive Web App is a web application that uses web platform features to provide an app-like experience.
+
+Depending on browser and operating system support, it can offer:
+
+- Installability.
+- An application icon.
+- A standalone display mode.
+- Offline experiences.
+- Push notifications.
+- Cached resources.
+
+A PWA is still a web application. It is not automatically a native Android or iOS application.
+
+## **Web App Manifest**
+
+A manifest provides information about your application.
+
+Create `manifest.json`:
+
+```
+{
+  "name": "Employee Management System",
+  "short_name": "Employees",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+```
+
+Add it to your HTML:
+
+```
+<link rel="manifest" href="/manifest.json">
+```
+
+Important manifest properties:
+
+| Property           | Purpose                            |
+| ------------------ | ---------------------------------- |
+| `name`             | Full application name              |
+| `short_name`       | Short display name                 |
+| `start_url`        | URL opened when launched           |
+| `display`          | Preferred display mode             |
+| `icons`            | Application icons                  |
+| `theme_color`      | Browser or application theme color |
+| `background_color` | Background during launch           |
+
+A valid manifest alone does not guarantee installability. Browser-specific install criteria also apply.
+
+## **Display modes**
+
+Common display modes:
+
+| Mode         | Behavior                                     |
+| ------------ | -------------------------------------------- |
+| `browser`    | Opens in normal browser UI                   |
+| `standalone` | Opens in an app-like window                  |
+| `minimal-ui` | Provides limited browser controls            |
+| `fullscreen` | Uses the available screen without browser UI |
+
+Example:
+
+```
+{
+  "display": "standalone"
+}
+```
+
+## **How to check whether the application is running as an installed PWA**
+
+```
+const isStandalone =
+  window.matchMedia("(display-mode: standalone)").matches;
+
+console.log(isStandalone);
+```
+
+On some platforms, additional checks might be needed.
+
+# **Service Worker Limitations and Security**
+
+## **Important limitations**
+
+Remember these points:
+
+1. Service Workers do not have direct DOM access.
+2. They require HTTPS, except for trusted development origins such as localhost.
+3. They have their own lifecycle and might be stopped when idle.
+4. They do not run continuously like a permanently active server.
+5. Browser storage can be cleared or evicted.
+6. They control pages only within their scope.
+7. Their features vary by browser.
+
+## **Security considerations**
+
+Service Workers can intercept network requests, so their code needs careful handling.
+
+- Use HTTPS.
+- Cache only resources you intend to store.
+- Avoid caching sensitive authenticated responses without a clear security design.
+- Do not treat cached permissions or roles as proof of authorization.
+- Validate important operations on the server.
+- Avoid caching private data on shared devices without appropriate protections.
+- Update Service Workers carefully to avoid stale application code.
+
+# **Vue 3 and Vite Integration**
+
+## **Can Vue 3 applications use Service Workers?**
+
+Yes.
+
+Vue itself does not provide the Service Worker API. You use browser APIs or a PWA plugin.
+
+For Vite applications, `vite-plugin-pwa` is a popular option.
+
+Install:
+
+```
+npm install -D vite-plugin-pwa
+```
+
+Configure it in `vite.config.js`:
+
+```
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+  plugins: [
+    vue(),
+
+    VitePWA({
+      registerType: "autoUpdate",
+
+      manifest: {
+        name: "Employee Management System",
+        short_name: "Employees",
+        theme_color: "#ffffff",
+        icons: [
+          {
+            src: "/icon-192.png",
+            sizes: "192x192",
+            type: "image/png"
+          },
+          {
+            src: "/icon-512.png",
+            sizes: "512x512",
+            type: "image/png"
+          }
+        ]
+      }
+    })
+  ]
+});
+```
+
+Then register the generated Service Worker from your application entry point:
+
+```
+import { registerSW } from "virtual:pwa-register";
+
+registerSW({ immediate: true });
+```
+
+This setup requires the plugin's Vite configuration and supported build environment. The plugin handles much of the Service Worker generation and asset precaching.
+
+For production, review the generated caching rules and update behavior. Do not assume every API response should be cached.
+
+# **Interview Questions and Answers**
+
+### **Q1. What is a Service Worker?**
+
+Answer:
+
+A Service Worker is a background worker that can intercept network requests, manage caches and handle supported background events.
+
+### **Q2. Can a Service Worker access the DOM?**
+
+Answer:
+
+No. It runs in a separate worker context and does not have direct access to `window` or `document`.
+
+### **Q3. What is the Service Worker lifecycle?**
+
+Answer:
+
+Registration, installation, waiting, activation and event handling.
+
+### **Q4. What is Cache Storage?**
+
+Answer:
+
+It is an asynchronous browser API that stores Request and Response objects.
+
+### **Q5. What is the difference between localStorage and Cache Storage?**
+
+Answer:
+
+localStorage stores synchronous string key-value pairs. Cache Storage stores Request and Response objects asynchronously.
+
+### **Q6. What is a cache-first strategy?**
+
+Answer:
+
+It checks the cache first and uses the network if no suitable cached response exists.
+
+### **Q7. What is a network-first strategy?**
+
+Answer:
+
+It tries the network first and uses a cached response if the network request fails.
+
+### **Q8. What is stale while revalidate?**
+
+Answer:
+
+It returns cached content immediately while fetching a fresh version in the background.
+
+### **Q9. What is a PWA?**
+
+Answer:
+
+A Progressive Web App is a web application that uses platform features to provide an app-like experience, such as installation and offline support.
+
+### **Q10. What is a Web App Manifest?**
+
+Answer:
+
+It is a JSON file that describes the application's name, icons, launch URL, display mode and other application metadata.
+
+### **Q11. Does registering a Service Worker automatically make a website a PWA?**
+
+Answer:
+
+No. A PWA needs suitable application metadata, installability requirements and an app-like experience. A Service Worker alone is insufficient.
+
+### **Q12. What is Background Sync?**
+
+Answer:
+
+It allows a Service Worker to retry certain operations when network connectivity returns, subject to browser support.
+
+### **Q13. What is Push API?**
+
+Answer:
+
+It allows a browser to receive push messages from a server through a push service, even when the application page is not open.
+
+### **Q14. Why should old caches be deleted?**
+
+Answer:
+
+To prevent outdated resources from being served after a new application version is activated.
+
+### **Q15. Why does a Service Worker need HTTPS?**
+
+Answer:
+
+Service Workers have powerful network and background capabilities. Browsers restrict them to secure contexts to reduce security risks.
+
+# **Coding Problems with Answers**
+
+### **Problem 1: Register a Service Worker.**
+
+Solution:
+
+```
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("/service-worker.js")
+    .then(() => {
+      console.log("Registered successfully");
+    })
+    .catch((error) => {
+      console.error(error);
+    });
+}
+```
+
+Explanation:
+
+Check browser support first. Then register the worker and handle the Promise result.
+
+### **Problem 2: Cache a resource during installation.**
+
+Solution:
+
+```
+const CACHE_NAME = "app-cache-v1";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll([
+        "/",
+        "/index.html",
+        "/styles.css"
+      ]);
+    })
+  );
+});
+```
+
+Explanation:
+
+The worker opens a cache and adds the listed resources. The installation waits for the caching operation.
+
+### **Problem 3: Return cached content when the network fails.**
+
+Solution:
+
+```
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    fetch(event.request).catch(async () => {
+      const cachedResponse = await caches.match(event.request);
+
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+
+      return new Response("You are offline", {
+        status: 503,
+        headers: {
+          "Content-Type": "text/plain"
+        }
+      });
+    })
+  );
+});
+```
+
+Explanation:
+
+- Try the network.
+- If it fails, check Cache Storage.
+- If a cached response exists, return it.
+- Otherwise, return an offline response.
+
+## **Lesson 11: Custom Events and Advanced Cancellation**
+
+This lesson covers two important JavaScript concepts:
+
+1. Custom Events, for communication between independent parts of an application.
+2. AbortController and AbortSignal, for cancelling ongoing operations.
+
+Both are useful in real frontend applications.
+
+# **Custom Events**
+
+### **What is an event?**
+
+An event is a signal that something happened.
+
+Examples:
+
+- A user clicks a button.
+- A user types into an input.
+- A form is submitted.
+- A page finishes loading.
+
+JavaScript listens for these events and runs a function.
+
+```
+const button = document.querySelector("#saveButton");
+
+button.addEventListener("click", function () {
+    console.log("Button clicked");
+});
+```
+
+Here:
+
+- `click` is the event.
+- `addEventListener()` registers the listener.
+- The callback runs when the event occurs.
+
+### **What is a custom event?**
+
+A custom event is an event you create yourself.
+
+JavaScript provides the `CustomEvent` constructor.
+
+```
+const event = new CustomEvent("employeeAdded");
+
+document.dispatchEvent(event);
+```
+
+Here:
+
+- `"employeeAdded"` is your custom event name.
+- `dispatchEvent()` triggers the event.
+- `document` is the event target.
+
+To listen for it:
+
+```
+document.addEventListener("employeeAdded", function () {
+    console.log("A new employee was added");
+});
+```
+
+When `dispatchEvent()` runs, the listener executes.
+
+### **Passing data with CustomEvent**
+
+Use the `detail` property to pass data.
+
+```
+const employee = {
+    id: 101,
+    name: "Rahul",
+    salary: 45000
+};
+
+const event = new CustomEvent("employeeAdded", {
+    detail: employee
+});
+
+document.dispatchEvent(event);
+```
+
+Listen for the event:
+
+```
+document.addEventListener("employeeAdded", function (event) {
+    console.log(event.detail);
+    console.log(event.detail.name);
+});
+```
+
+Output:
+
+```
+{ id: 101, name: "Rahul", salary: 45000 }
+Rahul
+```
+
+`event.detail` contains the data passed when creating the event.
+
+### **A practical example: Employee Management System**
+
+Suppose your application has two independent modules:
+
+- Employee Form: adds employees.
+- Employee Dashboard: displays the employee count.
+
+The form does not need to know how the dashboard works.
+
+It only announces that an employee was added.
+
+```
+function addEmployee(name, salary) {
+    const employee = {
+        id: Date.now(),
+        name,
+        salary
+    };
+
+    document.dispatchEvent(
+        new CustomEvent("employeeAdded", {
+            detail: employee
+        })
+    );
+}
+
+document.addEventListener("employeeAdded", function (event) {
+    console.log("New employee:", event.detail.name);
+});
+
+addEmployee("Rahul", 45000);
+```
+
+Output:
+
+```
+New employee: Rahul
+```
+
+This creates loose coupling.
+
+Loose coupling means one module does not need to know the internal implementation of another module.
+
+### **Custom events with bubbling**
+
+By default, a custom event does not bubble.
+
+Consider this:
+
+```
+const event = new CustomEvent("employeeAdded", {
+    detail: {
+        name: "Rahul"
+    }
+});
+
+document.querySelector("#employeeList").dispatchEvent(event);
+```
+
+A listener attached to an ancestor will not receive this event by default.
+
+Enable bubbling:
+
+```
+const event = new CustomEvent("employeeAdded", {
+    detail: {
+        name: "Rahul"
+    },
+    bubbles: true
+});
+
+document.querySelector("#employeeList").dispatchEvent(event);
+```
+
+Now an ancestor listener can receive it:
+
+```
+document.addEventListener("employeeAdded", function (event) {
+    console.log(event.detail.name);
+});
+```
+
+The event travels through the DOM's bubbling phase.
+
+### **Understanding CustomEvent options**
+
+The constructor accepts three important options.
+
+| Option       | Meaning                                       | Default |
+| ------------ | --------------------------------------------- | ------- |
+| `detail`     | Data attached to the event                    | `null`  |
+| `bubbles`    | Allows the event to bubble                    | `false` |
+| `cancelable` | Allows listeners to cancel its default action | `false` |
+| `composed`   | Allows it to cross Shadow DOM boundaries      | `false` |
+
+Example:
+
+```
+const event = new CustomEvent("employeeAdded", {
+    detail: { name: "Rahul" },
+    bubbles: true,
+    cancelable: true,
+    composed: true
+});
+```
+
+`composed: true` matters when working with Web Components and Shadow DOM.
+
+It allows the event to cross the Shadow DOM boundary and reach listeners outside the component.
+
+### **preventDefault() with custom events**
+
+A cancelable custom event allows a listener to reject the event's proposed action.
+
+```
+document.addEventListener("beforeEmployeeDelete", function (event) {
+    event.preventDefault();
+});
+
+const event = new CustomEvent("beforeEmployeeDelete", {
+    cancelable: true
+});
+
+const result = document.dispatchEvent(event);
+
+console.log(result);
+```
+
+Output:
+
+```
+false
+```
+
+Why?
+
+- `cancelable: true` allows cancellation.
+- `preventDefault()` cancels the event's default action.
+- `dispatchEvent()` returns `false` when a cancelable event was canceled.
+
+Important distinction:
+
+- `preventDefault()` cancels the event's default action.
+- `stopPropagation()` stops the event from travelling further through the DOM.
+
+A custom event does not automatically perform an action. Your application code decides what cancellation means.
+
+### **Custom events execute synchronously**
+
+This is an important interview concept.
+
+```
+document.addEventListener("employeeAdded", function () {
+    console.log("Listener executed");
+});
+
+console.log("Before dispatch");
+
+document.dispatchEvent(
+    new CustomEvent("employeeAdded")
+);
+
+console.log("After dispatch");
+```
+
+Output:
+
+```
+Before dispatch
+Listener executed
+After dispatch
+```
+
+The listener executes during the `dispatchEvent()` call.
+
+`dispatchEvent()` does not wait for asynchronous work inside listeners.
+
+For example:
+
+```
+document.addEventListener("employeeAdded", async function () {
+    await fetch("/api/employees");
+    console.log("API completed");
+});
+
+document.dispatchEvent(
+    new CustomEvent("employeeAdded")
+);
+
+console.log("Dispatch finished");
+```
+
+The output order is:
+
+```
+Dispatch finished
+API completed
+```
+
+The event listener starts synchronously, but its continuation after `await` runs asynchronously.
+
+### **When should you use custom events?**
+
+Useful situations:
+
+- Independent JavaScript modules need to communicate.
+- A Web Component needs to notify its parent.
+- A reusable component needs to announce an action.
+- You want DOM-based event communication without direct module references.
+
+Do not use custom events for every communication problem.
+
+In Vue, prefer:
+
+- Props for parent-to-child data.
+- Emits for child-to-parent communication.
+- Shared state or a store for application-wide state.
+
+Custom DOM events are useful when communicating across DOM boundaries or integrating independent browser components.
+
+# **AbortController and AbortSignal**
+
+### **What problem does AbortController solve?**
+
+Imagine a search input.
+
+The user types:
+
+```
+R
+Ra
+Rah
+Rahul
+```
+
+Your application sends an API request for every search.
+
+Four requests start.
+
+But the user only needs the latest result.
+
+Older requests waste resources. Worse, an older response might arrive after the latest response and overwrite the correct result.
+
+AbortController helps cancel supported operations.
+
+### **What is AbortController?**
+
+JavaScript provides the `AbortController` API.
+
+Create a controller:
+
+```
+const controller = new AbortController();
+```
+
+Get its signal:
+
+```
+const signal = controller.signal;
+```
+
+Cancel the operation:
+
+```
+controller.abort();
+```
+
+The signal communicates the cancellation request to operations that support it.
+
+Important terms:
+
+- `AbortController`: controls cancellation.
+- `AbortSignal`: communicates whether cancellation was requested.
+- `abort()`: requests cancellation.
+- `signal.aborted`: tells you whether the signal has been aborted.
+
+### **Cancelling a Fetch request**
+
+```
+const controller = new AbortController();
+
+fetch("/api/employees", {
+    signal: controller.signal
+})
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+    })
+    .catch(error => {
+        if (error.name === "AbortError") {
+            console.log("Request cancelled");
+        } else {
+            console.error(error);
+        }
+    });
+
+// Cancel the request
+controller.abort();
+```
+
+What happens?
+
+1. The controller is created.
+2. Its signal is passed to Fetch.
+3. Fetch starts the request.
+4. `abort()` requests cancellation.
+5. Fetch rejects its Promise.
+6. The catch block handles the cancellation.
+
+Cancellation does not guarantee the server stops processing a request it has already received. It cancels the client-side operation and response handling supported by Fetch.
+
+### **Checking whether a signal was aborted**
+
+```
+const controller = new AbortController();
+
+console.log(controller.signal.aborted);
+
+controller.abort();
+
+console.log(controller.signal.aborted);
+```
+
+Output:
+
+```
+false
+true
+```
+
+You can also provide a cancellation reason:
+
+```
+const controller = new AbortController();
+
+controller.abort("User cancelled the operation");
+
+console.log(controller.signal.aborted);
+console.log(controller.signal.reason);
+```
+
+`signal.reason` contains the reason supplied to `abort()`.
+
+You can check for cancellation with:
+
+```
+controller.signal.throwIfAborted();
+```
+
+If the signal has already been aborted, this throws its abort reason.
+
+### **One controller can cancel multiple requests**
+
+Suppose you load employee details and salary information together.
+
+```
+const controller = new AbortController();
+
+const options = {
+    signal: controller.signal
+};
+
+const employeeRequest = fetch("/api/employees/101", options);
+
+const salaryRequest = fetch("/api/employees/101/salary", options);
+
+controller.abort();
+```
+
+Both requests receive the same signal.
+
+Calling `abort()` cancels both supported operations.
+
+This is useful when multiple requests belong to one screen or workflow.
+
+Use separate controllers when you need to cancel operations independently.
+
+### **AbortController is one-shot**
+
+Once aborted, a signal remains aborted.
+
+You cannot reuse it for a new request.
+
+Incorrect approach:
+
+```
+const controller = new AbortController();
+
+controller.abort();
+
+fetch("/api/employees", {
+    signal: controller.signal
+});
+```
+
+The request receives an already-aborted signal.
+
+Correct approach:
+
+```
+function loadEmployees() {
+    const controller = new AbortController();
+
+    fetch("/api/employees", {
+        signal: controller.signal
+    });
+}
+```
+
+Each new operation gets a fresh controller.
+
+### **Cancelling event listeners**
+
+You can also use AbortController to remove event listeners.
+
+```
+const controller = new AbortController();
+
+document.addEventListener("click", function () {
+    console.log("Document clicked");
+}, {
+    signal: controller.signal
+});
+```
+
+Cancel the listener:
+
+```
+controller.abort();
+```
+
+The browser removes listeners registered with that signal.
+
+This is convenient when a component mounts and unmounts.
+
+Instead of manually removing several listeners, one controller can clean them up together.
+
+### **AbortSignal.timeout()**
+
+You can create a signal that automatically aborts after a specified duration.
+
+```
+const signal = AbortSignal.timeout(5000);
+
+fetch("/api/employees", {
+    signal
+})
+    .then(response => response.json())
+    .then(data => console.log(data))
+    .catch(error => {
+        console.log(error.name);
+    });
+```
+
+Here, the request gets a five-second timeout.
+
+If the timeout expires before the operation completes, the signal aborts.
+
+The rejection commonly has the name `TimeoutError`.
+
+Browser support varies. Check your target browsers before relying on newer AbortSignal methods.
+
+### **Combining multiple signals with AbortSignal.any()**
+
+Sometimes you want an operation to stop when either:
+
+- The user cancels it.
+- A timeout expires.
+
+Use `AbortSignal.any()`.
+
+```
+const controller = new AbortController();
+
+const timeoutSignal = AbortSignal.timeout(5000);
+
+const combinedSignal = AbortSignal.any([
+    controller.signal,
+    timeoutSignal
+]);
+
+fetch("/api/employees", {
+    signal: combinedSignal
+});
+```
+
+Now either event cancels the request:
+
+```
+controller.abort();
+```
+
+Or the timeout expires.
+
+`AbortSignal.any()` is supported in modern browsers, but check compatibility for your target environment.
+
+### **Cancellation is cooperative**
+
+This is an important concept.
+
+AbortController does not forcibly stop every JavaScript function.
+
+An operation must support the signal or listen for it.
+
+For example:
+
+```
+function performTask(signal) {
+    return new Promise((resolve, reject) => {
+        if (signal.aborted) {
+            reject(signal.reason);
+            return;
+        }
+
+        signal.addEventListener("abort", function () {
+            reject(signal.reason);
+        }, { once: true });
+
+        // Start the operation here.
+    });
+}
+```
+
+The function checks the signal and responds to cancellation.
+
+For custom operations, you must implement this behavior yourself.
+
+# **Preventing Race Conditions**
+
+### **What is a race condition?**
+
+A race condition happens when the result depends on the order in which operations finish.
+
+Consider this sequence:
+
+1. User searches for "Rah".
+2. Request A starts.
+3. User changes the search to "Rahul".
+4. Request B starts.
+5. Request B finishes first.
+6. Request A finishes later.
+
+Without protection, the older result might overwrite the newer result.
+
+The solution is to cancel the previous request when a new search starts.
+
+### **Search example using AbortController**
+
+```
+let currentController = null;
+
+async function searchEmployees(searchText) {
+    // Cancel the previous request
+    if (currentController) {
+        currentController.abort();
+    }
+
+    // Create a fresh controller
+    currentController = new AbortController();
+
+    try {
+        const response = await fetch(
+            `/api/employees?search=${encodeURIComponent(searchText)}`,
+            {
+                signal: currentController.signal
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch employees");
+        }
+
+        const employees = await response.json();
+
+        console.log(employees);
+    } catch (error) {
+        if (error.name === "AbortError") {
+            console.log("Previous search cancelled");
+        } else {
+            console.error(error);
+        }
+    }
+}
+```
+
+Now, when a new search starts:
+
+- The previous request is cancelled.
+- A fresh controller is created.
+- The new request starts.
+
+This reduces unnecessary work and prevents many stale-response problems.
+
+For more complex operations, also use a request ID or latest-request check. Cancellation alone does not protect against every possible asynchronous race.
+
+### **AbortController in Vue 3**
+
+In Vue, you often fetch data when a reactive value changes.
+
+Use a watcher and cancel the previous request.
+
+```
+import { ref, watch, onUnmounted } from "vue";
+
+const searchText = ref("");
+const employees = ref([]);
+
+let controller = null;
+
+watch(searchText, async (newValue) => {
+    if (controller) {
+        controller.abort();
+    }
+
+    controller = new AbortController();
+
+    try {
+        const response = await fetch(
+            `/api/employees?search=${encodeURIComponent(newValue)}`,
+            {
+                signal: controller.signal
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch employees");
+        }
+
+        employees.value = await response.json();
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error(error);
+        }
+    }
+});
+
+onUnmounted(() => {
+    if (controller) {
+        controller.abort();
+    }
+});
+```
+
+This covers two situations:
+
+- A new search cancels the previous request.
+- Leaving the component cancels the active request.
+
+In production, you should also decide how to handle an empty search and whether to debounce input.
+
+### **AbortController vs Promise.race()**
+
+These two are often confused.
+
+Suppose you write:
+
+```
+Promise.race([
+    fetch("/api/employees"),
+    new Promise((resolve) => {
+        setTimeout(() => resolve("Timeout"), 5000);
+    })
+]);
+```
+
+If the timeout Promise wins, `Promise.race()` settles with `"Timeout"`.
+
+But the Fetch request continues running.
+
+`Promise.race()` does not cancel the losing operation.
+
+With AbortController:
+
+```
+const controller = new AbortController();
+
+const timeoutId = setTimeout(() => {
+    controller.abort();
+}, 5000);
+
+try {
+    const response = await fetch("/api/employees", {
+        signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    const data = await response.json();
+    console.log(data);
+
+} catch (error) {
+    if (error.name === "AbortError") {
+        console.log("Request timed out or was cancelled");
+    }
+}
+```
+
+This version requests cancellation of Fetch when the timer expires.
+
+| Promise.race()                         | AbortController                      |
+| -------------------------------------- | ------------------------------------ |
+| Settles when the first Promise settles | Sends a cancellation signal          |
+| Does not cancel losing operations      | Cancels supported operations         |
+| Useful for racing results              | Useful for stopping unnecessary work |
+
+# **Interview Questions and Answers**
+
+### **Q1. What is a CustomEvent?**
+
+A CustomEvent is an event created by application code.
+
+It allows one part of an application to notify other parts that something happened.
+
+```
+const event = new CustomEvent("employeeAdded", {
+    detail: { name: "Rahul" }
+});
+
+document.dispatchEvent(event);
+```
+
+### **Q2. What is the difference between Event and CustomEvent?**
+
+`Event` represents a standard event.
+
+`CustomEvent` extends the event functionality by allowing application data through `detail`.
+
+```
+const standardEvent = new Event("refresh");
+
+const customEvent = new CustomEvent("employeeAdded", {
+    detail: { id: 101 }
+});
+```
+
+### **Q3. Do custom events bubble by default?**
+
+No.
+
+You must explicitly enable bubbling:
+
+```
+new CustomEvent("employeeAdded", {
+    bubbles: true
+});
+```
+
+### **Q4. Does dispatchEvent() execute listeners asynchronously?**
+
+No.
+
+Event listeners execute synchronously during the `dispatchEvent()` call.
+
+Asynchronous work started inside a listener continues asynchronously.
+
+### **Q5. What is AbortController?**
+
+AbortController provides a way to send cancellation signals to supported operations, such as Fetch requests and event listeners.
+
+### **Q6. What is AbortSignal?**
+
+AbortSignal communicates the cancellation state and reason.
+
+You pass it to an operation that supports cancellation.
+
+### **Q7. Can one AbortController cancel multiple Fetch requests?**
+
+Yes.
+
+Pass the same `controller.signal` to multiple requests. Calling `controller.abort()` requests cancellation of all those operations.
+
+### **Q8. Can you reuse an aborted controller?**
+
+No.
+
+An aborted signal stays aborted. Create a new controller for the next operation.
+
+### **Q9. Does Promise.race() cancel the losing Promise?**
+
+No.
+
+It only determines which Promise settles the race first. It does not cancel the other operation.
+
+### **Q10. Why use AbortController in a Vue watcher?**
+
+When a reactive value changes, the previous API request might no longer be relevant.
+
+AbortController helps cancel the previous request so an outdated result does not interfere with the latest search.
+
+# **Coding Problems with Answers**
+
+### **Problem 1: Create a custom event when an employee is added**
+
+Solution:
+
+```
+function addEmployee(name) {
+    const employee = {
+        id: Date.now(),
+        name: name
+    };
+
+    const event = new CustomEvent("employeeAdded", {
+        detail: employee
+    });
+
+    document.dispatchEvent(event);
+}
+
+document.addEventListener("employeeAdded", function (event) {
+    console.log("Added:", event.detail.name);
+});
+
+addEmployee("Rahul");
+```
+
+Explanation:
+
+- `addEmployee()` creates the employee.
+- `CustomEvent` carries the employee object.
+- `dispatchEvent()` triggers the event.
+- The listener reads the employee from `event.detail`.
+
+### **Problem 2: Cancel a Fetch request after three seconds**
+
+Solution:
+
+```
+const controller = new AbortController();
+
+setTimeout(() => {
+    controller.abort();
+}, 3000);
+
+fetch("/api/employees", {
+    signal: controller.signal
+})
+    .then(response => response.json())
+    .then(data => console.log(data))
+    .catch(error => {
+        if (error.name === "AbortError") {
+            console.log("Request cancelled");
+        } else {
+            console.error(error);
+        }
+    });
+```
+
+Explanation:
+
+- The request starts immediately.
+- A timer requests cancellation after three seconds.
+- If Fetch has not completed, it rejects due to cancellation.
+- The catch block handles the error.
+
+### **Problem 3: Cancel the previous search request**
+
+Solution:
+
+```
+let controller = null;
+
+async function searchEmployees(name) {
+    if (controller) {
+        controller.abort();
+    }
+
+    controller = new AbortController();
+
+    try {
+        const response = await fetch(
+            `/api/employees?name=${encodeURIComponent(name)}`,
+            {
+                signal: controller.signal
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Request failed");
+        }
+
+        const data = await response.json();
+
+        console.log(data);
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error(error);
+        }
+    }
+}
+```
+
+Explanation:
+
+- Every search creates a new controller.
+- The previous controller is aborted first.
+- Only the latest request remains active, assuming the previous operation supports cancellation.
+
+## **Lesson 12: JavaScript Tooling and Build Process**
+
+This lesson covers the tools you use in real development projects.
+
+You have already used Node.js, npm, Vite and Git while setting up your Vue Employee Management System. Now let's understand what happens behind those commands.
+
+# **Node.js and npm**
+
+### **What is Node.js?**
+
+JavaScript originally ran inside web browsers.
+
+Node.js allows JavaScript to run outside the browser.
+
+It uses the V8 JavaScript engine, which is also used by Chrome.
+
+Developers use Node.js for:
+
+- Running JavaScript scripts.
+- Building frontend applications.
+- Running development servers.
+- Backend development.
+- Automating development tasks.
+- Running testing and code-quality tools.
+
+Example:
+
+Create a file named `app.js`.
+
+```
+console.log("Hello from Node.js");
+```
+
+Run it in the terminal:
+
+```
+node app.js
+```
+
+Output:
+
+```
+Hello from Node.js
+```
+
+Node.js executes the JavaScript file without requiring a browser.
+
+### **What is npm?**
+
+npm stands for Node Package Manager.
+
+It helps you:
+
+- Install JavaScript packages.
+- Manage project dependencies.
+- Run project scripts.
+- Share and publish packages.
+
+For example:
+
+```
+npm install axios
+```
+
+This installs the Axios package into your project.
+
+You can then import it:
+
+```
+import axios from "axios";
+```
+
+Important: npm is a package manager and command-line tool. It is distributed with Node.js installations.
+
+### **What is a package?**
+
+A package is reusable code distributed for installation.
+
+Examples:
+
+| Package  | Purpose                       |
+| -------- | ----------------------------- |
+| Vue      | Frontend framework            |
+| Axios    | HTTP requests                 |
+| Vite     | Development and build tooling |
+| Vitest   | Testing                       |
+| ESLint   | Code-quality checks           |
+| Prettier | Code formatting               |
+
+Instead of writing every feature yourself, you install packages maintained by other developers.
+
+# **package.json**
+
+### **What is package.json?**
+
+`package.json` is the main configuration file for a Node.js project.
+
+It stores project information, dependencies and scripts.
+
+Example:
+
+```
+{
+  "name": "employee-management",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
+```
+
+Let's understand each part.
+
+`name`
+
+The project name.
+
+`version`
+
+The project version.
+
+`private`
+
+Prevents accidental publication to the npm registry when set to `true`.
+
+`type`
+
+Controls how Node.js interprets `.js` files.
+
+- `"module"` enables ES Module interpretation.
+- `"commonjs"` uses CommonJS interpretation.
+
+`"scripts"`
+
+Stores commands you can run using npm.
+
+`"dependencies"`
+
+Packages required by the application at runtime.
+
+`"devDependencies"`
+
+Packages primarily needed during development, testing or building.
+
+### **What are npm scripts?**
+
+Look at this:
+
+```
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
+```
+
+You run these scripts using:
+
+```
+npm run dev
+```
+
+```
+npm run build
+```
+
+```
+npm run preview
+```
+
+Special case:
+
+```
+npm start
+```
+
+npm allows `start` to run without the `run` keyword.
+
+You can also create your own scripts:
+
+```
+{
+  "scripts": {
+    "test": "vitest",
+    "check": "eslint ."
+  }
+}
+```
+
+Then run:
+
+```
+npm run test
+npm run check
+```
+
+### **What is the difference between dependencies and devDependencies?**
+
+Suppose your Vue application uses Vue at runtime.
+
+But Vite is primarily needed to develop and build the application.
+
+```
+{
+  "dependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
+```
+
+Vue belongs in `dependencies`.
+
+Vite generally belongs in `devDependencies`.
+
+In production deployments, the distinction depends on how you deploy. Some platforms need development dependencies during the build stage, even though they are not needed by the running application afterward.
+
+# **package-lock.json and node_modules**
+
+### **What is package-lock.json?**
+
+Suppose your project installs Vue.
+
+Your `package.json` contains:
+
+```
+{
+  "dependencies": {
+    "vue": "^3.5.0"
+  }
+}
+```
+
+The caret `^` allows compatible updates within the same major version range.
+
+The exact version installed might be `3.5.13`, for example.
+
+`package-lock.json` records the exact resolved package versions and dependency tree.
+
+Its purpose is to make installations consistent across machines.
+
+Why does this matter?
+
+Imagine:
+
+- Developer A installs the project today.
+- Developer B installs the same project next week.
+
+Without a lockfile, their installations might resolve different compatible package versions.
+
+With the lockfile, npm uses the recorded dependency resolutions.
+
+### **package.json vs package-lock.json**
+
+| package.json                             | package-lock.json                    |
+| ---------------------------------------- | ------------------------------------ |
+| Declares dependencies and version ranges | Records resolved dependency versions |
+| Contains scripts and project metadata    | Records dependency tree details      |
+| Usually edited by developers             | Usually updated by npm               |
+| Describes what the project needs         | Helps reproduce the installation     |
+
+Important interview point:
+
+Commit both files to Git for an application project.
+
+### **What is node_modules?**
+
+When you install packages:
+
+```
+npm install
+```
+
+npm downloads the required packages and places them inside:
+
+```
+node_modules/
+```
+
+For example:
+
+```
+employee-management/
+│
+├── node_modules/
+├── public/
+├── src/
+├── package.json
+├── package-lock.json
+└── index.html
+```
+
+`node_modules` contains installed package code and dependencies.
+
+It is usually excluded from Git using `.gitignore`.
+
+Why?
+
+- It can contain thousands of files.
+- It can be recreated from package metadata and the lockfile.
+- Committing it makes the repository unnecessarily large.
+
+### **npm install vs npm ci**
+
+These commands are often asked in interviews.
+
+`npm install`
+
+```
+npm install
+```
+
+- Installs dependencies.
+- Can update the lockfile when needed.
+- Commonly used during development.
+
+`npm ci`
+
+```
+npm ci
+```
+
+- Performs a clean installation based on the lockfile.
+- Removes the existing `node_modules` first.
+- Does not update the lockfile.
+- Fails when package.json and package-lock.json are inconsistent.
+- Useful in CI/CD pipelines.
+
+Use `npm ci` when you want a reproducible clean installation.
+
+# **Semantic Versioning**
+
+### **What is semantic versioning?**
+
+A package version often follows:
+
+```
+MAJOR.MINOR.PATCH
+```
+
+Example:
+
+```
+3.5.13
+```
+
+- Major: `3`
+- Minor: `5`
+- Patch: `13`
+
+Meaning:
+
+| Version change  | Typical meaning                  |
+| --------------- | -------------------------------- |
+| 3.5.13 → 4.0.0  | Breaking changes                 |
+| 3.5.13 → 3.6.0  | New backward-compatible features |
+| 3.5.13 → 3.5.14 | Backward-compatible bug fixes    |
+
+These are versioning conventions. Always check a package's release notes.
+
+### **What do&#x20;**`^`**&#x20;and&#x20;**`~`**&#x20;mean?**
+
+Suppose you have:
+
+```
+{
+  "dependencies": {
+    "vue": "^3.5.0",
+    "axios": "~1.7.0"
+  }
+}
+```
+
+`^3.5.0`
+
+Allows compatible updates that do not change the major version, so versions from `3.5.0` up to, but not including, `4.0.0` are allowed.
+
+`~1.7.0`
+
+Allows patch updates from `1.7.0` up to, but not including, `1.8.0`.
+
+Exact installation still depends on the lockfile and npm's resolution process.
+
+Other version formats:
+
+```
+{
+  "dependencies": {
+    "example-a": "1.2.3",
+    "example-b": "*"
+  }
+}
+```
+
+- `1.2.3`: exact version.
+- `*`: any version matching the package's published version range rules.
+
+Avoid using unrestricted version ranges for critical production dependencies.
+
+# **Vite and Development Servers**
+
+### **What is Vite?**
+
+Vite is a frontend development and build tool.
+
+It provides:
+
+- A local development server.
+- Fast development updates.
+- Dependency optimization.
+- Production builds.
+- Support for frameworks such as Vue and React.
+
+You used Vite when creating your Vue application.
+
+```
+npm create vite@latest
+```
+
+Then:
+
+```
+npm install
+npm run dev
+```
+
+Vite starts a local development server.
+
+You might see an address like:
+
+```
+http://localhost:5173/
+```
+
+This lets you view your application in the browser.
+
+### **What is Hot Module Replacement?**
+
+HMR stands for Hot Module Replacement.
+
+Imagine you change this:
+
+```
+console.log("Hello");
+```
+
+to:
+
+```
+console.log("Hello World");
+```
+
+Without HMR, the development page might need a full reload.
+
+With HMR, Vite updates the affected module in the browser when possible.
+
+In Vue, the Vue plugin supports component updates while preserving some application state.
+
+HMR improves development speed.
+
+It is a development feature, not a production feature.
+
+### **What happens when you run npm run build?**
+
+Your project source code is not normally deployed directly as-is.
+
+The build tool processes it.
+
+For example:
+
+```
+npm run build
+```
+
+Vite creates production output, typically in:
+
+```
+dist/
+```
+
+The output contains the files needed to deploy your frontend application.
+
+Example:
+
+```
+dist/
+│
+├── index.html
+└── assets/
+    ├── index-a8d23.js
+    └── index-b91f2.css
+```
+
+The exact output depends on your project and build configuration.
+
+# **Bundling, Transpilation and Minification**
+
+These three terms are related, but they mean different things.
+
+### **What is bundling?**
+
+Bundling combines and processes application modules and their dependencies into output files suitable for deployment.
+
+Suppose your project has:
+
+```
+src/
+├── main.js
+├── employee.js
+├── salary.js
+└── dashboard.js
+```
+
+`main.js` imports the other modules.
+
+The build tool follows these imports and creates optimized output bundles or chunks.
+
+Why?
+
+- Reduces the number of files the browser needs to manage.
+- Organizes application dependencies.
+- Supports code splitting.
+- Enables optimization.
+
+Modern builds do not always produce one single bundle. They often produce multiple chunks.
+
+### **What is transpilation?**
+
+Transpilation converts source code into another form of code.
+
+For example, you might write newer JavaScript syntax:
+
+```
+const employee = {
+    name: "Rahul"
+};
+```
+
+A transpiler can transform certain newer language features into syntax supported by older browsers.
+
+Tools such as Babel perform JavaScript transpilation.
+
+Important distinction:
+
+Transpilation does not automatically provide every missing browser feature.
+
+For example, transforming syntax does not automatically add missing APIs such as `Promise` or `Array.prototype.includes()`.
+
+Those require polyfills or alternative implementations when targeting older environments.
+
+### **What is minification?**
+
+Minification reduces the size of code by removing unnecessary characters and applying safe transformations.
+
+Before:
+
+```
+function calculateSalary(salary, bonus) {
+    return salary + bonus;
+}
+```
+
+After minification, it might look like:
+
+```
+function a(b,c){return b+c}
+```
+
+The actual output depends on the minifier.
+
+Benefits:
+
+- Smaller JavaScript files.
+- Less data transferred.
+- Often faster downloads.
+
+Minification does not guarantee faster execution in every case. Its primary goal is reducing output size.
+
+### **What is tree shaking?**
+
+Tree shaking removes unused code from the production build.
+
+Example:
+
+```
+// math.js
+
+export function add(a, b) {
+    return a + b;
+}
+
+export function subtract(a, b) {
+    return a - b;
+}
+```
+
+Your application imports only:
+
+```
+import { add } from "./math.js";
+
+console.log(add(10, 20));
+```
+
+A production bundler can remove the unused `subtract()` function when it can safely determine it is unused.
+
+This is called tree shaking.
+
+ES Module imports and exports make static analysis easier.
+
+However, side effects and dynamic patterns can limit tree shaking.
+
+### **What is code splitting?**
+
+Code splitting divides application code into smaller chunks.
+
+Instead of downloading every page's JavaScript immediately, the application can load some code only when needed.
+
+Example:
+
+```
+async function openReports() {
+    const module = await import("./reports.js");
+
+    module.showReports();
+}
+```
+
+The `import()` expression loads the module dynamically.
+
+This is useful for large applications.
+
+In Vue, route-level lazy loading is a common example:
+
+```
+const ReportsPage = () => import("./pages/ReportsPage.vue");
+```
+
+The Reports page can be loaded when the user navigates to that route.
+
+# **ESLint and Prettier**
+
+### **What is ESLint?**
+
+ESLint is a JavaScript linting tool.
+
+It identifies potential errors and code-quality issues.
+
+Example:
+
+```
+const employeeName = "Rahul";
+
+console.log(employeeNmae);
+```
+
+The variable name is misspelled.
+
+ESLint can identify the undefined variable.
+
+Other checks include:
+
+- Unused variables.
+- Unreachable code.
+- Suspicious conditions.
+- Inconsistent coding practices.
+- Certain unsafe patterns.
+
+ESLint helps maintain code quality.
+
+### **What is Prettier?**
+
+Prettier is a code formatter.
+
+It automatically formats code into a consistent style.
+
+Before:
+
+```
+const employee={name:"Rahul",salary:45000}
+```
+
+After formatting:
+
+```
+const employee = {
+    name: "Rahul",
+    salary: 45000
+};
+```
+
+Prettier focuses on formatting.
+
+ESLint focuses on code-quality rules and potential problems.
+
+Some ESLint rules also relate to formatting, but many teams configure ESLint and Prettier together to avoid conflicting rules.
+
+### **ESLint vs Prettier**
+
+| ESLint                            | Prettier                              |
+| --------------------------------- | ------------------------------------- |
+| Finds code-quality problems       | Formats code                          |
+| Identifies unused variables       | Fixes indentation                     |
+| Detects undefined variables       | Standardizes quotes and spacing       |
+| Checks configured coding rules    | Standardizes code layout              |
+| Can automatically fix some issues | Automatically formats supported files |
+
+Both tools are useful in professional projects.
+
+# **How the complete build process works**
+
+Consider your Vue Employee Management System.
+
+You write code in:
+
+```
+src/
+├── components/
+├── views/
+├── assets/
+├── App.vue
+└── main.js
+```
+
+A simplified development and production workflow looks like this:
+
+## **Frontend development workflow**
+
+### **Source code**
+
+Vue, JavaScript, CSS, HTML
+
+### **Development tools**
+
+ESLint, Prettier, tests
+
+### **Vite build process**
+
+Module processing, bundling, code splitting, minification, tree shaking
+
+### **Production output**
+
+Optimized files in dist/
+
+### **Deployment**
+
+Static hosting or web server
+
+This is a conceptual workflow. The exact order and tools vary by project configuration.
+
+### **What happens in your project?**
+
+| Command           | Purpose                             |
+| ----------------- | ----------------------------------- |
+| `npm install`     | Installs dependencies               |
+| `npm run dev`     | Starts development server           |
+| `npm run build`   | Creates production build            |
+| `npm run preview` | Previews production build locally   |
+| `git add .`       | Stages changes                      |
+| `git commit`      | Saves a local commit                |
+| `git push`        | Pushes commits to remote repository |
+
+# **Interview Questions and Answers**
+
+### **Q1. What is the difference between Node.js and JavaScript?**
+
+JavaScript is a programming language.
+
+Node.js is a runtime environment that executes JavaScript outside the browser.
+
+### **Q2. What is npm?**
+
+npm is a package manager used to install, manage and execute packages and scripts.
+
+### **Q3. What is package.json?**
+
+It stores project metadata, dependency declarations, version information and scripts.
+
+### **Q4. Why do we need package-lock.json?**
+
+It records exact dependency resolutions so installations remain consistent across machines.
+
+### **Q5. Why should node_modules not be committed to Git?**
+
+It contains installed packages and can be recreated from package.json and package-lock.json.
+
+### **Q6. What is the difference between npm install and npm ci?**
+
+`npm install` installs dependencies and can update the lockfile.
+
+`npm ci` performs a clean, lockfile-based installation and fails if the dependency declarations and lockfile are inconsistent.
+
+### **Q7. What is Vite?**
+
+Vite is a frontend development and build tool. It provides a development server and creates production builds.
+
+### **Q8. What is HMR?**
+
+Hot Module Replacement updates changed modules during development without requiring a full page reload when possible.
+
+### **Q9. What is bundling?**
+
+Bundling processes application modules and dependencies into output files for deployment.
+
+### **Q10. What is transpilation?**
+
+Transpilation converts source code into another form of code, often to support older JavaScript syntax targets.
+
+### **Q11. What is minification?**
+
+Minification reduces code size by removing unnecessary characters and applying safe transformations.
+
+### **Q12. What is tree shaking?**
+
+Tree shaking removes unused code from production output when the build tool can determine it is safe.
+
+### **Q13. What is code splitting?**
+
+Code splitting divides application code into smaller chunks that can be loaded when needed.
+
+### **Q14. What is the difference between ESLint and Prettier?**
+
+ESLint checks code quality and potential problems. Prettier formats code consistently.
+
+### **Q15. Why do we use environment variables?**
+
+They allow configuration to differ between development, testing and production.
+
+For example:
+
+```
+VITE_API_BASE_URL=https://api.example.com
+```
+
+In Vite, client-exposed environment variables normally use the `VITE_` prefix.
+
+Important security point: Anything exposed through frontend environment variables becomes part of the client application. Never put passwords, private API keys or other secrets there.
+
+# **Practical Project Exercise**
+
+Your current project already uses Vite.
+
+Open your Employee Management System folder in VS Code.
+
+Run these commands:
+
+```
+npm run dev
+```
+
+Then stop the server and run:
+
+```
+npm run build
+```
+
+Check whether Vite creates the `dist` folder.
+
+Next, open your `package.json` and identify:
+
+1. Project name.
+2. Dependencies.
+3. Dev dependencies.
+4. Available scripts.
+5. Project module type, if declared.
+
+You do not need to install additional packages for this exercise.
+
 
 # **Complete Big O and complexity analysis**
 
