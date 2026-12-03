@@ -2863,6 +2863,7638 @@ Answer: `n === 0`. It stops further function calls.
 
 Answer: It keeps making function calls until the call stack limit is reached, resulting in a stack overflow error.
 
+## **JavaScript Modules**
+
+### **What is a JavaScript module?**
+
+A module is a separate JavaScript file that contains code you want to organize and reuse.
+
+For example, consider an Employee Management System.
+
+You might have:
+
+- `employee.js` for employee-related functions.
+- `department.js` for department-related functions.
+- `salary.js` for salary calculations.
+- `app.js` for the main application.
+
+Instead of writing everything in one file, you divide your code into modules.
+
+### **Why do we use modules?**
+
+Modules help you:
+
+- Reuse code across files.
+- Keep code organized.
+- Avoid polluting the global scope.
+- Maintain large applications.
+- Control which functions and variables other files can access.
+
+### **Named exports**
+
+Suppose you have an `employee.js` file.
+
+```
+
+export const employeeName = "Rahul";
+
+export function getEmployeeDetails() {
+    return "Employee details loaded";
+}
+
+export function calculateSalary(basicSalary, bonus) {
+    return basicSalary + bonus;
+}
+
+```
+
+The `export` keyword makes selected values available to other modules.
+
+Now import them into `app.js`.
+
+```
+
+import {
+    employeeName,
+    getEmployeeDetails,
+    calculateSalary
+} from "./employee.js";
+
+console.log(employeeName);
+console.log(getEmployeeDetails());
+console.log(calculateSalary(30000, 5000));
+
+```
+
+Output:
+
+```
+Rahul
+Employee details loaded
+35000
+```
+
+You can export multiple variables and functions from one file.
+
+### **Default exports**
+
+A module also supports one default export.
+
+`employee.js`
+
+```
+
+export default function getEmployee() {
+    return {
+        id: 101,
+        name: "Rahul",
+        role: "Developer"
+    };
+}
+
+```
+
+`app.js`
+
+```
+
+import getEmployee from "./employee.js";
+
+console.log(getEmployee());
+
+```
+
+Notice the difference:
+
+- Named exports require matching exported names, unless you use an alias.
+- Default exports allow you to choose the imported name.
+
+For example:
+
+```
+import employee from "./employee.js";
+```
+
+This works even though the exported function is named `getEmployee`.
+
+### **Named export vs Default export**
+
+| Named export              | Default export             |
+| ------------------------- | -------------------------- |
+| Multiple per file         | One per file               |
+| Import by exported name   | Import with any local name |
+| Uses `{ }` when importing | No `{ }`                   |
+| Supports aliases          | No import alias needed     |
+
+You can combine named and default exports in one module.
+
+### **Import aliases**
+
+You can rename an imported value.
+
+```
+import { calculateSalary as getSalary } from "./employee.js";
+
+console.log(getSalary(30000, 5000));
+```
+
+You can also rename exports:
+
+```
+function calculateSalary() {
+    return 35000;
+}
+
+export { calculateSalary as getSalary };
+```
+
+### **What is the difference between ES Modules and CommonJS?**
+
+JavaScript has two common module systems.
+
+ES Modules:
+
+```
+export const name = "Rahul";
+import { name } from "./employee.js";
+```
+
+CommonJS:
+
+```
+const name = "Rahul";
+
+module.exports = { name };
+```
+
+Importing with CommonJS:
+
+```
+const { name } = require("./employee");
+```
+
+| ES Modules                        | CommonJS                            |
+| --------------------------------- | ----------------------------------- |
+| `import` and `export`             | `require()` and `module.exports`    |
+| Standard JavaScript module system | Traditional Node.js module system   |
+| Supports static analysis          | Loads modules through `require()`   |
+| Supports top-level `await`        | Does not support it in the same way |
+
+Modern frontend applications, including Vue projects built with Vite, commonly use ES Modules.
+
+### **Important interview concepts**
+
+- Each ES module has its own scope.
+- Modules run in strict mode automatically.
+- Named exports are live bindings. Importers see updates to exported bindings.
+- You cannot directly assign a new value to an imported binding.
+- Static imports must appear at the top-level of a module.
+- Dynamic imports use `import()` and return a Promise.
+
+Example of dynamic import:
+
+```
+async function loadEmployeeModule() {
+    const employeeModule = await import("./employee.js");
+
+    console.log(employeeModule.employeeName);
+}
+```
+
+This is useful when you want to load code only when required.
+
+## **Interview questions with answers**
+
+Q1. Can one JavaScript file have multiple default exports?
+
+Answer: No. A module supports only one default export. It supports multiple named exports.
+
+Q2. What happens if you import a named export without curly braces?
+
+Answer: You get a module import error because the syntax does not match the named export.
+
+Q3. What is dynamic import?
+
+Answer: Dynamic import loads a module when needed using `import()`. It returns a Promise.
+
+Q4. Why do we use modules instead of putting all code in one file?
+
+Answer: Modules improve organization, reuse, maintainability and separation of concerns.
+
+Q5. Are ES Modules automatically in strict mode?
+
+Answer: Yes. You do not need to write `"use strict"` inside an ES module.
+
+### **Practical coding example**
+
+Suppose your Employee Management System has these files:
+
+```
+src/
+  employee.js
+  salary.js
+  app.js
+```
+
+`salary.js`
+
+```
+export function calculateSalary(basic, bonus) {
+    return basic + bonus;
+}
+```
+
+`employee.js`
+
+```
+export const employee = {
+    id: 101,
+    name: "Rahul"
+};
+```
+
+`app.js`
+
+```
+import { employee } from "./employee.js";
+import { calculateSalary } from "./salary.js";
+
+const salary = calculateSalary(30000, 5000);
+
+console.log(employee.name);
+console.log(salary);
+```
+
+Output:
+
+```
+Rahul
+35000
+```
+
+You have now seen how separate files work together.
+
+## **Error Handling**
+
+Error handling helps you detect errors and prevent your application from crashing unexpectedly.
+
+For example, in your Employee Management System:
+
+- An employee ID might not exist.
+- An API request might fail.
+- A user might enter invalid salary data.
+- A calculation might receive an unexpected value.
+
+JavaScript provides `try`, `catch`, `finally` and `throw` to handle these situations.
+
+## **What is an error?**
+
+An error is a problem that occurs while JavaScript executes your code.
+
+Consider:
+
+```
+console.log(employeeName);
+```
+
+If `employeeName` was never declared, JavaScript throws:
+
+```
+ReferenceError: employeeName is not defined
+```
+
+The program stops executing at that point unless you handle the error.
+
+## **Types of JavaScript errors**
+
+There are several built-in error types.
+
+| Error          | Meaning                                    |
+| -------------- | ------------------------------------------ |
+| SyntaxError    | Invalid JavaScript syntax                  |
+| ReferenceError | Accessing an undeclared variable           |
+| TypeError      | Performing an invalid operation on a value |
+| RangeError     | Using a value outside its allowed range    |
+| URIError       | Incorrect use of URI functions             |
+| EvalError      | Related to incorrect use of `eval()`       |
+
+Examples:
+
+SyntaxError:
+
+```
+if (true {
+    console.log("Hello");
+}
+```
+
+The closing parenthesis is missing.
+
+ReferenceError:
+
+```
+console.log(age);
+```
+
+`age` has not been declared.
+
+TypeError:
+
+```
+const employee = null;
+
+console.log(employee.name);
+```
+
+You cannot access a property on `null`.
+
+RangeError:
+
+```
+const numbers = new Array(-5);
+```
+
+An array length cannot be negative.
+
+## **What is try...catch?**
+
+`try...catch` lets you handle runtime errors without allowing them to terminate the rest of the program.
+
+Syntax:
+
+```
+try {
+    // Code that might throw an error
+} catch (error) {
+    // Code that handles the error
+}
+```
+
+Example:
+
+```
+try {
+    const result = 10 / 0;
+
+    console.log(result);
+
+    console.log(employeeName);
+} catch (error) {
+    console.log("Something went wrong");
+    console.log(error.message);
+}
+
+console.log("Application continues");
+```
+
+Output:
+
+```
+Infinity
+Something went wrong
+employeeName is not defined
+Application continues
+```
+
+Notice:
+
+1. JavaScript executes the `try` block.
+2. `10 / 0` produces `Infinity`. It does not throw an error.
+3. JavaScript encounters the undeclared variable.
+4. It immediately moves to the `catch` block.
+5. It skips the remaining statements in `try`.
+6. Execution continues after `catch`.
+
+Important: `try...catch` does not catch every possible error. For example, it does not automatically catch errors thrown later inside an asynchronous callback.
+
+## **Understanding the error object**
+
+The `catch` block receives an error object.
+
+Three useful properties are:
+
+```
+try {
+    console.log(employee.name);
+} catch (error) {
+    console.log(error.name);
+    console.log(error.message);
+    console.log(error.stack);
+}
+```
+
+- `error.name`: Type of error.
+- `error.message`: Description of the error.
+- `error.stack`: Stack trace showing where the error occurred.
+
+## **What is finally?**
+
+The `finally` block executes after `try` and `catch`, whether an error occurs or not.
+
+Syntax:
+
+```
+try {
+    // Risky code
+} catch (error) {
+    // Handle error
+} finally {
+    // Cleanup code
+}
+```
+
+Example:
+
+```
+try {
+    console.log("Fetching employee data");
+
+    throw new Error("Server unavailable");
+} catch (error) {
+    console.log(error.message);
+} finally {
+    console.log("Request completed");
+}
+```
+
+Output:
+
+```
+Fetching employee data
+Server unavailable
+Request completed
+```
+
+Even if there is no error:
+
+```
+try {
+    console.log("Employee data loaded");
+} catch (error) {
+    console.log(error.message);
+} finally {
+    console.log("Cleanup completed");
+}
+```
+
+Output:
+
+```
+Employee data loaded
+Cleanup completed
+```
+
+Common use cases:
+
+- Closing database connections.
+- Releasing resources.
+- Hiding loading indicators.
+- Cleaning up temporary operations.
+
+Important: A `return` inside `finally` overrides a previous `return` or can suppress an error. Avoid returning from `finally` in normal application code.
+
+## **What is throw?**
+
+The `throw` keyword lets you create and raise your own errors.
+
+Example:
+
+```
+const salary = -5000;
+
+if (salary < 0) {
+    throw new Error("Salary cannot be negative");
+}
+
+console.log("Salary is valid");
+```
+
+Output:
+
+```
+Error: Salary cannot be negative
+```
+
+The program stops at the thrown error unless something catches it.
+
+You can combine `throw` with `try...catch`:
+
+```
+try {
+    const salary = -5000;
+
+    if (salary < 0) {
+        throw new Error("Salary cannot be negative");
+    }
+
+    console.log("Salary is valid");
+} catch (error) {
+    console.log(error.message);
+}
+```
+
+Output:
+
+```
+Salary cannot be negative
+```
+
+## **Custom errors**
+
+You can create your own error classes to represent specific application problems.
+
+For example:
+
+```
+class InvalidSalaryError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "InvalidSalaryError";
+    }
+}
+```
+
+Use the custom error:
+
+```
+function calculateSalary(salary) {
+    if (salary < 0) {
+        throw new InvalidSalaryError(
+            "Salary must be greater than or equal to zero"
+        );
+    }
+
+    return salary + 5000;
+}
+
+try {
+    console.log(calculateSalary(-1000));
+} catch (error) {
+    console.log(error.name);
+    console.log(error.message);
+}
+```
+
+Output:
+
+```
+InvalidSalaryError
+Salary must be greater than or equal to zero
+```
+
+Why use custom errors?
+
+Imagine your application has different problems:
+
+- Invalid employee ID.
+- Invalid salary.
+- Employee not found.
+- Unauthorized access.
+
+Custom error classes help you identify and handle each situation separately.
+
+## **Error handling with Promises**
+
+Promises introduce another important error-handling mechanism.
+
+Example:
+
+```
+fetchEmployee()
+    .then((employee) => {
+        console.log(employee);
+    })
+    .catch((error) => {
+        console.log("Failed to fetch employee");
+        console.log(error.message);
+    });
+```
+
+The `.catch()` handles a rejection in the Promise chain.
+
+You can also use `try...catch` with `async/await`.
+
+```
+async function loadEmployee() {
+    try {
+        const employee = await fetchEmployee();
+
+        console.log(employee);
+    } catch (error) {
+        console.log("Failed to fetch employee");
+        console.log(error.message);
+    }
+}
+```
+
+Important distinction:
+
+- A rejected Promise is not caught by a surrounding synchronous `try...catch` unless you `await` it or otherwise handle its rejection.
+- An error thrown inside an `async` function becomes a rejected Promise.
+
+## **Practical example: Employee validation**
+
+Let's build a small validation function.
+
+```
+function addEmployee(name, salary) {
+    try {
+        if (!name) {
+            throw new Error("Employee name is required");
+        }
+
+        if (typeof salary !== "number") {
+            throw new TypeError("Salary must be a number");
+        }
+
+        if (salary <= 0) {
+            throw new Error("Salary must be positive");
+        }
+
+        return {
+            name: name,
+            salary: salary
+        };
+
+    } catch (error) {
+        console.log(error.name + ": " + error.message);
+        return null;
+    }
+}
+
+console.log(addEmployee("Rahul", 30000));
+console.log(addEmployee("", 30000));
+console.log(addEmployee("Priya", -5000));
+```
+
+Output:
+
+```
+{ name: "Rahul", salary: 30000 }
+Error: Employee name is required
+Error: Salary must be positive
+```
+
+In a real application, you might let the error reach a central error handler rather than catching it inside every function.
+
+## **Interview questions with answers**
+
+Q1. What is the difference between `throw` and `try...catch`?
+
+Answer:
+
+- `throw` raises an error.
+- `try...catch` handles an error.
+
+Q2. Does `finally` execute if there is a return statement inside `try`?
+
+Answer: Yes. The `finally` block normally executes before the function returns.
+
+Q3. Can we use `try` without `catch`?
+
+Answer: Yes, if you provide a `finally` block.
+
+```
+try {
+    console.log("Working");
+} finally {
+    console.log("Cleanup");
+}
+```
+
+Q4. Can we have multiple catch blocks in JavaScript?
+
+Answer: No. JavaScript allows one `catch` block per `try`. Use conditional checks inside it to handle different error types.
+
+Q5. Does `try...catch` catch errors inside `setTimeout()` callbacks?
+
+Answer: No, not when the callback executes later.
+
+```
+try {
+    setTimeout(() => {
+        throw new Error("Something went wrong");
+    }, 1000);
+} catch (error) {
+    console.log("Caught");
+}
+```
+
+The outer `catch` does not catch this error because the callback runs after the synchronous `try...catch` has finished.
+
+Q6. What is the difference between `throw new Error()` and `throw "error"`?
+
+Answer: `throw new Error()` creates a proper error object with a name, message and stack trace. Throwing a string lacks those useful error properties. Prefer throwing Error objects.
+
+Q7. How do you handle errors in an async function?
+
+Answer: Use `try...catch` around the awaited operation.
+
+```
+async function getData() {
+    try {
+        const response = await fetch("/api/employees");
+
+        if (!response.ok) {
+            throw new Error("Request failed");
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.log(error.message);
+    }
+}
+```
+
+Notice that `fetch()` does not reject for HTTP errors such as 404 or 500. Check `response.ok` yourself.
+
+## **Key points to remember**
+
+- `try` contains code that might fail.
+- `catch` handles thrown errors.
+- `finally` runs for cleanup.
+- `throw` raises an error.
+- Custom errors help distinguish application problems.
+- Use `try...catch` with `await` to handle rejected Promises.
+- Prefer throwing Error objects instead of strings.
+
+## **Topic 3: Iterators and Generators**
+
+## **What is iteration?**
+
+Iteration means accessing values one after another.
+
+Consider an array:
+
+```
+const employees = ["Rahul", "Priya", "Arun"];
+```
+
+You can access its values using a loop:
+
+```
+for (const employee of employees) {
+    console.log(employee);
+}
+```
+
+Output:
+
+```
+Rahul
+Priya
+Arun
+```
+
+Each time the loop runs, it accesses the next value.
+
+This process is called iteration.
+
+## **What is an iterable?**
+
+An iterable is an object that follows JavaScript's iterable protocol.
+
+In simple terms, an iterable is an object that provides a method named `Symbol.iterator`.
+
+Examples of built-in iterables:
+
+- Arrays
+- Strings
+- Maps
+- Sets
+- Typed arrays
+
+Example:
+
+```
+const name = "CHAT";
+
+for (const letter of name) {
+    console.log(letter);
+}
+```
+
+Output:
+
+```
+C
+H
+A
+T
+```
+
+A plain object is not iterable by default.
+
+```
+const employee = {
+    name: "Rahul",
+    age: 25
+};
+
+for (const value of employee) {
+    console.log(value);
+}
+```
+
+This throws a TypeError because the object does not implement the iterable protocol.
+
+## **What is an iterator?**
+
+An iterator is an object that produces values one at a time.
+
+It must have a `next()` method.
+
+Every call to `next()` returns an object containing:
+
+- `value`: The current value.
+- `done`: Whether iteration has finished.
+
+Example:
+
+```
+const numbers = [10, 20, 30];
+
+const iterator = numbers[Symbol.iterator]();
+
+console.log(iterator.next());
+console.log(iterator.next());
+console.log(iterator.next());
+console.log(iterator.next());
+```
+
+Output:
+
+```
+{ value: 10, done: false }
+{ value: 20, done: false }
+{ value: 30, done: false }
+{ value: undefined, done: true }
+```
+
+Let's understand what happens.
+
+| Call            | Value     | Done  |
+| --------------- | --------- | ----- |
+| First `next()`  | 10        | false |
+| Second `next()` | 20        | false |
+| Third `next()`  | 30        | false |
+| Fourth `next()` | undefined | true  |
+
+The iterator remembers its current position.
+
+It does not start from the beginning on every call.
+
+## **What is Symbol.iterator?**
+
+`Symbol.iterator` is a built-in JavaScript symbol used to define an object's default iteration behavior.
+
+For example:
+
+```
+const numbers = [10, 20, 30];
+
+console.log(numbers[Symbol.iterator]);
+```
+
+This gives you the iterator method.
+
+Calling it creates an iterator:
+
+```
+const iterator = numbers[Symbol.iterator]();
+```
+
+You can now retrieve values with `next()`.
+
+Important distinction:
+
+- Iterable: An object that provides `Symbol.iterator`.
+- Iterator: An object that provides `next()`.
+
+An object can be both iterable and an iterator, but they are not the same concept.
+
+## **Creating your own iterator**
+
+You can create an iterator without using arrays or built-in iteration methods.
+
+Let's create an iterator that produces numbers from 1 to 3.
+
+```
+const myIterator = {
+    current: 1,
+
+    next() {
+        if (this.current <= 3) {
+            return {
+                value: this.current++,
+                done: false
+            };
+        }
+
+        return {
+            value: undefined,
+            done: true
+        };
+    }
+};
+
+console.log(myIterator.next());
+console.log(myIterator.next());
+console.log(myIterator.next());
+console.log(myIterator.next());
+```
+
+Output:
+
+```
+{ value: 1, done: false }
+{ value: 2, done: false }
+{ value: 3, done: false }
+{ value: undefined, done: true }
+```
+
+We manually created the iterator logic.
+
+However, this object is not iterable yet because it does not provide `Symbol.iterator`.
+
+Let's add it:
+
+```
+const myIterable = {
+    start: 1,
+    end: 3,
+
+    [Symbol.iterator]() {
+        let current = this.start;
+        const end = this.end;
+
+        return {
+            next() {
+                if (current <= end) {
+                    return {
+                        value: current++,
+                        done: false
+                    };
+                }
+
+                return {
+                    value: undefined,
+                    done: true
+                };
+            }
+        };
+    }
+};
+
+for (const number of myIterable) {
+    console.log(number);
+}
+```
+
+Output:
+
+```
+1
+2
+3
+```
+
+Now our custom object works with `for...of`.
+
+## **What is a generator?**
+
+A generator is a special JavaScript function that produces values one at a time.
+
+You define a generator using `function*`.
+
+It uses the `yield` keyword to pause execution and produce a value.
+
+Example:
+
+```
+function* generateNumbers() {
+    yield 10;
+    yield 20;
+    yield 30;
+}
+
+const generator = generateNumbers();
+
+console.log(generator.next());
+console.log(generator.next());
+console.log(generator.next());
+console.log(generator.next());
+```
+
+Output:
+
+```
+{ value: 10, done: false }
+{ value: 20, done: false }
+{ value: 30, done: false }
+{ value: undefined, done: true }
+```
+
+Notice how similar this looks to our manually created iterator.
+
+That is because a generator automatically creates an iterator for you.
+
+## **Understanding yield**
+
+`yield` pauses the generator function and returns a value.
+
+Consider:
+
+```
+function* employeeGenerator() {
+    console.log("First step");
+
+    yield "Rahul";
+
+    console.log("Second step");
+
+    yield "Priya";
+
+    console.log("Third step");
+
+    yield "Arun";
+}
+
+const employees = employeeGenerator();
+
+console.log(employees.next());
+console.log(employees.next());
+console.log(employees.next());
+console.log(employees.next());
+```
+
+Output:
+
+```
+First step
+{ value: "Rahul", done: false }
+
+Second step
+{ value: "Priya", done: false }
+
+Third step
+{ value: "Arun", done: false }
+
+{ value: undefined, done: true }
+```
+
+Let's understand the execution:
+
+1. Calling `employeeGenerator()` does not execute its body immediately.
+2. The first `next()` starts execution.
+3. It reaches the first `yield` and pauses.
+4. The second `next()` resumes from where it paused.
+5. This continues until the function finishes.
+
+The generator remembers its execution state between calls.
+
+## **Difference between return and yield**
+
+This is important for interviews.
+
+`return` ends the generator.
+
+`yield` pauses the generator and allows it to continue later.
+
+Example:
+
+```
+function* testGenerator() {
+    yield 10;
+    return 20;
+    yield 30;
+}
+
+const generator = testGenerator();
+
+console.log(generator.next());
+console.log(generator.next());
+console.log(generator.next());
+```
+
+Output:
+
+```
+{ value: 10, done: false }
+{ value: 20, done: true }
+{ value: undefined, done: true }
+```
+
+Why didn't we get 30?
+
+Because `return 20` ended the generator. The next `yield` never executes.
+
+## **Passing values into a generator**
+
+You can also pass a value into a generator through `next(value)`.
+
+Example:
+
+```
+function* calculate() {
+    const result = yield 10;
+
+    yield result * 2;
+}
+
+const generator = calculate();
+
+console.log(generator.next());
+console.log(generator.next(5));
+```
+
+Output:
+
+```
+{ value: 10, done: false }
+{ value: 10, done: false }
+```
+
+How does this work?
+
+First call:
+
+```
+generator.next();
+```
+
+The generator pauses at:
+
+```
+const result = yield 10;
+```
+
+It produces `10`.
+
+Second call:
+
+```
+generator.next(5);
+```
+
+The value `5` becomes the result of the paused `yield` expression.
+
+Therefore:
+
+```
+const result = 5;
+```
+
+Then:
+
+```
+yield result * 2;
+```
+
+Produces `10`.
+
+Important: The value passed to the first `next()` call is ignored because the generator has not started yet.
+
+## **Using generators with for...of**
+
+Generators are automatically iterable.
+
+Example:
+
+```
+function* generateEmployees() {
+    yield "Rahul";
+    yield "Priya";
+    yield "Arun";
+}
+
+for (const employee of generateEmployees()) {
+    console.log(employee);
+}
+```
+
+Output:
+
+```
+Rahul
+Priya
+Arun
+```
+
+The `for...of` loop repeatedly calls `next()` until `done` becomes true.
+
+## **Practical example: Employee ID generator**
+
+Suppose your application needs to generate employee IDs one at a time.
+
+```
+function* employeeIdGenerator() {
+    let id = 1001;
+
+    while (true) {
+        yield id++;
+    }
+}
+
+const generateId = employeeIdGenerator();
+
+console.log(generateId.next().value);
+console.log(generateId.next().value);
+console.log(generateId.next().value);
+```
+
+Output:
+
+```
+1001
+1002
+1003
+```
+
+This is an infinite generator. It produces an ID whenever you request the next value.
+
+It does not generate all IDs in advance.
+
+## **Why use generators?**
+
+Generators are useful when:
+
+- You want to generate values on demand.
+- You want to avoid storing a large collection in memory.
+- You are processing data streams.
+- You need custom iteration behavior.
+- You want to pause and resume execution.
+
+For example, suppose you need to generate one million numbers.
+
+Creating an array stores all one million numbers in memory.
+
+A generator produces each number when requested, so it does not need to store the entire sequence.
+
+This is called lazy evaluation.
+
+## **Iterator vs Generator**
+
+| Iterator                           | Generator                          |
+| ---------------------------------- | ---------------------------------- |
+| Object with `next()`               | Function declared with `function*` |
+| You write iteration logic manually | JavaScript manages iteration state |
+| Returns `{ value, done }`          | Returns `{ value, done }`          |
+| Can implement `Symbol.iterator`    | Automatically iterable             |
+| More manual code                   | Less code                          |
+
+Remember: Every generator object is an iterator and an iterable.
+
+## **Interview questions with answers**
+
+Q1. What is an iterator?
+
+Answer: An object with a `next()` method that returns an object containing `value` and `done`.
+
+Q2. What is an iterable?
+
+Answer: An object that implements the `Symbol.iterator` method and returns an iterator.
+
+Q3. What is a generator?
+
+Answer: A special function declared with `function*` that can pause and resume execution using `yield`.
+
+Q4. Does a generator execute immediately when called?
+
+Answer: No. Calling it creates a generator object. Its body starts executing when `next()` is called.
+
+Q5. What is the difference between `yield` and `return`?
+
+Answer: `yield` pauses execution. `return` completes the generator.
+
+Q6. Can we use `for...of` with a generator?
+
+Answer: Yes. Generator objects are iterable.
+
+Q7. What is lazy evaluation?
+
+Answer: Lazy evaluation means calculating or producing a value only when it is requested.
+
+Q8. Can a generator produce infinite values?
+
+Answer: Yes. An infinite loop inside a generator works because each `yield` pauses execution until the next request.
+
+Q9. What happens when `next()` is called after a generator finishes?
+
+Answer: It returns `{ value: undefined, done: true }`.
+
+Q10. What is the difference between an iterable and an iterator?
+
+Answer: An iterable provides `Symbol.iterator`. An iterator provides `next()`. A generator object provides both.
+
+## **Coding interview examples**
+
+### **Problem 1: Generate even numbers from 2 to 10**
+
+Solution:
+
+```
+function* evenNumbers() {
+    for (let number = 2; number <= 10; number += 2) {
+        yield number;
+    }
+}
+
+for (const number of evenNumbers()) {
+    console.log(number);
+}
+```
+
+Output:
+
+```
+2
+4
+6
+8
+10
+```
+
+Explanation:
+
+- The loop starts at 2.
+- Each iteration increases the number by 2.
+- `yield` produces the current number.
+- The generator pauses until the next request.
+
+Time complexity: O(1) per generated number.
+
+Auxiliary space: O(1).
+
+### **Problem 2: Create a custom iterable for an employee list**
+
+Solution:
+
+```
+const employeeList = {
+    employees: ["Rahul", "Priya", "Arun"],
+
+    [Symbol.iterator]() {
+        let index = 0;
+        const employees = this.employees;
+
+        return {
+            next() {
+                if (index < employees.length) {
+                    return {
+                        value: employees[index++],
+                        done: false
+                    };
+                }
+
+                return {
+                    value: undefined,
+                    done: true
+                };
+            }
+        };
+    }
+};
+
+for (const employee of employeeList) {
+    console.log(employee);
+}
+```
+
+Output:
+
+```
+Rahul
+Priya
+Arun
+```
+
+Explanation:
+
+- `Symbol.iterator` creates an iterator.
+- `index` tracks the current position.
+- `next()` returns one employee.
+- Once all employees are processed, `done` becomes true.
+
+Time complexity: O(n) for the full iteration.
+
+Auxiliary space: O(1), excluding the existing employee array.
+
+## **Important points to remember**
+
+- Iterable means an object supports `Symbol.iterator`.
+- Iterator means an object supports `next()`.
+- Generators use `function*`.
+- `yield` pauses execution.
+- `return` ends execution.
+- Generators automatically create iterators.
+- Generators support lazy evaluation.
+
+## **Topic 4: Map, Set, WeakMap and WeakSet**
+
+These four data structures help you store and manage data efficiently.
+
+## **What is Map?**
+
+A `Map` is a collection of key-value pairs.
+
+It is similar to an object, but it offers more flexible keys and built-in methods for managing entries.
+
+Example:
+
+```
+const employee = new Map();
+
+employee.set("id", 101);
+employee.set("name", "Rahul");
+employee.set("salary", 30000);
+
+console.log(employee);
+```
+
+Output:
+
+```
+Map(3) {
+  'id' => 101,
+  'name' => 'Rahul',
+  'salary' => 30000
+}
+```
+
+### **Important Map methods**
+
+| Method            | Purpose                    |
+| ----------------- | -------------------------- |
+| `set(key, value)` | Add or update an entry     |
+| `get(key)`        | Retrieve a value           |
+| `has(key)`        | Check whether a key exists |
+| `delete(key)`     | Remove an entry            |
+| `clear()`         | Remove all entries         |
+| `size`            | Get the number of entries  |
+
+Example:
+
+```
+const employee = new Map();
+
+employee.set("id", 101);
+employee.set("name", "Rahul");
+
+console.log(employee.get("name")); // Rahul
+console.log(employee.has("id"));   // true
+console.log(employee.size);        // 2
+
+employee.delete("id");
+
+console.log(employee.size);        // 1
+```
+
+Remember: `size` is a property, not a method. Use `employee.size`, not `employee.size()`.
+
+## **Map vs Object**
+
+Both store key-value pairs, but they behave differently.
+
+```
+const employeeObject = {
+    name: "Rahul",
+    age: 25
+};
+```
+
+Equivalent Map:
+
+```
+const employeeMap = new Map();
+
+employeeMap.set("name", "Rahul");
+employeeMap.set("age", 25);
+```
+
+| Feature                      | Object                                  | Map                                 |
+| ---------------------------- | --------------------------------------- | ----------------------------------- |
+| Keys                         | Strings and Symbols                     | Any value                           |
+| Size                         | Calculate manually                      | Built-in `size`                     |
+| Iteration                    | Not directly iterable with `for...of`   | Directly iterable                   |
+| Key order                    | Defined property-order rules            | Insertion order                     |
+| Built-in methods             | General object methods                  | `set`, `get`, `has`, `delete`       |
+| Frequent additions/deletions | Works, but not its main specialized API | Designed for frequent entry changes |
+
+### **Important: Map supports object keys**
+
+This is one of its biggest differences.
+
+```
+const employee1 = { id: 101 };
+const employee2 = { id: 102 };
+
+const employeeMap = new Map();
+
+employeeMap.set(employee1, "Rahul");
+employeeMap.set(employee2, "Priya");
+
+console.log(employeeMap.get(employee1)); // Rahul
+console.log(employeeMap.get(employee2)); // Priya
+```
+
+Objects are compared by reference, not by their contents.
+
+For example:
+
+```
+console.log(employeeMap.get({ id: 101 }));
+```
+
+Output:
+
+```
+undefined
+```
+
+Why?
+
+The newly created `{ id: 101 }` is a different object from `employee1`.
+
+## **How does Map compare keys?**
+
+Map uses SameValueZero equality for keys.
+
+Important examples:
+
+```
+const map = new Map();
+
+map.set(10, "Number");
+map.set("10", "String");
+
+console.log(map.size); // 2
+
+console.log(map.get(10));   // Number
+console.log(map.get("10")); // String
+```
+
+A number and a string are different keys.
+
+But:
+
+```
+const map = new Map();
+
+map.set(NaN, "Found");
+
+console.log(map.get(NaN)); // Found
+```
+
+`NaN` is treated as equal to itself for Map key matching.
+
+Also, `+0` and `-0` are treated as the same key.
+
+## **Iterating over a Map**
+
+A Map preserves insertion order.
+
+```
+const employeeMap = new Map();
+
+employeeMap.set("id", 101);
+employeeMap.set("name", "Rahul");
+employeeMap.set("salary", 30000);
+
+for (const [key, value] of employeeMap) {
+    console.log(key, value);
+}
+```
+
+Output:
+
+```
+id 101
+name Rahul
+salary 30000
+```
+
+Other iteration methods:
+
+```
+employeeMap.keys();    // Iterator of keys
+employeeMap.values();  // Iterator of values
+employeeMap.entries(); // Iterator of key-value pairs
+```
+
+You can also use:
+
+```
+employeeMap.forEach((value, key) => {
+    console.log(key, value);
+});
+```
+
+Notice the callback argument order: value first, key second.
+
+## **What is Set?**
+
+A `Set` is a collection of unique values.
+
+It does not allow duplicate values.
+
+Example:
+
+```
+const numbers = new Set();
+
+numbers.add(10);
+numbers.add(20);
+numbers.add(10);
+numbers.add(30);
+
+console.log(numbers);
+```
+
+Output:
+
+```
+Set(3) { 10, 20, 30 }
+```
+
+The second occurrence of `10` is ignored.
+
+### **Set methods**
+
+| Method          | Purpose                      |
+| --------------- | ---------------------------- |
+| `add(value)`    | Add a value                  |
+| `has(value)`    | Check whether a value exists |
+| `delete(value)` | Remove a value               |
+| `clear()`       | Remove all values            |
+| `size`          | Number of unique values      |
+
+Example:
+
+```
+const employees = new Set(["Rahul", "Priya", "Arun"]);
+
+console.log(employees.has("Rahul")); // true
+console.log(employees.size);         // 3
+
+employees.delete("Priya");
+
+console.log(employees.size);         // 2
+```
+
+## **Removing duplicate values using Set**
+
+This is a common JavaScript interview question.
+
+Problem: Remove duplicate numbers from an array.
+
+Input:
+
+```
+const numbers = [10, 20, 10, 30, 20, 40];
+```
+
+Solution:
+
+```
+const uniqueNumbers = [...new Set(numbers)];
+
+console.log(uniqueNumbers);
+```
+
+Output:
+
+```
+[10, 20, 30, 40]
+```
+
+Explanation:
+
+1. `new Set(numbers)` creates a collection of unique values.
+2. The spread operator `...` extracts those values.
+3. The array brackets create a new array.
+
+Time complexity: O(n) expected.
+
+Space complexity: O(n).
+
+## **How does Set compare values?**
+
+Set uses SameValueZero equality.
+
+Primitive values are compared by value.
+
+Objects are compared by reference.
+
+Example:
+
+```
+const set = new Set();
+
+set.add(10);
+set.add(10);
+
+console.log(set.size); // 1
+```
+
+But:
+
+```
+const set = new Set();
+
+set.add({ id: 101 });
+set.add({ id: 101 });
+
+console.log(set.size); // 2
+```
+
+Why?
+
+Each object literal creates a separate object in memory.
+
+Even though their contents are identical, their references differ.
+
+## **Map vs Set**
+
+| Map                          | Set                   |
+| ---------------------------- | --------------------- |
+| Stores key-value pairs       | Stores unique values  |
+| Uses `set(key, value)`       | Uses `add(value)`     |
+| Retrieve values with `get()` | No `get()` method     |
+| Keys must be unique          | Values must be unique |
+| Uses `size`                  | Uses `size`           |
+
+Practical examples:
+
+- Map: Employee ID mapped to employee details.
+- Set: Unique employee IDs.
+- Map: Product ID mapped to stock quantity.
+- Set: Unique product categories.
+
+## **What is WeakMap?**
+
+A `WeakMap` is similar to a Map, but it holds its object keys weakly.
+
+This is mainly useful for memory management.
+
+First, understand a normal Map:
+
+```
+let employee = {
+    name: "Rahul"
+};
+
+const employeeMap = new Map();
+
+employeeMap.set(employee, "Employee data");
+
+employee = null;
+```
+
+Even though we set `employee` to `null`, the Map still holds a strong reference to the original object.
+
+Therefore, the object remains reachable through the Map.
+
+Now consider WeakMap:
+
+```
+let employee = {
+    name: "Rahul"
+};
+
+const employeeMap = new WeakMap();
+
+employeeMap.set(employee, "Employee data");
+
+employee = null;
+```
+
+Now the WeakMap does not keep the object alive by itself.
+
+If no other strong references to the object exist, it becomes eligible for garbage collection.
+
+Important: Garbage collection is automatic. You cannot predict exactly when it will happen.
+
+### **WeakMap restrictions**
+
+- Keys must be objects or non-registered symbols.
+- Values can be any type.
+- No `size` property.
+- Cannot iterate over entries.
+- No `keys()`, `values()` or `entries()` methods.
+- Supports `set()`, `get()`, `has()` and `delete()`.
+
+Example:
+
+```
+const weakMap = new WeakMap();
+
+const employee = { id: 101 };
+
+weakMap.set(employee, "Private employee data");
+
+console.log(weakMap.get(employee)); // Private employee data
+console.log(weakMap.has(employee)); // true
+```
+
+This is invalid:
+
+```
+weakMap.set("employee", "Rahul");
+```
+
+It throws a TypeError because a string is not a valid WeakMap key.
+
+## **Practical WeakMap example**
+
+Suppose you want to store additional internal information about employee objects without adding properties directly to them.
+
+```
+const employeeDetails = new WeakMap();
+
+const employee = {
+    id: 101,
+    name: "Rahul"
+};
+
+employeeDetails.set(employee, {
+    accessLevel: "Admin",
+    internalCode: "EMP101"
+});
+
+console.log(employeeDetails.get(employee));
+```
+
+Output:
+
+```
+{
+    accessLevel: "Admin",
+    internalCode: "EMP101"
+}
+```
+
+The internal information stays outside the employee object.
+
+This is useful for associating metadata with objects without extending their visible structure.
+
+However, WeakMap is not a security or privacy boundary. Code holding the WeakMap can still retrieve its values.
+
+## **What is WeakSet?**
+
+A `WeakSet` is similar to a Set, but it stores objects weakly.
+
+Example:
+
+```
+const weakSet = new WeakSet();
+
+const employee1 = { id: 101 };
+const employee2 = { id: 102 };
+
+weakSet.add(employee1);
+weakSet.add(employee2);
+
+console.log(weakSet.has(employee1)); // true
+```
+
+You cannot add primitive values.
+
+```
+weakSet.add(100);
+```
+
+This throws a TypeError.
+
+### **WeakSet restrictions**
+
+- Stores objects and non-registered symbols.
+- Values are held weakly.
+- No `size` property.
+- Cannot be iterated.
+- No `forEach()`.
+- Supports `add()`, `has()` and `delete()`.
+
+## **Practical WeakSet example**
+
+Suppose you want to track which employee objects have already been processed.
+
+```
+const processedEmployees = new WeakSet();
+
+const employee1 = { id: 101, name: "Rahul" };
+const employee2 = { id: 102, name: "Priya" };
+
+processedEmployees.add(employee1);
+
+console.log(processedEmployees.has(employee1)); // true
+console.log(processedEmployees.has(employee2)); // false
+```
+
+You can check whether an employee object has already been processed.
+
+The WeakSet does not keep an otherwise unreachable employee object alive.
+
+## **Map vs WeakMap vs Set vs WeakSet**
+
+| Feature               | Map                       | WeakMap               | Set                      | WeakSet                 |
+| --------------------- | ------------------------- | --------------------- | ------------------------ | ----------------------- |
+| Stores                | Key-value pairs           | Key-value pairs       | Unique values            | Unique objects          |
+| Object keys/values    | Yes                       | Keys only             | Objects allowed          | Objects only            |
+| Primitive keys/values | Yes                       | No primitive keys     | Yes                      | No primitive values     |
+| Strong references     | Yes                       | No for keys           | Yes                      | No for values           |
+| Iterable              | Yes                       | No                    | Yes                      | No                      |
+| Size property         | Yes                       | No                    | Yes                      | No                      |
+| Garbage collection    | Entries retain references | Keys can be collected | Values retain references | Values can be collected |
+
+A registered symbol created using `Symbol.for()` is not a valid WeakMap key or WeakSet value. Non-registered symbols are supported in modern JavaScript engines.
+
+## **Common interview questions with answers**
+
+Q1. What is the difference between Map and Object?
+
+Answer: Map supports keys of any type, has a built-in size property and is directly iterable. Object keys are strings or symbols and objects have different property-order rules.
+
+Q2. Can a Map have an object as a key?
+
+Answer: Yes. Map supports objects, functions and other values as keys. Object keys are compared by reference.
+
+Q3. Does Set allow duplicate values?
+
+Answer: No. Set stores unique values according to SameValueZero equality.
+
+Q4. Why do we use WeakMap?
+
+Answer: WeakMap associates data with object keys without keeping those objects alive solely because of the association.
+
+Q5. Why can't we iterate over a WeakMap?
+
+Answer: Its keys can disappear through garbage collection at unpredictable times. Exposing iteration or size would make its contents dependent on garbage-collection timing.
+
+Q6. Can WeakMap use a string as a key?
+
+Answer: No. WeakMap keys must be objects or non-registered symbols.
+
+Q7. What is the difference between WeakMap and WeakSet?
+
+Answer: WeakMap stores key-value pairs with weak keys. WeakSet stores unique objects with weak references.
+
+Q8. Does setting a variable to `null` immediately destroy its object?
+
+Answer: No. It removes that variable's reference. The object becomes eligible for garbage collection only if no other strong references keep it reachable.
+
+Q9. Which is better for removing duplicates from an array, Map or Set?
+
+Answer: Set, because it directly stores unique values.
+
+Q10. Does Map preserve insertion order?
+
+Answer: Yes. Map iteration follows the order in which keys were first inserted. Updating an existing key does not move it to the end.
+
+## **Coding interview problems**
+
+### **Problem 1: Count the frequency of each number**
+
+Input:
+
+```
+const numbers = [1, 2, 2, 3, 1, 2];
+```
+
+Solution:
+
+```
+function countFrequency(numbers) {
+    const frequency = new Map();
+
+    for (const number of numbers) {
+        frequency.set(
+            number,
+            (frequency.get(number) || 0) + 1
+        );
+    }
+
+    return frequency;
+}
+
+console.log(countFrequency(numbers));
+```
+
+Output:
+
+```
+Map(3) {
+  1 => 2,
+  2 => 3,
+  3 => 1
+}
+```
+
+Explanation:
+
+- Start with an empty Map.
+- For each number, check its current count.
+- If it exists, increase the count.
+- Otherwise, start its count at 1.
+
+Time complexity: O(n) expected.
+
+Space complexity: O(k), where k is the number of distinct values.
+
+### **Problem 2: Find the first non-repeating character**
+
+Input:
+
+```
+const text = "swiss";
+```
+
+Solution:
+
+```
+function firstNonRepeating(text) {
+    const frequency = new Map();
+
+    for (const character of text) {
+        frequency.set(
+            character,
+            (frequency.get(character) || 0) + 1
+        );
+    }
+
+    for (const character of text) {
+        if (frequency.get(character) === 1) {
+            return character;
+        }
+    }
+
+    return null;
+}
+
+console.log(firstNonRepeating("swiss"));
+```
+
+Output:
+
+```
+w
+```
+
+Explanation:
+
+First pass:
+
+| Character | Frequency |
+| --------- | --------- |
+| s         | 3         |
+| w         | 1         |
+| i         | 1         |
+
+Second pass:
+
+- `s` appears three times.
+- `w` appears once.
+- Return `w`.
+
+Time complexity: O(n) expected.
+
+Space complexity: O(k), where k is the number of distinct characters.
+
+### **Problem 3: Find common elements in two arrays**
+
+Input:
+
+```
+const first = [1, 2, 3, 4];
+const second = [3, 4, 5, 6];
+```
+
+Solution:
+
+```
+function findCommon(first, second) {
+    const values = new Set(first);
+    const result = [];
+
+    for (const number of second) {
+        if (values.has(number)) {
+            result.push(number);
+            values.delete(number);
+        }
+    }
+
+    return result;
+}
+
+console.log(findCommon(first, second));
+```
+
+Output:
+
+```
+[3, 4]
+```
+
+Explanation:
+
+- Store the first array's values in a Set.
+- Check each value in the second array.
+- If it exists, add it to the result.
+- Delete it to avoid returning duplicates.
+
+Time complexity: O(n + m) expected.
+
+Space complexity: O(n + r), where n is the first array size and r is the result size.
+
+## **Final revision**
+
+Remember these distinctions:
+
+- Map: Key-value storage with flexible keys.
+- Set: Unique values.
+- WeakMap: Object keys that do not stay alive solely because of the WeakMap.
+- WeakSet: Objects that do not stay alive solely because of the WeakSet.
+
+
+## **Symbols and Property Descriptors**
+
+This topic covers two JavaScript features:
+
+1. Symbols, which create unique property keys.
+2. Property descriptors, which control how object properties behave.
+
+These concepts are useful when working with complex objects, libraries and JavaScript internals.
+
+# **Symbols**
+
+## **What is a Symbol?**
+
+A Symbol is a primitive data type in JavaScript.
+
+It creates a unique value, often used as an object property key.
+
+Syntax:
+
+```
+const id = Symbol();
+```
+
+Every call to `Symbol()` creates a unique value.
+
+Example:
+
+```
+const symbol1 = Symbol();
+const symbol2 = Symbol();
+
+console.log(symbol1 === symbol2);
+```
+
+Output:
+
+```
+false
+```
+
+Even though both symbols look identical, they are different values.
+
+## **Symbols with descriptions**
+
+You can provide a description when creating a Symbol.
+
+```
+const employeeId = Symbol("employeeId");
+const departmentId = Symbol("departmentId");
+
+console.log(employeeId);
+console.log(employeeId.description);
+```
+
+Output:
+
+```
+Symbol(employeeId)
+employeeId
+```
+
+The description helps developers understand what the Symbol represents.
+
+Important: The description does not determine uniqueness.
+
+```
+const first = Symbol("id");
+const second = Symbol("id");
+
+console.log(first === second); // false
+```
+
+## **Using Symbols as object property keys**
+
+Consider this object:
+
+```
+const employee = {
+    name: "Rahul",
+    age: 25
+};
+```
+
+You can add a Symbol property:
+
+```
+const employeeId = Symbol("employeeId");
+
+employee[employeeId] = 101;
+
+console.log(employee.name);
+console.log(employee[employeeId]);
+```
+
+Output:
+
+```
+Rahul
+101
+```
+
+Notice the syntax:
+
+```
+employee[employeeId]
+```
+
+You must use square brackets.
+
+This will not access the Symbol property:
+
+```
+employee.employeeId
+```
+
+That looks for a normal string property named `"employeeId"`.
+
+## **Why use Symbols?**
+
+Symbols help avoid property-name collisions.
+
+Imagine two developers independently add properties to the same object.
+
+Developer 1:
+
+```
+employee.id = 101;
+```
+
+Developer 2:
+
+```
+employee.id = "HR";
+```
+
+The second assignment overwrites the first.
+
+Using Symbols avoids this collision:
+
+```
+const developerOneId = Symbol("id");
+const developerTwoId = Symbol("id");
+
+const employee = {};
+
+employee[developerOneId] = 101;
+employee[developerTwoId] = "HR";
+
+console.log(employee[developerOneId]); // 101
+console.log(employee[developerTwoId]); // HR
+```
+
+Both properties coexist.
+
+## **Are Symbol properties visible in loops?**
+
+Consider:
+
+```
+const id = Symbol("id");
+
+const employee = {
+    name: "Rahul",
+    age: 25,
+    [id]: 101
+};
+
+for (const key in employee) {
+    console.log(key);
+}
+```
+
+Output:
+
+```
+name
+age
+```
+
+Symbol properties are skipped by `for...in`.
+
+They are also skipped by `Object.keys()`.
+
+```
+console.log(Object.keys(employee));
+```
+
+Output:
+
+```
+["name", "age"]
+```
+
+But you can retrieve Symbol properties using:
+
+```
+console.log(Object.getOwnPropertySymbols(employee));
+```
+
+Output:
+
+```
+[Symbol(id)]
+```
+
+To retrieve all own property keys, including Symbols:
+
+```
+console.log(Reflect.ownKeys(employee));
+```
+
+This returns both string keys and Symbol keys.
+
+Important: Symbol properties are not private. Other code can retrieve them using reflection methods.
+
+## **What is Symbol.for()?**
+
+JavaScript provides a global Symbol registry.
+
+`Symbol.for()` creates or retrieves a Symbol using a key from this registry.
+
+Example:
+
+```
+const first = Symbol.for("employee");
+const second = Symbol.for("employee");
+
+console.log(first === second);
+```
+
+Output:
+
+```
+true
+```
+
+Why?
+
+Both calls retrieve the same registered Symbol.
+
+Compare this with:
+
+```
+const first = Symbol("employee");
+const second = Symbol("employee");
+
+console.log(first === second);
+```
+
+Output:
+
+```
+false
+```
+
+Remember:
+
+- `Symbol()` always creates a new Symbol.
+- `Symbol.for()` retrieves or creates a registered Symbol.
+
+You can retrieve its registry key:
+
+```
+const id = Symbol.for("employee");
+
+console.log(Symbol.keyFor(id));
+```
+
+Output:
+
+```
+employee
+```
+
+For a normal Symbol:
+
+```
+const id = Symbol("employee");
+
+console.log(Symbol.keyFor(id));
+```
+
+Output:
+
+```
+undefined
+```
+
+## **Well-known Symbols**
+
+JavaScript has predefined Symbols that let objects customize built-in language behavior.
+
+Some important ones:
+
+| Symbol                 | Purpose                                                |
+| ---------------------- | ------------------------------------------------------ |
+| `Symbol.iterator`      | Defines default iteration behavior                     |
+| `Symbol.toPrimitive`   | Controls conversion to primitive values                |
+| `Symbol.toStringTag`   | Customizes the object tag                              |
+| `Symbol.hasInstance`   | Customizes the behavior of `instanceof`                |
+| `Symbol.asyncIterator` | Defines asynchronous iteration                         |
+| `Symbol.species`       | Controls constructors used by certain built-in methods |
+
+You have already studied `Symbol.iterator` in the previous topic.
+
+Let's see another example.
+
+### **Symbol.toStringTag**
+
+```
+const employee = {
+    [Symbol.toStringTag]: "Employee"
+};
+
+console.log(Object.prototype.toString.call(employee));
+```
+
+Output:
+
+```
+[object Employee]
+```
+
+It customizes the tag returned by `Object.prototype.toString()`.
+
+### **Symbol.hasInstance**
+
+This Symbol customizes how `instanceof` behaves.
+
+```
+class Employee {
+    static [Symbol.hasInstance](value) {
+        return value && value.isEmployee === true;
+    }
+}
+
+const person = {
+    name: "Rahul",
+    isEmployee: true
+};
+
+console.log(person instanceof Employee);
+```
+
+Output:
+
+```
+true
+```
+
+Normally, `instanceof` checks the prototype chain. Here, the custom `Symbol.hasInstance` method controls the result.
+
+# **Property Descriptors**
+
+## **What is a property descriptor?**
+
+Every ordinary object property has attributes that control its behavior.
+
+For example:
+
+```
+const employee = {
+    name: "Rahul"
+};
+```
+
+The `name` property has these attributes:
+
+- `value`: The stored value.
+- `writable`: Whether the value can be changed.
+- `enumerable`: Whether it appears in normal enumeration.
+- `configurable`: Whether the property can be deleted or reconfigured.
+
+Let's understand each one.
+
+## **writable**
+
+`writable` controls whether a property's value can be changed through normal assignment.
+
+Example:
+
+```
+const employee = {};
+
+Object.defineProperty(employee, "salary", {
+    value: 30000,
+    writable: false
+});
+
+employee.salary = 50000;
+
+console.log(employee.salary);
+```
+
+Output in non-strict code:
+
+```
+30000
+```
+
+The assignment fails silently.
+
+In strict mode, the assignment throws a TypeError.
+
+Why?
+
+Because `writable` is false.
+
+## **enumerable**
+
+`enumerable` controls whether a property appears in common enumeration operations.
+
+Example:
+
+```
+const employee = {};
+
+Object.defineProperty(employee, "id", {
+    value: 101,
+    enumerable: false
+});
+
+employee.name = "Rahul";
+
+console.log(Object.keys(employee));
+```
+
+Output:
+
+```
+["name"]
+```
+
+The `id` property exists, but it does not appear in `Object.keys()`.
+
+You can still access it:
+
+```
+console.log(employee.id);
+```
+
+Output:
+
+```
+101
+```
+
+Other common operations that skip non-enumerable properties include:
+
+- `for...in`
+- `Object.values()`
+- `Object.entries()`
+- Object spread
+
+## **configurable**
+
+`configurable` controls whether a property can be deleted or have its descriptor changed.
+
+Example:
+
+```
+const employee = {};
+
+Object.defineProperty(employee, "id", {
+    value: 101,
+    configurable: false
+});
+
+delete employee.id;
+
+console.log(employee.id);
+```
+
+Output in non-strict code:
+
+```
+101
+```
+
+The property cannot be deleted.
+
+In strict mode, attempting to delete it throws a TypeError.
+
+A non-configurable property also cannot normally be changed from non-enumerable to enumerable or redefined with incompatible attributes.
+
+Important: `configurable: false` does not automatically make a property's value immutable. If `writable` is true, its value can still be changed.
+
+## **Default descriptor values**
+
+This is an important interview detail.
+
+When you create a property using `Object.defineProperty()`, omitted descriptor flags default to false.
+
+Example:
+
+```
+const employee = {};
+
+Object.defineProperty(employee, "id", {
+    value: 101
+});
+
+console.log(
+    Object.getOwnPropertyDescriptor(employee, "id")
+);
+```
+
+Output:
+
+```
+{
+    value: 101,
+    writable: false,
+    enumerable: false,
+    configurable: false
+}
+```
+
+But properties created through normal object literal syntax have different defaults.
+
+```
+const employee = {
+    id: 101
+};
+
+console.log(
+    Object.getOwnPropertyDescriptor(employee, "id")
+);
+```
+
+Output:
+
+```
+{
+    value: 101,
+    writable: true,
+    enumerable: true,
+    configurable: true
+}
+```
+
+Remember this distinction.
+
+## **Object.getOwnPropertyDescriptor()**
+
+This method retrieves the descriptor of a property.
+
+Syntax:
+
+```
+Object.getOwnPropertyDescriptor(object, propertyName);
+```
+
+Example:
+
+```
+const employee = {
+    name: "Rahul"
+};
+
+const descriptor = Object.getOwnPropertyDescriptor(
+    employee,
+    "name"
+);
+
+console.log(descriptor);
+```
+
+Output:
+
+```
+{
+    value: "Rahul",
+    writable: true,
+    enumerable: true,
+    configurable: true
+}
+```
+
+For all own property descriptors:
+
+```
+console.log(
+    Object.getOwnPropertyDescriptors(employee)
+);
+```
+
+## **Object.defineProperty()**
+
+This method creates or modifies a property with specific descriptor attributes.
+
+Example:
+
+```
+const employee = {};
+
+Object.defineProperty(employee, "salary", {
+    value: 30000,
+    writable: true,
+    enumerable: true,
+    configurable: false
+});
+
+console.log(employee.salary);
+```
+
+You can update its value because `writable` is true.
+
+But you cannot delete the property because `configurable` is false.
+
+## **Getters and Setters**
+
+JavaScript properties can also use getter and setter functions.
+
+A getter runs when you read a property.
+
+A setter runs when you assign a value to a property.
+
+Example:
+
+```
+const employee = {
+    firstName: "Rahul",
+    lastName: "Kumar",
+
+    get fullName() {
+        return this.firstName + " " + this.lastName;
+    },
+
+    set fullName(value) {
+        const names = value.split(" ");
+
+        this.firstName = names[0];
+        this.lastName = names[1];
+    }
+};
+
+console.log(employee.fullName);
+
+employee.fullName = "Priya Sharma";
+
+console.log(employee.firstName);
+console.log(employee.lastName);
+```
+
+Output:
+
+```
+Rahul Kumar
+Priya
+Sharma
+```
+
+Notice the syntax:
+
+```
+employee.fullName
+```
+
+You do not use parentheses because `fullName` behaves like a property.
+
+### **Why use getters and setters?**
+
+They help you:
+
+- Validate assigned values.
+- Calculate values dynamically.
+- Control how properties are accessed.
+- Hide internal implementation details.
+
+## **Getter and setter using Object.defineProperty()**
+
+You can define them without object literal syntax.
+
+```
+const employee = {
+    firstName: "Rahul",
+    lastName: "Kumar"
+};
+
+Object.defineProperty(employee, "fullName", {
+    get() {
+        return this.firstName + " " + this.lastName;
+    },
+
+    set(value) {
+        const names = value.split(" ");
+
+        this.firstName = names[0];
+        this.lastName = names[1];
+    },
+
+    enumerable: true,
+    configurable: true
+});
+
+console.log(employee.fullName);
+
+employee.fullName = "Priya Sharma";
+
+console.log(employee.fullName);
+```
+
+Output:
+
+```
+Rahul Kumar
+Priya Sharma
+```
+
+Important: A property descriptor uses either a data property configuration (`value` and/or `writable`) or an accessor configuration (`get` and/or `set`). You cannot combine both forms in the same descriptor.
+
+# **Practical JavaScript Object Controls**
+
+## **Object.preventExtensions()**
+
+Prevents new properties from being added to an object.
+
+```
+const employee = {
+    name: "Rahul"
+};
+
+Object.preventExtensions(employee);
+
+employee.age = 25;
+
+console.log(employee.age);
+```
+
+Output in non-strict code:
+
+```
+undefined
+```
+
+Existing properties can still be modified or deleted if their descriptors allow it.
+
+## **Object.seal()**
+
+Prevents adding or deleting properties.
+
+```
+const employee = {
+    name: "Rahul",
+    salary: 30000
+};
+
+Object.seal(employee);
+
+employee.salary = 40000;
+employee.age = 25;
+
+delete employee.name;
+
+console.log(employee);
+```
+
+Output:
+
+```
+{
+    name: "Rahul",
+    salary: 40000
+}
+```
+
+You can modify existing writable properties, but you cannot add or delete properties.
+
+## **Object.freeze()**
+
+Prevents adding, deleting or changing existing own data-property values through normal assignment.
+
+```
+const employee = {
+    name: "Rahul",
+    salary: 30000
+};
+
+Object.freeze(employee);
+
+employee.salary = 50000;
+employee.age = 25;
+
+console.log(employee);
+```
+
+Output:
+
+```
+{
+    name: "Rahul",
+    salary: 30000
+}
+```
+
+### **preventExtensions vs seal vs freeze**
+
+| Method                | Add properties | Delete properties    | Change existing data values |
+| --------------------- | -------------- | -------------------- | --------------------------- |
+| `preventExtensions()` | No             | Yes, if configurable | Yes, if writable            |
+| `seal()`              | No             | No                   | Yes, if writable            |
+| `freeze()`            | No             | No                   | No                          |
+
+Important: `Object.freeze()` is shallow.
+
+Example:
+
+```
+const employee = {
+    name: "Rahul",
+    address: {
+        city: "Hyderabad"
+    }
+};
+
+Object.freeze(employee);
+
+employee.name = "Priya";
+employee.address.city = "Bengaluru";
+
+console.log(employee);
+```
+
+Output:
+
+```
+{
+    name: "Rahul",
+    address: {
+        city: "Bengaluru"
+    }
+}
+```
+
+The nested object was not frozen.
+
+You would need a carefully implemented deep-freeze function to freeze nested objects too.
+
+# **Interview Questions**
+
+Q1. What is a Symbol in JavaScript?
+
+Answer: A Symbol is a primitive value that is unique. It is often used as an object property key to prevent naming collisions.
+
+Q2. What is the difference between `Symbol()` and `Symbol.for()`?
+
+Answer: `Symbol()` always creates a new Symbol. `Symbol.for()` retrieves or creates a shared Symbol from the global registry.
+
+Q3. Are Symbol properties private?
+
+Answer: No. They are not included in normal enumeration, but reflection methods such as `Object.getOwnPropertySymbols()` can retrieve them.
+
+Q4. What does `writable: false` mean?
+
+Answer: Normal assignment cannot change the property's value. In strict mode, assignment throws a TypeError.
+
+Q5. What does `enumerable: false` mean?
+
+Answer: The property is skipped by common enumeration operations such as `Object.keys()` and `for...in`.
+
+Q6. What does `configurable: false` mean?
+
+Answer: The property cannot be deleted or freely reconfigured.
+
+Q7. What is the difference between a getter and a setter?
+
+Answer:
+
+- Getter runs when a property is read.
+- Setter runs when a value is assigned.
+
+Q8. What is the difference between `Object.seal()` and `Object.freeze()`?
+
+Answer: Seal prevents adding and deleting properties but allows modification of writable values. Freeze also prevents modification of existing own data-property values.
+
+Q9. Is Object.freeze() deep or shallow?
+
+Answer: Shallow. Nested objects remain mutable unless they are frozen separately.
+
+Q10. Can you change a non-writable property's value?
+
+Answer: Not through normal assignment. You might still redefine it if it is configurable, subject to descriptor rules. If it is also non-configurable, its value cannot be changed.
+
+# **Coding Interview Examples**
+
+## **Problem 1: Create a read-only employee ID**
+
+Requirement: Create an employee object whose ID cannot be changed through normal assignment.
+
+Solution:
+
+```
+const employee = {
+    name: "Rahul"
+};
+
+Object.defineProperty(employee, "id", {
+    value: 101,
+    writable: false,
+    enumerable: true,
+    configurable: false
+});
+
+employee.id = 200;
+
+console.log(employee.id);
+```
+
+Output:
+
+```
+101
+```
+
+Explanation:
+
+- `writable: false` prevents value changes.
+- `enumerable: true` makes the property appear in enumeration.
+- `configurable: false` prevents deletion and reconfiguration.
+
+## **Problem 2: Create a calculated property**
+
+Requirement: Calculate an employee's annual salary from monthly salary.
+
+Solution:
+
+```
+const employee = {
+    monthlySalary: 30000,
+
+    get annualSalary() {
+        return this.monthlySalary * 12;
+    }
+};
+
+console.log(employee.annualSalary);
+```
+
+Output:
+
+```
+360000
+```
+
+Explanation:
+
+The getter calculates the value whenever you access `annualSalary`.
+
+You do not need to store the annual salary separately.
+
+## **Problem 3: Validate salary using a setter**
+
+Requirement: Do not allow negative salary values.
+
+Solution:
+
+```
+const employee = {
+    _salary: 30000,
+
+    get salary() {
+        return this._salary;
+    },
+
+    set salary(value) {
+        if (value < 0) {
+            throw new Error("Salary cannot be negative");
+        }
+
+        this._salary = value;
+    }
+};
+
+employee.salary = 40000;
+
+console.log(employee.salary);
+```
+
+Output:
+
+```
+40000
+```
+
+If you try:
+
+```
+employee.salary = -5000;
+```
+
+It throws:
+
+```
+Error: Salary cannot be negative
+```
+
+The underscore in `_salary` is a naming convention. It does not make the property private.
+
+## **Final revision**
+
+- Symbol creates unique primitive values.
+- Symbol properties avoid property-name collisions.
+- `Symbol.for()` uses the global Symbol registry.
+- Property descriptors control property behavior.
+- `writable` controls value modification.
+- `enumerable` controls normal enumeration.
+- `configurable` controls deletion and reconfiguration.
+- Getters read calculated values.
+- Setters control assignments.
+- `preventExtensions`, `seal` and `freeze` restrict object modification.
+
+## **Memory Management and Garbage Collection**
+
+This topic explains how JavaScript stores data in memory, how it releases unused memory, and why applications sometimes become slow because of memory leaks.
+
+These concepts are important for JavaScript interviews and frontend performance.
+
+# **Understanding Memory**
+
+## **What is memory management?**
+
+When you run JavaScript code, the JavaScript engine needs memory to store:
+
+- Variables.
+- Objects and arrays.
+- Functions.
+- Strings and other values.
+- Execution information.
+
+Memory management is the process of allocating memory, using it and releasing it when it is no longer needed.
+
+JavaScript handles most memory management automatically.
+
+You do not manually allocate and free memory like you might in languages such as C.
+
+## **Stack memory and Heap memory**
+
+JavaScript engines commonly use stack-like storage for execution contexts and heap storage for dynamically allocated objects. The exact implementation is engine-dependent.
+
+**Stack memory**
+
+**Function execution**
+
+calculateSalary() local execution data
+
+loadEmployee() execution data
+
+Global execution context
+
+**Heap memory**
+
+**Dynamically allocated data**
+
+Employee object
+
+Employees array
+
+Other objects and functions
+
+Conceptual illustration. Actual memory layout depends on the JavaScript engine.
+
+### **Stack memory**
+
+The stack is used for function execution and related execution information.
+
+Example:
+
+```
+function calculateSalary() {
+    const salary = 30000;
+    const bonus = 5000;
+
+    return salary + bonus;
+}
+
+calculateSalary();
+```
+
+When `calculateSalary()` runs:
+
+1. JavaScript creates an execution context for the function.
+2. It tracks local bindings such as `salary` and `bonus`.
+3. It executes the function.
+4. The function returns.
+5. Its execution context is removed from the active call stack.
+
+### **Heap memory**
+
+The heap is used for dynamically allocated data such as objects and arrays.
+
+Example:
+
+```
+const employee = {
+    id: 101,
+    name: "Rahul",
+    salary: 30000
+};
+```
+
+The object is stored in dynamically allocated memory.
+
+The variable `employee` holds a reference to the object.
+
+Important: Do not assume every primitive always lives on the stack or every object reference always lives on the stack. JavaScript specifications describe behavior, not a mandatory physical memory layout.
+
+## **Understanding references**
+
+Consider:
+
+```
+const employee1 = {
+    name: "Rahul"
+};
+
+const employee2 = employee1;
+
+employee2.name = "Priya";
+
+console.log(employee1.name);
+console.log(employee2.name);
+```
+
+Output:
+
+```
+Priya
+Priya
+```
+
+Why?
+
+Both variables refer to the same object.
+
+**employee1**
+
+**employee2**
+
+**One shared object**
+
+{ name: "Priya" }
+
+Changing the object through either reference affects the same object.
+
+### **Compare with primitive values**
+
+```
+let a = 10;
+let b = a;
+
+b = 20;
+
+console.log(a); // 10
+console.log(b); // 20
+```
+
+Primitive values are copied by value. Reassigning `b` does not change `a`.
+
+This is different from copying an object reference.
+
+## **What is memory allocation?**
+
+Memory allocation means reserving memory to store data.
+
+Example:
+
+```
+const employee = {
+    id: 101,
+    name: "Rahul"
+};
+```
+
+JavaScript allocates memory for the object.
+
+When you create another object:
+
+```
+const department = {
+    name: "Engineering"
+};
+```
+
+JavaScript allocates memory for that object too.
+
+You do not need to request memory manually.
+
+## **What is garbage collection?**
+
+Garbage collection is the process of identifying memory that is no longer reachable and reclaiming it.
+
+Consider:
+
+```
+let employee = {
+    name: "Rahul"
+};
+
+employee = null;
+```
+
+Initially, the variable refers to the object.
+
+After assigning `null`, the variable no longer refers to it.
+
+If no other references to the object exist, it becomes eligible for garbage collection.
+
+Important: Eligible for garbage collection does not mean immediately deleted. The JavaScript engine decides when to collect it.
+
+# **How Garbage Collection Works**
+
+## **What is reachability?**
+
+Reachability means whether an object can still be accessed through references starting from certain roots.
+
+Common roots include:
+
+- Global variables.
+- Currently executing function contexts.
+- Active references maintained by the JavaScript engine.
+
+If an object is reachable from these roots, it must remain available.
+
+Example:
+
+```
+let employee = {
+    name: "Rahul"
+};
+
+let manager = employee;
+
+employee = null;
+
+console.log(manager.name);
+```
+
+Output:
+
+```
+Rahul
+```
+
+Why isn't the object collected?
+
+Because `manager` still references it.
+
+Now:
+
+```
+manager = null;
+```
+
+If there are no other references, the object becomes eligible for garbage collection.
+
+## **Mark-and-Sweep algorithm**
+
+Modern JavaScript engines commonly use garbage collection techniques based on reachability, including Mark-and-Sweep.
+
+It works in two main stages.
+
+**Step 1: Mark**
+
+The garbage collector starts from reachable roots and marks every object it can reach.
+
+**Global reference**
+
+Reachable
+
+**Employee object**
+
+Reachable
+
+**Department object**
+
+Reachable
+
+**Step 2: Sweep**
+
+The collector reclaims objects that were not marked.
+
+**Unused temporary object**
+
+Unreachable
+
+Unreachable memory becomes eligible for reclamation.
+
+Example:
+
+```
+let employee = {
+    name: "Rahul"
+};
+
+let department = {
+    name: "Engineering"
+};
+
+employee = null;
+department = null;
+```
+
+If nothing else references either object, both become eligible for collection.
+
+## **What is a circular reference?**
+
+A circular reference occurs when objects reference each other.
+
+Example:
+
+```
+let employee = {};
+let manager = {};
+
+employee.manager = manager;
+manager.employee = employee;
+```
+
+Here:
+
+- Employee references manager.
+- Manager references employee.
+
+Does this cause a memory leak?
+
+Not necessarily.
+
+Modern garbage collectors use reachability-based collection. If neither object is reachable from the roots, both can be collected even though they reference each other.
+
+This is an important interview point.
+
+Older reference-counting-only approaches struggled with circular references. Modern JavaScript engines use more advanced garbage collection techniques.
+
+## **What is a memory leak?**
+
+A memory leak happens when an application keeps references to data it no longer needs.
+
+Because the data remains reachable, the garbage collector cannot reclaim it.
+
+Memory leaks increase memory consumption and can cause:
+
+- Slow application performance.
+- High memory usage.
+- Browser tab instability.
+- Application crashes in severe cases.
+
+Let's study common causes.
+
+### **Cause 1: Accidental global variables**
+
+```
+function createEmployee() {
+    employeeName = "Rahul";
+}
+
+createEmployee();
+```
+
+Without a declaration, this can create a global property in non-strict classic scripts.
+
+ES modules and strict mode throw a ReferenceError instead.
+
+Better:
+
+```
+function createEmployee() {
+    const employeeName = "Rahul";
+}
+```
+
+Always declare your variables using `const` or `let` unless you have a specific reason to do otherwise.
+
+### **Cause 2: Unremoved event listeners**
+
+Consider:
+
+```
+const button = document.querySelector("#submit");
+
+function handleClick() {
+    console.log("Submitted");
+}
+
+button.addEventListener("click", handleClick);
+```
+
+If you repeatedly create components and attach listeners without removing them, references and handlers might remain longer than intended.
+
+Better:
+
+```
+button.addEventListener("click", handleClick);
+
+// When the component is removed:
+button.removeEventListener("click", handleClick);
+```
+
+You must use the same function reference when removing the listener.
+
+### **Cause 3: Unremoved timers**
+
+```
+const timer = setInterval(() => {
+    console.log("Running");
+}, 1000);
+```
+
+This interval continues running until cleared.
+
+Better:
+
+```
+const timer = setInterval(() => {
+    console.log("Running");
+}, 1000);
+
+// When no longer needed:
+clearInterval(timer);
+```
+
+The same principle applies to timeouts that have not yet fired.
+
+### **Cause 4: Unnecessary references in arrays**
+
+```
+const employees = [];
+
+function addEmployee() {
+    const employee = {
+        name: "Rahul"
+    };
+
+    employees.push(employee);
+}
+```
+
+Every call adds another object.
+
+If you never remove old entries, the array keeps references to them.
+
+Better:
+
+```
+employees.length = 0;
+```
+
+Use this only when you intend to remove every entry.
+
+### **Cause 5: Closures retaining unnecessary data**
+
+Closures retain access to their surrounding lexical environment.
+
+Consider:
+
+```
+function createHandler() {
+    const largeData = new Array(1000000).fill("data");
+
+    return function () {
+        console.log("Button clicked");
+    };
+}
+
+const handler = createHandler();
+```
+
+The returned function does not use `largeData`. Modern engines might optimize away unused bindings, so this example does not guarantee a leak.
+
+But if the closure uses a large object, it keeps that object reachable:
+
+```
+function createHandler() {
+    const largeData = new Array(1000000).fill("data");
+
+    return function () {
+        console.log(largeData.length);
+    };
+}
+
+const handler = createHandler();
+```
+
+As long as `handler` remains reachable, its closure needs access to `largeData`.
+
+If you no longer need the handler:
+
+```
+handler = null;
+```
+
+This requires `handler` to have been declared with `let`, not `const`.
+
+## **What is a closure's relationship with memory?**
+
+You studied closures earlier.
+
+A closure allows a function to retain access to variables from its outer lexical scope.
+
+Example:
+
+```
+function counter() {
+    let count = 0;
+
+    return function () {
+        count++;
+        return count;
+    };
+}
+
+const increment = counter();
+
+console.log(increment()); // 1
+console.log(increment()); // 2
+console.log(increment()); // 3
+```
+
+Why does `count` still exist after `counter()` finishes?
+
+Because the returned function still references it.
+
+The closure keeps the necessary binding available.
+
+This is useful for maintaining private state, but unnecessary retained references can contribute to memory leaks.
+
+# **Advanced Memory Concepts**
+
+## **What is a WeakRef?**
+
+A `WeakRef` lets you hold a weak reference to an object.
+
+Unlike a normal reference, a WeakRef does not keep its target object alive by itself.
+
+Example:
+
+```
+let employee = {
+    name: "Rahul"
+};
+
+const weakEmployee = new WeakRef(employee);
+
+console.log(weakEmployee.deref());
+```
+
+`deref()` attempts to retrieve the object.
+
+If the object has already been collected, it returns `undefined`.
+
+Important:
+
+- Do not rely on a WeakRef target remaining available.
+- Garbage collection timing is unpredictable.
+- WeakRef is for specialized memory-management cases, not ordinary application state.
+
+## **What is FinalizationRegistry?**
+
+`FinalizationRegistry` lets you register a callback to run after an object becomes eligible for cleanup and is collected.
+
+Example:
+
+```
+const registry = new FinalizationRegistry((value) => {
+    console.log("Cleaned up:", value);
+});
+
+let employee = {
+    name: "Rahul"
+};
+
+registry.register(employee, "Employee object");
+
+employee = null;
+```
+
+The callback might eventually execute.
+
+But there is no guarantee about exactly when, or even whether, the callback will execute before the application exits.
+
+Do not use it for essential application logic or guaranteed resource cleanup.
+
+## **What is shallow copy vs deep copy from a memory perspective?**
+
+You already studied this topic, but let's connect it to memory.
+
+Shallow copy:
+
+```
+const employee1 = {
+    name: "Rahul",
+    address: {
+        city: "Hyderabad"
+    }
+};
+
+const employee2 = { ...employee1 };
+
+employee2.address.city = "Bengaluru";
+
+console.log(employee1.address.city);
+```
+
+Output:
+
+```
+Bengaluru
+```
+
+Why?
+
+The outer object was copied, but the nested address object is shared.
+
+Deep copy:
+
+```
+const employee1 = {
+    name: "Rahul",
+    address: {
+        city: "Hyderabad"
+    }
+};
+
+const employee2 = structuredClone(employee1);
+
+employee2.address.city = "Bengaluru";
+
+console.log(employee1.address.city);
+```
+
+Output:
+
+```
+Hyderabad
+```
+
+`structuredClone()` creates an independent deep copy for supported values.
+
+It does not support every JavaScript value or preserve every custom object behavior. For example, functions cannot be structured-cloned.
+
+## **What is stack overflow?**
+
+The JavaScript call stack has a finite capacity.
+
+If a function calls itself too many times without reaching a base case, the stack can overflow.
+
+Example:
+
+```
+function count() {
+    count();
+}
+
+count();
+```
+
+This produces an error similar to:
+
+```
+RangeError: Maximum call stack size exceeded
+```
+
+Why?
+
+Each function call adds another execution frame to the call stack.
+
+The calls keep accumulating until the engine reaches its stack limit.
+
+A correct recursive function needs a base case:
+
+```
+function count(number) {
+    if (number === 0) {
+        return;
+    }
+
+    console.log(number);
+
+    count(number - 1);
+}
+
+count(5);
+```
+
+Output:
+
+```
+5
+4
+3
+2
+1
+```
+
+This connects directly to the recursion and complexity topics you studied in DSA.
+
+## **How do you debug memory leaks?**
+
+In frontend development, Chrome DevTools provides useful memory debugging features.
+
+Practical workflow:
+
+1. Open your application in Chrome.
+2. Open DevTools using F12.
+3. Select the Memory panel.
+4. Take a Heap Snapshot.
+5. Perform the action suspected of causing a leak.
+6. Repeat the action several times.
+7. Take another Heap Snapshot.
+8. Compare retained objects and memory usage.
+9. Inspect objects that remain reachable unexpectedly.
+
+Useful terms:
+
+- Heap Snapshot: A record of objects currently in the JavaScript heap.
+- Retained Size: Memory that would become reclaimable if an object and the objects retained through it were removed.
+- Shallow Size: Memory directly occupied by an object.
+- Detached DOM node: A DOM node removed from the document but still referenced by JavaScript.
+
+A common real-world example is repeatedly opening and closing a modal while old event listeners or DOM references remain.
+
+# **Interview Questions**
+
+Q1. What is garbage collection?
+
+Answer: It is the automatic process of reclaiming memory occupied by objects that are no longer reachable.
+
+Q2. What is the difference between stack and heap memory?
+
+Answer: Stack-like memory supports execution contexts and call frames. Heap memory stores dynamically allocated objects and other data. The exact physical layout depends on the JavaScript engine.
+
+Q3. What is Mark-and-Sweep?
+
+Answer: The garbage collector marks objects reachable from roots, then reclaims unmarked objects.
+
+Q4. Does setting an object to `null` immediately delete it?
+
+Answer: No. It removes one reference. The object becomes eligible for collection only when no strong references keep it reachable.
+
+Q5. Do circular references always cause memory leaks?
+
+Answer: No. Modern JavaScript garbage collectors can collect unreachable groups of objects even if they reference each other.
+
+Q6. What is a memory leak?
+
+Answer: A memory leak occurs when an application unnecessarily retains references to objects it no longer needs.
+
+Q7. Can closures cause memory leaks?
+
+Answer: Yes, if they retain references to large objects or data that the application no longer needs.
+
+Q8. What is WeakMap's relationship with garbage collection?
+
+Answer: WeakMap does not keep its object keys alive solely through its entries. If a key becomes otherwise unreachable, its entry can be removed during garbage collection.
+
+Q9. What is the difference between WeakRef and a normal reference?
+
+Answer: A normal reference keeps an object reachable. A WeakRef does not keep its target alive by itself.
+
+Q10. How do you identify memory leaks in a browser?
+
+Answer: Use Chrome DevTools Memory panel, take heap snapshots, compare them and inspect objects that remain retained unexpectedly.
+
+Q11. What is stack overflow?
+
+Answer: It occurs when the call stack exceeds its available capacity, often because of excessive or infinite recursion.
+
+Q12. Does JavaScript guarantee when garbage collection runs?
+
+Answer: No. Garbage collection timing is controlled by the JavaScript engine.
+
+# **Practical Coding Problems**
+
+## **Problem 1: Identify whether an object is still referenced**
+
+```
+let employee1 = {
+    name: "Rahul"
+};
+
+let employee2 = employee1;
+
+employee1 = null;
+
+console.log(employee2.name);
+```
+
+Output:
+
+```
+Rahul
+```
+
+Explanation:
+
+`employee2` still holds a strong reference to the original object.
+
+Therefore, the object remains reachable.
+
+## **Problem 2: Fix a memory leak caused by an interval**
+
+Problematic code:
+
+```
+function startTimer() {
+    setInterval(() => {
+        console.log("Running");
+    }, 1000);
+}
+
+startTimer();
+```
+
+The interval runs indefinitely.
+
+Improved code:
+
+```
+function startTimer() {
+    const timer = setInterval(() => {
+        console.log("Running");
+    }, 1000);
+
+    return function stopTimer() {
+        clearInterval(timer);
+    };
+}
+
+const stop = startTimer();
+
+// When the timer is no longer needed:
+stop();
+```
+
+Explanation:
+
+- `setInterval()` returns a timer ID.
+- The closure retains that ID.
+- Calling `stop()` clears the interval.
+- The timer stops running.
+
+## **Problem 3: Fix an event listener cleanup problem**
+
+Problematic code:
+
+```
+function attachListener(button) {
+    button.addEventListener("click", () => {
+        console.log("Clicked");
+    });
+}
+```
+
+The anonymous function reference is not stored, making removal difficult.
+
+Improved code:
+
+```
+function attachListener(button) {
+    function handleClick() {
+        console.log("Clicked");
+    }
+
+    button.addEventListener("click", handleClick);
+
+    return function cleanup() {
+        button.removeEventListener("click", handleClick);
+    };
+}
+```
+
+Usage:
+
+```
+const cleanup = attachListener(button);
+
+// When the listener is no longer needed:
+cleanup();
+```
+
+This pattern is useful in component-based frontend applications.
+
+## **Final revision**
+
+| Concept            | What to remember                                   |
+| ------------------ | -------------------------------------------------- |
+| Stack              | Function execution and call frames                 |
+| Heap               | Dynamically allocated objects                      |
+| References         | Variables can refer to the same object             |
+| Garbage collection | Reclaims unreachable memory                        |
+| Mark-and-Sweep     | Marks reachable objects and reclaims unmarked ones |
+| Memory leak        | Unnecessary references keep objects alive          |
+| Closure            | Retains access to outer lexical bindings           |
+| WeakRef            | Does not keep its target alive                     |
+| WeakMap            | Does not keep object keys alive                    |
+| Stack overflow     | Call stack exceeds its capacity                    |
+
+
+## **Browser Storage**
+
+Browser storage lets our web application save data on the user's device.
+
+For example, when you:
+
+- Log in to a website and remain logged in after refreshing.
+- Add products to a cart and refresh the page without losing them.
+- Select dark mode and see the same theme when you return.
+- Save a form temporarily while filling it out.
+
+The browser provides several storage mechanisms. Each has a different purpose.
+
+## **The four main browser storage mechanisms**
+
+| Feature                      | Cookies                            | localStorage           | sessionStorage         | IndexedDB              |
+| ---------------------------- | ---------------------------------- | ---------------------- | ---------------------- | ---------------------- |
+| Storage type                 | Small key-value data               | String key-value data  | String key-value data  | Structured database    |
+| Lifetime                     | Configurable                       | Until removed          | Until tab session ends | Until removed          |
+| Capacity                     | Small, usually a few KB per cookie | Browser-dependent      | Browser-dependent      | Browser-dependent      |
+| JavaScript access            | Depends on cookie flags            | Yes                    | Yes                    | Yes, asynchronous      |
+| Automatically sent to server | When cookie rules match            | No                     | No                     | No                     |
+| Best use                     | Session and server-related data    | Persistent preferences | Temporary tab data     | Larger structured data |
+
+Let's understand each one.
+
+## **Cookies**
+
+A cookie is a small piece of data stored by the browser.
+
+Websites often use cookies for:
+
+- Managing login sessions.
+- Remembering user preferences.
+- Tracking user activity.
+- Maintaining server-side sessions.
+
+### **Creating a cookie**
+
+```
+document.cookie = "username=John";
+```
+
+This creates a cookie named `username` with the value `John`.
+
+### **Reading cookies**
+
+```
+console.log(document.cookie);
+```
+
+Example output:
+
+```
+username=John; theme=dark
+```
+
+The browser returns accessible cookies as a string.
+
+### **Setting an expiration date**
+
+```
+document.cookie =
+  "username=John; max-age=3600";
+```
+
+`max-age=3600` means the cookie expires after 3,600 seconds, or one hour.
+
+You can also use `expires`:
+
+```
+document.cookie =
+  "username=John; expires=Fri, 31 Dec 2027 23:59:59 GMT";
+```
+
+### **Important cookie attributes**
+
+| Attribute  | Purpose                                     |
+| ---------- | ------------------------------------------- |
+| `Expires`  | Sets an expiration date                     |
+| `Max-Age`  | Sets lifetime in seconds                    |
+| `Path`     | Controls which URL paths receive the cookie |
+| `Domain`   | Controls which domain receives the cookie   |
+| `Secure`   | Sends the cookie only over HTTPS            |
+| `HttpOnly` | Prevents JavaScript from reading the cookie |
+| `SameSite` | Controls cross-site cookie sending          |
+
+Example:
+
+```
+Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=Lax
+```
+
+Important points:
+
+- `HttpOnly` cookies are not accessible through `document.cookie`.
+- JavaScript cannot create an `HttpOnly` cookie. The server must set it.
+- `Secure` protects cookie transmission by restricting it to HTTPS.
+- `SameSite` helps reduce cross-site request forgery (CSRF) risks.
+- Cookies are sent automatically with matching HTTP requests, subject to their attributes and browser policies.
+
+### **When should you use cookies?**
+
+Use cookies when the server needs to receive stored data with matching requests.
+
+A common example is a server-managed login session.
+
+## **localStorage**
+
+`localStorage` stores key-value pairs in the browser.
+
+Its data remains after:
+
+- Page refresh.
+- Browser tab closure.
+- Browser restart.
+
+The data stays until your application or the user removes it, or the browser clears it.
+
+### **Store data**
+
+```
+localStorage.setItem("username", "John");
+
+localStorage.setItem("theme", "dark");
+```
+
+### **Retrieve data**
+
+```
+const username = localStorage.getItem("username");
+
+console.log(username);
+```
+
+Output:
+
+```
+John
+```
+
+### **Remove one item**
+
+```
+localStorage.removeItem("username");
+```
+
+### **Remove all items for the current origin**
+
+```
+localStorage.clear();
+```
+
+### **Check the number of stored items**
+
+```
+console.log(localStorage.length);
+```
+
+### **Important: localStorage stores strings**
+
+Consider this:
+
+```
+localStorage.setItem("age", 25);
+
+console.log(localStorage.getItem("age"));
+```
+
+Output:
+
+```
+"25"
+```
+
+The value comes back as a string.
+
+What if you want to store an object?
+
+You need `JSON.stringify()`.
+
+```
+const employee = {
+  id: 101,
+  name: "John",
+  role: "Developer"
+};
+
+localStorage.setItem(
+  "employee",
+  JSON.stringify(employee)
+);
+```
+
+Retrieve the object using `JSON.parse()`.
+
+```
+const storedEmployee = JSON.parse(
+  localStorage.getItem("employee")
+);
+
+console.log(storedEmployee.name);
+```
+
+Output:
+
+```
+John
+```
+
+### **Handle invalid or missing JSON safely**
+
+`JSON.parse()` throws an error if the stored string is invalid JSON.
+
+```
+function getStoredEmployee() {
+  try {
+    const data = localStorage.getItem("employee");
+
+    return data ? JSON.parse(data) : null;
+  } catch (error) {
+    console.error("Invalid stored data:", error);
+    return null;
+  }
+}
+```
+
+### **Practical example: Remember the user's theme**
+
+```
+function setTheme(theme) {
+  localStorage.setItem("theme", theme);
+}
+
+function getTheme() {
+  return localStorage.getItem("theme") || "light";
+}
+
+setTheme("dark");
+
+console.log(getTheme());
+```
+
+A Vue application could call `getTheme()` when it starts and apply the saved theme.
+
+### **Important limitation**
+
+`localStorage` is synchronous.
+
+This means JavaScript waits for the storage operation to finish before continuing.
+
+Avoid storing large amounts of data in localStorage because it can block the main thread.
+
+## **sessionStorage**
+
+`sessionStorage` works much like `localStorage`, but its lifetime is different.
+
+Its data:
+
+- Survives page refreshes.
+- Remains available while the tab's page session is active.
+- Is normally removed when that tab or window session ends.
+- Is separate between independent tabs.
+
+### **Store data**
+
+```
+sessionStorage.setItem("formStep", "2");
+```
+
+### **Retrieve data**
+
+```
+const step = sessionStorage.getItem("formStep");
+
+console.log(step);
+```
+
+### **Remove data**
+
+```
+sessionStorage.removeItem("formStep");
+```
+
+### **Clear all session data**
+
+```
+sessionStorage.clear();
+```
+
+### **Practical example: Multi-step form**
+
+Suppose an employee registration form has three steps:
+
+1. Personal details.
+2. Job details.
+3. Confirmation.
+
+You can save the current step:
+
+```
+sessionStorage.setItem("currentStep", "2");
+```
+
+After refreshing the page:
+
+```
+const currentStep =
+  sessionStorage.getItem("currentStep");
+
+console.log(currentStep);
+```
+
+The user can return to step 2 during the same tab session.
+
+Note: A newly opened tab normally has a separate session. A tab opened with an opener can initially receive a copy of the opener's session storage, but subsequent changes are separate.
+
+## **IndexedDB**
+
+`IndexedDB` is a browser-based database.
+
+Unlike localStorage, it supports:
+
+- Structured JavaScript data.
+- Large amounts of data.
+- Objects and arrays.
+- Indexes for searching records.
+- Asynchronous operations.
+- Transactions.
+
+Use IndexedDB when your application needs to store more complex data locally.
+
+Examples:
+
+- Offline applications.
+- Large product catalogs.
+- Cached employee records.
+- Draft documents.
+- Applications that need to work without an internet connection.
+
+### **How IndexedDB works**
+
+Think of it like a small database inside the browser.
+
+| Database concept          | IndexedDB equivalent |
+| ------------------------- | -------------------- |
+| Database                  | Database             |
+| Table                     | Object store         |
+| Row                       | Record               |
+| Column used for searching | Index                |
+| Database operation group  | Transaction          |
+
+### **Basic IndexedDB example**
+
+First, open a database:
+
+```
+const request = indexedDB.open("EmployeeDB", 1);
+```
+
+Create an object store when the database is first created or upgraded:
+
+```
+request.onupgradeneeded = function (event) {
+  const db = event.target.result;
+
+  db.createObjectStore("employees", {
+    keyPath: "id"
+  });
+};
+```
+
+Handle a successful connection:
+
+```
+request.onsuccess = function (event) {
+  const db = event.target.result;
+
+  console.log("Database opened");
+};
+```
+
+Handle an error:
+
+```
+request.onerror = function (event) {
+  console.error("Database error", event.target.error);
+};
+```
+
+Now suppose you want to insert an employee.
+
+```
+const transaction = db.transaction(
+  "employees",
+  "readwrite"
+);
+
+const store = transaction.objectStore("employees");
+
+store.add({
+  id: 101,
+  name: "John",
+  role: "Developer"
+});
+```
+
+To retrieve that employee:
+
+```
+const transaction = db.transaction(
+  "employees",
+  "readonly"
+);
+
+const store = transaction.objectStore("employees");
+
+const request = store.get(101);
+
+request.onsuccess = function () {
+  console.log(request.result);
+};
+```
+
+IndexedDB uses asynchronous requests. It does not block the main JavaScript thread in the same way as localStorage.
+
+For larger applications, developers often wrap IndexedDB operations in Promises or use a library to simplify the API.
+
+## **Cache API**
+
+There is another browser storage mechanism worth knowing.
+
+The Cache API stores HTTP request and response pairs.
+
+It is commonly used with service workers to support offline functionality.
+
+Example:
+
+```
+async function savePage() {
+  const cache = await caches.open("app-cache-v1");
+
+  await cache.add("/index.html");
+}
+```
+
+Retrieve a cached response:
+
+```
+async function getCachedPage() {
+  const cache = await caches.open("app-cache-v1");
+
+  const response = await cache.match("/index.html");
+
+  return response;
+}
+```
+
+Important distinction:
+
+- localStorage stores string data.
+- IndexedDB stores structured records.
+- Cache API stores request and response objects.
+
+Cache API is useful for Progressive Web Apps (PWAs) and offline experiences.
+
+## **Browser storage security**
+
+This is an important interview topic.
+
+### **Problem 1: Cross-Site Scripting (XSS)**
+
+Suppose your application stores an authentication token in localStorage:
+
+```
+localStorage.setItem("token", "secret-token");
+```
+
+If an attacker manages to execute malicious JavaScript through an XSS vulnerability, the script can read that token:
+
+```
+const token = localStorage.getItem("token");
+```
+
+The attacker might then send the token to an external server.
+
+Therefore, avoid storing sensitive authentication credentials in localStorage when a safer session design is available.
+
+### **Problem 2: Cookies and CSRF**
+
+Cookies are automatically included in matching requests.
+
+An attacker might trick a logged-in user's browser into sending a request to a website.
+
+This is the basis of Cross-Site Request Forgery (CSRF).
+
+Common protections include:
+
+- Appropriate `SameSite` cookie settings.
+- CSRF tokens.
+- Checking request origin where appropriate.
+- Secure server-side request validation.
+
+`HttpOnly` helps protect cookies from JavaScript theft, but it does not by itself prevent CSRF.
+
+### **General security rules**
+
+1. Use HTTPS.
+2. Set authentication cookies with appropriate `Secure`, `HttpOnly` and `SameSite` attributes.
+3. Do not trust data retrieved from browser storage.
+4. Validate data on the server.
+5. Avoid storing passwords or sensitive personal data in browser storage.
+6. Protect your application against XSS.
+
+## **Practical comparison: Which one should you choose?**
+
+Consider an Employee Management System.
+
+| Requirement                             | Suitable storage |
+| --------------------------------------- | ---------------- |
+| Server-managed login session            | HttpOnly cookie  |
+| Remember dark/light theme               | localStorage     |
+| Remember current form step              | sessionStorage   |
+| Store many employee records offline     | IndexedDB        |
+| Cache application pages for offline use | Cache API        |
+
+Remember: the right choice depends on the data, its lifetime, security requirements and how the application uses it.
+
+## **Interview questions with answers**
+
+### **Q1. What is the difference between localStorage and sessionStorage?**
+
+Answer:
+
+Both store string key-value pairs in the browser.
+
+- localStorage persists until removed.
+- sessionStorage normally lasts for the current tab's page session.
+- Both survive page refreshes.
+- Neither is automatically sent to the server.
+
+### **Q2. Are localStorage and sessionStorage synchronous or asynchronous?**
+
+Answer:
+
+Both are synchronous.
+
+Their operations execute on the main JavaScript thread and can block it.
+
+IndexedDB provides asynchronous operations.
+
+### **Q3. Can localStorage store JavaScript objects directly?**
+
+Answer:
+
+No. It stores strings.
+
+Use `JSON.stringify()` to convert an object into a string and `JSON.parse()` to convert it back.
+
+### **Q4. What happens when you close a browser tab?**
+
+Answer:
+
+- localStorage data remains.
+- sessionStorage data for that tab's session is normally cleared.
+- Cookies follow their expiration and session rules.
+- IndexedDB data remains until removed or evicted by the browser.
+
+### **Q5. Are cookies and localStorage automatically sent to the server?**
+
+Answer:
+
+Cookies are automatically sent with matching requests, subject to cookie attributes and browser policies.
+
+localStorage data is not automatically sent. JavaScript must explicitly include it in a request.
+
+### **Q6. Why is IndexedDB better for large amounts of structured data?**
+
+Answer:
+
+IndexedDB:
+
+- Supports structured records.
+- Performs asynchronous operations.
+- Supports indexes and transactions.
+- Handles larger datasets than simple key-value storage mechanisms.
+
+### **Q7. Can JavaScript read an HttpOnly cookie?**
+
+Answer:
+
+No.
+
+The `HttpOnly` attribute prevents JavaScript access through APIs such as `document.cookie`.
+
+The browser still sends the cookie with eligible HTTP requests.
+
+### **Q8. Does clearing localStorage clear cookies?**
+
+Answer:
+
+No.
+
+These are separate storage mechanisms.
+
+```
+localStorage.clear();
+```
+
+Clears localStorage only. It does not clear cookies, sessionStorage or IndexedDB.
+
+### **Q9. What is the difference between Cache API and localStorage?**
+
+Answer:
+
+- Cache API stores HTTP requests and responses.
+- localStorage stores string key-value pairs.
+
+Cache API is commonly used for offline web applications.
+
+### **Q10. What is the same-origin policy?**
+
+Answer:
+
+The same-origin policy restricts how documents and scripts from one origin interact with resources from another origin.
+
+An origin consists of:
+
+```
+scheme + hostname + port
+```
+
+For example:
+
+```
+https://example.com:443
+```
+
+A page on another origin generally cannot directly read this origin's localStorage.
+
+
+## **Coding interview problems**
+
+### **Problem 1: Save and retrieve an employee**
+
+Requirement: Store an employee object in localStorage and retrieve it.
+
+Solution:
+
+```
+function saveEmployee(employee) {
+  localStorage.setItem(
+    "employee",
+    JSON.stringify(employee)
+  );
+}
+
+function getEmployee() {
+  const data = localStorage.getItem("employee");
+
+  return data ? JSON.parse(data) : null;
+}
+
+const employee = {
+  id: 101,
+  name: "John",
+  department: "IT"
+};
+
+saveEmployee(employee);
+
+console.log(getEmployee());
+```
+
+Explanation:
+
+1. `JSON.stringify()` converts the object into a string.
+2. `setItem()` stores the string.
+3. `getItem()` retrieves the string.
+4. `JSON.parse()` converts it back into an object.
+
+### **Problem 2: Store multiple employees**
+
+Requirement: Save an array of employees and retrieve it.
+
+Solution:
+
+```
+function saveEmployees(employees) {
+  localStorage.setItem(
+    "employees",
+    JSON.stringify(employees)
+  );
+}
+
+function getEmployees() {
+  const data = localStorage.getItem("employees");
+
+  return data ? JSON.parse(data) : [];
+}
+
+const employees = [
+  { id: 1, name: "John" },
+  { id: 2, name: "David" },
+  { id: 3, name: "Sarah" }
+];
+
+saveEmployees(employees);
+
+const result = getEmployees();
+
+console.log(result);
+```
+
+Explanation:
+
+The entire array is converted into one JSON string.
+
+When retrieved, `JSON.parse()` restores the array.
+
+### **Problem 3: Update an employee in localStorage**
+
+Requirement: Change employee 2's name to "Michael".
+
+Solution:
+
+```
+function updateEmployee(id, newName) {
+  const employees = JSON.parse(
+    localStorage.getItem("employees") || "[]"
+  );
+
+  const updatedEmployees = employees.map(employee => {
+    if (employee.id === id) {
+      return {
+        ...employee,
+        name: newName
+      };
+    }
+
+    return employee;
+  });
+
+  localStorage.setItem(
+    "employees",
+    JSON.stringify(updatedEmployees)
+  );
+}
+
+updateEmployee(2, "Michael");
+```
+
+Explanation:
+
+1. Retrieve the existing array.
+2. Use `map()` to create an updated array.
+3. Match the employee using `id`.
+4. Use spread syntax to preserve the other employee properties.
+5. Save the updated array.
+
+## **Topic 7 revision**
+
+| Storage        | Main purpose                     | Key point                       |
+| -------------- | -------------------------------- | ------------------------------- |
+| Cookies        | Server-related session data      | Sent with matching requests     |
+| localStorage   | Persistent browser data          | Synchronous                     |
+| sessionStorage | Temporary tab data               | Session-scoped                  |
+| IndexedDB      | Structured browser database      | Asynchronous                    |
+| Cache API      | Offline request/response caching | Often used with service workers |
+
+You should now understand how browser storage works, when to use each mechanism, and the main security risks.
+
+## **DOM Manipulation and Event Propagation**
+
+DOM stands for Document Object Model.
+
+When a browser loads an HTML page, it creates a tree-like representation of the page. JavaScript uses this representation to read and modify HTML elements.
+
+This is how JavaScript makes web pages interactive.
+
+## **What is the DOM?**
+
+Consider this HTML:
+
+```
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1 id="heading">Employee Management</h1>
+    <p class="message">Welcome!</p>
+    <button id="saveBtn">Save</button>
+  </body>
+</html>
+```
+
+The browser represents it as a tree:
+
+```
+document
+  └── html
+       └── body
+            ├── h1
+            ├── p
+            └── button
+```
+
+Each HTML element becomes a DOM node.
+
+JavaScript uses the `document` object to access the page.
+
+```
+console.log(document);
+```
+
+The DOM is an API provided by the browser. It is not part of the JavaScript language itself.
+
+## **Selecting HTML elements**
+
+Before changing an element, you need to select it.
+
+### **A. getElementById()**
+
+Selects an element using its ID.
+
+```
+const heading = document.getElementById("heading");
+
+console.log(heading);
+```
+
+An ID should be unique within the document.
+
+### **B. getElementsByClassName()**
+
+Selects elements using their class name.
+
+```
+const messages =
+  document.getElementsByClassName("message");
+
+console.log(messages);
+```
+
+It returns an HTMLCollection.
+
+You can access an element using its index:
+
+```
+console.log(messages[0]);
+```
+
+### **C. getElementsByTagName()**
+
+Selects elements using their HTML tag.
+
+```
+const buttons =
+  document.getElementsByTagName("button");
+
+console.log(buttons);
+```
+
+This also returns an HTMLCollection.
+
+### **D. querySelector()**
+
+Selects the first element matching a CSS selector.
+
+```
+const heading = document.querySelector("#heading");
+
+const message = document.querySelector(".message");
+
+const button = document.querySelector("button");
+```
+
+You can use CSS selectors such as:
+
+- `#heading` for an ID.
+- `.message` for a class.
+- `button` for a tag.
+- `div p` for a paragraph inside a div.
+
+### **E. querySelectorAll()**
+
+Selects all elements matching a CSS selector.
+
+```
+const allMessages =
+  document.querySelectorAll(".message");
+```
+
+It returns a static NodeList.
+
+You can iterate over it:
+
+```
+allMessages.forEach(message => {
+  console.log(message.textContent);
+});
+```
+
+### **HTMLCollection vs NodeList**
+
+| Feature        | HTMLCollection             | NodeList                     |
+| -------------- | -------------------------- | ---------------------------- |
+| Example        | `getElementsByClassName()` | `querySelectorAll()`         |
+| Contains       | HTML elements              | Nodes                        |
+| Live or static | Usually live               | Depends on the API           |
+| `forEach()`    | Not supported directly     | Supported by modern browsers |
+
+Important distinction:
+
+- A live collection updates when the DOM changes.
+- A static collection represents the elements selected at that moment.
+
+For example:
+
+```
+const liveItems =
+  document.getElementsByClassName("item");
+
+const staticItems =
+  document.querySelectorAll(".item");
+```
+
+If you add another element with class `item`, `liveItems` reflects the change. `staticItems` does not.
+
+## **Changing element content**
+
+JavaScript provides several properties for changing content.
+
+### **A. textContent**
+
+Changes or reads the text inside an element.
+
+```
+const heading = document.querySelector("#heading");
+
+heading.textContent = "Employee Dashboard";
+```
+
+This treats the assigned value as text.
+
+### **B. innerHTML**
+
+Reads or changes the HTML inside an element.
+
+```
+const message = document.querySelector(".message");
+
+message.innerHTML = "<strong>Welcome, John!</strong>";
+```
+
+This creates a strong element inside the paragraph.
+
+Important security warning:
+
+Do not insert untrusted user input directly into `innerHTML`. It creates an XSS risk.
+
+Use `textContent` when you need to display plain text.
+
+### **C. innerText**
+
+Reads or changes rendered text.
+
+```
+message.innerText = "Employee added successfully";
+```
+
+Difference:
+
+- `textContent` reads text from the DOM, including text in hidden descendants.
+- `innerText` reflects rendered text and is affected by CSS visibility and layout.
+
+For most plain-text updates, prefer `textContent`.
+
+## **Changing attributes**
+
+HTML elements have attributes such as `id`, `class`, `src`, `href` and `disabled`.
+
+### **getAttribute()**
+
+```
+const button = document.querySelector("#saveBtn");
+
+console.log(button.getAttribute("id"));
+```
+
+### **setAttribute()**
+
+```
+button.setAttribute("disabled", "");
+```
+
+This disables the button.
+
+### **removeAttribute()**
+
+```
+button.removeAttribute("disabled");
+```
+
+### **hasAttribute()**
+
+```
+console.log(button.hasAttribute("disabled"));
+```
+
+Returns `true` if the attribute exists.
+
+You can also use common DOM properties:
+
+```
+button.disabled = true;
+
+console.log(button.disabled);
+```
+
+For standard HTML properties, direct property access is often convenient.
+
+## **Changing CSS styles**
+
+JavaScript can modify an element's inline styles.
+
+```
+const heading = document.querySelector("#heading");
+
+heading.style.color = "blue";
+heading.style.backgroundColor = "lightgray";
+heading.style.fontSize = "28px";
+```
+
+Notice the property names:
+
+```
+background-color  → backgroundColor
+font-size         → fontSize
+```
+
+JavaScript uses camelCase for these style properties.
+
+### **Better approach: classList**
+
+Instead of changing many individual styles, use CSS classes.
+
+HTML:
+
+```
+<h1 id="heading">Employee Dashboard</h1>
+```
+
+CSS:
+
+```
+.highlight {
+  color: blue;
+  background-color: lightgray;
+  padding: 10px;
+}
+```
+
+JavaScript:
+
+```
+const heading = document.querySelector("#heading");
+
+heading.classList.add("highlight");
+```
+
+Useful methods:
+
+```
+heading.classList.add("active");
+
+heading.classList.remove("active");
+
+heading.classList.toggle("active");
+
+console.log(heading.classList.contains("active"));
+```
+
+`toggle()` adds the class if it is absent and removes it if it is present.
+
+## **Creating and removing elements**
+
+Suppose you want to add a new employee to a list.
+
+HTML:
+
+```
+<ul id="employeeList">
+  <li>John</li>
+  <li>Sarah</li>
+</ul>
+```
+
+### **Step 1: Create an element**
+
+```
+const newEmployee = document.createElement("li");
+```
+
+### **Step 2: Add content**
+
+```
+newEmployee.textContent = "David";
+```
+
+### **Step 3: Find the parent**
+
+```
+const employeeList =
+  document.querySelector("#employeeList");
+```
+
+### **Step 4: Append the element**
+
+```
+employeeList.appendChild(newEmployee);
+```
+
+The final list now contains John, Sarah and David.
+
+### **Other insertion methods**
+
+```
+employeeList.append(newEmployee);
+
+employeeList.prepend(newEmployee);
+```
+
+- `append()` inserts at the end.
+- `prepend()` inserts at the beginning.
+- `appendChild()` inserts a node at the end and returns the inserted node.
+
+### **Remove an element**
+
+```
+newEmployee.remove();
+```
+
+You can also remove a child through its parent:
+
+```
+employeeList.removeChild(employeeList.firstElementChild);
+```
+
+### **Replace an element**
+
+```
+const replacement = document.createElement("li");
+
+replacement.textContent = "Michael";
+
+employeeList.replaceChild(
+  replacement,
+  employeeList.firstElementChild
+);
+```
+
+## **DOM traversal**
+
+DOM traversal means moving between related elements.
+
+Consider:
+
+```
+<div id="parent">
+  <p id="first">First</p>
+  <p id="second">Second</p>
+</div>
+```
+
+Select the second paragraph:
+
+```
+const second = document.querySelector("#second");
+```
+
+Find its parent:
+
+```
+console.log(second.parentElement);
+```
+
+Find its previous sibling:
+
+```
+console.log(second.previousElementSibling);
+```
+
+Find its next sibling:
+
+```
+console.log(second.nextElementSibling);
+```
+
+Find its first child through the parent:
+
+```
+const parent = document.querySelector("#parent");
+
+console.log(parent.firstElementChild);
+```
+
+Important properties:
+
+| Property                 | Purpose                  |
+| ------------------------ | ------------------------ |
+| `parentElement`          | Parent element           |
+| `children`               | Child elements           |
+| `firstElementChild`      | First child element      |
+| `lastElementChild`       | Last child element       |
+| `nextElementSibling`     | Next sibling element     |
+| `previousElementSibling` | Previous sibling element |
+
+The `Element` versions skip text nodes and comments.
+
+## **Event handling**
+
+An event is an action or occurrence in the browser.
+
+Examples:
+
+- Clicking a button.
+- Typing into an input.
+- Submitting a form.
+- Moving the mouse.
+- Pressing a keyboard key.
+- Loading a page.
+
+JavaScript listens for these events and executes a function when they occur.
+
+### **A. Inline event handling**
+
+```
+<button onclick="showMessage()">Click Me</button>
+```
+
+```
+function showMessage() {
+  console.log("Button clicked");
+}
+```
+
+This works, but it mixes HTML and JavaScript. Avoid this approach in larger applications.
+
+### **B. Using an event property**
+
+```
+const button = document.querySelector("#saveBtn");
+
+button.onclick = function () {
+  console.log("Saved");
+};
+```
+
+One assignment replaces the previous handler for the same event property.
+
+### **C. Using addEventListener()**
+
+This is the preferred approach in most vanilla JavaScript applications.
+
+```
+button.addEventListener("click", function () {
+  console.log("Employee saved");
+});
+```
+
+You can register multiple listeners for the same event:
+
+```
+button.addEventListener("click", function () {
+  console.log("First handler");
+});
+
+button.addEventListener("click", function () {
+  console.log("Second handler");
+});
+```
+
+Both handlers execute when the button is clicked.
+
+## **The event object**
+
+The browser passes an event object to the event handler.
+
+```
+button.addEventListener("click", function (event) {
+  console.log(event);
+});
+```
+
+It contains information about the event.
+
+Important properties:
+
+| Property              | Purpose                                       |
+| --------------------- | --------------------------------------------- |
+| `event.target`        | Element where the event originated            |
+| `event.currentTarget` | Element whose listener is currently executing |
+| `event.type`          | Event name                                    |
+| `event.timeStamp`     | Time associated with the event                |
+| `event.key`           | Keyboard key, for keyboard events             |
+| `event.clientX`       | Mouse X coordinate relative to viewport       |
+| `event.clientY`       | Mouse Y coordinate relative to viewport       |
+
+Example:
+
+```
+button.addEventListener("click", function (event) {
+  console.log(event.target);
+  console.log(event.currentTarget);
+  console.log(event.type);
+});
+```
+
+When you click the button itself, `target` and `currentTarget` are usually the same element.
+
+They differ when an event originates from a child and bubbles to a parent listener.
+
+We will examine this next.
+
+## **Event bubbling**
+
+Event bubbling means an event starts at the element where it occurred and then moves upward through its ancestors.
+
+Consider:
+
+```
+<div id="parent">
+  <button id="child">Click Me</button>
+</div>
+```
+
+JavaScript:
+
+```
+const parent = document.querySelector("#parent");
+const child = document.querySelector("#child");
+
+parent.addEventListener("click", function () {
+  console.log("Parent clicked");
+});
+
+child.addEventListener("click", function () {
+  console.log("Child clicked");
+});
+```
+
+When you click the button, the output is:
+
+```
+Child clicked
+Parent clicked
+```
+
+Why?
+
+The click starts on the button. It then bubbles up to the parent div.
+
+The path is:
+
+```
+button → div → body → html → document
+```
+
+This is called event bubbling.
+
+## **Event capturing**
+
+Capturing is the opposite direction.
+
+The event travels from the outer ancestors toward the target element.
+
+You enable capturing by passing `true` or an options object with `capture: true`.
+
+```
+parent.addEventListener(
+  "click",
+  function () {
+    console.log("Parent capturing");
+  },
+  true
+);
+
+child.addEventListener("click", function () {
+  console.log("Child clicked");
+});
+```
+
+Clicking the button produces:
+
+```
+Parent capturing
+Child clicked
+```
+
+The event travels down to the target before the target's listener runs.
+
+## **The three phases of event propagation**
+
+The browser processes events through three phases.
+
+## **Event propagation flow**
+
+**1. Capturing phase**
+
+document → ancestors → target
+
+**2. Target phase**
+
+Event reaches the clicked element
+
+**3. Bubbling phase**
+
+target → ancestors → document
+
+Example using both capturing and bubbling:
+
+```
+parent.addEventListener(
+  "click",
+  () => console.log("Parent capture"),
+  true
+);
+
+child.addEventListener(
+  "click",
+  () => console.log("Child listener")
+);
+
+parent.addEventListener(
+  "click",
+  () => console.log("Parent bubble")
+);
+```
+
+Output:
+
+```
+Parent capture
+Child listener
+Parent bubble
+```
+
+The target phase occurs between capturing and bubbling.
+
+## **stopPropagation()**
+
+Sometimes you want an event to stop moving to parent elements.
+
+Use `event.stopPropagation()`.
+
+```
+parent.addEventListener("click", function () {
+  console.log("Parent clicked");
+});
+
+child.addEventListener("click", function (event) {
+  event.stopPropagation();
+
+  console.log("Child clicked");
+});
+```
+
+Output:
+
+```
+Child clicked
+```
+
+The parent listener does not run because the event no longer propagates.
+
+Important: `stopPropagation()` does not stop other listeners on the same element.
+
+For that, JavaScript provides `stopImmediatePropagation()`.
+
+Use these methods only when needed. Stopping propagation without a clear reason can make application event handling harder to understand.
+
+## **preventDefault()**
+
+`preventDefault()` stops the browser's default action for an event.
+
+For example, clicking a link normally navigates to another page.
+
+```
+<a href="https://example.com" id="myLink">
+  Visit website
+</a>
+```
+
+```
+const link = document.querySelector("#myLink");
+
+link.addEventListener("click", function (event) {
+  event.preventDefault();
+
+  console.log("Navigation prevented");
+});
+```
+
+The browser does not navigate to the link.
+
+Another example is form submission:
+
+```
+<form id="employeeForm">
+  <input type="text" id="employeeName">
+  <button type="submit">Submit</button>
+</form>
+```
+
+```
+const form = document.querySelector("#employeeForm");
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  console.log("Form submitted without page reload");
+});
+```
+
+Important difference:
+
+| Method                       | Purpose                                           |
+| ---------------------------- | ------------------------------------------------- |
+| `preventDefault()`           | Stops the browser's default action                |
+| `stopPropagation()`          | Stops the event from travelling to ancestors      |
+| `stopImmediatePropagation()` | Also stops remaining listeners on the same target |
+
+These methods solve different problems.
+
+## **Event delegation**
+
+This is one of the most important DOM interview concepts.
+
+Suppose you have 100 employee rows, each with a Delete button.
+
+One approach is to attach a click listener to every button.
+
+```
+const buttons = document.querySelectorAll(".deleteBtn");
+
+buttons.forEach(button => {
+  button.addEventListener("click", function () {
+    console.log("Delete employee");
+  });
+});
+```
+
+This works, but it requires a listener for each button.
+
+What happens when you add a new employee row dynamically?
+
+The new button does not automatically receive the listeners.
+
+Event delegation solves this problem.
+
+Instead of attaching listeners to every button, attach one listener to their common parent.
+
+HTML:
+
+```
+<ul id="employeeList">
+  <li>
+    John
+    <button class="deleteBtn">Delete</button>
+  </li>
+
+  <li>
+    Sarah
+    <button class="deleteBtn">Delete</button>
+  </li>
+</ul>
+```
+
+JavaScript:
+
+```
+const employeeList =
+  document.querySelector("#employeeList");
+
+employeeList.addEventListener("click", function (event) {
+  if (event.target.classList.contains("deleteBtn")) {
+    console.log("Delete clicked");
+  }
+});
+```
+
+How does this work?
+
+1. You click a Delete button.
+2. The click event starts on the button.
+3. The event bubbles to the `ul`.
+4. The `ul` listener receives the event.
+5. `event.target` identifies the clicked button.
+6. The condition checks whether it has the `deleteBtn` class.
+
+This also works for buttons added later, as long as they are inside the parent and the event bubbles.
+
+### **A more robust version using closest()**
+
+Sometimes the button contains an icon or another child element.
+
+For example:
+
+```
+<button class="deleteBtn">
+  <span>Delete</span>
+</button>
+```
+
+If you click the span, `event.target` is the span, not the button.
+
+Use `closest()`:
+
+```
+employeeList.addEventListener("click", function (event) {
+  const deleteButton = event.target.closest(".deleteBtn");
+
+  if (!deleteButton || !employeeList.contains(deleteButton)) {
+    return;
+  }
+
+  const employeeRow = deleteButton.closest("li");
+
+  employeeRow.remove();
+});
+```
+
+Now clicking either the button or its text removes the corresponding row.
+
+### **Why is event delegation useful?**
+
+- Fewer event listeners.
+- Works with dynamically added elements.
+- Reduces repeated code.
+- Simplifies event handling for large lists.
+
+## **Removing event listeners**
+
+You can remove a listener using `removeEventListener()`.
+
+But you need to pass the same function reference used when registering it.
+
+Correct:
+
+```
+function handleClick() {
+  console.log("Clicked");
+}
+
+button.addEventListener("click", handleClick);
+
+button.removeEventListener("click", handleClick);
+```
+
+Incorrect:
+
+```
+button.addEventListener("click", function () {
+  console.log("Clicked");
+});
+
+button.removeEventListener("click", function () {
+  console.log("Clicked");
+});
+```
+
+Why is the second example incorrect?
+
+Each function expression creates a different function object.
+
+The browser cannot match the new function to the previously registered listener.
+
+You also need to use matching capture settings when removing listeners.
+
+### **once option**
+
+You can tell the browser to run a listener only once:
+
+```
+button.addEventListener(
+  "click",
+  function () {
+    console.log("This runs only once");
+  },
+  { once: true }
+);
+```
+
+After the first click, the browser removes the listener automatically.
+
+## **Other important browser events**
+
+| Event              | When it occurs                              |
+| ------------------ | ------------------------------------------- |
+| `click`            | Element is clicked                          |
+| `dblclick`         | Element is double-clicked                   |
+| `input`            | Input value changes                         |
+| `change`           | A value change is committed                 |
+| `submit`           | Form is submitted                           |
+| `keydown`          | Keyboard key is pressed                     |
+| `keyup`            | Keyboard key is released                    |
+| `focus`            | Element receives focus                      |
+| `blur`             | Element loses focus                         |
+| `DOMContentLoaded` | HTML parsing completes                      |
+| `load`             | Page and dependent resources finish loading |
+| `resize`           | Window size changes                         |
+| `scroll`           | Scrolling occurs                            |
+
+### **input vs change**
+
+For a text input:
+
+```
+const input = document.querySelector("#employeeName");
+
+input.addEventListener("input", function (event) {
+  console.log("Current value:", event.target.value);
+});
+
+input.addEventListener("change", function (event) {
+  console.log("Committed value:", event.target.value);
+});
+```
+
+- `input` fires as the user edits the value.
+- `change` generally fires when the change is committed, such as when a text input loses focus after being edited.
+
+For checkboxes and select elements, `change` fires when the selected state or value changes.
+
+### **keydown vs keyup**
+
+```
+document.addEventListener("keydown", function (event) {
+  console.log("Pressed:", event.key);
+});
+
+document.addEventListener("keyup", function (event) {
+  console.log("Released:", event.key);
+});
+```
+
+`keydown` fires when the key is pressed. `keyup` fires when it is released.
+
+## **DOMContentLoaded vs load**
+
+These two events are often asked in interviews.
+
+```
+document.addEventListener("DOMContentLoaded", function () {
+  console.log("HTML parsed");
+});
+
+window.addEventListener("load", function () {
+  console.log("Page resources loaded");
+});
+```
+
+`DOMContentLoaded` fires after the HTML has been parsed and deferred scripts have executed. It does not wait for images and other resources to finish loading.
+
+`load` waits for the page's dependent resources, such as images and stylesheets, to finish loading.
+
+## **Practical Employee Management System example**
+
+Let's combine DOM selection, event handling, form submission and event delegation.
+
+HTML:
+
+```
+<h2>Employee Management</h2>
+
+<form id="employeeForm">
+  <input
+    type="text"
+    id="employeeName"
+    placeholder="Enter employee name"
+    required
+  >
+
+  <button type="submit">Add Employee</button>
+</form>
+
+<ul id="employeeList"></ul>
+```
+
+JavaScript:
+
+```
+const form = document.querySelector("#employeeForm");
+const input = document.querySelector("#employeeName");
+const employeeList = document.querySelector("#employeeList");
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const name = input.value.trim();
+
+  if (!name) {
+    return;
+  }
+
+  const li = document.createElement("li");
+
+  li.textContent = name + " ";
+
+  const deleteButton = document.createElement("button");
+
+  deleteButton.textContent = "Delete";
+  deleteButton.classList.add("deleteBtn");
+
+  li.appendChild(deleteButton);
+  employeeList.appendChild(li);
+
+  input.value = "";
+});
+
+employeeList.addEventListener("click", function (event) {
+  const deleteButton = event.target.closest(".deleteBtn");
+
+  if (!deleteButton || !employeeList.contains(deleteButton)) {
+    return;
+  }
+
+  deleteButton.closest("li").remove();
+});
+```
+
+What happens?
+
+1. The user enters an employee name.
+2. The user submits the form.
+3. `preventDefault()` prevents a page reload.
+4. JavaScript reads and validates the name.
+5. JavaScript creates an `li` and a Delete button.
+6. The new row gets added to the list.
+7. The user clicks Delete.
+8. The click bubbles to the list.
+9. Event delegation identifies the Delete button.
+10. The corresponding employee row gets removed.
+
+Notice that we registered only one click listener for the entire employee list. It handles both existing and newly created Delete buttons.
+
+## **Interview questions with answers**
+
+### **Q1. What is the DOM?**
+
+Answer:
+
+The Document Object Model is a programming interface that represents an HTML document as a tree of objects.
+
+JavaScript uses it to access and modify page content, structure and styles.
+
+### **Q2. What is the difference between&#x20;**`querySelector()`**&#x20;and&#x20;**`querySelectorAll()`**?**
+
+Answer:
+
+- `querySelector()` returns the first matching element.
+- `querySelectorAll()` returns all matching elements in a static NodeList.
+
+### **Q3. What is the difference between&#x20;**`innerHTML`**&#x20;and&#x20;**`textContent`**?**
+
+Answer:
+
+- `innerHTML` reads or parses HTML markup.
+- `textContent` reads or sets text content.
+
+Use `textContent` for untrusted plain text to reduce XSS risks.
+
+### **Q4. What is event bubbling?**
+
+Answer:
+
+Event bubbling is the process where an event starts at the target element and propagates upward through its ancestors.
+
+### **Q5. What is event capturing?**
+
+Answer:
+
+Event capturing is the process where an event travels from outer ancestors toward the target element.
+
+### **Q6. What is event delegation?**
+
+Answer:
+
+Event delegation means attaching one event listener to a parent element to handle events from its child elements.
+
+It works because many events bubble upward.
+
+### **Q7. What is the difference between&#x20;**`event.target`**&#x20;and&#x20;**`event.currentTarget`**?**
+
+Answer:
+
+- `target` is the element where the event originated.
+- `currentTarget` is the element whose listener is currently executing.
+
+Example: You click a button inside a div. The div has a click listener.
+
+Inside the div's listener:
+
+```
+event.target        // button
+event.currentTarget // div
+```
+
+### **Q8. What is the difference between&#x20;**`preventDefault()`**&#x20;and&#x20;**`stopPropagation()`**?**
+
+Answer:
+
+- `preventDefault()` stops the browser's default action.
+- `stopPropagation()` stops the event from travelling through the propagation path.
+
+Preventing a form submission does not automatically stop bubbling.
+
+### **Q9. Why does&#x20;**`removeEventListener()`**&#x20;sometimes fail?**
+
+Answer:
+
+The function reference or capture setting does not match the one used when registering the listener.
+
+Use the same named function reference and matching capture setting.
+
+### **Q10. What is the difference between&#x20;**`DOMContentLoaded`**&#x20;and&#x20;**`load`**?**
+
+Answer:
+
+`DOMContentLoaded` waits for HTML parsing and deferred script execution.
+
+`load` waits for the page's dependent resources to finish loading.
+
+### **Q11. Why is event delegation useful for dynamically created elements?**
+
+Answer:
+
+A listener attached to the parent handles events from its descendants through bubbling. Newly inserted children do not need individual listeners.
+
+### **Q12. Does every event bubble?**
+
+Answer:
+
+No. Some events do not bubble by default. For example, `focus` and `blur` do not bubble, while `focusin` and `focusout` do.
+
+Some events also have special propagation behavior.
+
+## **Revision**
+
+Make sure you understand these distinctions:
+
+| Concept              | What you should remember             |
+| -------------------- | ------------------------------------ |
+| DOM                  | Browser representation of HTML       |
+| `querySelector()`    | First matching element               |
+| `querySelectorAll()` | Static NodeList of matches           |
+| `textContent`        | Plain text                           |
+| `innerHTML`          | HTML markup                          |
+| `classList`          | Add, remove, toggle classes          |
+| `createElement()`    | Create an element                    |
+| `append()`           | Insert content                       |
+| `remove()`           | Remove an element                    |
+| Event bubbling       | Target to ancestors                  |
+| Event capturing      | Ancestors to target                  |
+| Event delegation     | Parent listener handles child events |
+| `preventDefault()`   | Stop default browser action          |
+| `stopPropagation()`  | Stop event propagation               |
+
+## **Debouncing and Throttling**
+
+Debouncing and throttling are techniques used to control how often a function executes.
+
+They are useful when users trigger events repeatedly in a short period.
+
+Examples:
+
+- Typing into a search box.
+- Scrolling a page.
+- Resizing a browser window.
+- Moving the mouse.
+- Making API requests.
+- Handling repeated button clicks.
+
+Let's understand why these techniques matter.
+
+## **The problem: Too many function calls**
+
+Imagine a search box.
+
+```
+const searchInput = document.querySelector("#search");
+
+searchInput.addEventListener("input", function (event) {
+  searchProducts(event.target.value);
+});
+```
+
+Suppose a user types:
+
+```
+Laptop
+```
+
+The browser fires an `input` event as the user types.
+
+Your function might execute for:
+
+```
+L
+La
+Lap
+Lapt
+Lapto
+Laptop
+```
+
+That means six function calls.
+
+If `searchProducts()` sends an API request, you might send six unnecessary requests.
+
+For a large application, repeated calls create performance problems.
+
+Debouncing and throttling help control this behavior.
+
+## **Debouncing**
+
+Debouncing delays function execution until a specified period has passed without another event.
+
+In simple terms:
+
+Wait until the user stops triggering the event.
+
+### **Example: Search box**
+
+Suppose the debounce delay is 500 milliseconds.
+
+The user types:
+
+```
+L → La → Lap → Lapt → Laptop
+```
+
+Every new keystroke resets the timer.
+
+The search function runs only when the user stops typing for 500 milliseconds.
+
+## **Debouncing example**
+
+Illustrative timeline
+
+**L**
+
+**La**
+
+**Lap**
+
+**Lapt**
+
+**Laptop**
+
+Each keystroke resets the 500 ms timer.
+
+After typing stops
+
+One search call
+
+The function runs after the final 500 ms delay.
+
+### **How to implement debounce**
+
+First, understand `setTimeout()`.
+
+```
+const timer = setTimeout(function () {
+  console.log("Executed");
+}, 500);
+```
+
+This schedules a function to execute after at least 500 milliseconds.
+
+Now consider `clearTimeout()`.
+
+```
+let timer;
+
+function search() {
+  clearTimeout(timer);
+
+  timer = setTimeout(function () {
+    console.log("Searching...");
+  }, 500);
+}
+```
+
+What happens?
+
+1. The first event schedules a timer.
+2. The next event clears the previous timer.
+3. A new timer starts.
+4. This repeats for every event.
+5. When events stop, the last timer completes.
+6. The function executes once.
+
+This is the basic debounce technique.
+
+### **Reusable debounce function**
+
+Instead of writing the timer logic repeatedly, create a reusable function.
+
+```
+function debounce(callback, delay) {
+  let timer;
+
+  return function (...args) {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      callback.apply(this, args);
+    }, delay);
+  };
+}
+```
+
+Let's understand each line.
+
+`function debounce(callback, delay)`
+
+- `callback` is the function you want to control.
+- `delay` is the waiting time in milliseconds.
+
+`let timer`
+
+Stores the timer ID.
+
+`return function (...args)`
+
+Returns a new function that receives any number of arguments.
+
+`clearTimeout(timer)`
+
+Cancels the previous scheduled execution.
+
+`setTimeout(...)`
+
+Schedules the callback after the delay.
+
+`callback.apply(this, args)`
+
+Calls the original callback with:
+
+- The same `this` value.
+- All arguments received by the returned function.
+
+### **Using debounce for search**
+
+HTML:
+
+```
+<input type="text" id="search" placeholder="Search employees">
+```
+
+JavaScript:
+
+```
+function searchEmployees(value) {
+  console.log("Searching for:", value);
+}
+
+const searchInput = document.querySelector("#search");
+
+const debouncedSearch = debounce(searchEmployees, 500);
+
+searchInput.addEventListener("input", function (event) {
+  debouncedSearch(event.target.value);
+});
+```
+
+Now the search runs 500 milliseconds after the user stops typing.
+
+This reduces unnecessary calls.
+
+## **Throttling**
+
+Throttling limits how often a function executes during repeated events.
+
+In simple terms:
+
+Allow the function to execute at most once during a specified time interval.
+
+### **Example: Scroll event**
+
+Suppose a user scrolls continuously for five seconds.
+
+The browser might fire many scroll events.
+
+Without throttling:
+
+```
+window.addEventListener("scroll", function () {
+  console.log("Scrolling...");
+});
+```
+
+The function might execute hundreds of times.
+
+With throttling set to 500 milliseconds, the function executes at most once per 500-millisecond interval.
+
+## **Throttling example**
+
+Illustrative timeline
+
+**0 ms**
+
+100 ms
+
+200 ms
+
+300 ms
+
+400 ms
+
+**500 ms**
+
+600 ms
+
+700 ms
+
+800 ms
+
+900 ms
+
+**1000 ms**
+
+Green intervals represent allowed executions. Events between them are ignored.
+
+### **Basic throttle implementation**
+
+```
+function throttle(callback, delay) {
+  let lastExecution = 0;
+
+  return function (...args) {
+    const now = Date.now();
+
+    if (now - lastExecution >= delay) {
+      lastExecution = now;
+
+      callback.apply(this, args);
+    }
+  };
+}
+```
+
+Let's understand it.
+
+`lastExecution` stores the time of the previous execution.
+
+`Date.now()` returns the current timestamp in milliseconds.
+
+This condition checks whether enough time has passed:
+
+```
+now - lastExecution >= delay
+```
+
+If yes, the callback executes.
+
+If not, the event is ignored.
+
+### **Using throttle for scrolling**
+
+```
+function handleScroll() {
+  console.log("Scroll position:", window.scrollY);
+}
+
+const throttledScroll = throttle(handleScroll, 500);
+
+window.addEventListener("scroll", throttledScroll);
+```
+
+Now the scroll handler executes at most once every 500 milliseconds while scrolling.
+
+This is a basic leading-edge throttle. It does not guarantee a final execution when scrolling stops.
+
+## **Debouncing vs throttling**
+
+This is one of the most common interview questions.
+
+| Feature         | Debouncing                   | Throttling                        |
+| --------------- | ---------------------------- | --------------------------------- |
+| Main idea       | Wait until events stop       | Limit execution frequency         |
+| Execution       | After a quiet period         | At controlled intervals           |
+| Repeated events | Reset the timer              | Ignore events during the interval |
+| Search input    | Very useful                  | Less common                       |
+| Scroll tracking | Useful in some cases         | Very useful                       |
+| Window resize   | Useful for final layout work | Useful for continuous updates     |
+
+Remember:
+
+- Debouncing waits for silence.
+- Throttling controls frequency.
+
+### **When should you use each?**
+
+| Scenario                      | Recommended technique                                   |
+| ----------------------------- | ------------------------------------------------------- |
+| Search suggestions            | Debouncing                                              |
+| API call after typing         | Debouncing                                              |
+| Save after user stops editing | Debouncing                                              |
+| Scroll position tracking      | Throttling                                              |
+| Mouse movement tracking       | Throttling                                              |
+| Repeated resize calculations  | Depends on whether you need continuous or final updates |
+
+## **Leading and trailing execution**
+
+There is one more important detail.
+
+Debounce and throttle implementations have different execution options.
+
+### **Debounce: Leading execution**
+
+Leading debounce executes immediately on the first event, then suppresses repeated events until the quiet period ends.
+
+### **Debounce: Trailing execution**
+
+Trailing debounce executes after the events stop for the configured delay.
+
+Our earlier debounce implementation uses trailing execution.
+
+### **Throttle: Leading execution**
+
+Leading throttle executes immediately when an eligible event arrives.
+
+Our earlier throttle implementation uses leading execution.
+
+### **Throttle: Trailing execution**
+
+Trailing throttle also schedules an execution at the end of the interval when events occurred during the waiting period.
+
+This helps avoid missing the final event's latest data.
+
+Some libraries support leading and trailing options. The exact behavior depends on the implementation.
+
+## **A more complete throttle implementation**
+
+The earlier throttle implementation ignores events during the waiting interval.
+
+Here is a version that supports leading and trailing execution.
+
+```
+function throttle(callback, delay) {
+  let lastExecution = 0;
+  let timer = null;
+  let latestArgs;
+  let latestThis;
+
+  return function (...args) {
+    const now = Date.now();
+    const remaining = delay - (now - lastExecution);
+
+    latestArgs = args;
+    latestThis = this;
+
+    if (remaining <= 0) {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+
+      lastExecution = now;
+
+      callback.apply(latestThis, latestArgs);
+      latestArgs = latestThis = null;
+    } else if (!timer) {
+      timer = setTimeout(() => {
+        lastExecution = Date.now();
+        timer = null;
+
+        callback.apply(latestThis, latestArgs);
+        latestArgs = latestThis = null;
+      }, remaining);
+    }
+  };
+}
+```
+
+This version:
+
+- Executes immediately when an interval is available.
+- Keeps the latest arguments during the waiting period.
+- Schedules a trailing execution.
+- Prevents multiple trailing timers from being scheduled at once.
+
+For everyday work, use a tested utility library when possible rather than writing timing utilities from scratch.
+
+## **Handling API requests correctly**
+
+Debouncing reduces how often a search API request starts.
+
+However, it does not automatically cancel an API request that is already running.
+
+Consider this situation:
+
+1. User searches for "Laptop".
+2. The API request starts.
+3. User changes the search to "Mobile".
+4. The second request starts.
+5. The older Laptop response arrives after the Mobile response.
+
+Your UI might display outdated results.
+
+You need another technique to handle this.
+
+### **Using AbortController**
+
+```
+let controller;
+
+async function searchProducts(query) {
+  if (controller) {
+    controller.abort();
+  }
+
+  controller = new AbortController();
+
+  try {
+    const response = await fetch(
+      `/api/products?search=${encodeURIComponent(query)}`,
+      {
+        signal: controller.signal
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Request failed");
+    }
+
+    const products = await response.json();
+
+    console.log(products);
+  } catch (error) {
+    if (error.name === "AbortError") {
+      console.log("Previous request cancelled");
+    } else {
+      console.error(error);
+    }
+  }
+}
+```
+
+Connect it to debounce:
+
+```
+const debouncedProductSearch = debounce(searchProducts, 500);
+
+searchInput.addEventListener("input", function (event) {
+  debouncedProductSearch(event.target.value);
+});
+```
+
+Now:
+
+- Debounce reduces unnecessary requests.
+- AbortController cancels an earlier request when a newer search begins.
+- The UI is less likely to show stale results.
+
+## **Common mistakes**
+
+### **Mistake 1: Creating a new debounce function inside the event handler**
+
+Incorrect:
+
+```
+searchInput.addEventListener("input", function (event) {
+  debounce(searchProducts, 500)(event.target.value);
+});
+```
+
+Why is this wrong?
+
+Every event creates a new debounce function with a new timer variable.
+
+The previous timer is not shared, so earlier calls are not reliably cancelled.
+
+Correct:
+
+```
+const debouncedSearch = debounce(searchProducts, 500);
+
+searchInput.addEventListener("input", function (event) {
+  debouncedSearch(event.target.value);
+});
+```
+
+Create the debounced function once and reuse it.
+
+### **Mistake 2: Forgetting to clean up listeners**
+
+In a component-based application, you should remove event listeners when the component is destroyed.
+
+For example, in Vue:
+
+```
+import { onMounted, onUnmounted } from "vue";
+
+function handleScroll() {
+  console.log(window.scrollY);
+}
+
+const throttledScroll = throttle(handleScroll, 200);
+
+onMounted(() => {
+  window.addEventListener("scroll", throttledScroll);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("scroll", throttledScroll);
+});
+```
+
+This prevents listeners from remaining active after the component is removed.
+
+If your debounce function has a pending timer, provide a cancellation method when you need to clean it up.
+
+## **Debounce with cancellation and flushing**
+
+A production-ready debounce utility often provides extra controls.
+
+- `cancel()` clears the pending timer.
+- `flush()` executes the pending callback immediately.
+
+Example:
+
+```
+function debounce(callback, delay) {
+  let timer;
+
+  function debounced(...args) {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      timer = null;
+      callback.apply(this, args);
+    }, delay);
+  }
+
+  debounced.cancel = function () {
+    clearTimeout(timer);
+    timer = null;
+  };
+
+  debounced.flush = function (...args) {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+      callback.apply(this, args);
+    }
+  };
+
+  return debounced;
+}
+```
+
+Usage:
+
+```
+const debouncedSave = debounce(saveEmployee, 1000);
+
+debouncedSave();
+
+debouncedSave.cancel();
+```
+
+This is useful when a component is removed or a pending action is no longer needed.
+
+Note: This simplified `flush()` accepts new arguments. A full utility library typically remembers and flushes the most recent arguments automatically.
+
+## **Interview questions with answers**
+
+### **Q1. What is debouncing?**
+
+Answer:
+
+Debouncing delays a function until a specified period has passed without another event.
+
+It is useful for search inputs and API calls after typing.
+
+### **Q2. What is throttling?**
+
+Answer:
+
+Throttling limits how often a function executes during repeated events.
+
+It is useful for scroll and mouse movement handlers.
+
+### **Q3. What is the main difference between debounce and throttle?**
+
+Answer:
+
+Debounce waits until events stop.
+
+Throttle allows execution at controlled time intervals.
+
+### **Q4. Why should you debounce a search input?**
+
+Answer:
+
+Without debounce, each keystroke might trigger an API request.
+
+Debounce waits until the user pauses typing, reducing unnecessary requests.
+
+### **Q5. Does debounce cancel an API request that has already started?**
+
+Answer:
+
+No.
+
+Debounce controls when a function starts. Use AbortController to cancel an active fetch request.
+
+### **Q6. Why should you create the debounced function outside the event listener?**
+
+Answer:
+
+The debounced function stores its timer in a closure.
+
+Creating it once allows repeated events to share the same timer. Creating it repeatedly gives each call a separate timer.
+
+### **Q7. What is leading-edge debounce?**
+
+Answer:
+
+It executes immediately on the first event, then suppresses repeated events during the configured waiting period.
+
+### **Q8. What is trailing-edge debounce?**
+
+Answer:
+
+It executes after the event stream stops for the configured delay.
+
+### **Q9. Does throttling guarantee execution of the final event?**
+
+Answer:
+
+Not necessarily.
+
+A leading-only throttle ignores events during its waiting interval. A trailing-enabled implementation schedules another execution with the latest arguments.
+
+### **Q10. Where would you use debounce and throttle in a Vue application?**
+
+Answer:
+
+- Debounce: search input, form validation, autosave after typing.
+- Throttle: scroll tracking, resize calculations, mouse movement.
+
+For Vue components, also clean up timers and event listeners when the component is unmounted.
+
+## **Coding problems with solutions**
+
+### **Problem 1: Implement debounce**
+
+Requirement: Create a function that executes a callback only after the user stops triggering it for the specified delay.
+
+Solution:
+
+```
+function debounce(callback, delay) {
+  let timer;
+
+  return function (...args) {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      callback.apply(this, args);
+    }, delay);
+  };
+}
+```
+
+Explanation:
+
+The closure preserves the timer between calls. Each new call cancels the previous timer and schedules a new one.
+
+### **Problem 2: Implement throttle**
+
+Requirement: Create a function that executes a callback at most once during each delay interval.
+
+Solution:
+
+```
+function throttle(callback, delay) {
+  let lastExecution = 0;
+
+  return function (...args) {
+    const now = Date.now();
+
+    if (now - lastExecution >= delay) {
+      lastExecution = now;
+
+      callback.apply(this, args);
+    }
+  };
+}
+```
+
+Explanation:
+
+The function compares the current time with the last execution time. It executes only when the required interval has passed.
+
+### **Problem 3: Debounced search**
+
+Requirement: Search employees 400 milliseconds after the user stops typing.
+
+Solution:
+
+```
+function searchEmployees(query) {
+  console.log("Searching:", query);
+}
+
+const debouncedSearch = debounce(searchEmployees, 400);
+
+const input = document.querySelector("#search");
+
+input.addEventListener("input", function (event) {
+  debouncedSearch(event.target.value);
+});
+```
+
+Explanation:
+
+The event listener runs on every input event. The debounced function delays the actual search until 400 milliseconds of inactivity.
+
+### **Problem 4: Throttled scroll handler**
+
+Requirement: Run the scroll handler at most once every 300 milliseconds.
+
+Solution:
+
+```
+function handleScroll() {
+  console.log("Scroll position:", window.scrollY);
+}
+
+const throttledHandler = throttle(handleScroll, 300);
+
+window.addEventListener("scroll", throttledHandler);
+```
+
+Explanation:
+
+Even if the browser fires many scroll events, the handler executes only when the 300-millisecond interval has passed.
+
+## **Revision**
+
+| Concept          | Remember                                           |
+| ---------------- | -------------------------------------------------- |
+| Debouncing       | Execute after events stop                          |
+| Throttling       | Limit execution frequency                          |
+| `setTimeout()`   | Schedule delayed execution                         |
+| `clearTimeout()` | Cancel a scheduled timer                           |
+| `Date.now()`     | Get current timestamp                              |
+| Closure          | Preserve timer and execution state                 |
+| AbortController  | Cancel active fetch requests                       |
+| Leading          | Execute at the start                               |
+| Trailing         | Execute at the end of the interval or quiet period |
+
+
+## **JavaScript Security Basics**
+
+Frontend security is important because your application runs in the user's browser.
+
+A developer must protect:
+
+- User information.
+- Login sessions.
+- API requests.
+- Application data.
+- Forms and user input.
+- Communication between frontend and backend.
+
+Let's cover the main security concepts you need for frontend development and interviews.
+
+## **Cross-Site Scripting (XSS)**
+
+XSS is a security vulnerability where an attacker injects malicious JavaScript into a web page.
+
+The browser executes the injected script as part of the vulnerable website.
+
+### **Example: Unsafe HTML insertion**
+
+Suppose your application accepts a user's name.
+
+```
+const username = "<img src=x onerror=alert('Hacked!')>";
+
+document.querySelector("#welcome").innerHTML = username;
+```
+
+If the browser processes the injected HTML and its event handler, the JavaScript executes.
+
+This is an XSS vulnerability.
+
+An attacker might use XSS to:
+
+- Read accessible data from the page.
+- Perform actions as the logged-in user.
+- Modify page content.
+- Steal data accessible to JavaScript.
+- Send information to an external server.
+
+### **Types of XSS**
+
+There are three important types.
+
+#### **A. Stored XSS**
+
+Malicious content is saved on the server and displayed to other users.
+
+Example:
+
+1. An attacker submits a malicious comment.
+2. The application saves it in the database.
+3. Another user opens the comments page.
+4. The application renders the malicious content unsafely.
+5. The browser executes the injected script.
+
+#### **B. Reflected XSS**
+
+Malicious input comes from a request and is immediately included in the response.
+
+Example:
+
+1. An attacker creates a URL containing malicious input.
+2. A user opens the URL.
+3. The vulnerable application includes the input in the page.
+4. The browser executes the injected script.
+
+#### **C. DOM-based XSS**
+
+The vulnerability exists in client-side JavaScript.
+
+Example:
+
+```
+const params = new URLSearchParams(window.location.search);
+
+const name = params.get("name");
+
+document.querySelector("#welcome").innerHTML = name;
+```
+
+If an attacker supplies HTML containing executable behavior, the unsafe DOM insertion creates a risk.
+
+### **How to prevent XSS**
+
+#### **Rule 1: Prefer textContent**
+
+Unsafe:
+
+```
+element.innerHTML = userInput;
+```
+
+Safer for plain text:
+
+```
+element.textContent = userInput;
+```
+
+`textContent` treats the input as text rather than parsing it as HTML.
+
+#### **Rule 2: Sanitize HTML when HTML is required**
+
+Sometimes your application must display formatted user-generated HTML.
+
+For example, a rich-text editor might allow bold text and links.
+
+In this situation, use a trusted HTML sanitization library such as DOMPurify.
+
+```
+const cleanHTML = DOMPurify.sanitize(userInput);
+
+element.innerHTML = cleanHTML;
+```
+
+Sanitization removes unsafe markup and attributes according to the sanitizer's rules.
+
+Do not write your own HTML sanitizer using regular expressions.
+
+#### **Rule 3: Use Content Security Policy (CSP)**
+
+CSP is a browser security mechanism configured through HTTP response headers.
+
+Example:
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self'
+```
+
+This policy restricts resource loading and script execution according to the configured rules.
+
+A strict CSP helps reduce the impact of XSS.
+
+Avoid allowing arbitrary inline scripts or unsafe script sources.
+
+#### **Rule 4: Avoid dangerous DOM APIs**
+
+Be careful with:
+
+- `innerHTML`
+- `outerHTML`
+- `document.write()`
+- `insertAdjacentHTML()`
+- `eval()`
+- `new Function()`
+
+These APIs are not automatically vulnerabilities in every use. The risk comes from passing untrusted input into dangerous execution or HTML-parsing contexts.
+
+## **Cross-Site Request Forgery (CSRF)**
+
+CSRF tricks a user's browser into sending an unwanted request to a website where the user is already authenticated.
+
+Consider this situation:
+
+1. You log in to a banking website.
+2. The website stores your session in a cookie.
+3. You visit an attacker's website in another tab.
+4. That website tries to make your browser send an unwanted request to the bank.
+5. If the browser includes your bank's authentication cookie and the server lacks proper CSRF protection, the request might succeed.
+
+The attacker exploits the browser's existing authenticated session.
+
+### **How to prevent CSRF**
+
+#### **A. SameSite cookies**
+
+Example:
+
+```
+Set-Cookie: sessionId=abc123; Secure; HttpOnly; SameSite=Lax
+```
+
+`SameSite` controls when cookies are sent with cross-site requests.
+
+Common values:
+
+| Value  | Behavior                                                |
+| ------ | ------------------------------------------------------- |
+| Strict | Restricts cookies in cross-site contexts                |
+| Lax    | Allows cookies in some top-level cross-site navigations |
+| None   | Allows cross-site cookie use, requires Secure           |
+
+The right setting depends on the application's authentication and navigation requirements.
+
+#### **B. CSRF tokens**
+
+The server generates a unique token and requires it with protected requests.
+
+Example:
+
+```
+async function updateEmployee(employee) {
+  const response = await fetch("/api/employees/101", {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken
+    },
+    body: JSON.stringify(employee)
+  });
+
+  return response.json();
+}
+```
+
+The server validates the token before processing the request.
+
+The token must be generated and validated securely. Simply placing an arbitrary value in a header does not provide CSRF protection.
+
+#### **C. Validate request origin**
+
+The server should validate the request's origin where appropriate.
+
+Important distinction:
+
+- XSS injects malicious script into a trusted website.
+- CSRF tricks the browser into sending an unwanted authenticated request.
+
+`HttpOnly` helps prevent JavaScript from reading cookies, but it does not independently prevent CSRF.
+
+## **SQL Injection and Command Injection**
+
+These are backend vulnerabilities, but frontend developers should understand how they happen.
+
+### **SQL Injection**
+
+SQL injection occurs when an application combines untrusted input with SQL commands unsafely.
+
+Example of vulnerable backend code:
+
+```
+const query =
+  "SELECT * FROM users WHERE name = '" + username + "'";
+```
+
+Suppose the user enters:
+
+```
+' OR '1'='1
+```
+
+The resulting query structure is altered.
+
+This might expose unauthorized records.
+
+### **Prevention**
+
+Use parameterized queries.
+
+Example using a database API with placeholders:
+
+```
+const result = await db.query(
+  "SELECT * FROM users WHERE name = ?",
+  [username]
+);
+```
+
+The database treats the supplied value as data rather than SQL syntax.
+
+### **Command Injection**
+
+Command injection happens when untrusted input is inserted into an operating system command without safe handling.
+
+For example, a backend server might pass a user-provided filename into a shell command.
+
+An attacker could alter the intended command.
+
+Prevention:
+
+- Avoid shell execution when possible.
+- Use safe APIs instead of shell commands.
+- Validate input against strict rules.
+- Pass arguments separately using safe process APIs.
+- Apply least-privilege permissions.
+
+Frontend validation does not replace backend protection.
+
+## **CORS (Cross-Origin Resource Sharing)**
+
+CORS is a browser security mechanism that controls whether frontend JavaScript from one origin is allowed to access responses from another origin.
+
+First, understand an origin.
+
+An origin consists of:
+
+```
+scheme + hostname + port
+```
+
+For example:
+
+```
+https://example.com:443
+```
+
+These are different origins:
+
+```
+https://example.com
+http://example.com
+https://api.example.com
+https://example.com:8080
+```
+
+Even though some URLs look similar, differences in scheme, hostname or port create different origins.
+
+### **Example**
+
+Your frontend runs at:
+
+```
+http://localhost:5173
+```
+
+Your backend runs at:
+
+```
+http://localhost:3000
+```
+
+These are different origins because their ports differ.
+
+Your frontend makes a request:
+
+```
+fetch("http://localhost:3000/api/employees")
+  .then(response => response.json())
+  .then(data => console.log(data));
+```
+
+The browser checks the backend's CORS response headers.
+
+A permitted response might include:
+
+```
+Access-Control-Allow-Origin: http://localhost:5173
+```
+
+If the server does not permit the requesting origin, the browser blocks JavaScript from accessing the response.
+
+### **Simple CORS request**
+
+A request using standard methods and safelisted headers with an appropriate content type might qualify as a simple CORS request.
+
+The browser sends the request and checks the server's response.
+
+### **Preflight request**
+
+Some cross-origin requests require a preflight request.
+
+The browser sends an `OPTIONS` request first.
+
+Example:
+
+```
+fetch("https://api.example.com/employees", {
+  method: "PUT",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer token"
+  },
+  body: JSON.stringify({
+    name: "John"
+  })
+});
+```
+
+The browser might send an `OPTIONS` request before the actual `PUT`.
+
+The server needs to permit the relevant origin, method and headers.
+
+Example response headers:
+
+```
+Access-Control-Allow-Origin: https://app.example.com
+Access-Control-Allow-Methods: GET, POST, PUT, DELETE
+Access-Control-Allow-Headers: Content-Type, Authorization
+```
+
+### **Important CORS facts**
+
+1. CORS is enforced by browsers.
+2. CORS permission is configured by the server.
+3. Frontend JavaScript cannot bypass CORS by adding arbitrary request headers.
+4. CORS is not authentication.
+5. CORS is not a replacement for authorization.
+6. A server-to-server request is not subject to browser CORS enforcement.
+
+### **CORS with credentials**
+
+If cookies or other credentials are included in a cross-origin request:
+
+```
+fetch("https://api.example.com/profile", {
+  credentials: "include"
+});
+```
+
+The server must return an explicit allowed origin and:
+
+```
+Access-Control-Allow-Credentials: true
+```
+
+It cannot use `Access-Control-Allow-Origin: *` for credentialed CORS responses.
+
+## **AAuthentication vs Authorization**
+
+These two terms are frequently confused.
+
+### **Authentication**
+
+Authentication answers:
+
+"Who are you?"
+
+Examples:
+
+- Username and password.
+- OTP.
+- Biometric login.
+- Authentication token.
+
+### **Authorization**
+
+Authorization answers:
+
+"What are you allowed to do?"
+
+For example:
+
+| User role | Permission                     |
+| --------- | ------------------------------ |
+| Admin     | Add, edit and delete employees |
+| Manager   | View and edit employees        |
+| Employee  | View own profile               |
+
+A user might be authenticated but not authorized to delete employee records.
+
+### **Frontend example**
+
+```
+function canDeleteEmployee(user) {
+  return user.role === "admin";
+}
+```
+
+You might use this to hide the Delete button:
+
+```
+if (canDeleteEmployee(user)) {
+  showDeleteButton();
+}
+```
+
+But this is only a user-interface restriction.
+
+An attacker can modify frontend code or send API requests directly.
+
+The backend must independently verify permissions for every protected operation.
+
+Never rely on frontend authorization as the actual security boundary.
+
+## **Secure token and session handling**
+
+Applications often use authentication tokens or session cookies.
+
+### **localStorage token example**
+
+```
+localStorage.setItem("token", "abc123");
+```
+
+This is convenient, but any JavaScript executing in the same origin can read the token.
+
+An XSS vulnerability might expose it.
+
+### **HttpOnly cookie approach**
+
+A server can set a cookie:
+
+```
+Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=Lax
+```
+
+JavaScript cannot read this cookie through `document.cookie`.
+
+The browser sends it with eligible requests.
+
+This reduces exposure to token theft through JavaScript.
+
+However:
+
+- HttpOnly does not prevent XSS itself.
+- HttpOnly does not prevent CSRF by itself.
+- Cookie configuration and server-side validation remain important.
+
+### **What should you remember?**
+
+For browser applications, a server-managed session using appropriately configured HttpOnly cookies is often a strong option.
+
+The right design depends on the application, authentication architecture and deployment requirements.
+
+## **HTTPS and secure communication**
+
+HTTPS encrypts communication between the browser and server using TLS.
+
+It provides:
+
+- Confidentiality.
+- Integrity.
+- Server authentication.
+
+Without HTTPS, network attackers might intercept or modify traffic.
+
+Example:
+
+```
+fetch("https://api.example.com/employees");
+```
+
+Use HTTPS for production APIs and avoid transmitting sensitive information over plain HTTP.
+
+Also remember:
+
+- Never put passwords or secrets in URLs.
+- Do not hardcode private API keys in frontend JavaScript.
+- Frontend code is visible to users.
+- Validate important data on the server.
+- Apply authorization checks on the server.
+
+A frontend environment variable is not a safe place for a private secret if the build exposes it to browser code.
+
+## **Input validation and output encoding**
+
+Suppose your Employee Management System has a form:
+
+```
+<input id="employeeName" type="text">
+```
+
+You should validate the input before using it.
+
+```
+function validateEmployeeName(name) {
+  const trimmedName = name.trim();
+
+  if (trimmedName.length === 0) {
+    return false;
+  }
+
+  if (trimmedName.length > 50) {
+    return false;
+  }
+
+  return true;
+}
+```
+
+This helps with application correctness.
+
+But remember the distinction:
+
+- Validation checks whether input follows expected rules.
+- Sanitization removes or transforms unsafe content for a particular context.
+- Output encoding makes data safe for the context where it is displayed.
+
+For example, HTML text, HTML attributes, URLs and JavaScript strings have different encoding requirements.
+
+Do not assume one generic escaping function works in every context.
+
+Also, client-side validation is not enough. The server must validate incoming data too.
+
+## **Other important frontend security risks**
+
+### **A. Clickjacking**
+
+An attacker places your website inside a hidden or disguised frame and tricks users into clicking something they did not intend.
+
+Common protections include:
+
+- `Content-Security-Policy: frame-ancestors`.
+- `X-Frame-Options` for older compatibility.
+
+### **B. Open redirects**
+
+An application redirects users to a URL supplied by an attacker.
+
+Example of unsafe logic:
+
+```
+const destination = new URLSearchParams(location.search)
+  .get("next");
+
+window.location.href = destination;
+```
+
+An attacker might supply an external phishing URL.
+
+Prevention:
+
+- Allow only approved redirect destinations.
+- Prefer known internal routes.
+- Validate destination URLs before redirecting.
+
+### **C. Sensitive information in logs**
+
+Avoid logging:
+
+- Passwords.
+- Authentication tokens.
+- Session identifiers.
+- Sensitive personal data.
+
+Example:
+
+```
+// Avoid
+console.log("User token:", token);
+```
+
+### **D. Dependency vulnerabilities**
+
+Third-party libraries can contain security flaws.
+
+Good practices:
+
+- Keep dependencies updated.
+- Review security advisories.
+- Remove unused dependencies.
+- Run dependency security checks.
+- Use trusted packages.
+
+## **Practical security checklist for a Vue application**
+
+When building your Employee Management System, follow these rules:
+
+| Area                   | Good practice                                         |
+| ---------------------- | ----------------------------------------------------- |
+| User-generated content | Prefer text interpolation and `textContent`           |
+| HTML rendering         | Sanitize untrusted HTML                               |
+| Authentication         | Use a suitable secure session design                  |
+| Cookies                | Configure HttpOnly, Secure and SameSite appropriately |
+| API calls              | Use HTTPS                                             |
+| CORS                   | Configure allowed origins on the backend              |
+| Authorization          | Verify permissions on the backend                     |
+| Forms                  | Validate on both frontend and backend                 |
+| Redirects              | Validate destination URLs                             |
+| Dependencies           | Check and update vulnerable packages                  |
+| DOM events             | Avoid unsafe dynamic script execution                 |
+| Secrets                | Never expose private credentials in frontend code     |
+
+Vue escapes interpolated text by default:
+
+```
+<template>
+  <p>{{ employeeName }}</p>
+</template>
+```
+
+This is safer than inserting untrusted HTML.
+
+Be careful with:
+
+```
+<template>
+  <div v-html="employeeContent"></div>
+</template>
+```
+
+`v-html` inserts HTML into the DOM. Sanitize untrusted content before using it.
+
+## **Interview questions with answers**
+
+### **Q1. What is XSS?**
+
+Answer:
+
+Cross-Site Scripting is a vulnerability where malicious scripts are injected into a website and executed in another user's browser.
+
+Common types are stored, reflected and DOM-based XSS.
+
+### **Q2. What is the difference between stored XSS and reflected XSS?**
+
+Answer:
+
+- Stored XSS saves malicious content on the server and displays it later.
+- Reflected XSS includes malicious input in an immediate response, often through a crafted request.
+
+### **Q3. How do you prevent XSS?**
+
+Answer:
+
+- Prefer `textContent` for plain text.
+- Sanitize HTML when rendering user-generated markup.
+- Use context-appropriate output encoding.
+- Configure a strict CSP.
+- Avoid unsafe DOM APIs with untrusted input.
+
+### **Q4. What is CSRF?**
+
+Answer:
+
+CSRF tricks a user's browser into sending an unwanted authenticated request to a website where the user is already logged in.
+
+### **Q5. What is the difference between XSS and CSRF?**
+
+Answer:
+
+- XSS injects malicious code into a trusted website.
+- CSRF tricks the browser into sending an authenticated request.
+
+XSS targets script execution. CSRF targets the user's authenticated session.
+
+### **Q6. What is CORS?**
+
+Answer:
+
+Cross-Origin Resource Sharing is a browser security mechanism that uses server response headers to control whether frontend JavaScript can access cross-origin responses.
+
+### **Q7. Can frontend JavaScript fix a CORS error?**
+
+Answer:
+
+No.
+
+The server must configure the appropriate CORS response headers. Frontend code cannot grant itself cross-origin permission.
+
+### **Q8. What is a preflight request?**
+
+Answer:
+
+It is an `OPTIONS` request sent by the browser before certain cross-origin requests.
+
+It checks whether the server permits the requested origin, method and headers.
+
+### **Q9. What is the difference between authentication and authorization?**
+
+Answer:
+
+- Authentication verifies identity.
+- Authorization checks permissions.
+
+### **Q10. Why is localStorage risky for authentication tokens?**
+
+Answer:
+
+JavaScript executing in the same origin can read localStorage.
+
+An XSS vulnerability might allow an attacker to steal a stored token.
+
+### **Q11. Does HttpOnly prevent CSRF?**
+
+Answer:
+
+No.
+
+HttpOnly prevents JavaScript from reading the cookie. CSRF protection requires other measures, such as appropriate SameSite settings and CSRF tokens.
+
+### **Q12. Is frontend validation enough?**
+
+Answer:
+
+No.
+
+Users can bypass frontend validation by modifying JavaScript or sending requests directly.
+
+The backend must validate and authorize every relevant request.
+
+### **Q13. Is CORS a security mechanism for authentication?**
+
+Answer:
+
+No.
+
+CORS controls browser access to cross-origin responses. It does not establish a user's identity or permission to access data.
+
+### **Q14. Why should you avoid storing API secrets in frontend code?**
+
+Answer:
+
+Frontend code is delivered to the browser and is visible to users.
+
+Private credentials must stay on a trusted server.
+
+### **Q15. What is CSP?**
+
+Answer:
+
+Content Security Policy is a browser security mechanism configured through HTTP headers. It restricts where resources can load from and which scripts can execute.
+
+## **Revision**
+
+| Concept        | Main point                                         |
+| -------------- | -------------------------------------------------- |
+| XSS            | Injected script executes in a website              |
+| Stored XSS     | Malicious content is saved                         |
+| Reflected XSS  | Malicious input is reflected in a response         |
+| DOM-based XSS  | Unsafe client-side DOM handling                    |
+| CSRF           | Tricks browser into sending authenticated requests |
+| CORS           | Controls cross-origin response access              |
+| SQL Injection  | Alters database queries through unsafe input       |
+| Authentication | Verifies identity                                  |
+| Authorization  | Checks permissions                                 |
+| HTTPS          | Encrypts browser-server communication              |
+| CSP            | Restricts resource and script behavior             |
+| HttpOnly       | Prevents JavaScript from reading a cookie          |
+
+
 # **Complete Big O and complexity analysis**
 
 ## **First understand what we are measuring**
