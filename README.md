@@ -10494,6 +10494,1508 @@ Content Security Policy is a browser security mechanism configured through HTTP 
 | CSP            | Restricts resource and script behavior             |
 | HttpOnly       | Prevents JavaScript from reading a cookie          |
 
+# **Final JavaScript Assessment**
+
+## **Section 1: Core JavaScript Fundamentals**
+
+### **Q1. What is the output?**
+
+```
+console.log(a);
+
+var a = 10;
+```
+
+Answer:
+
+```
+undefined
+```
+
+Explanation:
+
+JavaScript hoists the `var` declaration to the top of its scope.
+
+The code behaves conceptually like this:
+
+```
+var a;
+
+console.log(a);
+
+a = 10;
+```
+
+The declaration exists before the assignment. Its initial value is `undefined`.
+
+### **Q2. What happens here?**
+
+```
+console.log(a);
+
+let a = 10;
+```
+
+Answer: `ReferenceError`.
+
+Explanation:
+
+`let` declarations are hoisted, but they remain in the Temporal Dead Zone (TDZ) until execution reaches the declaration.
+
+You cannot access the variable before initialization.
+
+### **Q3. What is the output?**
+
+```
+console.log(5 + "10");
+console.log(5 - "10");
+console.log("5" * 2);
+```
+
+Answer:
+
+```
+510
+-5
+10
+```
+
+Explanation:
+
+- `+` performs string concatenation when one operand is a string.
+- `-` converts operands to numbers.
+- `*` also converts operands to numbers.
+
+This behavior is called type coercion.
+
+### **Q4. What is the difference between&#x20;**`==`**&#x20;and&#x20;**`===`**?**
+
+Answer:
+
+- `==` compares values after performing type coercion when needed.
+- `===` compares without type coercion. Both type and value must match.
+
+Example:
+
+```
+console.log(10 == "10");  // true
+console.log(10 === "10"); // false
+```
+
+Use `===` by default to avoid unexpected conversions.
+
+### **Q5. What is the output?**
+
+```
+console.log(Boolean(""));
+console.log(Boolean("false"));
+console.log(Boolean(0));
+console.log(Boolean([]));
+console.log(Boolean({}));
+```
+
+Answer:
+
+```
+false
+true
+false
+true
+true
+```
+
+Explanation:
+
+Falsy values include:
+
+- `false`
+- `0`, `-0`
+- `""`
+- `null`
+- `undefined`
+- `NaN`
+
+Empty arrays and empty objects are truthy in JavaScript.
+
+### **Q6. What is the difference between&#x20;**`null`**&#x20;and&#x20;**`undefined`**?**
+
+Answer:
+
+`undefined` usually means a value has not been assigned.
+
+`null` represents an intentional absence of a value.
+
+Example:
+
+```
+let employeeName;
+
+let employeeAddress = null;
+
+console.log(employeeName);  // undefined
+console.log(employeeAddress); // null
+```
+
+One important detail:
+
+```
+typeof null; // "object"
+```
+
+This is a historical JavaScript behavior.
+
+### **Q7. What is the output?**
+
+```
+let x = 10;
+
+{
+    let x = 20;
+    console.log(x);
+}
+
+console.log(x);
+```
+
+Answer:
+
+```
+20
+10
+```
+
+Explanation:
+
+The inner block creates a separate block-scoped variable named `x`.
+
+The outer variable remains unchanged.
+
+### **Q8. Write a function to find the largest of three numbers.**
+
+Answer:
+
+```
+function findLargest(a, b, c) {
+    if (a >= b && a >= c) {
+        return a;
+    } else if (b >= a && b >= c) {
+        return b;
+    } else {
+        return c;
+    }
+}
+
+console.log(findLargest(10, 25, 15));
+```
+
+Output:
+
+```
+25
+```
+
+Explanation:
+
+1. Compare `a` with `b` and `c`.
+2. If `a` is not the largest, compare `b` with both.
+3. Otherwise, `c` is the largest.
+
+Time complexity: O(1).
+
+Auxiliary space complexity: O(1).
+
+### **Q9. Write a function to check whether a number is a palindrome.**
+
+A palindrome reads the same forward and backward.
+
+Answer:
+
+```
+function isPalindrome(num) {
+    let original = num;
+    let reversed = 0;
+
+    while (num > 0) {
+        let digit = num % 10;
+
+        reversed = reversed * 10 + digit;
+
+        num = Math.floor(num / 10);
+    }
+
+    return original === reversed;
+}
+
+console.log(isPalindrome(121));  // true
+console.log(isPalindrome(123));  // false
+```
+
+Explanation:
+
+For `121`:
+
+1. Extract `1`, reversed becomes `1`.
+2. Extract `2`, reversed becomes `12`.
+3. Extract `1`, reversed becomes `121`.
+4. Compare the original and reversed numbers.
+
+Time complexity: O(d), where `d` is the number of digits.
+
+Auxiliary space complexity: O(1).
+
+This version assumes a non-negative integer.
+
+### **Q10. What is the difference between&#x20;**`break`**&#x20;and&#x20;**`continue`**?**
+
+Answer:
+
+`break` terminates the entire loop.
+
+`continue` skips the current iteration and moves to the next iteration.
+
+Example:
+
+```
+for (let i = 1; i <= 5; i++) {
+    if (i === 3) {
+        continue;
+    }
+
+    console.log(i);
+}
+```
+
+Output:
+
+```
+1
+2
+4
+5
+```
+
+When `i` becomes `3`, JavaScript skips the `console.log()` statement for that iteration.
+
+## **Section 1: Key points to remember**
+
+- `var` is function-scoped. `let` and `const` are block-scoped.
+- `===` avoids type coercion during comparison.
+- Empty arrays and objects are truthy.
+- `null` represents intentional absence. `undefined` often represents an unassigned value.
+- `return` sends a value back from a function. `console.log()` only displays it.
+- `break` exits a loop. `continue` skips one iteration.
+
+## **Section 2: Scope, Hoisting, Closures and Execution Context**
+
+### **Q1. What is the output?**
+
+```
+var x = 10;
+
+function test() {
+    var x = 20;
+    console.log(x);
+}
+
+test();
+console.log(x);
+```
+
+Answer:
+
+```
+20
+10
+```
+
+Explanation:
+
+The function creates its own function scope.
+
+- The `x` inside `test()` is a local variable.
+- The `x` outside the function is a global variable.
+- The local variable does not change the global variable.
+
+This is an example of function scope.
+
+### **Q2. What is the output?**
+
+```
+let a = 10;
+
+function test() {
+    let a = 20;
+
+    if (true) {
+        let a = 30;
+        console.log(a);
+    }
+
+    console.log(a);
+}
+
+test();
+console.log(a);
+```
+
+Answer:
+
+```
+30
+20
+10
+```
+
+Explanation:
+
+Each block creates a separate scope.
+
+- Inside the `if` block, `a` is `30`.
+- Inside the function but outside the `if`, `a` is `20`.
+- Outside the function, `a` is `10`.
+
+### **Q3. What is the output?**
+
+```
+console.log(a);
+
+var a = 10;
+
+function test() {
+    console.log(b);
+    var b = 20;
+}
+
+test();
+```
+
+Answer:
+
+```
+undefined
+undefined
+```
+
+Explanation:
+
+Both `var` declarations are hoisted within their respective scopes.
+
+Conceptually:
+
+```
+var a;
+
+function test() {
+    var b;
+    console.log(b);
+    b = 20;
+}
+
+console.log(a);
+a = 10;
+
+test();
+```
+
+The variables exist before their assignments, so their initial values are `undefined`.
+
+### **Q4. What happens here?**
+
+```
+console.log(test());
+
+function test() {
+    return "Hello";
+}
+```
+
+Answer:
+
+```
+Hello
+```
+
+Explanation:
+
+Function declarations are hoisted with their function definitions.
+
+You can call a function declaration before its position in the source code.
+
+Compare this with a function expression:
+
+```
+console.log(test());
+
+var test = function () {
+    return "Hello";
+};
+```
+
+This produces a `TypeError` because `test` is initially `undefined`, and JavaScript cannot call `undefined` as a function.
+
+### **Q5. What is a closure?**
+
+Answer:
+
+A closure is created when a function retains access to variables from its outer lexical scope, even after the outer function has finished executing.
+
+Example:
+
+```
+function createCounter() {
+    let count = 0;
+
+    return function () {
+        count++;
+        return count;
+    };
+}
+
+const counter = createCounter();
+
+console.log(counter());
+console.log(counter());
+console.log(counter());
+```
+
+Output:
+
+```
+1
+2
+3
+```
+
+Explanation:
+
+1. `createCounter()` creates `count`.
+2. It returns an inner function.
+3. The outer function finishes executing.
+4. The returned function still accesses `count`.
+5. Each call updates the same variable.
+
+The closure preserves access to the variable, not a frozen copy of its value.
+
+### **Q6. How do you create private data using closures?**
+
+Answer:
+
+```
+function createEmployee() {
+    let salary = 50000;
+
+    return {
+        getSalary: function () {
+            return salary;
+        },
+
+        increaseSalary: function (amount) {
+            salary += amount;
+        }
+    };
+}
+
+const employee = createEmployee();
+
+console.log(employee.getSalary());
+
+employee.increaseSalary(5000);
+
+console.log(employee.getSalary());
+console.log(employee.salary);
+```
+
+Output:
+
+```
+50000
+55000
+undefined
+```
+
+Explanation:
+
+- `salary` is local to `createEmployee()`.
+- The returned methods access it through closures.
+- Outside code cannot directly access the local variable.
+- The methods provide controlled access to the data.
+
+This is a basic form of data privacy.
+
+### **Q7. What is the output?**
+
+```
+for (var i = 1; i <= 3; i++) {
+    setTimeout(function () {
+        console.log(i);
+    }, 1000);
+}
+```
+
+Answer:
+
+```
+4
+4
+4
+```
+
+Explanation:
+
+`var` is function-scoped, not block-scoped.
+
+All three callbacks refer to the same `i` variable.
+
+The loop finishes first. At that point, `i` is `4`.
+
+After approximately one second, all three callbacks read that same value.
+
+Fix it using `let`:
+
+```
+for (let i = 1; i <= 3; i++) {
+    setTimeout(function () {
+        console.log(i);
+    }, 1000);
+}
+```
+
+Output:
+
+```
+1
+2
+3
+```
+
+Each loop iteration gets its own `let` binding.
+
+### **Q8. What is execution context?**
+
+Answer:
+
+An execution context is the environment JavaScript creates to execute code.
+
+It tracks information such as:
+
+- Variables and function declarations.
+- The current scope.
+- The value of `this`.
+- The code being executed.
+
+JavaScript creates a global execution context when a script starts.
+
+When a function is called, JavaScript creates a function execution context and pushes it onto the call stack.
+
+Example:
+
+```
+function first() {
+    second();
+}
+
+function second() {
+    console.log("Inside second");
+}
+
+first();
+```
+
+Execution order:
+
+1. Global execution context is created.
+2. `first()` is called and pushed onto the stack.
+3. `second()` is called and pushed onto the stack.
+4. `second()` finishes and is removed.
+5. `first()` finishes and is removed.
+6. The global context remains until script execution finishes.
+
+### **Q9. What is the call stack?**
+
+Answer:
+
+The call stack tracks active function calls. It follows Last In, First Out (LIFO).
+
+Example:
+
+```
+function one() {
+    two();
+}
+
+function two() {
+    three();
+}
+
+function three() {
+    console.log("Hello");
+}
+
+one();
+```
+
+Stack progression:
+
+```
+one()
+one() → two()
+one() → two() → three()
+```
+
+Then functions return in reverse order:
+
+```
+three() finishes
+two() finishes
+one() finishes
+```
+
+A function that calls itself repeatedly without reaching a base case can cause a stack overflow.
+
+### **Q10. What is the difference between lexical scope and dynamic scope?**
+
+Answer:
+
+Lexical scope means variable access depends on where a function is written in the source code.
+
+Dynamic scope would mean variable access depends on the calling function.
+
+JavaScript uses lexical scope.
+
+Example:
+
+```
+let name = "Global";
+
+function outer() {
+    let name = "Outer";
+
+    function inner() {
+        console.log(name);
+    }
+
+    return inner;
+}
+
+const result = outer();
+
+function caller() {
+    let name = "Caller";
+    result();
+}
+
+caller();
+```
+
+Output:
+
+```
+Outer
+```
+
+Explanation:
+
+`inner()` was defined inside `outer()`.
+
+It therefore retains access to `outer()`'s lexical environment. Calling it from `caller()` does not change where it looks for `name`.
+
+### **Q11. What is the difference between&#x20;**`var`**,&#x20;**`let`**&#x20;and&#x20;**`const`**?**
+
+Answer:
+
+| Feature                     | var         | let         | const       |
+| --------------------------- | ----------- | ----------- | ----------- |
+| Scope                       | Function    | Block       | Block       |
+| Reassignment                | Allowed     | Allowed     | Not allowed |
+| Redeclaration in same scope | Allowed     | Not allowed | Not allowed |
+| Hoisted                     | Yes         | Yes         | Yes         |
+| Initial value               | `undefined` | TDZ         | TDZ         |
+
+Example:
+
+```
+var a = 10;
+var a = 20; // Allowed
+
+let b = 10;
+b = 20; // Allowed
+
+const c = 10;
+// c = 20; // TypeError
+```
+
+Important: `const` prevents reassignment. It does not make objects immutable.
+
+```
+const employee = {
+    name: "Ravi"
+};
+
+employee.name = "Kiran"; // Allowed
+
+console.log(employee.name);
+```
+
+Output:
+
+```
+Kiran
+```
+
+### **Q12. Coding problem: Create a counter using closures.**
+
+Requirement:
+
+- Start the counter at zero.
+- Provide an `increment()` method.
+- Provide a `decrement()` method.
+- Provide a `getValue()` method.
+- Do not allow outside code to modify the counter directly.
+
+Answer:
+
+```
+function createCounter() {
+    let count = 0;
+
+    return {
+        increment() {
+            count++;
+        },
+
+        decrement() {
+            count--;
+        },
+
+        getValue() {
+            return count;
+        }
+    };
+}
+
+const counter = createCounter();
+
+counter.increment();
+counter.increment();
+counter.decrement();
+
+console.log(counter.getValue());
+```
+
+Output:
+
+```
+1
+```
+
+Explanation:
+
+- `count` stays inside the function.
+- The returned methods retain access to it.
+- Outside code interacts with the counter only through those methods.
+
+Time complexity per method: O(1).
+
+Auxiliary space: O(1).
+
+## **Section 2: Key points to remember**
+
+- Scope determines where variables are accessible.
+- Hoisting explains how declarations behave before their source-code position.
+- Closures preserve access to outer lexical variables.
+- JavaScript uses lexical scope.
+- Execution contexts represent active code execution environments.
+- The call stack follows LIFO.
+- `let` creates a separate binding for each loop iteration in the earlier example.
+
+## **Section 3: Functions, Prototypes, Inheritance and Classes**
+
+### **Q1. What is the difference between a function declaration and a function expression?**
+
+Answer:
+
+Function declaration:
+
+```
+function greet() {
+    return "Hello";
+}
+
+console.log(greet());
+```
+
+Function expression:
+
+```
+const greet = function () {
+    return "Hello";
+};
+
+console.log(greet());
+```
+
+Both create functions, but their hoisting behavior differs.
+
+- Function declarations are available before their position in the code.
+- Function expressions follow the hoisting behavior of the variable used to store them.
+
+### **Q2. What is the difference between regular functions and arrow functions?**
+
+Answer:
+
+Regular function:
+
+```
+const employee = {
+    name: "Ravi",
+
+    greet: function () {
+        console.log(this.name);
+    }
+};
+
+employee.greet();
+```
+
+Output:
+
+```
+Ravi
+```
+
+Arrow function:
+
+```
+const employee = {
+    name: "Ravi",
+
+    greet: () => {
+        console.log(this.name);
+    }
+};
+
+employee.greet();
+```
+
+The arrow function does not create its own `this`. It inherits `this` from its surrounding lexical environment.
+
+In this example, it does not refer to the `employee` object.
+
+Key differences:
+
+| Feature                  | Regular function                        | Arrow function            |
+| ------------------------ | --------------------------------------- | ------------------------- |
+| Own `this`               | Yes                                     | No                        |
+| Own `arguments`          | Yes                                     | No                        |
+| Constructor with `new`   | Yes, if constructable                   | No                        |
+| Own `prototype` property | Usually yes for constructable functions | No                        |
+| Implicit return          | No                                      | Yes, with expression body |
+
+### **Q3. What is the difference between parameters and arguments?**
+
+Answer:
+
+Parameters are variables listed in a function definition.
+
+Arguments are actual values passed when calling the function.
+
+```
+function add(a, b) {
+    return a + b;
+}
+
+add(10, 20);
+```
+
+Here:
+
+- `a` and `b` are parameters.
+- `10` and `20` are arguments.
+
+### **Q4. What are default parameters?**
+
+Answer:
+
+Default parameters provide fallback values when an argument is omitted or explicitly passed as `undefined`.
+
+```
+function greet(name = "Guest") {
+    return `Hello ${name}`;
+}
+
+console.log(greet("Ravi"));
+console.log(greet());
+console.log(greet(undefined));
+console.log(greet(null));
+```
+
+Output:
+
+```
+Hello Ravi
+Hello Guest
+Hello Guest
+Hello null
+```
+
+`null` does not trigger the default value.
+
+### **Q5. What are rest parameters?**
+
+Answer:
+
+Rest parameters collect multiple arguments into a single array.
+
+```
+function calculateTotal(...prices) {
+    let total = 0;
+
+    for (let price of prices) {
+        total += price;
+    }
+
+    return total;
+}
+
+console.log(calculateTotal(100, 200, 300));
+```
+
+Output:
+
+```
+600
+```
+
+`...prices` collects all remaining arguments into an array.
+
+Rest parameters must be the last parameter in a function definition.
+
+### **Q6. What is the difference between rest and spread?**
+
+Answer:
+
+Both use `...`, but their purposes differ.
+
+Rest collects values.
+
+Spread expands values.
+
+Rest example:
+
+```
+function add(...numbers) {
+    return numbers.reduce((sum, num) => sum + num, 0);
+}
+
+console.log(add(10, 20, 30));
+```
+
+Spread example:
+
+```
+const numbers = [10, 20, 30];
+
+console.log(Math.max(...numbers));
+```
+
+Output:
+
+```
+60
+```
+
+### **Q7. What is a higher-order function?**
+
+Answer:
+
+A higher-order function either:
+
+- Accepts another function as an argument.
+- Returns another function.
+
+Example:
+
+```
+function calculate(a, b, operation) {
+    return operation(a, b);
+}
+
+function add(x, y) {
+    return x + y;
+}
+
+console.log(calculate(10, 20, add));
+```
+
+Output:
+
+```
+30
+```
+
+`calculate()` is a higher-order function because it accepts another function.
+
+### **Q8. What is a callback function?**
+
+Answer:
+
+A callback is a function passed to another function to be called later or during its execution.
+
+```
+function processEmployee(name, callback) {
+    console.log("Processing:", name);
+
+    callback();
+}
+
+function completed() {
+    console.log("Processing completed");
+}
+
+processEmployee("Ravi", completed);
+```
+
+Output:
+
+```
+Processing: Ravi
+Processing completed
+```
+
+Callbacks are common in:
+
+- Event handling.
+- Array methods.
+- Timers.
+- Asynchronous operations.
+
+### **Q9. What is&#x20;**`this`**&#x20;in JavaScript?**
+
+Answer:
+
+`this` refers to a value determined by how a regular function is called.
+
+Example:
+
+```
+const employee = {
+    name: "Ravi",
+
+    display() {
+        console.log(this.name);
+    }
+};
+
+employee.display();
+```
+
+Output:
+
+```
+Ravi
+```
+
+Here, the method is called through `employee`, so `this` refers to `employee`.
+
+Now consider:
+
+```
+const display = employee.display;
+
+display();
+```
+
+In strict mode, `this` is `undefined` because the function is called without an object receiver.
+
+The value of `this` depends on the call site, not simply where the function was defined.
+
+### **Q10. Explain&#x20;**`call()`**,&#x20;**`apply()`**&#x20;and&#x20;**`bind()`**.**
+
+Answer:
+
+These methods let you explicitly set `this` for a regular function.
+
+```
+function introduce(city, country) {
+    console.log(
+        `${this.name} lives in ${city}, ${country}`
+    );
+}
+
+const employee = {
+    name: "Ravi"
+};
+```
+
+Using `call()`:
+
+```
+introduce.call(employee, "Hyderabad", "India");
+```
+
+Using `apply()`:
+
+```
+introduce.apply(employee, ["Hyderabad", "India"]);
+```
+
+Using `bind()`:
+
+```
+const employeeIntro = introduce.bind(
+    employee,
+    "Hyderabad",
+    "India"
+);
+
+employeeIntro();
+```
+
+All produce:
+
+```
+Ravi lives in Hyderabad, India
+```
+
+Difference:
+
+- `call()` invokes the function immediately with individual arguments.
+- `apply()` invokes the function immediately with arguments in an array-like collection.
+- `bind()` returns a new function with `this` and optionally some arguments fixed.
+
+Arrow functions do not have their own `this`, so these methods cannot change their `this` value.
+
+### **Q11. What is a constructor function?**
+
+Answer:
+
+A constructor function creates objects using the `new` keyword.
+
+```
+function Employee(name, salary) {
+    this.name = name;
+    this.salary = salary;
+}
+
+const employee1 = new Employee("Ravi", 50000);
+const employee2 = new Employee("Priya", 60000);
+
+console.log(employee1.name);
+console.log(employee2.salary);
+```
+
+Output:
+
+```
+Ravi
+60000
+```
+
+When you call a constructor with `new`, JavaScript:
+
+1. Creates a new object.
+2. Links it to the constructor's prototype.
+3. Calls the constructor with `this` referring to the new object.
+4. Returns the new object, unless the constructor explicitly returns another object.
+
+### **Q12. What is a prototype?**
+
+Answer:
+
+A prototype is an object from which another object can inherit properties and methods.
+
+Example:
+
+```
+function Employee(name) {
+    this.name = name;
+}
+
+Employee.prototype.greet = function () {
+    return `Hello, ${this.name}`;
+};
+
+const employee1 = new Employee("Ravi");
+const employee2 = new Employee("Priya");
+
+console.log(employee1.greet());
+console.log(employee2.greet());
+
+console.log(
+    employee1.greet === employee2.greet
+);
+```
+
+Output:
+
+```
+Hello, Ravi
+Hello, Priya
+true
+```
+
+Explanation:
+
+Both employee objects inherit the same `greet` method.
+
+JavaScript looks for a property:
+
+1. On the object itself.
+2. On its prototype.
+3. On the prototype's prototype.
+4. Until it reaches `null`.
+
+This is called the prototype chain.
+
+### **Q13. What is prototypal inheritance?**
+
+Answer:
+
+Prototypal inheritance allows one object to access properties and methods from another object through its prototype chain.
+
+```
+const person = {
+    greet() {
+        return "Hello";
+    }
+};
+
+const employee = Object.create(person);
+
+employee.name = "Ravi";
+
+console.log(employee.name);
+console.log(employee.greet());
+```
+
+Output:
+
+```
+Ravi
+Hello
+```
+
+`employee` does not own the `greet()` method. It inherits the method from `person`.
+
+### **Q14. What are JavaScript classes?**
+
+Answer:
+
+Classes provide cleaner syntax for creating objects and managing inheritance.
+
+```
+class Employee {
+    constructor(name, salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+
+    display() {
+        return `${this.name}: ${this.salary}`;
+    }
+}
+
+const employee = new Employee("Ravi", 50000);
+
+console.log(employee.display());
+```
+
+Output:
+
+```
+Ravi: 50000
+```
+
+Important:
+
+JavaScript classes use the prototype system internally. They are not a completely separate inheritance system.
+
+### **Q15. Explain&#x20;**`extends`**&#x20;and&#x20;**`super()`**.**
+
+Answer:
+
+`extends` creates a child class that inherits from a parent class.
+
+`super()` calls the parent constructor.
+
+```
+class Employee {
+    constructor(name) {
+        this.name = name;
+    }
+
+    display() {
+        console.log(this.name);
+    }
+}
+
+class Manager extends Employee {
+    constructor(name, department) {
+        super(name);
+
+        this.department = department;
+    }
+
+    showDepartment() {
+        console.log(this.department);
+    }
+}
+
+const manager = new Manager("Ravi", "Engineering");
+
+manager.display();
+manager.showDepartment();
+```
+
+Output:
+
+```
+Ravi
+Engineering
+```
+
+In a derived class constructor, you must call `super()` before accessing `this`.
+
+### **Q16. What is method overriding?**
+
+Answer:
+
+Method overriding happens when a child class provides its own implementation of a method inherited from its parent.
+
+```
+class Employee {
+    work() {
+        console.log("Employee is working");
+    }
+}
+
+class Manager extends Employee {
+    work() {
+        console.log("Manager is managing the team");
+    }
+}
+
+const manager = new Manager();
+
+manager.work();
+```
+
+Output:
+
+```
+Manager is managing the team
+```
+
+The child implementation takes precedence when the method is called on the child object.
+
+### **Q17. What are static methods?**
+
+Answer:
+
+Static methods belong to the class itself, not to individual instances.
+
+```
+class Employee {
+    static companyName() {
+        return "Capgemini";
+    }
+}
+
+console.log(Employee.companyName());
+```
+
+Output:
+
+```
+Capgemini
+```
+
+This does not work:
+
+```
+const employee = new Employee();
+
+// employee.companyName();
+```
+
+You call the static method through the class.
+
+### **Q18. Coding problem: Create an Employee and Manager class.**
+
+Requirements:
+
+- Employee stores name and salary.
+- Employee has a method to display details.
+- Manager inherits from Employee.
+- Manager also stores a department.
+- Manager overrides the display method.
+
+Answer:
+
+```
+class Employee {
+    constructor(name, salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+
+    display() {
+        console.log(`Name: ${this.name}`);
+        console.log(`Salary: ${this.salary}`);
+    }
+}
+
+class Manager extends Employee {
+    constructor(name, salary, department) {
+        super(name, salary);
+
+        this.department = department;
+    }
+
+    display() {
+        super.display();
+
+        console.log(`Department: ${this.department}`);
+    }
+}
+
+const manager = new Manager(
+    "Ravi",
+    80000,
+    "Engineering"
+);
+
+manager.display();
+```
+
+Output:
+
+```
+Name: Ravi
+Salary: 80000
+Department: Engineering
+```
+
+Explanation:
+
+- `Employee` defines the common properties.
+- `Manager` inherits those properties.
+- `super(name, salary)` initializes the parent class.
+- `super.display()` reuses the parent method.
+- The child class adds department information.
+
+## **Section 3: Key points to remember**
+
+- Regular functions have their own `this`. Arrow functions inherit it lexically.
+- Rest collects arguments. Spread expands values.
+- Higher-order functions accept or return functions.
+- Closures preserve access to outer variables.
+- `call()` and `apply()` invoke immediately. `bind()` returns a new function.
+- Constructor functions create objects with `new`.
+- Prototypes enable shared methods and inheritance.
+- Classes provide syntax over JavaScript's prototype system.
+- `extends` and `super()` support class inheritance.
+- Static methods belong to the class, not its instances.
 
 # **Complete Big O and complexity analysis**
 
